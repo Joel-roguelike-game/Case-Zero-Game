@@ -189,15 +189,13 @@ public class PlayerMovement : MonoBehaviour
         isParrying = true;
 
         // === SLOW DEL 80% (queda al 20%) ===
-        stats.moveSpeed.AddPercent(-0.8f);
-        stats.moveSpeed.Recalculate();
+        stats.moveSpeed.SetPercent(this, -0.8f);
         GetComponent<PlayerHealth>().StartParryInvulnerability(0.25f);
 
         yield return new WaitForSeconds(0.15f);
 
         // === QUITAMOS SOLO EL SLOW DEL PARRY ===
-        stats.moveSpeed.AddPercent(+0.8f);
-        stats.moveSpeed.Recalculate();
+        stats.moveSpeed.RemoveModifiers(this);
         isParrying = false;
 
         yield return new WaitForSeconds(parryCooldown);

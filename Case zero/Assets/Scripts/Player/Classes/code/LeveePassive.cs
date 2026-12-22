@@ -26,7 +26,6 @@ public class LeveePassive : SOClassPassive
         public float storedCritDamage;
         public int stacks;
         public bool healUsed;
-        public float moveSpeedFlat;
         public Coroutine routine;
     }
 
@@ -36,8 +35,8 @@ public class LeveePassive : SOClassPassive
     {
         Debug.Log("[LeveePassive] ACTIVADA");
 
-        stats.critChance.AddFlat(critChanceBonus);
-        stats.critDamage.AddFlat(critDamageBonus);
+        stats.critChance.SetFlat(this, critChanceBonus);
+        stats.critDamage.SetFlat(this, critDamageBonus);
         CombatEvents.OnPlayerHit += OnHit;
     }
 
@@ -45,8 +44,9 @@ public class LeveePassive : SOClassPassive
     {
         Debug.Log("[LeveePassive] DESACTIVADA");
 
-        stats.critChance.AddFlat(-critChanceBonus);
-        stats.critDamage.AddFlat(-critDamageBonus);
+        stats.critChance.RemoveModifiers(this);
+        stats.critDamage.RemoveModifiers(this);
+        stats.moveSpeed.RemoveModifiers(this);
         CombatEvents.OnPlayerHit -= OnHit;
         states.Remove(stats);
     }
@@ -96,9 +96,7 @@ public class LeveePassive : SOClassPassive
         float percent = baseMoveSpeedPercent + (s.stacks - 1) * extraMoveSpeedPerStack;
         float flat = stats.moveSpeed.Current * percent;
 
-        stats.moveSpeed.AddFlat(-s.moveSpeedFlat);
-        stats.moveSpeed.AddFlat(flat);
-        s.moveSpeedFlat = flat;
+        stats.moveSpeed.SetFlat(this, flat);
 
         // Reinicia coroutine de fin de ventana
         if (s.routine != null)
@@ -112,7 +110,7 @@ public class LeveePassive : SOClassPassive
         yield return new WaitUntil(() => Time.time >= s.windowEnd);
 
         // Quitar velocidad aplicada
-        stats.moveSpeed.AddFlat(-s.moveSpeedFlat);
+        stats.moveSpeed.RemoveModifiers(this);
 
         // Daño adicional equivalente al 20% del daño crítico acumulado
         float aoe = s.storedCritDamage * storedDamagePercent;
@@ -139,7 +137,6 @@ public class LeveePassive : SOClassPassive
         stats.SetPassiveCooldown(this, cooldown);
 
         // Limpiar datos de la ventana
-        s.moveSpeedFlat = 0f;
         s.storedCritDamage = 0f;
         s.stacks = 0;
         s.healUsed = false;
@@ -148,7 +145,7 @@ public class LeveePassive : SOClassPassive
 
     private void Reset(PlayerStats stats, State s)
     {
-        s.moveSpeedFlat = 0f;
+        stats.moveSpeed.RemoveModifiers(this);
         s.storedCritDamage = 0f;
         s.stacks = 0;
         s.healUsed = false;

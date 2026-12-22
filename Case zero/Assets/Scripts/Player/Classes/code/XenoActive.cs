@@ -62,8 +62,10 @@ public class XenoActive : SOClassActive
         float baseMaxHpBonus =
             stats.maxHP.Base * bonusMaxHpPercent;
 
-        stats.maxHP.AddFlat(baseMaxHpBonus);
-        stats.caCRange.AddFlat(stats.caCRange.Base * meleeRangeBonus);
+        // Cada activación tiene su propio origen
+        object source = new object();
+        stats.maxHP.SetFlat(source, baseMaxHpBonus);
+        stats.caCRange.SetFlat(source, stats.caCRange.Base * meleeRangeBonus);
 
         float totalExtraHp = baseMaxHpBonus;
         int stacks = 0;
@@ -89,8 +91,8 @@ public class XenoActive : SOClassActive
                 float bonus =
                     stats.maxHP.Base * bonusMaxHpPerHit;
 
-                stats.maxHP.AddFlat(bonus);
                 totalExtraHp += bonus;
+                stats.maxHP.SetFlat(source, totalExtraHp);
 
                 Debug.Log($"[XenoActive] Hit stack {stacks}/{maxStacks} | +HP {bonus:F1}");
             }
@@ -100,15 +102,13 @@ public class XenoActive : SOClassActive
         }
 
         // Quitamos buffs temporales visuales
-        stats.caCRange.AddFlat(
-            -(stats.caCRange.Base * meleeRangeBonus)
-        );
+        stats.caCRange.RemoveModifiers(source);
 
         Debug.Log("[XenoActive] IMPERECEDERO END → Post duration");
 
         yield return new WaitForSeconds(postDuration);
 
-        stats.maxHP.AddFlat(-totalExtraHp);
+        stats.maxHP.RemoveModifiers(source);
         stats.currentHp = Mathf.Min(
             stats.currentHp,
             stats.maxHP.Current

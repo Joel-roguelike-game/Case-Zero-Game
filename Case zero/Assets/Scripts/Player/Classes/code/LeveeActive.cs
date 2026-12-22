@@ -127,7 +127,6 @@ public class LeveeActive : SOClassActive
         if (critBuffRoutines.TryGetValue(stats, out Coroutine routine))
         {
             stats.StopCoroutine(routine);
-            stats.critChance.AddFlat(-critChanceOnKill);
             critBuffRoutines.Remove(stats);
 
             Debug.Log("[LeveeActive] Crit buff refrescado");
@@ -141,11 +140,11 @@ public class LeveeActive : SOClassActive
     {
         Debug.Log($"[LeveeActive] +{critChanceOnKill}% crit for {critBuffDuration}s");
 
-        stats.critChance.AddFlat(critChanceOnKill);
+        stats.critChance.SetFlat(this, critChanceOnKill);
 
         yield return new WaitForSeconds(critBuffDuration);
 
-        stats.critChance.AddFlat(-critChanceOnKill);
+        stats.critChance.RemoveModifiers(this);
         critBuffRoutines.Remove(stats);
 
         Debug.Log("[LeveeActive] Crit buff ended");

@@ -93,12 +93,17 @@ Además gestiona:
 
 Clase serializable (archivo SStatValue.cs) con:
 - Base: valor original.
-- FlatBonus, PercentBonus y Multiplier: modificadores runtime.
+- FlatBonus y PercentBonus: totales de los modificadores activos. Se ven en el Inspector, pero no se cambian directamente.
 - Current: resultado final.
 
-Current = (Base + FlatBonus) * (1 + PercentBonus) * max(1, Multiplier)
+Current = (Base + FlatBonus) * max(0, 1 + PercentBonus)
 
-Se modifica con AddFlat(), AddPercent() y AddMultiplier(). Multiplier no puede reducir la estadística y los modificadores no guardan qué efecto los aplicó.
+Cada modificador pertenece a un origen (el efecto que lo aplica):
+- SetFlat(origen, valor) y SetPercent(origen, valor): añaden el modificador o sustituyen el anterior del mismo origen.
+- SetFixed(origen, valor): fija el resultado e ignora los demás modificadores mientras dure (bloqueo de Caela).
+- RemoveModifiers(origen): quita solo lo que aplicó ese origen.
+
+Las pasivas y el parry usan `this` como origen. Las activas de Caela, Xeno y Blade crean uno por lanzamiento, para no pisarse a sí mismas.
 
 ### SOPlayerClass
 
@@ -649,8 +654,7 @@ B. **Invulnerabilidades que se pisan** (corregido)
 C. **Estado y limpieza de habilidades**
    - LeveeActive, XenoActive y XenoPassive guardan estado runtime en el ScriptableObject.
    - Deactivate no se llama al destruir al jugador: al recargar la escena quedan suscripciones duplicadas.
-   - XenoPassive sobrescribe FlatBonus cada frame y borra otros bonus planos de daño.
-   - Un parry durante la activa de Caela suma -50 % y -80 %: la velocidad queda negativa.
+   - Corregido: los modificadores de estadísticas se identifican por origen (sección 3, StatValue).
 
 ### Críticos / posibles bugs
 

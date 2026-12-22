@@ -63,7 +63,6 @@ public class PlayerHealth : MonoBehaviour
     private void Update()
     {
         UpdateInvulnerabilityFeedback();
-        CombatDebug.TrackInvulnerability(IsParrying, IsDashInvulnerable, IsDamageInvulnerable);
 
         timeSinceLastHit += Time.deltaTime;
 
@@ -95,15 +94,12 @@ public class PlayerHealth : MonoBehaviour
      */
     public void TakeDamage(float dmg, EnemyCombat source = null, Object attack = null)
     {
-        float hpBefore = stats.currentHp;
         Object attackKey = attack != null ? attack : source;
 
         if (IsParrying)
             TryCountParry(source, attackKey);
         else if (!IsInvulnerable)
             ApplyDamage(dmg);
-
-        CombatDebug.CheckIncomingAttack(source, attackKey, hpBefore, stats.currentHp, parryRepeatInterval);
     }
 
     private void ApplyDamage(float dmg)
@@ -113,7 +109,6 @@ public class PlayerHealth : MonoBehaviour
 
         damageInvulStart = Time.time;
         damageInvulUntil = Time.time + invulDuration;
-        CombatDebug.InvulnerabilityStarted(CombatDebug.Damage, invulDuration);
     }
 
     /*
@@ -185,7 +180,6 @@ public class PlayerHealth : MonoBehaviour
             parriedAttacks.Clear();
 
         parryInvulUntil = Mathf.Max(parryInvulUntil, Time.time + duration);
-        CombatDebug.InvulnerabilityStarted(CombatDebug.Parry, duration);
     }
 
     /*
@@ -194,7 +188,6 @@ public class PlayerHealth : MonoBehaviour
     public void StartDashInvulnerability(float duration)
     {
         dashInvulUntil = Mathf.Max(dashInvulUntil, Time.time + duration);
-        CombatDebug.InvulnerabilityStarted(CombatDebug.Dash, duration);
     }
 
     /*

@@ -214,7 +214,6 @@ Todos los jefes comparten fases:
 | Munición de Levee y Xeno | 100 y 30 | 1000 en ambas |
 | Blade, explosión | Daño fijo y rotura instantánea | Escala con las armas y solo resta estabilidad |
 | Caela, robo de vida | 2,5 % por carga | 0,025 % por carga |
-| Caela, bloqueo | Velocidad fija al 50 % | Se suma a otros efectos y puede ser negativa |
 | Zhex, contador melee | Golpes acertados | Ataques lanzados |
 | Zhex, DoT | 33 % y máximo 3 | Falta dividir entre 100 y no hay máximo |
 | Zhex, salida de la zona | Reaplica la misma cantidad | Reaplica solo uno |

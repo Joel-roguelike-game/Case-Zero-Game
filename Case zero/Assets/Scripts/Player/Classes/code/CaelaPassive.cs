@@ -81,7 +81,7 @@ public class CaelaPassive : SOClassPassive
         if (!states.TryGetValue(stats, out State state))
             return;
 
-        RemoveBonuses(stats, state.appliedStacks);
+        RemoveBonuses(stats);
 
         PlayerMovement movement = stats.GetComponent<PlayerMovement>();
         if (movement != null)
@@ -163,12 +163,11 @@ public class CaelaPassive : SOClassPassive
     private void UpdateBonuses(PlayerStats stats, State state)
     {
         int newStacks = state.charges.Count;
-        int delta = newStacks - state.appliedStacks;
 
-        if (delta == 0)
+        if (newStacks == state.appliedStacks)
             return;
 
-        ApplyBonuses(stats, delta);
+        ApplyBonuses(stats, newStacks);
         state.appliedStacks = newStacks;
 
         PlayerMovement movement = stats.GetComponent<PlayerMovement>();
@@ -191,13 +190,9 @@ public class CaelaPassive : SOClassPassive
 
     private void ApplyBonuses(PlayerStats stats, int stacks)
     {
-        stats.caCDmg.AddPercent(cacBonusPerCharge * stacks);
-        stats.distDmg.AddPercent(distBonusPerCharge * stacks);
-        stats.lifestealPercent.AddFlat(lifestealPerCharge * stacks);
-
-        stats.caCDmg.Recalculate();
-        stats.distDmg.Recalculate();
-        stats.lifestealPercent.Recalculate();
+        stats.caCDmg.SetPercent(this, cacBonusPerCharge * stacks);
+        stats.distDmg.SetPercent(this, distBonusPerCharge * stacks);
+        stats.lifestealPercent.SetFlat(this, lifestealPerCharge * stacks);
 
         Debug.Log(
             $"[CaelaPassive] Bonus ({stacks}) → " +
@@ -207,10 +202,11 @@ public class CaelaPassive : SOClassPassive
         );
     }
 
-    private void RemoveBonuses(PlayerStats stats, int stacks)
+    private void RemoveBonuses(PlayerStats stats)
     {
-        if (stacks == 0) return;
-        ApplyBonuses(stats, -stacks);
+        stats.caCDmg.RemoveModifiers(this);
+        stats.distDmg.RemoveModifiers(this);
+        stats.lifestealPercent.RemoveModifiers(this);
     }
 
     public int GetCharges(PlayerStats stats)

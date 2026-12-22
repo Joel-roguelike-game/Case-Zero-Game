@@ -40,8 +40,10 @@ public class CaelaActive : SOClassActive
         Debug.Log("[CaelaActive] ▶ Entrando en estado de bloqueo (" + duration + "s)");
 
         // === SLOW ===
-        stats.moveSpeed.AddPercent(moveSpeedSlowPercent);
-        stats.moveSpeed.Recalculate();
+        // Velocidad fija: otros efectos, como el parry, no la cambian durante el bloqueo
+        object blockSource = new object();
+        stats.moveSpeed.SetFixed(blockSource, stats.moveSpeed.Base * (1f + moveSpeedSlowPercent));
+        CombatDebug.CaelaBlockStarted(duration);
         Debug.Log("[CaelaActive] Slow aplicado. MoveSpeed actual: " + stats.moveSpeed.Current);
 
         // === PARRY REAL ===
@@ -51,8 +53,7 @@ public class CaelaActive : SOClassActive
         yield return new WaitForSeconds(duration);
 
         // === QUITAMOS SLOW ===
-        stats.moveSpeed.AddPercent(-moveSpeedSlowPercent);
-        stats.moveSpeed.Recalculate();
+        stats.moveSpeed.RemoveModifiers(blockSource);
         Debug.Log("[CaelaActive] Slow eliminado. MoveSpeed restaurado: " + stats.moveSpeed.Current);
 
         int charges = passive.GetCharges(stats);
@@ -80,11 +81,10 @@ public class CaelaActive : SOClassActive
         float distPercent
     )
     {
-        // Aplicamos bonus
-        stats.caCDmg.AddPercent(cacPercent);
-        stats.distDmg.AddPercent(distPercent);
-        stats.caCDmg.Recalculate();
-        stats.distDmg.Recalculate();
+        // Aplicamos bonus. Cada activación tiene su propio origen
+        object bonusSource = new object();
+        stats.caCDmg.SetPercent(bonusSource, cacPercent);
+        stats.distDmg.SetPercent(bonusSource, distPercent);
 
         Debug.Log(
             $"[CaelaActive] BONUS APLICADO → CaC: {stats.caCDmg.Current} | Dist: {stats.distDmg.Current}"
@@ -103,10 +103,8 @@ public class CaelaActive : SOClassActive
                 $"[CaelaActive] 💥 BONUS CONSUMIDO por golpe. Daño final: {ctx.damage}"
             );
 
-            stats.caCDmg.AddPercent(-cacPercent);
-            stats.distDmg.AddPercent(-distPercent);
-            stats.caCDmg.Recalculate();
-            stats.distDmg.Recalculate();
+            stats.caCDmg.RemoveModifiers(bonusSource);
+            stats.distDmg.RemoveModifiers(bonusSource);
 
             Debug.Log(
                 $"[CaelaActive] Bonus retirado → CaC: {stats.caCDmg.Current} | Dist: {stats.distDmg.Current}"
@@ -123,10 +121,8 @@ public class CaelaActive : SOClassActive
         {
             Debug.Log("[CaelaActive] ⏱ BONUS EXPIRADO sin golpear");
 
-            stats.caCDmg.AddPercent(-cacPercent);
-            stats.distDmg.AddPercent(-distPercent);
-            stats.caCDmg.Recalculate();
-            stats.distDmg.Recalculate();
+            stats.caCDmg.RemoveModifiers(bonusSource);
+            stats.distDmg.RemoveModifiers(bonusSource);
 
             CombatEvents.OnPlayerHit -= OnHit;
         }

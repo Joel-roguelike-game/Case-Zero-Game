@@ -67,11 +67,12 @@ public class BladeActive : SOClassActive
         echo.Explode();
 
         float bonus = stats.moveSpeed.Base * moveSpeedBonus;
-        stats.moveSpeed.AddFlat(bonus);
+        object source = new object();
+        stats.moveSpeed.SetFlat(source, bonus);
 
         yield return new WaitForSeconds(moveSpeedDuration);
 
-        stats.moveSpeed.AddFlat(-bonus);
+        stats.moveSpeed.RemoveModifiers(source);
 
         Debug.Log("[BladeActive] READY");
     }

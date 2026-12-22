@@ -6,9 +6,8 @@ using Debug = UnityEngine.Debug;
 /*
  * CombatDebug (TEMPORAL)
  *
- * Comprueba en consola la tarea en curso de TASKS.md. Ahora: que las
- * invulnerabilidades de daño, dash y parry no se pisen y que cada ataque
- * cuente un solo parry.
+ * Comprueba en consola la tarea en curso de TASKS.md. Ahora: que cada efecto
+ * modifique las estadísticas del jugador sin borrar ni alterar los de otros.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
  *
@@ -17,249 +16,314 @@ using Debug = UnityEngine.Debug;
  */
 public static class CombatDebug
 {
-    public const int Parry = 0;
-    public const int Dash = 1;
-    public const int Damage = 2;
+    // Más que cualquier efecto actual: el más largo es la activa de Xeno (18 s)
+    private const float MaxEffectTime = 20f;
+    private const float Tolerance = 0.01f;
 
-    // Un parry normal dura 0,25 s; a partir de aquí se considera el bloqueo de Caela
-    private const float LongBlock = 1f;
+    private const string CaseBlockParry = "Caela: parry durante su bloqueo";
+    private const string CaseCharges = "Caela: ganar cargas y perderlas";
+    private const string CaseXenoDown = "Xeno: bajar de tramo de vida";
+    private const string CaseXenoUp = "Xeno: subir de tramo de vida";
+    private const string CaseXenoActive = "Xeno: activa completa (18 s)";
+    private const string CaseLevee = "Levee: velocidad de la pasiva";
+    private const string CaseBlade = "Blade: velocidad de la activa";
 
-    private const string CaseDamage = "recibir daño";
-    private const string CaseParry = "parry a un ataque";
-    private const string CaseRepeat = "parry a un ataque continuo (charco o Necromancer)";
-    private const string CaseAfterDamage = "parry justo después de recibir daño";
-    private const string CaseBlockDash = "dash durante el bloqueo de Caela";
-    private const string CaseBlockParry = "parry normal durante el bloqueo de Caela";
-
-    private static readonly string[] scenarios =
-    {
-        CaseDamage, CaseParry, CaseRepeat, CaseAfterDamage, CaseBlockDash, CaseBlockParry
-    };
-    private static readonly HashSet<string> seen = new();
-
-    // Seguimiento propio de cada invulnerabilidad, para compararlo con PlayerHealth
-    private class Window
+    // Estadística que debe volver a su valor inicial cuando acaban los efectos
+    private class Watched
     {
         public string name;
-        public bool active;
-        public float start;
-        public float end;
-        public readonly List<string> overlapCases = new();
+        public StatValue stat;
+        public float initial;
+        public float last;
+        public float lastChange;
+        public bool reported;
+        public string scenario;
     }
 
-    private static readonly Window[] windows =
-    {
-        new() { name = "parry" }, new() { name = "dash" }, new() { name = "daño" }
-    };
+    private static readonly List<Watched> watched = new();
+    private static readonly List<string> scenarios = new();
+    private static readonly HashSet<string> seen = new();
 
-    private static readonly Dictionary<Object, float> countedAttacks = new();
-    private static readonly HashSet<string> alreadyPrinted = new();
-    private static int parryEvents;
-    private static int parryEventsChecked;
+    private static PlayerStats player;
+    private static SOPlayerClass playerClass;
+
+    private static float blockStart;
+    private static float blockEnd;
+    private static bool blocking;
+    private static bool blockWrong;
+    private static bool blockParry;
+
+    private static int xenoTier;
+    private static int xenoWrongFrames;
+
     private static int good;
     private static int bad;
 
 #if UNITY_EDITOR
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    // Llama a Tick después de los Update y las corrutinas de cada frame
+    private class Runner : MonoBehaviour
+    {
+        private void LateUpdate()
+        {
+            Tick();
+        }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
-        foreach (Window w in windows)
-        {
-            w.active = false;
-            w.overlapCases.Clear();
-        }
-
+        player = null;
+        playerClass = null;
+        watched.Clear();
+        scenarios.Clear();
         seen.Clear();
-        countedAttacks.Clear();
-        alreadyPrinted.Clear();
-        parryEvents = 0;
-        parryEventsChecked = 0;
         good = 0;
         bad = 0;
 
-        CombatEvents.OnParrySuccess -= OnParrySuccess;
-        CombatEvents.OnParrySuccess += OnParrySuccess;
+        CombatEvents.OnParry -= OnParry;
+        CombatEvents.OnParry += OnParry;
         Application.quitting -= Summary;
         Application.quitting += Summary;
 
-        Info("Comprobador de invulnerabilidades activo");
+        GameObject runner = new GameObject("CombatDebug (temporal)");
+        Object.DontDestroyOnLoad(runner);
+        runner.AddComponent<Runner>();
+
+        Info("Comprobador de estadísticas activo");
+        CheckStatValue();
     }
 #endif
 
-    private static void OnParrySuccess(PlayerStats stats)
-    {
-        parryEvents++;
-    }
-
     /*
-     * PlayerHealth avisa de que empieza una invulnerabilidad.
+     * Comprobación automática al arrancar, sin jugador.
      */
-    [Conditional("UNITY_EDITOR")]
-    public static void InvulnerabilityStarted(int type, float duration)
+    private static void CheckStatValue()
     {
-        Window w = windows[type];
-        Window parry = windows[Parry];
-        bool blocking = IsActive(parry) && parry.end - parry.start > LongBlock;
+        object a = new object();
+        object b = new object();
 
-        if (type == Parry && !IsActive(parry))
-            countedAttacks.Clear();
+        StatValue stat = new StatValue(10f);
+        stat.SetFlat(a, 5f);
+        stat.SetFlat(b, 3f);
+        stat.SetFlat(a, 6f);
+        Check(Same(stat.Current, 19f), $"Dos efectos suman sin borrarse: {stat.Current} (se espera 19)");
 
-        if (type == Dash && blocking)
-            AddCase(parry, CaseBlockDash);
-        else if (type == Parry && blocking)
-            AddCase(parry, CaseBlockParry);
-        else if (type == Parry && IsActive(windows[Damage]))
-            AddCase(parry, CaseAfterDamage);
+        stat.RemoveModifiers(a);
+        Check(Same(stat.Current, 13f), $"Quitar un efecto conserva el otro: {stat.Current} (se espera 13)");
 
-        if (!IsActive(w))
-        {
-            w.start = Time.time;
-            w.end = Time.time + duration;
-        }
-        else
-        {
-            w.end = Mathf.Max(w.end, Time.time + duration);
-        }
-
-        w.active = true;
-        alreadyPrinted.Clear();
-        Info($"Empieza {w.name} ({duration:F2} s)");
+        stat = new StatValue(10f);
+        stat.SetPercent(a, -0.5f);
+        stat.SetPercent(b, -0.8f);
+        Check(Same(stat.Current, 0f), $"Dos ralentizaciones no invierten la velocidad: {stat.Current} (se espera 0)");
     }
 
-    /*
-     * Se llama cada frame con el estado real de PlayerHealth. Comprueba que cada
-     * invulnerabilidad dura lo que debe, sin cortarse ni alargarse.
-     */
-    [Conditional("UNITY_EDITOR")]
-    public static void TrackInvulnerability(bool parry, bool dash, bool damage)
+    private static void Tick()
     {
-        TrackWindow(windows[Parry], parry);
-        TrackWindow(windows[Dash], dash);
-        TrackWindow(windows[Damage], damage);
-    }
+        if (player == null)
+            player = Object.FindFirstObjectByType<PlayerStats>();
 
-    private static void TrackWindow(Window w, bool reallyActive)
-    {
-        if (!w.active)
+        if (player == null || player.pClass == null)
             return;
 
-        float expected = w.end - w.start;
-        float lasted = Time.time - w.start;
-        bool tooLong = reallyActive && Time.time > w.end + 0.05f;
+        if (playerClass != player.pClass || watched.Count == 0 || watched[0].stat != player.moveSpeed)
+            StartWatching();
 
-        if (reallyActive && !tooLong)
-            return;
+        CheckCaelaBlock();
+        CheckXenoDamage();
 
-        // Acaba en el primer frame posterior al final, nunca antes
-        bool ok = !tooLong && Time.time >= w.end - 0.01f;
-        string context = w.overlapCases.Count == 0 ? "" : " | " + string.Join(", ", w.overlapCases);
-
-        seen.UnionWith(w.overlapCases);
-
-        Check(ok, ok
-            ? $"Termina {w.name}: ha durado {lasted:F2} s de {expected:F2} s{context}"
-            : $"{w.name} {(tooLong ? "no termina" : "se ha cortado")}: {lasted:F2} s de {expected:F2} s{context}");
-
-        w.active = false;
-        w.overlapCases.Clear();
-    }
-
-    private static void AddCase(Window w, string scenario)
-    {
-        if (!w.overlapCases.Contains(scenario))
-            w.overlapCases.Add(scenario);
+        foreach (Watched w in watched)
+            CheckReturn(w);
     }
 
     /*
-     * Revisa el resultado de cada ataque recibido.
+     * Prepara las comprobaciones según la clase del jugador.
      */
-    [Conditional("UNITY_EDITOR")]
-    public static void CheckIncomingAttack(
-        EnemyCombat source,
-        Object attack,
-        float hpBefore,
-        float hpAfter,
-        float repeatInterval
-    )
+    private static void StartWatching()
     {
-        string name = attack != null ? attack.name : "ataque sin origen";
-        int counted = parryEvents - parryEventsChecked;
-        parryEventsChecked = parryEvents;
-        bool lostHp = hpAfter < hpBefore;
+        playerClass = player.pClass;
+        watched.Clear();
+        scenarios.Clear();
+        blocking = false;
+        xenoTier = -1;
+        xenoWrongFrames = 0;
 
-        if (IsActive(windows[Parry]))
+        bool caela = player.classPassive is CaelaPassive;
+        bool xeno = player.classPassive is XenoPassive;
+        bool levee = player.classPassive is LeveePassive;
+        bool blade = player.classPassive is BladePassive;
+
+        Watch("Velocidad", player.moveSpeed, levee ? CaseLevee : blade ? CaseBlade : null);
+        Watch("Crítico", player.critChance, null);
+        Watch("Vida máxima", player.maxHP, xeno ? CaseXenoActive : null);
+        Watch("Rango melee", player.caCRange, null);
+        Watch("Robo de vida", player.lifestealPercent, null);
+
+        // El daño de Xeno cambia con su vida: se comprueba en CheckXenoDamage
+        if (!xeno)
         {
-            bool repeated =
-                source != null &&
-                countedAttacks.TryGetValue(attack, out float last) &&
-                Time.time - last < repeatInterval;
-            int expected = source == null || repeated ? 0 : 1;
+            Watch("Daño melee", player.caCDmg, caela ? CaseCharges : null);
+            Watch("Daño a distancia", player.distDmg, null);
+        }
 
-            if (expected == 1)
-                countedAttacks[attack] = Time.time;
+        if (caela)
+            scenarios.Add(CaseBlockParry);
 
-            bool ok = !lostHp && counted == expected;
+        if (xeno)
+        {
+            scenarios.Add(CaseXenoDown);
+            scenarios.Add(CaseXenoUp);
+        }
 
-            if (!ok)
-                Check(false, $"Parry a {name}: ha contado {counted} veces, se esperaban {expected}{(lostHp ? " | y ha perdido vida" : "")}");
-            else if (source == null)
-                CheckOnce("sin origen", $"{name}: bloqueado, pero no cuenta como parry porque su enemigo ya no existe");
-            else if (repeated)
+        Info($"Clase {playerClass.name}. Casos por probar: {string.Join(", ", scenarios)}");
+    }
+
+    private static void Watch(string name, StatValue stat, string scenario)
+    {
+        watched.Add(new Watched
+        {
+            name = name,
+            stat = stat,
+            initial = stat.Current,
+            last = stat.Current,
+            lastChange = Time.time,
+            scenario = scenario
+        });
+
+        if (scenario != null)
+            scenarios.Add(scenario);
+    }
+
+    /*
+     * Informa de cada cambio y comprueba que la estadística vuelve al valor inicial.
+     */
+    private static void CheckReturn(Watched w)
+    {
+        float current = w.stat.Current;
+
+        if (!Same(current, w.last))
+        {
+            if (current < 0f)
+                Check(false, $"{w.name} es negativa: {current:F2}");
+            else if (Same(current, w.initial))
             {
-                seen.Add(CaseRepeat);
-                CheckOnce("repite " + name, $"{name} sigue golpeando durante el parry y no vuelve a contar");
+                if (w.scenario != null)
+                    seen.Add(w.scenario);
+
+                Check(true, $"{w.name} vuelve a su valor inicial: {current:F2}");
             }
             else
+                Info($"{w.name}: {w.last:F2} → {current:F2} (inicial {w.initial:F2})");
+
+            w.last = current;
+            w.lastChange = Time.time;
+            w.reported = false;
+        }
+        else if (!Same(current, w.initial) && !w.reported && Time.time - w.lastChange > MaxEffectTime)
+        {
+            Check(false, $"{w.name} no vuelve a su valor inicial: {current:F2} en lugar de {w.initial:F2}");
+            w.reported = true;
+        }
+    }
+
+    /*
+     * CaelaActive avisa de que empieza su bloqueo.
+     */
+    [Conditional("UNITY_EDITOR")]
+    public static void CaelaBlockStarted(float duration)
+    {
+        blocking = true;
+        blockWrong = false;
+        blockParry = false;
+        blockStart = Time.time;
+        blockEnd = Time.time + duration;
+    }
+
+    private static void OnParry(PlayerStats stats)
+    {
+        if (blocking && Time.time < blockEnd)
+            blockParry = true;
+    }
+
+    /*
+     * Durante el bloqueo, la velocidad debe ser siempre la mitad de la base.
+     */
+    private static void CheckCaelaBlock()
+    {
+        if (!blocking)
+            return;
+
+        float expected = player.moveSpeed.Base * 0.5f;
+
+        // Margen al final: la corrutina puede retirarlo en este mismo frame
+        if (Time.time < blockEnd - 0.02f)
+        {
+            if (!blockWrong && !Same(player.moveSpeed.Current, expected))
             {
-                seen.Add(CaseParry);
-                Check(true, $"Parry a {name}: cuenta 1 vez");
+                blockWrong = true;
+                Check(false, $"Velocidad durante el bloqueo: {player.moveSpeed.Current:F2} (se espera {expected:F2}) a los {Time.time - blockStart:F2} s");
             }
 
             return;
         }
 
-        bool invulnerable = IsActive(windows[Dash]) || IsActive(windows[Damage], hpBefore, hpAfter);
+        blocking = false;
 
-        if (counted != 0)
-            Check(false, $"{name}: ha contado un parry sin haber parry activo");
-        else if (invulnerable && lostHp)
-            Check(false, $"{name} ha hecho daño durante la invulnerabilidad");
-        else if (invulnerable)
-            CheckOnce("ignora " + name, $"{name}: ataque ignorado por invulnerabilidad");
-        else if (lostHp)
+        if (blockParry)
+            seen.Add(CaseBlockParry);
+
+        if (!blockWrong)
+            Check(true, $"Velocidad fija en {expected:F2} todo el bloqueo{(blockParry ? ", con un parry en medio" : "")}");
+    }
+
+    /*
+     * El daño de Xeno debe ser la base más el porcentaje de vida máxima de su tramo.
+     */
+    private static void CheckXenoDamage()
+    {
+        if (player.classPassive is not XenoPassive passive)
+            return;
+
+        float hp = player.currentHp / player.maxHP.Current;
+        int tier = hp > 0.66f ? 0 : hp > 0.33f ? 1 : 2;
+        float percent = tier == 0 ? passive.highHpPercent : tier == 1 ? passive.midHpPercent : passive.lowHpPercent;
+        float bonus = player.maxHP.Current * percent;
+
+        bool ok =
+            Same(player.caCDmg.Current, player.caCDmg.Base + bonus) &&
+            Same(player.distDmg.Current, player.distDmg.Base + bonus);
+
+        if (!ok)
         {
-            seen.Add(CaseDamage);
-            Check(true, $"{name} hace daño: vida {hpBefore:F1} → {hpAfter:F1}");
+            // La pasiva y la vida pueden actualizarse con unos frames de diferencia
+            xenoWrongFrames++;
+
+            if (xenoWrongFrames == 5)
+                Check(false, $"Daño de Xeno: melee {player.caCDmg.Current:F2} (se espera {player.caCDmg.Base + bonus:F2}), distancia {player.distDmg.Current:F2} (se espera {player.distDmg.Base + bonus:F2})");
+
+            return;
         }
-        else if (hpBefore > 0f)
-            Check(false, $"{name} no ha hecho daño y no había invulnerabilidad");
-        else
-            CheckOnce("sin vida", "El jugador está a 0 de vida: reinicia la partida para seguir probando");
+
+        xenoWrongFrames = 0;
+
+        if (tier == xenoTier)
+            return;
+
+        if (xenoTier >= 0)
+            seen.Add(tier > xenoTier ? CaseXenoDown : CaseXenoUp);
+
+        xenoTier = tier;
+        Check(true, $"Xeno con {hp * 100f:F0} % de vida: melee {player.caCDmg.Current:F2}, distancia {player.distDmg.Current:F2} (+{percent * 100f:F1} % de la vida máxima)");
     }
 
-    private static bool IsActive(Window w)
+    private static bool Same(float a, float b)
     {
-        return w.active && Time.time < w.end;
-    }
-
-    // La invulnerabilidad por daño empieza con el propio golpe: ese golpe no cuenta como ignorado
-    private static bool IsActive(Window w, float hpBefore, float hpAfter)
-    {
-        bool startedNow = w.active && Mathf.Abs(Time.time - w.start) < 0.0001f && hpAfter < hpBefore;
-        return IsActive(w) && !startedNow;
+        return Mathf.Abs(a - b) < Tolerance;
     }
 
     [Conditional("UNITY_EDITOR")]
     public static void Info(string message)
     {
         Debug.Log($"<color=cyan>[PRUEBA] INFO</color> {message}");
-    }
-
-    // Evita repetir el mismo mensaje en cada paso de física
-    private static void CheckOnce(string key, string message)
-    {
-        if (alreadyPrinted.Add(key))
-            Check(true, message);
     }
 
     private static void Check(bool ok, string message)
@@ -283,11 +347,20 @@ public static class CombatDebug
             if (!seen.Contains(s))
                 missing.Add(s);
 
+        // Estadísticas que siguen cambiadas al parar: solo es un fallo si no hay efectos activos
+        List<string> changed = new();
+        foreach (Watched w in watched)
+            if (!Same(w.last, w.initial))
+                changed.Add(w.name);
+
         Info(
             $"RESUMEN: {good} BIEN, {bad} MAL. " +
             (missing.Count == 0
-                ? "Todos los casos probados"
-                : "Sin probar: " + string.Join(", ", missing))
+                ? "Todos los casos de esta clase probados"
+                : "Sin probar: " + string.Join(", ", missing)) +
+            (changed.Count == 0
+                ? ""
+                : ". Efectos aún activos al parar en: " + string.Join(", ", changed))
         );
     }
 }

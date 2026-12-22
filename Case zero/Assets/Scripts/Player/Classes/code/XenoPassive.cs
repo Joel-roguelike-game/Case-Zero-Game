@@ -36,11 +36,8 @@ public class XenoPassive : SOClassPassive
         if (routine != null)
             stats.StopCoroutine(routine);
 
-        stats.caCDmg.FlatBonus = 0f;
-        stats.distDmg.FlatBonus = 0f;
-
-        stats.caCDmg.Recalculate();
-        stats.distDmg.Recalculate();
+        stats.caCDmg.RemoveModifiers(this);
+        stats.distDmg.RemoveModifiers(this);
     }
 
     private IEnumerator UpdateBonus(PlayerStats stats)
@@ -71,11 +68,8 @@ public class XenoPassive : SOClassPassive
 
             float bonus = stats.maxHP.Current * scale;
 
-            stats.caCDmg.FlatBonus = bonus;
-            stats.distDmg.FlatBonus = bonus;
-
-            stats.caCDmg.Recalculate();
-            stats.distDmg.Recalculate();
+            stats.caCDmg.SetFlat(this, bonus);
+            stats.distDmg.SetFlat(this, bonus);
 
             if (tier != lastTier)
             {
