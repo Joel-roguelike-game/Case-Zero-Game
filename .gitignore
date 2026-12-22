@@ -97,3 +97,14 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+
+# VS Code & editor files
+.vscode/
+.vsconfig
+*.slnx
+*.slnx.meta
+
+# Unity 6 / local cache extras
+/[Aa]ssets/AssetStoreTools*
+*.csproj.user
+*.user.meta
