@@ -1,7 +1,8 @@
 using UnityEngine;
 /*
  * DamageCalculator
- * Calcula el daño del jugador y genera un DamageContext
+ * Calcula el daño del jugador y genera un DamageContext.
+ * No lanza eventos: OnPlayerHit se lanza en EnemyCombat.ReceiveHit.
  */
 public static class DamageCalculator
 {
@@ -33,17 +34,13 @@ public static class DamageCalculator
 
         float finalDamage = baseDamage * critMultiplier * extraMultiplier;
 
-        DamageContext ctx = new DamageContext
+        return new DamageContext
         {
             damage = finalDamage,
             isCrit = isCrit,
             source = playerStats,
             activeSource = activeSource
         };
-        
-        CombatEvents.OnPlayerHit?.Invoke(playerStats, ctx);
-
-        return ctx;
     }
     public static DamageContext CreatePureDamage(
         PlayerStats source,
@@ -52,16 +49,13 @@ public static class DamageCalculator
         SOClassActive activeSource = null
     )
     {
-        DamageContext ctx = new DamageContext
+        return new DamageContext
         {
             damage = damage,
             isCrit = isCrit,
             source = source,
             activeSource = activeSource
         };
-
-        CombatEvents.OnPlayerHit?.Invoke(source, ctx);
-        return ctx;
     }
 
 }

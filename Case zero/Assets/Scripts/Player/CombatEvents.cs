@@ -3,6 +3,7 @@ using System;
 
 public static class CombatEvents
 {
+    // Golpe ya aplicado: ctx lleva el daño final y el enemigo (ctx.target)
     public static Action<PlayerStats, DamageContext> OnPlayerHit;
     public static Action<PlayerStats> OnParrySuccess;
     public static Action<PlayerStats> OnDash;

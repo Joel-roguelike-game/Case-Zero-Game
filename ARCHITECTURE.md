@@ -354,10 +354,12 @@ Devuelve DamageContext (clase, no struct):
 - isCrit
 - source: PlayerStats que origina el daño.
 - activeSource: habilidad activa de origen (ahora siempre null).
+- target: enemigo golpeado. Lo rellena EnemyCombat.ReceiveHit.
+- triggersOnHit: true por defecto. Con false, el golpe no lanza OnPlayerHit (lo usa el daño en área de LeveePassive).
 
-Antes de devolverlo lanza CombatEvents.OnPlayerHit.
+DamageCalculator solo calcula: no lanza eventos.
 
-CreatePureDamage(): crea un DamageContext con un daño ya calculado y también lanza OnPlayerHit. Lo usan las habilidades de Zhex.
+CreatePureDamage(): crea un DamageContext con un daño ya calculado. Lo usan las habilidades de Zhex.
 
 DamageResult (SDamageResult.cs) sigue en el proyecto, pero ya no se utiliza.
 
@@ -410,6 +412,10 @@ ReceiveHit():
 4. Multiplica el daño por los modificadores de daño recibido.
 5. Aplica daño mediante EnemyHealth.
 6. Genera o acumula DamageText.
+7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
+8. Si el golpe lo ha matado, lanza OnEnemyKilled.
+
+Los eventos solo se lanzan si el DamageContext tiene source.
 
 Al romperse, la estabilidad se restaura por completo tras stabilityRegenDelay (5 s). El golpe que la rompe no recibe el bonus de rotura.
 
@@ -561,13 +567,14 @@ Durante un parry exitoso:
 4. El ataque detecta un enemigo.
 5. Projectile comprueba si está muerto; en melee lo comprueba ReceiveHit.
 6. Consume el estado de parry si existe.
-7. DamageCalculator calcula el daño y lanza OnPlayerHit.
+7. DamageCalculator calcula el daño.
 8. EnemyCombat.ReceiveHit recibe DamageContext.
 9. Se reduce estabilidad.
 10. Se aplican los modificadores de daño recibido.
 11. EnemyHealth recibe el daño.
 12. DamageText muestra o acumula el daño.
-13. Se intenta aplicar el robo de vida.
+13. EnemyCombat lanza OnPlayerHit y, si el enemigo muere, OnEnemyKilled.
+14. Se intenta aplicar el robo de vida.
 
 ### Parry exitoso
 
@@ -608,12 +615,12 @@ Durante un parry exitoso:
 | Evento | Quién lo lanza | Quién lo escucha |
 |---|---|---|
 | OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive, ZhexPassive |
-| OnPlayerHit | DamageCalculator | LeveePassive, CaelaActive |
+| OnPlayerHit | EnemyCombat.ReceiveHit | LeveePassive, CaelaActive |
 | OnParrySuccess | PlayerHealth | CaelaPassive |
 | OnDash | PlayerMovement | BladePassive |
 | OnParry | PlayerMovement | Nadie |
 | OnDashEvade | Nadie | Nadie |
-| OnEnemyKilled | Nadie | Nadie |
+| OnEnemyKilled | EnemyCombat.ReceiveHit | Nadie |
 
 ### DoT
 
@@ -629,11 +636,8 @@ Los siguientes puntos deben revisarse antes de ampliar los sistemas.
 
 ### Prioridad de arquitectura
 
-A. **OnPlayerHit se lanza antes de aplicar el golpe**
-   - DamageCalculator lo lanza durante el cálculo, sin el enemigo ni el daño final.
-   - LeveePassive no cuenta el bonus de eco ni la vulnerabilidad.
-   - El bloque de cálculo está repetido en MeleeSlash, MeleeSlashEco, Projectile y BladeEcho.
-   - ReceiveHit modifica el DamageContext original, aunque su comentario dice que lo clona.
+A. **Cálculo de daño repetido**
+   - El mismo bloque está en MeleeSlash, MeleeSlashEco, Projectile y BladeEcho.
 
 B. **Invulnerabilidades que se pisan**
    - PlayerHealth comparte tres booleanos entre coroutines simultáneas; la primera que termina los borra todos.

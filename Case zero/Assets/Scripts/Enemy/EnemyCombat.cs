@@ -58,7 +58,8 @@ public class EnemyCombat : MonoBehaviour
         return m;
     }
     /*
-     * Recibe un golpe del jugador
+     * Recibe un golpe del jugador.
+     * Cuando el daño ya está aplicado lanza OnPlayerHit y, si muere, OnEnemyKilled.
      */
     public void ReceiveHit(
         DamageContext ctx,
@@ -74,17 +75,34 @@ public class EnemyCombat : MonoBehaviour
         float damageMultiplier = GetDamageTakenMultiplier();
         float finalDamage = ctx.damage * damageMultiplier;
 
-        // 🔧 Clonamos el contexto para no modificar el original
-        DamageContext finalCtx = ctx;
-        finalCtx.damage = finalDamage;
+        // Copia con el daño final: el contexto original no se modifica
+        DamageContext finalCtx = ctx.ResolveFor(this, finalDamage);
+
+        float originalDamage = ctx.damage;
+        float healthBefore = stats.currentHealth;
 
         health.TakeDamage(finalCtx);
+
+        // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
+        bool killed = health.isDead;
+
         SpawnDamageText(finalDamage, ctx.isCrit);
 
         Debug.Log(
             $"[EnemyCombat] Damage received: {ctx.damage} → {finalDamage} " +
             $"(x{damageMultiplier:F2})"
         );
+
+        if (finalCtx.source == null)
+            return;
+
+        if (finalCtx.triggersOnHit)
+            CombatEvents.OnPlayerHit?.Invoke(finalCtx.source, finalCtx);
+
+        if (killed)
+            CombatEvents.OnEnemyKilled?.Invoke(finalCtx.source, this);
+
+        CombatDebug.CheckHit(this, ctx, finalCtx, originalDamage, healthBefore, killed);
     }
 
 

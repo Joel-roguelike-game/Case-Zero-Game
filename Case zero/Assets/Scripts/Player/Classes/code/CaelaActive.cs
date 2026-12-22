@@ -98,6 +98,7 @@ public class CaelaActive : SOClassActive
                 return;
 
             consumed = true;
+            CombatDebug.CheckCaelaBonus(ctx);
 
             Debug.Log(
                 $"[CaelaActive] 💥 BONUS CONSUMIDO por golpe. Daño final: {ctx.damage}"
