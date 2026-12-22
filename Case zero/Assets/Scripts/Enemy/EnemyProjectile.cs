@@ -49,7 +49,7 @@ public class EnemyProjectile : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             other.GetComponent<PlayerHealth>()
-                ?.TakeDamage(damage, source);
+                ?.TakeDamage(damage, source, this);
             Destroy(gameObject);
         }
 

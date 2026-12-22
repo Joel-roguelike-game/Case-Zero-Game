@@ -83,7 +83,6 @@ public class LeveePassive : SOClassPassive
         // Acumulación de daño y MS
         // ───────────────
         s.storedCritDamage += ctx.damage;
-        CombatDebug.Info($"Levee acumula {ctx.damage:F1} de daño crítico (total {s.storedCritDamage:F1})");
 
         if (!s.healUsed)
         {
@@ -118,7 +117,6 @@ public class LeveePassive : SOClassPassive
         // Daño adicional equivalente al 20% del daño crítico acumulado
         float aoe = s.storedCritDamage * storedDamagePercent;
         Debug.Log($"[LeveePassive] AOE → {aoe}");
-        CombatDebug.Info($"Levee estalla: {storedDamagePercent * 100f:F0}% de {s.storedCritDamage:F1} = {aoe:F1} a cada enemigo");
 
         EnemyCombat[] enemies = Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None);
         foreach (EnemyCombat e in enemies)

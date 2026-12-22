@@ -204,13 +204,16 @@ Controla:
 
 No existe lógica de muerte del jugador: la vida se limita a 0.
 
-Estados:
-- invulnerable
-- parryInvulActive
-- dashInvulActive
+Estados: damageInvulUntil, dashInvulUntil y parryInvulUntil guardan cuándo termina cada invulnerabilidad. Son independientes: ninguna corta otra, y volver a activar una nunca la acorta.
 
-Cuando recibe daño durante una ventana de parry:
-- Ignora el daño.
+Al recibir un ataque, TakeDamage comprueba en este orden:
+1. Parry activo: bloquea el ataque y cuenta el parry, aunque también haya dash o invulnerabilidad por daño.
+2. Otra invulnerabilidad activa: ignora el ataque.
+3. Ninguna: aplica el daño.
+
+Cada ataque cuenta una sola vez por parry. Un proyectil se identifica por sí mismo; el resto de ataques, por su enemigo. Durante un bloqueo largo (Caela), el mismo enemigo vuelve a contar cada 0,9 s (parryRepeatInterval).
+
+Cuando cuenta un parry:
 - Marca al enemigo mediante EnemyCombat.SetParryAffected().
 - Lanza CombatEvents.OnParrySuccess.
 - Activa SlowMotionController.
@@ -639,10 +642,9 @@ Los siguientes puntos deben revisarse antes de ampliar los sistemas.
 A. **Cálculo de daño repetido**
    - El mismo bloque está en MeleeSlash, MeleeSlashEco, Projectile y BladeEcho.
 
-B. **Invulnerabilidades que se pisan**
-   - PlayerHealth comparte tres booleanos entre coroutines simultáneas; la primera que termina los borra todos.
-   - Un dash durante la activa de Caela cancela su bloqueo.
-   - Un mismo parry puede lanzar OnParrySuccess varias veces contra ToxicPuddle o Necromancer.
+B. **Invulnerabilidades que se pisan** (corregido)
+   - Daño, dash y parry tienen ahora tiempos independientes, y cada ataque cuenta un solo parry (sección 5, PlayerHealth).
+   - Queda un caso: un charco cuyo Trapper ha muerto se bloquea, pero no cuenta como parry, porque ya no tiene enemigo de origen.
 
 C. **Estado y limpieza de habilidades**
    - LeveeActive, XenoActive y XenoPassive guardan estado runtime en el ScriptableObject.

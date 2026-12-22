@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
 
 /*
  * PlayerHealth
@@ -23,10 +23,25 @@ public class PlayerHealth : MonoBehaviour
     public float invulDuration = 1f;
     public float blinkInterval = 0.1f;
 
-    private bool invulnerable;
-    private bool parryInvulActive;
-    private bool dashInvulActive;
-    
+    [Tooltip("Tiempo mínimo para que el mismo ataque continuo vuelva a contar como parry. Algo menor que el cooldown de contacto (1 s).")]
+    public float parryRepeatInterval = 0.9f;
+
+    // Cada invulnerabilidad termina en su propio momento y no afecta a las demás
+    private float damageInvulUntil = -1f;
+    private float dashInvulUntil = -1f;
+    private float parryInvulUntil = -1f;
+
+    private float damageInvulStart;
+    private bool feedbackActive;
+
+    // Último momento en que cada ataque contó como parry
+    private readonly Dictionary<Object, float> parriedAttacks = new();
+
+    private bool IsDamageInvulnerable => Time.time < damageInvulUntil;
+    private bool IsDashInvulnerable => Time.time < dashInvulUntil;
+    private bool IsParrying => Time.time < parryInvulUntil;
+    private bool IsInvulnerable => IsDamageInvulnerable || IsDashInvulnerable || IsParrying;
+
     [Header("Lifesteal")]
     public float lifestealCooldown = 1f;
     private float lastLifestealTime = -999f;
@@ -43,13 +58,16 @@ public class PlayerHealth : MonoBehaviour
     }
     
     /*
-     * Controla la regeneración de vida.
+     * Actualiza el feedback de invulnerabilidad y la regeneración de vida.
      */
     private void Update()
     {
+        UpdateInvulnerabilityFeedback();
+        CombatDebug.TrackInvulnerability(IsParrying, IsDashInvulnerable, IsDamageInvulnerable);
+
         timeSinceLastHit += Time.deltaTime;
 
-        if (timeSinceLastHit < 1f || invulnerable)
+        if (timeSinceLastHit < 1f || IsInvulnerable)
             return;
 
         hpRegenTimer += Time.deltaTime;
@@ -65,91 +83,120 @@ public class PlayerHealth : MonoBehaviour
             hpRegenTimer = 0f;
         }
     }
-    /*
-     * Aplica daño al jugador.
-     * Si está invulnerable, ignora el daño y gestiona el parry.
-     */
-    public void TakeDamage(float dmg, EnemyCombat source = null)
-    {
-        if (invulnerable)
-        {
-            //Debug.Log("DAÑO IGNORADO");
 
-            if (parryInvulActive && source != null)
+    /*
+     * Recibe un ataque enemigo:
+     * - Con parry activo, lo bloquea y cuenta el parry.
+     * - Con otra invulnerabilidad activa, lo ignora.
+     * - En otro caso, aplica el daño.
+     *
+     * attack identifica ataques sueltos, como un proyectil. Sin él, el ataque
+     * se identifica por el enemigo.
+     */
+    public void TakeDamage(float dmg, EnemyCombat source = null, Object attack = null)
+    {
+        float hpBefore = stats.currentHp;
+        Object attackKey = attack != null ? attack : source;
+
+        if (IsParrying)
+            TryCountParry(source, attackKey);
+        else if (!IsInvulnerable)
+            ApplyDamage(dmg);
+
+        CombatDebug.CheckIncomingAttack(source, attackKey, hpBefore, stats.currentHp, parryRepeatInterval);
+    }
+
+    private void ApplyDamage(float dmg)
+    {
+        stats.currentHp = Mathf.Max(stats.currentHp - dmg, 0f);
+        timeSinceLastHit = 0f;
+
+        damageInvulStart = Time.time;
+        damageInvulUntil = Time.time + invulDuration;
+        CombatDebug.InvulnerabilityStarted(CombatDebug.Damage, invulDuration);
+    }
+
+    /*
+     * Cuenta el parry una sola vez por ataque. Un ataque continuo, como un charco,
+     * solo vuelve a contar tras parryRepeatInterval (durante el bloqueo de Caela).
+     */
+    private void TryCountParry(EnemyCombat source, Object attackKey)
+    {
+        if (source == null)
+            return;
+
+        if (parriedAttacks.TryGetValue(attackKey, out float lastTime) &&
+            Time.time - lastTime < parryRepeatInterval)
+            return;
+
+        parriedAttacks[attackKey] = Time.time;
+
+        source.SetParryAffected();
+        CombatEvents.OnParrySuccess?.Invoke(stats);
+        SlowMotionController.Instance.TriggerParrySlow();
+    }
+
+    /*
+     * Rojo durante el parry, amarillo durante el dash y parpadeo tras recibir daño.
+     */
+    private void UpdateInvulnerabilityFeedback()
+    {
+        if (!IsInvulnerable)
+        {
+            if (feedbackActive)
             {
-                source.SetParryAffected();
-                CombatEvents.OnParrySuccess?.Invoke(stats);
-                SlowMotionController.Instance.TriggerParrySlow();
+                sr.enabled = true;
+                sr.color = Color.white;
+                feedbackActive = false;
             }
 
             return;
         }
 
-        stats.currentHp -= dmg;
-        stats.currentHp = Mathf.Max(stats.currentHp, 0f);
-        timeSinceLastHit = 0f;
-        StartCoroutine(Invulnerability(false));
-    }
+        feedbackActive = true;
 
-    /*
-     * Rutina de invulnerabilidad.
-     * Puede activarse por daño normal, parry o dash.
-     */
-    private IEnumerator Invulnerability(bool isParry, float forcedDuration = -1f, bool isDash = false)
-    {
-        invulnerable = true;
-        parryInvulActive = isParry;
-        dashInvulActive = isDash;
-
-        float duration = forcedDuration > 0f ? forcedDuration : invulDuration;
-
-        // === COLORES ===
-        if (parryInvulActive)
-            sr.color = Color.red;
-        else if (dashInvulActive)
-            sr.color = Color.yellow;
-
-        float timer = 0f;
-
-        // Parpadeo SOLO para daño normal
-        if (!parryInvulActive && !dashInvulActive)
+        if (IsParrying)
         {
-            while (timer < duration)
-            {
-                sr.enabled = !sr.enabled;
-                yield return new WaitForSeconds(blinkInterval);
-                timer += blinkInterval;
-            }
+            sr.enabled = true;
+            sr.color = Color.red;
+        }
+        else if (IsDashInvulnerable)
+        {
+            sr.enabled = true;
+            sr.color = Color.yellow;
         }
         else
         {
-            yield return new WaitForSeconds(duration);
+            float interval = Mathf.Max(blinkInterval, 0.01f);
+            int blink = Mathf.FloorToInt((Time.time - damageInvulStart) / interval);
+            sr.enabled = blink % 2 != 0;
+            sr.color = Color.white;
         }
-
-        // Reset
-        sr.enabled = true;
-        sr.color = Color.white;
-        invulnerable = false;
-        parryInvulActive = false;
-        dashInvulActive = false;
     }
 
     /*
-     * Activa la invulnerabilidad específica del parry.
+     * Activa la invulnerabilidad del parry. Si ya hay una más larga
+     * (bloqueo de Caela), no la acorta.
      */
     public void StartParryInvulnerability(float duration)
     {
-        StartCoroutine(Invulnerability(true, duration));
+        // Un parry nuevo puede volver a contar cualquier ataque
+        if (!IsParrying)
+            parriedAttacks.Clear();
+
+        parryInvulUntil = Mathf.Max(parryInvulUntil, Time.time + duration);
+        CombatDebug.InvulnerabilityStarted(CombatDebug.Parry, duration);
     }
 
     /*
-     * Activa la invulnerabilidad específica del dash.
+     * Activa la invulnerabilidad del dash.
      */
     public void StartDashInvulnerability(float duration)
     {
-        StartCoroutine(Invulnerability(false, duration, true));
+        dashInvulUntil = Mathf.Max(dashInvulUntil, Time.time + duration);
+        CombatDebug.InvulnerabilityStarted(CombatDebug.Dash, duration);
     }
-    
+
     /*
      * Aplica curación por lifesteal al jugador si el cooldown lo permite.
      */

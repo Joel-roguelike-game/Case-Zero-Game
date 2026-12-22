@@ -78,9 +78,6 @@ public class EnemyCombat : MonoBehaviour
         // Copia con el daño final: el contexto original no se modifica
         DamageContext finalCtx = ctx.ResolveFor(this, finalDamage);
 
-        float originalDamage = ctx.damage;
-        float healthBefore = stats.currentHealth;
-
         health.TakeDamage(finalCtx);
 
         // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
@@ -101,8 +98,6 @@ public class EnemyCombat : MonoBehaviour
 
         if (killed)
             CombatEvents.OnEnemyKilled?.Invoke(finalCtx.source, this);
-
-        CombatDebug.CheckHit(this, ctx, finalCtx, originalDamage, healthBefore, killed);
     }
 
 
