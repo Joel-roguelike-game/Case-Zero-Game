@@ -1,0 +1,153 @@
+# CONTEXT.md
+
+## 1. Visión del juego
+
+Videojuego de acción top-down 2D desarrollado en Unity con C#.
+
+El juego se centra en el combate contra diferentes tipos de enemigos, priorizando:
+- Combate dinámico y técnico.
+- Movimiento preciso.
+- Dash con invulnerabilidad (i-frames).
+- Parry con recompensa por ejecución correcta.
+- Sistema de estabilidad y rotura de postura.
+- Armas cuerpo a cuerpo y a distancia.
+- Builds basadas en estadísticas, clases, armas y pasivas.
+- Enemigos con comportamientos y roles diferenciados.
+
+La intención es construir una experiencia de acción con profundidad mecánica y posibilidades de progresión.
+
+## 2. Bucle principal previsto
+
+1. El jugador entra en una sala.
+2. Se enfrenta a diferentes tipos de enemigos.
+3. Utiliza movimiento, dash y parry para sobrevivir.
+4. Combate mediante armas melee y ranged.
+5. Gestiona munición y estadísticas.
+6. Derrota enemigos y obtiene recompensas.
+7. Mejora sus estadísticas, armas y habilidades.
+8. Avanza hacia nuevos encuentros y desafíos.
+
+NOTA: El bucle completo de progresión, recompensas y avance entre salas todavía no está implementado.
+
+## 3. Estado actual del proyecto
+
+### Implementado
+
+**Jugador**
+- Movimiento con Rigidbody2D.
+- Restricción a los límites de la sala.
+- Dash direccional con cooldown.
+- Invulnerabilidad durante el dash.
+- Parry con ventana de invulnerabilidad.
+- Reducción temporal de velocidad durante el parry.
+- Sistema de vida.
+- Invulnerabilidad tras recibir daño.
+- Parpadeo visual al recibir daño.
+- Inputs mediante Unity Input System.
+
+**Combate**
+- Ataques melee orientados hacia el ratón.
+- Ataques ranged mediante proyectiles.
+- Escopeta con múltiples proyectiles.
+- Spread configurable según arma.
+- Sistema de cadencia de ataque.
+- Munición para armas a distancia.
+- Daño plano y porcentual.
+- Probabilidad y multiplicador de crítico.
+- Multiplicadores de parry y rotura de estabilidad.
+
+**Enemigos**
+- Bruiser: persecución y daño por contacto.
+- Shooter: persecución y disparos.
+- Squishy: persecución y embestida.
+- Trapper: persecución y creación de charcos tóxicos.
+- Necromancer: invocación de enemigos y ataque melee.
+- Abomination: embestida y ataque AOE.
+
+**Sistemas generales**
+- Estadísticas mediante ScriptableObjects.
+- Estadísticas runtime mediante StatValue.
+- Escalado de estadísticas de enemigos por nivel.
+- Sistema de estabilidad.
+- Sistema de muerte de enemigos.
+- Textos de daño acumulativos.
+- Cámara ortográfica con límites de sala.
+- Cámara lenta durante parry exitoso.
+
+### Parcialmente implementado / preparado
+
+- Sistema de clases de personaje.
+- Sistema de pasivas mediante ScriptableObjects.
+- Estructura de evoluciones de armas.
+- Componentes A/B para evoluciones.
+- Estadísticas de XP, nivel y oro.
+- Estadísticas de regeneración, robo de vida y stamina.
+- Sistema de progresión y builds.
+
+Estos elementos tienen estructuras de datos, pero no necesariamente su funcionalidad completa.
+
+### Pendiente de implementar o completar
+
+- Bucle completo de salas y encuentros.
+- Sistema de oleadas y aparición de enemigos.
+- Recompensas y obtención de XP/oro.
+- Sistema de subida de nivel.
+- Selección y aplicación de mejoras.
+- Evolución funcional de armas.
+- Activación y gestión de pasivas.
+- Interfaz de usuario completa.
+- Gestión visual de vida, stamina y munición.
+- Menús y navegación.
+- Sonido y efectos visuales.
+- Guardado y persistencia de progreso.
+- Balance general de estadísticas y enemigos.
+- Jefes y encuentros especiales.
+
+## 4. Convenciones de desarrollo
+
+- Lenguaje: C#.
+- Motor: Unity.
+- Perspectiva: top-down 2D.
+- Física: Rigidbody2D y Collider2D.
+- Inputs: Unity Input System.
+- Datos configurables: ScriptableObjects.
+- Los nombres de clases y variables están en inglés.
+- Los comentarios explicativos están principalmente en español.
+- Separar datos base de valores runtime.
+- Mantener responsabilidades diferenciadas entre estadísticas, combate, movimiento y vida.
+- Preferir sistemas reutilizables frente a lógica duplicada.
+- Mantener configuraciones de balance accesibles desde el Inspector.
+
+## 5. Qué no tocar sin analizar antes
+
+1. DamageCalculator: es el punto central del cálculo de daño del jugador.
+2. DamageResult: estructura compartida por los ataques.
+3. PlayerStats y StatValue: base del sistema de estadísticas.
+4. SOPlayerClass y SOWeapon: fuentes de configuración de clases y armas.
+5. PlayerHealth y PlayerMovement: están estrechamente relacionados con dash, parry e invulnerabilidad.
+6. EnemyCombat: centraliza daño, estabilidad y parry.
+7. EnemyHealth: controla la muerte y desactivación de enemigos.
+8. Sistema de parry: depende de la comunicación entre PlayerHealth, EnemyCombat y MeleeSlash/Projectile.
+9. SlowMotionController: modifica variables globales de tiempo.
+
+Antes de modificar estos sistemas:
+- Analizar todas sus dependencias.
+- Mantener compatibilidad con los scripts que los utilizan.
+- Evitar cambiar nombres públicos sin revisar referencias.
+- No eliminar funcionalidades existentes para simplificar implementaciones.
+- No asumir que una estructura preparada implica que la funcionalidad ya está terminada.
+
+## 6. Instrucciones para Claude
+
+Trabajar sobre el código existente, no reconstruir sistemas desde cero sin necesidad.
+
+Antes de proponer modificaciones:
+1. Entender el sistema actual.
+2. Identificar dependencias.
+3. Explicar brevemente el cambio propuesto.
+4. Mantener el comportamiento existente salvo que se solicite modificarlo.
+5. Proporcionar código completo cuando se soliciten scripts completos.
+6. Señalar posibles errores de compilación o incompatibilidades.
+7. No inventar funcionalidades que todavía no existen.
+
+Prioridad: estabilidad del código, coherencia entre sistemas y desarrollo incremental.
