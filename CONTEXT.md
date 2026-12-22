@@ -2,7 +2,12 @@
 
 ## 1. Visión del juego
 
-Videojuego de acción top-down 2D desarrollado en Unity con C#.
+Roguelike de acción top-down 2D desarrollado en Unity con C#. Su core previsto es la evolución de armas a mitad de run, todavía sin implementar.
+
+Documentos del proyecto:
+- DESIGN.md: qué debe ser el juego, diferencias con el código, propuestas y decisiones pendientes.
+- CONTEXT.md: estado actual y normas de trabajo.
+- ARCHITECTURE.md: cómo funciona el código y su deuda técnica.
 
 El juego se centra en el combate contra diferentes tipos de enemigos, priorizando:
 - Combate dinámico y técnico.
@@ -44,6 +49,14 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Invulnerabilidad tras recibir daño.
 - Parpadeo visual al recibir daño.
 - Inputs mediante Unity Input System.
+- Stamina con regeneración: melee cuesta 10, dash 20 y parry 30.
+- Regeneración de vida y robo de vida (a 0 por defecto en todas las clases).
+
+**Clases y habilidades**
+- Levee, Xeno, Blade y Caela, cada una con pasiva y activa.
+- Activación de la pasiva al cargar la clase.
+- Focus como coste de las habilidades activas.
+- Cooldowns de habilidades gestionados desde PlayerStats.
 
 **Combate**
 - Ataques melee orientados hacia el ratón.
@@ -55,6 +68,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Daño plano y porcentual.
 - Probabilidad y multiplicador de crítico.
 - Multiplicadores de parry y rotura de estabilidad.
+- Eventos de combate (CombatEvents) que conectan ataques, parry y dash con las habilidades.
 
 **Enemigos**
 - Bruiser: persecución y daño por contacto.
@@ -76,25 +90,28 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 
 ### Parcialmente implementado / preparado
 
-- Sistema de clases de personaje.
-- Sistema de pasivas mediante ScriptableObjects.
+- Zhex: solo existe el código, sin assets ni prefabs, y con fallos conocidos (ver ARCHITECTURE.md, sección 13).
+- Daño en el tiempo (DoT): solo código. Ningún enemigo tiene EnemyDotController.
+- Focus: se consume, pero no se regenera (solo Levee recupera parte al matar a su objetivo).
 - Estructura de evoluciones de armas.
 - Componentes A/B para evoluciones.
 - Estadísticas de XP, nivel y oro.
-- Estadísticas de regeneración, robo de vida y stamina.
 - Sistema de progresión y builds.
 
-Estos elementos tienen estructuras de datos, pero no necesariamente su funcionalidad completa.
+Estos elementos tienen estructuras de datos o código, pero no su funcionalidad completa.
 
 ### Pendiente de implementar o completar
 
+- Muerte del jugador (la vida llega a 0 sin consecuencias).
+- Recarga u obtención de munición.
+- Regeneración de focus.
+- Selección de clase (ahora se asigna en el Inspector).
 - Bucle completo de salas y encuentros.
 - Sistema de oleadas y aparición de enemigos.
 - Recompensas y obtención de XP/oro.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.
 - Evolución funcional de armas.
-- Activación y gestión de pasivas.
 - Interfaz de usuario completa.
 - Gestión visual de vida, stamina y munición.
 - Menús y navegación.
@@ -102,6 +119,11 @@ Estos elementos tienen estructuras de datos, pero no necesariamente su funcional
 - Guardado y persistencia de progreso.
 - Balance general de estadísticas y enemigos.
 - Jefes y encuentros especiales.
+- Señales visuales antes de los ataques enemigos (solo las tiene el AOE de Abomination).
+- Doble daño a la estabilidad en el golpe posterior a un parry.
+- Mejoras de pasiva y activa de cada clase.
+
+El orden de trabajo propuesto está en DESIGN.md, sección 9 (sin aprobar).
 
 ## 4. Convenciones de desarrollo
 
@@ -121,7 +143,7 @@ Estos elementos tienen estructuras de datos, pero no necesariamente su funcional
 ## 5. Qué no tocar sin analizar antes
 
 1. DamageCalculator: es el punto central del cálculo de daño del jugador.
-2. DamageResult: estructura compartida por los ataques.
+2. DamageContext: datos de daño compartidos por ataques, eventos y habilidades. Es una clase, así que modificarlo afecta a todos los que lo reciben.
 3. PlayerStats y StatValue: base del sistema de estadísticas.
 4. SOPlayerClass y SOWeapon: fuentes de configuración de clases y armas.
 5. PlayerHealth y PlayerMovement: están estrechamente relacionados con dash, parry e invulnerabilidad.
@@ -129,6 +151,8 @@ Estos elementos tienen estructuras de datos, pero no necesariamente su funcional
 7. EnemyHealth: controla la muerte y desactivación de enemigos.
 8. Sistema de parry: depende de la comunicación entre PlayerHealth, EnemyCombat y MeleeSlash/Projectile.
 9. SlowMotionController: modifica variables globales de tiempo.
+10. CombatEvents: bus de eventos estático del que dependen las habilidades.
+11. SOClassPassive y SOClassActive: base de todas las habilidades de clase.
 
 Antes de modificar estos sistemas:
 - Analizar todas sus dependencias.
@@ -149,5 +173,7 @@ Antes de proponer modificaciones:
 5. Proporcionar código completo cuando se soliciten scripts completos.
 6. Señalar posibles errores de compilación o incompatibilidades.
 7. No inventar funcionalidades que todavía no existen.
+8. Consultar DESIGN.md para el comportamiento esperado. Si contradice al código, preguntar antes de corregir.
+9. Respetar el alcance aprobado en DESIGN.md, sección 8. No tratar como decididas las secciones 9 y 10.
 
 Prioridad: estabilidad del código, coherencia entre sistemas y desarrollo incremental.

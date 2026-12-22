@@ -4,7 +4,7 @@
 
 Proyecto Unity 2D desarrollado en C#.
 
-La arquitectura está organizada en sistemas independientes que se comunican mediante referencias a componentes, llamadas a métodos y ScriptableObjects.
+La arquitectura está organizada en sistemas independientes que se comunican mediante referencias a componentes, llamadas a métodos, eventos estáticos (CombatEvents) y ScriptableObjects.
 
 Principales bloques:
 
@@ -15,6 +15,9 @@ Principales bloques:
 - Vida e invulnerabilidad.
 - Combate del jugador.
 - Cálculo de daño.
+- Clases y habilidades.
+- Eventos de combate.
+- Daño en el tiempo (DoT).
 - Combate de enemigos.
 - Inteligencia artificial.
 - Feedback visual.
@@ -24,6 +27,8 @@ Principales bloques:
 ## 2. Cámara
 
 ### CameraFollow
+
+Archivo: Camera/PlayerFollow.cs (el nombre no coincide con la clase).
 
 Responsabilidades:
 - Seguir al jugador mediante LateUpdate.
@@ -55,7 +60,8 @@ Estadísticas:
 - moveSpeed
 - atkSpeedCaC
 - atkSpeedDist
-- actualAmmo
+- currentAmmo
+- maxAmmo (declarado, sin uso)
 - parryMultiplier
 - stabilityMultiplier
 - dodgeSpeed
@@ -64,6 +70,8 @@ Estadísticas:
 - lifestealPercent
 - lifestealFlat
 - caCRange
+- maxFocus
+- focusRegen (sin efecto: su Update está comentado)
 
 También contiene:
 - level
@@ -71,14 +79,26 @@ También contiene:
 - currentHp
 - gold
 - currentStamina
+- currentFocus
+- classPassive y classActive
+
+Además gestiona:
+- LoadClass(): desactiva la pasiva anterior, carga estadísticas y armas y activa la nueva pasiva.
+- ConsumeStamina() y ConsumeFocus().
+- RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
+- TryActivate(): lanza la habilidad activa.
+- Cooldowns de activas y pasivas.
 
 ### StatValue
 
-Struct serializable con:
+Clase serializable (archivo SStatValue.cs) con:
 - Base: valor original.
-- Current: valor runtime modificable.
+- FlatBonus, PercentBonus y Multiplier: modificadores runtime.
+- Current: resultado final.
 
-Permite implementar buffs y modificaciones sin perder el valor base.
+Current = (Base + FlatBonus) * (1 + PercentBonus) * max(1, Multiplier)
+
+Se modifica con AddFlat(), AddPercent() y AddMultiplier(). Multiplier no puede reducir la estadística y los modificadores no guardan qué efecto los aplicó.
 
 ### SOPlayerClass
 
@@ -88,16 +108,25 @@ ScriptableObject que define:
 - Modificadores.
 - Nivel inicial.
 - XP y oro.
-- Prefab de pasiva.
+- Focus máximo.
+- Munición inicial (actualAmmo).
+- ScriptableObject de pasiva (passive) y de activa (active).
 
 ### SOClassPassive
 
-Clase abstracta para pasivas de personaje.
+ScriptableObject abstracto para pasivas de personaje.
 
-Método:
+Métodos:
+- Activate(PlayerStats stats).
+- Deactivate(PlayerStats stats). Solo se llama al cambiar de clase, no al destruir al jugador.
+
+### SOClassActive
+
+ScriptableObject abstracto para activas.
+- focusCost.
 - Activar(PlayerStats stats).
 
-Actualmente existe la estructura base, pero no un sistema completo de activación y gestión de pasivas.
+Las habilidades concretas se describen en la sección 12.
 
 ---
 
@@ -113,6 +142,7 @@ Centraliza:
 - Parry
 - MeleeAttack
 - RangedAttack
+- Ability: llama a PlayerStats.TryActivate()
 - InGameMenu
 
 Expone valores y estados de input para otros componentes.
@@ -139,25 +169,27 @@ Responsabilidades:
 Flujo:
 
 1. Se recibe el input Dodge.
-2. Se comprueba que el dash esté disponible.
+2. Se comprueba que el dash esté disponible y se consumen 20 de stamina.
 3. Se obtiene la dirección del movimiento.
 4. Se activa isDashing.
-5. Se activa la invulnerabilidad mediante PlayerHealth.
+5. Se activa la invulnerabilidad mediante PlayerHealth (0,4 s) y se lanza OnDash.
 6. Se aplica velocidad multiplicada.
 7. Finaliza el dash.
-8. Se aplica cooldown.
+8. Se aplica cooldown: dashCooldown (2,5 s en el prefab) / dodgeSpeed.Current.
 
 ### Parry
 
 Flujo:
 
 1. Se recibe el input Parry.
-2. Se comprueba disponibilidad.
+2. Se comprueba disponibilidad y se consumen 30 de stamina (parryStaminaCost).
 3. Se activa isParrying.
-4. Se reduce temporalmente la velocidad del jugador.
-5. PlayerHealth activa una ventana de invulnerabilidad de 0.15 segundos.
+4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
+5. PlayerHealth activa una ventana de invulnerabilidad de 0,25 s.
 6. Se recupera la velocidad.
-7. Se aplica cooldown.
+7. Se aplica cooldown (parryCooldown, 2,85 s por defecto).
+
+Los valores de dash y parry difieren del diseño: ver DESIGN.md, sección 7.
 
 ### PlayerHealth
 
@@ -167,6 +199,10 @@ Controla:
 - Parpadeo.
 - Feedback visual.
 - Interacción con parry.
+- Regeneración de vida: hpRegen cada segundo, si ha pasado 1 s sin recibir daño.
+- Robo de vida: TryApplyLifesteal(), con cooldown de 1 s.
+
+No existe lógica de muerte del jugador: la vida se limita a 0.
 
 Estados:
 - invulnerable
@@ -176,6 +212,7 @@ Estados:
 Cuando recibe daño durante una ventana de parry:
 - Ignora el daño.
 - Marca al enemigo mediante EnemyCombat.SetParryAffected().
+- Lanza CombatEvents.OnParrySuccess.
 - Activa SlowMotionController.
 
 ---
@@ -193,6 +230,9 @@ Responsabilidades:
 - Gestionar munición.
 - Aplicar spread.
 - Instanciar prefabs.
+- Lanzar OnPlayerAttack en melee (en ranged lo lanza Projectile).
+
+Cada ataque melee consume 10 de stamina. La munición inicial viene de SOPlayerClass.actualAmmo; SOWeapon.maxAmmo no se utiliza.
 
 La cadencia se calcula mediante:
 
@@ -240,6 +280,10 @@ Responsabilidades:
 
 Solo puede golpear una vez por instancia.
 
+### MeleeSlashEco
+
+Versión de MeleeSlash usada por los ecos de Blade. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+
 ### Projectile
 
 Proyectil del jugador.
@@ -250,18 +294,22 @@ Responsabilidades:
 - Detección de enemigos.
 - Cálculo de daño.
 - Destrucción tras impacto.
+- Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
 ### Armas especiales
 
 Escopeta:
 - Dispara cinco proyectiles.
-- Aplica spread de 45 grados.
+- Aplica spread de 25 grados.
+- Consume una sola unidad de munición.
 
 Ballesta y rifle:
 - Spread de 0 grados.
 
 Otras armas:
-- Spread configurable según nombre del arma.
+- Spread de 10 grados.
+
+El spread está fijado en WeaponHandler según weaponName, no en SOWeapon.
 
 ---
 
@@ -269,12 +317,13 @@ Otras armas:
 
 ### DamageCalculator
 
-Clase estática compartida por melee y ranged.
+Clase estática compartida por melee, ranged y habilidades.
 
 Método:
 CalculatePlayerDamage()
 
 Parámetros:
+- playerStats
 - flat
 - percent
 - playerDamage
@@ -284,6 +333,7 @@ Parámetros:
 - parryMult
 - stabilityBroken
 - stabilityMult
+- activeSource
 
 Cálculo:
 
@@ -299,9 +349,17 @@ extraMultiplier:
 
 finalDamage = baseDamage * critMultiplier * extraMultiplier
 
-Devuelve DamageResult:
+Devuelve DamageContext (clase, no struct):
 - damage
 - isCrit
+- source: PlayerStats que origina el daño.
+- activeSource: habilidad activa de origen (ahora siempre null).
+
+Antes de devolverlo lanza CombatEvents.OnPlayerHit.
+
+CreatePureDamage(): crea un DamageContext con un daño ya calculado y también lanza OnPlayerHit. Lo usan las habilidades de Zhex.
+
+DamageResult (SDamageResult.cs) sigue en el proyecto, pero ya no se utiliza.
 
 IMPORTANTE:
 Los multiplicadores de parry y rotura NO se acumulan entre sí. Se utiliza únicamente el mayor.
@@ -342,14 +400,18 @@ Centraliza:
 - Cooldown de contacto.
 - Estado de parry.
 - Textos de daño.
+- Modificadores de daño recibido: AddDamageTakenModifier() y RemoveDamageTakenModifier().
 
 ReceiveHit():
 
 1. Comprueba que el enemigo no esté muerto.
 2. Reduce estabilidad.
 3. Comprueba si se ha roto.
-4. Aplica daño mediante EnemyHealth.
-5. Genera o acumula DamageText.
+4. Multiplica el daño por los modificadores de daño recibido.
+5. Aplica daño mediante EnemyHealth.
+6. Genera o acumula DamageText.
+
+Al romperse, la estabilidad se restaura por completo tras stabilityRegenDelay (5 s). El golpe que la rompe no recibe el bonus de rotura.
 
 Parry:
 - SetParryAffected(): marca el enemigo.
@@ -366,7 +428,7 @@ Controla vida y muerte.
 
 Al morir:
 1. Marca isDead.
-2. Detiene sus coroutines.
+2. Detiene las coroutines de EnemyHealth, no las de la IA ni las de EnemyCombat.
 3. Desactiva los demás MonoBehaviour del enemigo.
 4. Detiene Rigidbody2D.
 5. Desactiva colliders.
@@ -421,7 +483,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemyNecromancerAI — Necromancer
 
-- Mantiene una distancia de combate.
+- No se mueve: elige acción según la distancia al jugador.
 - Si el jugador está lejos, canaliza una invocación.
 - Invoca dos Bruisers.
 - Hereda el nivel del Necromancer.
@@ -454,6 +516,10 @@ Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
 Singleton que instancia textos de daño.
 
+### DotDamageTextSpawner
+
+Equivalente para DoT, con SODamageTextConfig_Dot. No está colocado en la escena.
+
 ### DamageText
 
 Responsabilidades:
@@ -481,7 +547,7 @@ Singleton persistente mediante DontDestroyOnLoad.
 Durante un parry exitoso:
 - Reduce Time.timeScale.
 - Ajusta Time.fixedDeltaTime.
-- Restaura el tiempo normal después de duration.
+- Restaura los valores de tiempo previos después de duration.
 
 ---
 
@@ -491,15 +557,17 @@ Durante un parry exitoso:
 
 1. WeaponHandler detecta input.
 2. Calcula dirección hacia el ratón.
-3. Instancia MeleeSlash o Projectile.
+3. Instancia MeleeSlash o Projectile y se lanza OnPlayerAttack.
 4. El ataque detecta un enemigo.
-5. Comprueba si el enemigo está muerto.
+5. Projectile comprueba si está muerto; en melee lo comprueba ReceiveHit.
 6. Consume el estado de parry si existe.
-7. DamageCalculator calcula el daño.
-8. EnemyCombat.ReceiveHit recibe DamageResult.
+7. DamageCalculator calcula el daño y lanza OnPlayerHit.
+8. EnemyCombat.ReceiveHit recibe DamageContext.
 9. Se reduce estabilidad.
-10. EnemyHealth recibe el daño.
-11. DamageText muestra o acumula el daño.
+10. Se aplican los modificadores de daño recibido.
+11. EnemyHealth recibe el daño.
+12. DamageText muestra o acumula el daño.
+13. Se intenta aplicar el robo de vida.
 
 ### Parry exitoso
 
@@ -508,72 +576,131 @@ Durante un parry exitoso:
 3. El enemigo intenta causar daño.
 4. PlayerHealth ignora el daño.
 5. EnemyCombat queda marcado como afectado por parry.
-6. SlowMotionController activa cámara lenta.
-7. El siguiente ataque del jugador consume la marca.
-8. DamageCalculator aplica el multiplicador de parry si corresponde.
+6. Se lanza OnParrySuccess.
+7. SlowMotionController activa cámara lenta.
+8. El siguiente ataque del jugador consume la marca.
+9. DamageCalculator aplica el multiplicador de parry si corresponde.
 
 ### Muerte del enemigo
 
 1. EnemyHealth detecta vida <= 0.
-2. Desactiva IA y combate.
+2. Desactiva IA y combate (sus coroutines activas continúan).
 3. Detiene movimiento y colisiones.
 4. Ejecuta fade.
 5. Destruye el enemigo.
 
 ---
 
-## 12. Deuda técnica y problemas conocidos
+## 12. Clases y eventos
+
+### Clases
+
+| Clase | Pasiva | Activa | Coste / focus máximo |
+|---|---|---|---|
+| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo bajo el cursor y aumenta el daño que recibe; si muere, da focus y crítico | 50 / 50 |
+| Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
+| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar, explosión y velocidad | 20 / 40 |
+| Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
+| Zhex | Incompleta: DoT de sangre y detonación | Incompleta: zona ritual que aplica DoT | 60 (fijo en código) / sin asset |
+
+### CombatEvents
+
+| Evento | Quién lo lanza | Quién lo escucha |
+|---|---|---|
+| OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive, ZhexPassive |
+| OnPlayerHit | DamageCalculator | LeveePassive, CaelaActive |
+| OnParrySuccess | PlayerHealth | CaelaPassive |
+| OnDash | PlayerMovement | BladePassive |
+| OnParry | PlayerMovement | Nadie |
+| OnDashEvade | Nadie | Nadie |
+| OnEnemyKilled | Nadie | Nadie |
+
+### DoT
+
+- BaseDotInstance: clase base con duración, Tick() y Explode().
+- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene.
+- ZhexBloodDot: única implementación.
+
+---
+
+## 13. Deuda técnica y problemas conocidos
 
 Los siguientes puntos deben revisarse antes de ampliar los sistemas.
 
+### Prioridad de arquitectura
+
+A. **OnPlayerHit se lanza antes de aplicar el golpe**
+   - DamageCalculator lo lanza durante el cálculo, sin el enemigo ni el daño final.
+   - LeveePassive no cuenta el bonus de eco ni la vulnerabilidad.
+   - El bloque de cálculo está repetido en MeleeSlash, MeleeSlashEco, Projectile y BladeEcho.
+   - ReceiveHit modifica el DamageContext original, aunque su comentario dice que lo clona.
+
+B. **Invulnerabilidades que se pisan**
+   - PlayerHealth comparte tres booleanos entre coroutines simultáneas; la primera que termina los borra todos.
+   - Un dash durante la activa de Caela cancela su bloqueo.
+   - Un mismo parry puede lanzar OnParrySuccess varias veces contra ToxicPuddle o Necromancer.
+
+C. **Estado y limpieza de habilidades**
+   - LeveeActive, XenoActive y XenoPassive guardan estado runtime en el ScriptableObject.
+   - Deactivate no se llama al destruir al jugador: al recargar la escena quedan suscripciones duplicadas.
+   - XenoPassive sobrescribe FlatBonus cada frame y borra otros bonus planos de daño.
+   - Un parry durante la activa de Caela suma -50 % y -80 %: la velocidad queda negativa.
+
 ### Críticos / posibles bugs
 
-1. **Regeneración de estabilidad incompleta**
-   - EnemyCombat tiene RegenerateStability(), pero no existe una llamada que inicie stabilityRoutine.
-   - stabilityRegenDelay está configurado, pero actualmente no se utiliza.
-
-2. **Multiplicadores de daño**
+1. **Multiplicadores de daño**
    - CalculatePlayerDamage utiliza el mayor multiplicador entre parry y rotura.
    - El parámetro playerStabilityMultiplier de ReceiveHit no se utiliza.
-   - Comprobar si el comportamiento deseado es elegir el mayor o permitir acumulación.
+   - Elegir el mayor es una decisión de diseño (DESIGN.md, sección 2): no permitir acumulación.
 
-3. **DamageCalculator**
+2. **DamageCalculator**
    - Random.Range(0f, 100f) <= critChance puede producir una pequeña desviación en la probabilidad.
    - Conviene definir explícitamente el comportamiento para 0 % y 100 %.
 
-4. **EnemyNecromancerAI**
+3. **EnemyNecromancerAI**
    - MeleeAttack se ejecuta en cada Update mientras el jugador está en rango.
    - Puede aplicar daño excesivamente rápido.
-   - Necesita cooldown o una rutina de ataque.
+   - La invulnerabilidad de 1 s tras cada golpe lo limita, pero necesita un cooldown propio.
+   - Si muere mientras canaliza, la invocación puede completarse durante el fade.
 
-5. **ToxicPuddle**
-   - OnTriggerStay2D aplica daño cada frame.
+4. **ToxicPuddle**
+   - OnTriggerStay2D intenta aplicar daño en cada paso de física; solo lo limita la invulnerabilidad del jugador.
    - tickInterval existe, pero no se utiliza.
    - Necesita un temporizador real para controlar ticks.
 
-6. **EnemySquishyAI**
-   - No comprueba EnemyHealth.isDead.
-   - Puede seguir ejecutando lógica si no se desactiva correctamente.
+5. **EnemySquishyAI**
+   - EnemyHealth desactiva el script al morir, pero sus coroutines continúan.
    - Revisar gestión del estado de dash y colisiones.
 
-7. **EnemyAbominationAI**
+6. **EnemyAbominationAI**
    - DashAttack activa isDashing, pero no tiene una condición interna para detenerlo tras alcanzar al jugador.
    - El comportamiento de movimiento depende de colisiones con MapBoundary.
    - Revisar limpieza de Rigidbody y estado de ataque.
    - La referencia a SpriteRenderer debería comprobarse antes de utilizarla.
 
-8. **EnemyStats**
+7. **EnemyStats**
    - ApplyLevelScaling modifica directamente las estadísticas base.
    - Si se llama varias veces sobre la misma instancia, puede acumular escalado.
    - InitializeFromLevel debe evitar escalados duplicados.
 
-9. **PlayerInputController**
+8. **PlayerInputController**
    - Los callbacks lambda se registran en OnEnable sin desuscribirse individualmente.
    - Revisar suscripciones si el componente se habilita y deshabilita repetidamente.
 
-10. **SlowMotionController**
-    - Restaura Time.timeScale a 1 y fixedDeltaTime a 0.02.
+9. **SlowMotionController**
+    - Restaura los valores previos, pero calcula fixedDeltaTime a partir de 0.02 fijo.
     - Puede interferir con otros sistemas que utilicen modificaciones globales de tiempo.
+
+10. **Robo de vida de Caela**
+    - lifestealPerCharge vale 0.025 y lifestealPercent se divide entre 100: cada carga da 0,025 %. El diseño confirma que debe ser 2,5 %.
+
+11. **Zhex (resolver antes de crear sus assets)**
+    - ZhexBloodOrbProjectile se invoca a sí mismo por reflexión: recursión infinita al impactar.
+    - ZhexBloodDot trata critChance y critDamage como fracciones, pero son porcentajes.
+    - El daño base del DoT no divide damagePercent entre 100.
+    - ZhexPassive busca al enemigo entre los hijos del jugador, así que la detonación melee no lo encuentra.
+    - El disparo especial modifica una copia de AttackContext (struct), sin efecto.
+    - Faltan el máximo de 3 DoT por enemigo y contar golpes melee acertados en lugar de ataques lanzados (DESIGN.md, sección 3).
 
 ### Otros puntos de mejora
 
@@ -584,16 +711,17 @@ Los siguientes puntos deben revisarse antes de ampliar los sistemas.
 - Las búsquedas del jugador mediante FindGameObjectWithTag deberían gestionar la ausencia del jugador.
 - WeaponHandler depende de Mouse.current y Camera.main.
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
-- Las estadísticas de regeneración, robo de vida y stamina todavía no tienen un sistema funcional completo.
+- El focus no se regenera: focusRegen no tiene efecto.
+- No existe muerte del jugador ni forma de recuperar munición.
 - No existe todavía una arquitectura completa de oleadas, recompensas y progresión.
 
 ---
 
-## 13. Reglas para futuras modificaciones
+## 14. Reglas para futuras modificaciones
 
 - No duplicar el cálculo de daño fuera de DamageCalculator.
 - No implementar daño directo al enemigo ignorando EnemyCombat.
-- No modificar vida del jugador fuera de PlayerHealth salvo inicialización.
+- No modificar vida del jugador fuera de PlayerHealth salvo inicialización. XenoActive y LeveePassive ya incumplen esta regla.
 - No modificar estadísticas base para aplicar buffs runtime.
 - Mantener los ScriptableObjects como configuración de datos.
 - Mantener las IA separadas por tipo de enemigo.

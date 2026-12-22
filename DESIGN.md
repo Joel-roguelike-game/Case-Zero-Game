@@ -1,0 +1,266 @@
+# DESIGN.md
+
+Qué debe ser el juego. El estado del proyecto está en CONTEXT.md y el funcionamiento del código en ARCHITECTURE.md.
+
+Fuentes: "GDD LIMPIO" y "Copia de Balance de stats" (Drive), leídos el 22-12-2026. Los nombres y valores completos de objetos, pistas y clases futuras siguen en Drive.
+
+Cómo leerlo:
+- Las secciones 1 a 6 recogen el diseño original.
+- La sección 7 compara ese diseño con el código.
+- La sección 8 es el alcance aprobado de la primera versión.
+- Las secciones 9 y 10 son **propuestas y preguntas sin aprobar**. No implementarlas como si fueran decisiones.
+
+---
+
+## 1. Concepto
+
+Roguelike de mazmorras top-down. Un detective noir o victoriano desciende por las ruinas de Ephidra piso a piso, eligiendo ruta entre facciones hasta un jefe final.
+
+**Core: la evolución de armas a mitad de run.** El jugador lleva un arma melee y otra a distancia. Al evolucionar una, cambia su comportamiento, gana una pasiva única y se modifica el conjunto de objetos que puede aparecer.
+
+Bucle de una run:
+1. Elegir clase.
+2. Limpiar salas y ganar oro, experiencia y munición.
+3. Elegir una pista por cada nivel ganado, al terminar la sala.
+4. Evolucionar armas en el herrero.
+5. Derrotar al jefe del piso y elegir la siguiente facción.
+
+---
+
+## 2. Reglas de combate
+
+### Controles
+
+| Acción | Tecla | Recurso |
+|---|---|---|
+| Mover | WASD | - |
+| Ataque melee | Clic derecho | Energía |
+| Ataque a distancia | Clic izquierdo | Munición |
+| Esquivar | Shift | Energía |
+| Parry | Ctrl | Mucha energía |
+| Habilidad activa | E | Focus |
+
+En el código, la energía se llama `stamina`.
+
+### Daño
+
+- El crítico se aplica al daño base del ataque.
+- Parry: x3 en el siguiente golpe, escalable.
+- Rotura de estabilidad: x1,5, escalable.
+- **Parry y rotura nunca se acumulan: se aplica solo el mayor.** Es una decisión de diseño, no un error.
+- El golpe posterior a un parry hace el doble de daño a la estabilidad.
+- No habrá daño verdadero.
+
+### Defensa
+
+- Parry: ventana de 0,15 s y cooldown de 4 s.
+- Esquiva: 0,4 s de invulnerabilidad y cooldown de 1,5 s.
+- Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
+- Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden (Caela).
+
+### Estabilidad
+
+- Solo la reducen los ataques, según el arma. No influyen el daño, el crítico ni el multiplicador de parry.
+- Al llegar a 0 queda rota durante 5 s, mientras se rellena. No aturde.
+
+### Habilidades
+
+- Las activas se limitan por **focus**, no por cooldown.
+- Cada clase tiene un focus máximo y una tasa de regeneración (x1 en casi todas). Falta definir a qué equivale x1.
+
+---
+
+## 3. Clases
+
+### En desarrollo
+
+Las cifras corresponden a las versiones "rework", que son las vigentes.
+
+| Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
+|---|---|---|---|---|---|---|---|
+| Levee | 100 | 50 | 10 / 15 | 10 | 100 | 50 / 50 | Espada, pistola |
+| Xeno | 150 | 50 | 5 / 5 | 8 | 30 | 85 / 85 | Maza, escopeta |
+| Blade | 80 | 75 | 13 / 11 | 12 | 250 | 20 / 40 | Daga, subfusil |
+| Caela | 80 | 60 | 15 / 15 | 10 | 40 | 45 / 45 | Lanza, ballesta |
+| Zhex | 80 | 40 | 8 / 10 | 10 | 20 | 60 / 100 | Hoz, rifle |
+
+Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
+
+**Levee: críticos y objetivo único**
+- Pasiva: un crítico da 15 % de velocidad y cura un 2 %, durante 2 s. Cada crítico adicional suma un 5 % de velocidad, hasta 5 veces (40 % en total). Al terminar, **el siguiente ataque** suma el 20 % del daño crítico acumulado. Reutilización: 5 s.
+- Activa: el enemigo bajo el cursor recibe 20 % más de daño, más un extra según la velocidad, durante 8 s. Matarlo da 25 de focus y 20 % de crítico durante 10 s.
+
+**Xeno: vida convertida en daño**
+- Pasiva: suma como daño el 10 %, 12,5 % o 15 % de la vida máxima, según tenga más del 66 %, del 33 % o menos.
+- Activa: durante 10 s, +30 % de vida máxima, cura un 4 % por segundo y +50 % de rango melee. Cada golpe recibido da otro 5 % de vida máxima, hasta 6 veces. La vida extra dura 8 s más despues de terminar la activa.
+
+**Blade: ecos y movilidad**
+- Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Máximo, 2 ecos.
+- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y **rompe la estabilidad al instante**. Después, +30 % de velocidad durante 1 s.
+
+**Caela: parry y cargas**
+- Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
+- Activa: 3 s de bloqueo con la velocidad **fija** al 50 %. Cada golpe bloqueado cuenta como parry. El siguiente golpe suma 50 % del daño melee o 40 % a distancia por carga.
+
+**Zhex: daño en el tiempo (DoT)**
+- DoT: el 33 % del porcentaje de daño del arma a distancia, por segundo, durante 8 s. Puede ser crítico. Máximo, 3 acumulaciones por enemigo, con duración independiente.
+- Pasiva a distancia: el 6.º disparo **realizado (disparado)** es un orbe que aplica el DoT. actua como un proyectil normal y obviamente puede no darle a nada
+- Pasiva melee: el 8.º golpe **acertado** detona todos los DoT del enemigo golpeado y cura un 1 % por segundo restante, hasta 5 por DoT.
+- Cada efecto ocurre como máximo una vez cada 3 s.
+- Activa: zona de 6 s. Al entrar, el enemigo recibe un DoT. Al salir, los suyos estallan al 50 % y se reaplican en la misma cantidad. Al terminar, todos los enemigos de la sala reciben un DoT.
+
+Cada clase tiene 4 mejoras de pasiva y 4 de activa, que se obtienen con pistas clave. Ninguna está implementada.
+
+### Futuras
+
+| Clase | Idea | Nota de revisión |
+|---|---|---|
+| Archivista | Ralentización del tiempo | Buena; cambiar las balas |
+| Selmon | Solo melee: acumular y ejecutar | La más divertida |
+| Astra | Fuego y hielo | Quitar daño verdadero y acercarla al crítico |
+| Kurai | Ciclo de cuatro posturas | Aceptable; reforzar su identidad |
+| Virex | Solo distancia, acertar da cargas | Bajar velocidad y recortar una mejora |
+| Morph | Tanque que se transforma | Bajar la dificultad indicada |
+| Nyx | Ejecución por umbrales de vida | Correcta |
+
+---
+
+## 4. Armas y evoluciones
+
+Cada arma base puede evolucionar de dos formas, y cada evolución une dos armas base.
+
+| Melee | Se obtiene de | A distancia | Se obtiene de |
+|---|---|---|---|
+| Katana | Espada + daga | Fusil automático | Pistola + subfusil |
+| Claymore | Espada + maza | Escopeta automática | Subfusil + escopeta |
+| Guadaña | Lanza + hoz | Francotirador | Rifle + ballesta |
+| Alabarda | Maza + lanza | Desbrozadora | Ballesta + escopeta |
+| Chakrams | Daga + hoz | Revólver pesado | Pistola + rifle |
+
+- Se evoluciona en el herrero, en salas de descanso.
+- Ejemplo de requisitos: piso 3 y nivel 10 para la primera; piso 6 y nivel 20 para la segunda.
+- Una evolución cambia las estadísticas y añade una pasiva única.
+
+Nombres contradictorios en los documentos: alabarda o hacha, chakrams o sangradora, y revólver pesado o fusil táctico. Aquí se usan los del GDD.
+
+---
+
+## 5. Progresión y objetos
+
+### Pistas
+
+- **De nivel:** una elección entre 3 por cada nivel ganado, al terminar la sala. Mejoran estadísticas y tienen rareza.
+- **Clave:** mejoran la pasiva o la activa. Las dan los jefes y eventos especiales.
+- **De pacto:** un beneficio fuerte y una penalización fuerte. Solo en salas de pacto.
+
+Subir de nivel aumenta también la vida y ambos daños. Nivel máximo estimadotanto para jugador como enemigos o jefes: 30.
+
+### Objetos
+
+- Máximo de 6 por run.
+- Comunes y raros dan estadísticas. Los únicos, legendarios y reliquias pueden dar efectos.
+
+| Pisos | Común | Raro | Único | Legendario | Reliquia |
+|---|---|---|---|---|---|
+| 1-2 | 80 % | 12 % | 6 % | 1,8 % | 0,2 % |
+| 3-4 | 60 % | 23 % | 12 % | 4,5 % | 0,5 % |
+| 5-6 | 15 % | 58 % | 18 % | 8 % | 1 % |
+| 7-8 | 0 % | 61 % | 27 % | 10 % | 2 % |
+
+Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
+
+---
+
+## 6. Mundo
+
+### Pisos y salas
+
+- 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
+- Entre el 70 % y el 80 % de las salas son de combate.
+- Tipos: inicial, enemigos, maletín, supervivencia, pacto, descanso y jefe.
+- Puede haber modificaciones (penalizadores) temporales por sala o piso.
+
+### Enemigos
+
+- Seis tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer y Trapper.
+- Las facciones reutilizan estos tipos con otro aspecto y pequeñas variantes.
+- Vida y daño escalan con el nivel de forma no lineal.
+
+### Facciones y jefes
+
+Chupasangre, Infectados, Psicópatas, Secta Negra, Corruptos y Ángeles Caídos, con 4 jefes previstos en cada una.
+
+Todos los jefes comparten fases:
+- 80 % de vida: nuevo movimiento.
+- 60 %: debuff de facción y esbirros.
+- 40 %: más velocidad.
+- 20 %: más daño y esbirros.
+
+---
+
+## 7. Diferencias entre el diseño y el código
+
+| Tema | Diseño | Código actual |
+|---|---|---|
+| Ventana de parry | 0,15 s | 0,25 s |
+| Cooldown de parry | 4 s | 2,85 s |
+| Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
+| Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
+| Señal de ataque enemigo | En todos | Solo en el AOE de Abomination |
+| Regeneración de focus | x1 | No existe |
+| Levee, daño a distancia | 15 | 10 |
+| Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
+| Levee, velocidad máxima | +40 % | Cada acumulación se calcula sobre la velocidad ya aumentada |
+| Munición de Levee y Xeno | 100 y 30 | 1000 en ambas |
+| Blade, explosión | Daño fijo y rotura instantánea | Escala con las armas y solo resta estabilidad |
+| Caela, robo de vida | 2,5 % por carga | 0,025 % por carga |
+| Caela, bloqueo | Velocidad fija al 50 % | Se suma a otros efectos y puede ser negativa |
+| Zhex, contador melee | Golpes acertados | Ataques lanzados |
+| Zhex, DoT | 33 % y máximo 3 | Falta dividir entre 100 y no hay máximo |
+| Zhex, salida de la zona | Reaplica la misma cantidad | Reaplica solo uno |
+
+Algunas diferencias pueden ser cambios hechos al probar el juego. Confirmarlas antes de corregirlas.
+
+---
+
+## 8. Alcance de la primera versión (aprobado el 22-12-2026)
+
+El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evoluciones y 74 objetos. Es demasiado para validar si el juego funciona. Además, **el core (evolucionar armas) aún no existe**, mientras que ya hay cuatro clases jugables.
+
+| Contenido | Primera versión jugable | Más adelante |
+|---|---|---|
+| Clases | Las 4 actuales; Zhex después | Las otras 7 |
+| Pisos | 3, con 5 o 6 salas | 8 |
+| Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
+| Salas | Combate, maletín, descanso y jefe | Pacto y supervivencia |
+| Facciones | 1 | 5 más |
+| Jefes | 1 con 2 fases | Resto, con 4 fases |
+| Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
+| Pistas | De nivel, 3 rarezas | Clave y pacto |
+| Objetos | Unos 10, solo estadísticas | 74 y efectos especiales |
+
+Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, lobby interactivo, misiones, salas secretas y objetos entre runs.
+
+---
+
+## 9. Orden de trabajo propuesto (sin aprobar)
+
+1. **Base estable:** los problemas A, B y C de ARCHITECTURE.md, sección 13.
+2. **Bucle mínimo:** muerte del jugador, HUD, oleadas, sala completada y siguiente sala.
+3. **Core:** una evolución melee y otra a distancia, activables con una tecla de prueba.
+4. **Progresión:** experiencia, niveles, pistas y munición.
+5. **Run completa:** herrero, objetos, 3 pisos y un jefe.
+6. **Contenido:** Zhex, más evoluciones y la segunda facción.
+
+Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de verdad cómo se juega? Si no, conviene rediseñar el core antes de añadir contenido.
+
+---
+
+## 10. Decisiones pendientes
+
+1. **Focus:** cómo se recupera. Propuesta: al golpear, al matar y sobre todo con parry, para premiar el juego activo.
+2. **Parry:** 0,15 s y 4 s, o los valores actuales, más permisivos.
+3. **Levee:** si el daño final va al siguiente ataque o a toda la sala. Propuesta: al siguiente ataque, porque es una clase de objetivo único.
+4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
+5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.
+6. **Nombres definitivos** de las tres evoluciones contradictorias.
