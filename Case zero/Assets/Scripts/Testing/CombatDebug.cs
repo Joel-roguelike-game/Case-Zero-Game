@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
@@ -19,6 +20,8 @@ using Object = UnityEngine.Object;
  *
  * - F5: recarga la escena con la misma clase. F6: cambia de clase.
  * - F7: da 25 de experiencia, para probar la barra. Matar aún no la da (fase 4).
+ * - F8: quita un tercio de la vida; si queda 1, la rellena.
+ * - F9: quita 5 de focus. F10: da 5 de focus, sin pasar del máximo.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
  *
@@ -62,12 +65,18 @@ public static class CombatDebug
     private const float ExpectedLifesteal = 0.025f;
     private const float ExpectedCooldown = 1f;
 
-    private const string SaveKey = "CaseZero.CombatDebug.Hud";
+    private const string SaveKey = "CaseZero.CombatDebug.Hud2";
 
-    private const string CaseHealth = "la vida baja";
+    private const string CaseGreen = "vida verde (llena)";
+    private const string CaseYellow = "vida amarilla (F8)";
+    private const string CaseOrange = "vida naranja (F8)";
+    private const string CaseRed = "vida roja (F8)";
     private const string CaseStamina = "la stamina baja";
     private const string CaseStaminaUp = "la stamina se recupera";
-    private const string CaseFocus = "el focus baja";
+    private const string CaseFocus = "el círculo de focus baja (F9)";
+    private const string CaseFocusUp = "el focus sube (F10)";
+    private const string CaseExtra = "reborde de focus sobrante (Blade)";
+    private const string CaseNoExtra = "sin reborde al gastar el sobrante (Blade, F9)";
     private const string CaseAmmo = "la munición baja";
     private const string CaseXp = "la experiencia sube (F7)";
     private const string CaseLevel = "sube de nivel (F7)";
@@ -76,15 +85,14 @@ public static class CombatDebug
 
     private static readonly string[] allCases =
     {
-        CaseHealth, CaseStamina, CaseStaminaUp, CaseFocus, CaseAmmo,
-        CaseXp, CaseLevel, CaseClass, CaseWindow
+        CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
+        CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow
     };
 
     // Valores del jugador en el frame anterior
     private struct HudValues
     {
         public SOPlayerClass playerClass;
-        public float hp;
         public float stamina;
         public float focus;
         public int ammo;
@@ -148,6 +156,16 @@ public static class CombatDebug
             }
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
                 GiveXp(25f);
+            else if (Keyboard.current.f8Key.wasPressedThisFrame)
+            {
+                float max = player.maxHP.Current;
+                player.currentHp = player.currentHp <= 1f ? max : Mathf.Max(1f, player.currentHp - (max / 3f));
+                Info($"Vida {player.currentHp:F0}/{max:F0}");
+            }
+            else if (Keyboard.current.f9Key.wasPressedThisFrame)
+                AddFocus(-5f);
+            else if (Keyboard.current.f10Key.wasPressedThisFrame)
+                AddFocus(5f);
         }
 
         private void LateUpdate()
@@ -186,7 +204,7 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador del HUD activo. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. Sin probar: " + MissingText());
+        Info("Comprobador del HUD activo. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. Sin probar: " + MissingText());
     }
 
     // =========================
@@ -209,6 +227,13 @@ public static class CombatDebug
         Info($"+{amount:F0} de experiencia: nivel {player.level}, {player.xP:F0}/{player.XpToNextLevel:F0}");
     }
 
+    private static void AddFocus(float amount)
+    {
+        float max = player.maxFocus.Current;
+        player.currentFocus = Mathf.Clamp(player.currentFocus + amount, 0f, max);
+        Info($"Focus {player.currentFocus:F0}, máximo {max:F0}, la habilidad cuesta {GetFocusCost():F0}");
+    }
+
     /*
      * Compara lo dibujado en el HUD con los valores reales del jugador, en cada frame.
      */
@@ -216,6 +241,7 @@ public static class CombatDebug
     {
         PlayerHUD hud = Object.FindFirstObjectByType<PlayerHUD>();
         string error = null;
+        string healthCase = null;
 
         if (hud == null)
             error = "no existe";
@@ -223,24 +249,27 @@ public static class CombatDebug
         {
             CheckBar(hud, "Health", player.currentHp, player.maxHP.Current, ref error);
             CheckBar(hud, "Stamina", player.currentStamina, player.maxStamina.Current, ref error);
-            CheckBar(hud, "Focus", player.currentFocus, player.maxFocus.Current, ref error);
             CheckBar(hud, "Experience", player.xP, player.XpToNextLevel, ref error);
-            CheckText(hud, "Level", player.level, ref error);
-            CheckText(hud, "Ammo", player.currentAmmo, ref error);
+            CheckText(hud, "Level", $"{player.level}", ref error);
+            CheckText(hud, "Ammo", $"{player.currentAmmo}", ref error);
+            CheckText(hud, "Health/Text", $"{Mathf.Ceil(player.currentHp)}/{Mathf.Ceil(player.maxHP.Current)}", ref error);
+            CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);
+            CheckText(hud, "FocusText", $"Focus:{Mathf.Floor(player.currentFocus)}/{GetFocusCost()}", ref error);
+            CheckFocus(hud, ref error);
+            CheckHealthColor(hud, out healthCase, ref error);
 
             // El Canvas tarda un frame en adaptarse a una ventana nueva
-            if (IsInsideWindow(hud))
+            if (FitsWindow(hud))
                 hudOutsideSince = -1f;
             else if (hudOutsideSince < 0f)
                 hudOutsideSince = Time.unscaledTime;
             else if (Time.unscaledTime - hudOutsideSince > 0.5f)
-                error = $"se sale de la ventana de {Screen.width}x{Screen.height}";
+                error = $"se sale o se solapa en la ventana de {Screen.width}x{Screen.height}";
         }
 
         HudValues now = new HudValues
         {
             playerClass = player.pClass,
-            hp = player.currentHp,
             stamina = player.currentStamina,
             focus = player.currentFocus,
             ammo = player.currentAmmo,
@@ -272,16 +301,26 @@ public static class CombatDebug
             return;
         }
 
-        if (now.hp < last.hp)
-            PassCase(CaseHealth, $"vida {last.hp:F0} -> {now.hp:F0}");
+        if (healthCase != null)
+            PassCase(healthCase, $"vida {player.currentHp:F0}/{player.maxHP.Current:F0}");
 
         if (now.stamina < last.stamina)
             PassCase(CaseStamina, $"stamina {last.stamina:F0} -> {now.stamina:F0}");
         else if (now.stamina > last.stamina)
             PassCase(CaseStaminaUp, $"stamina {last.stamina:F0} -> {now.stamina:F0}");
 
+        float cost = GetFocusCost();
+
         if (now.focus < last.focus)
-            PassCase(CaseFocus, $"focus {last.focus:F0} -> {now.focus:F0}");
+            PassCase(CaseFocus, $"focus {last.focus:F0} -> {now.focus:F0}, la habilidad cuesta {cost:F0}");
+
+        if (now.focus > last.focus)
+            PassCase(CaseFocusUp, $"focus {last.focus:F0} -> {now.focus:F0}, la habilidad cuesta {cost:F0}");
+
+        if (now.focus > cost)
+            PassCase(CaseExtra, $"sobran {now.focus - cost:F0} de {player.maxFocus.Current - cost:F0}");
+        else if (last.focus > cost)
+            PassCase(CaseNoExtra, $"focus {now.focus:F0}, la habilidad cuesta {cost:F0}");
 
         if (now.ammo < last.ammo)
             PassCase(CaseAmmo, $"munición {last.ammo} -> {now.ammo}");
@@ -297,7 +336,7 @@ public static class CombatDebug
 
     private static void CheckBar(PlayerHUD hud, string barName, float current, float max, ref string error)
     {
-        RectTransform bar = (RectTransform)hud.transform.Find("Panel/" + barName);
+        RectTransform bar = (RectTransform)hud.transform.Find(barName);
         RectTransform fill = (RectTransform)bar.Find("Fill");
         float shown = fill.rect.width / bar.rect.width;
         float real = max > 0f ? Mathf.Clamp01(current / max) : 0f;
@@ -306,25 +345,123 @@ public static class CombatDebug
             error = $"la barra {barName} está al {shown * 100f:F1} % y debería estar al {real * 100f:F1} % ({current:F1}/{max:F1})";
     }
 
-    private static void CheckText(PlayerHUD hud, string textName, int value, ref string error)
+    private static void CheckText(PlayerHUD hud, string textName, string value, ref string error)
     {
-        TMP_Text text = hud.transform.Find("Panel/" + textName).GetComponent<TMP_Text>();
+        TMP_Text text = hud.transform.Find(textName).GetComponent<TMP_Text>();
 
         // Sin forzar la malla, el texto escrito con SetText aún no se puede leer
         text.ForceMeshUpdate();
 
-        if (!text.GetParsedText().EndsWith(" " + value))
-            error = $"el texto {textName} muestra \"{text.GetParsedText()}\" y el valor es {value}";
+        // Se comparan sin espacios ni saltos de línea
+        string shown = string.Concat(text.GetParsedText().Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+
+        if (shown != value)
+            error = $"el texto {textName} muestra \"{shown}\" y debería mostrar \"{value}\"";
     }
 
-    private static bool IsInsideWindow(PlayerHUD hud)
+    private static float GetFocusCost()
     {
-        // En un Canvas Overlay, las coordenadas de mundo son píxeles
-        Vector3[] corners = new Vector3[4];
-        ((RectTransform)hud.transform.Find("Panel")).GetWorldCorners(corners);
+        return player.classActive != null ? player.classActive.focusCost : player.maxFocus.Current;
+    }
 
-        return corners[0].x >= -0.5f && corners[0].y >= -0.5f &&
-               corners[2].x <= Screen.width + 0.5f && corners[2].y <= Screen.height + 0.5f;
+    /*
+     * Círculo: focus hasta el coste. Reborde: lo que sobra, y solo si sobra algo.
+     */
+    private static void CheckFocus(PlayerHUD hud, ref string error)
+    {
+        Image circle = hud.transform.Find("Focus").GetComponent<Image>();
+        Image ring = hud.transform.Find("ExtraFocus").GetComponent<Image>();
+        float cost = GetFocusCost();
+        float extra = player.currentFocus - cost;
+        float realCircle = Mathf.Clamp01(player.currentFocus / cost);
+
+        if (Mathf.Abs(circle.fillAmount - realCircle) > 0.005f)
+            error = $"el círculo de focus está al {circle.fillAmount * 100f:F0} % y debería estar al {realCircle * 100f:F0} %";
+        else if (ring.enabled != extra > 0f)
+            error = ring.enabled ? "se ve el reborde sin focus sobrante" : "falta el reborde de focus sobrante";
+        else if (ring.enabled && Mathf.Abs(ring.fillAmount - (extra / (player.maxFocus.Current - cost))) > 0.005f)
+            error = $"el reborde está al {ring.fillAmount * 100f:F0} % y sobran {extra:F0} de {player.maxFocus.Current - cost:F0}";
+    }
+
+    /*
+     * Comprueba el tono de la vida (0 rojo, 30 naranja, 60 amarillo y 120 verde) cerca
+     * de cada color pedido. Entre medias es una mezcla y no completa ningún caso.
+     */
+    private static void CheckHealthColor(PlayerHUD hud, out string healthCase, ref string error)
+    {
+        Color color = hud.transform.Find("Health/Fill").GetComponent<Image>().color;
+        Color.RGBToHSV(color, out float hue, out _, out _);
+        hue *= 360f;
+
+        float ratio = player.currentHp / player.maxHP.Current;
+        bool correct;
+
+        if (ratio > 0.97f)
+        {
+            healthCase = CaseGreen;
+            correct = hue > 90f && hue < 150f;
+        }
+        else if (ratio > 0.63f && ratio < 0.7f)
+        {
+            healthCase = CaseYellow;
+            correct = hue > 42f && hue < 75f;
+        }
+        else if (ratio > 0.3f && ratio < 0.37f)
+        {
+            healthCase = CaseOrange;
+            correct = hue > 18f && hue < 42f;
+        }
+        else if (ratio < 0.05f)
+        {
+            healthCase = CaseRed;
+            correct = hue < 15f || hue > 345f;
+        }
+        else
+        {
+            healthCase = null;
+            return;
+        }
+
+        if (!correct)
+            error = $"color incorrecto en \"{healthCase}\" (tono {hue:F0}, vida al {ratio * 100f:F0} %)";
+    }
+
+    /*
+     * Todos los elementos caben en la ventana, y la vida no se solapa con la munición.
+     */
+    private static bool FitsWindow(PlayerHUD hud)
+    {
+        // Margen de 1 píxel por redondeos
+        foreach (RectTransform element in hud.transform)
+        {
+            Rect r = GetScreenRect(element);
+
+            if (r.xMin < -1f || r.yMin < -1f || r.xMax > Screen.width + 1f || r.yMax > Screen.height + 1f)
+                return false;
+        }
+
+        Rect health = GetScreenRect((RectTransform)hud.transform.Find("Health"));
+        Rect ammo = GetScreenRect((RectTransform)hud.transform.Find("AmmoIcon"));
+        return !health.Overlaps(ammo);
+    }
+
+    // En un Canvas Overlay, las coordenadas de mundo son píxeles
+    private static Rect GetScreenRect(RectTransform element)
+    {
+        Vector3[] corners = new Vector3[4];
+        element.GetWorldCorners(corners);
+
+        Vector2 min = corners[0];
+        Vector2 max = corners[0];
+
+        // El rombo está girado: hay que mirar las cuatro esquinas
+        foreach (Vector3 corner in corners)
+        {
+            min = Vector2.Min(min, corner);
+            max = Vector2.Max(max, corner);
+        }
+
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     // Cada caso se muestra una vez por partida, para no llenar la consola

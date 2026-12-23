@@ -90,7 +90,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
-- HUD del jugador: vida, stamina, focus, nivel, experiencia y munición.
+- HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia y munición.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
 - CombatDebug (temporal): comprueba en consola el HUD, el robo de vida y que los enemigos muertos no actúen. Solo funciona en el editor.

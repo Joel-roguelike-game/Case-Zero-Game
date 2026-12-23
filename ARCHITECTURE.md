@@ -557,8 +557,15 @@ Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
 ### PlayerHUD
 
-Panel fijo arriba a la izquierda: nivel, vida, stamina, focus, experiencia y munición.
-- PlayerStats lo crea en Start con PlayerHUD.Create(). Todo se construye por código: no hay prefab ni objetos en la escena.
+Interfaz fija en la pantalla:
+- Abajo a la izquierda: vida (de verde a rojo, pasando por amarillo y naranja) y stamina debajo.
+- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia.
+- Abajo a la derecha: círculo de focus, con el texto focus actual / coste, y a su izquierda la munición con un icono de bala provisional.
+
+El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
+
+Funcionamiento:
+- PlayerStats lo crea en Start con PlayerHUD.Create(). Todo se construye por código: no hay prefab ni objetos en la escena. El círculo y el reborde usan sprites generados.
 - Usa un Canvas Overlay con CanvasScaler (referencia 1920 x 1080), que lo adapta a la ventana.
 - En cada LateUpdate lee los valores de PlayerStats. El relleno de cada barra se ancla a la fracción valor actual / máximo.
 - La experiencia por nivel (PlayerStats.XpToNextLevel, 100 x nivel) es provisional. El juego aún no da experiencia ni sube de nivel.
