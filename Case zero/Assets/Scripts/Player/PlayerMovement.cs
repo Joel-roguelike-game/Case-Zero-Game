@@ -29,6 +29,8 @@ public class PlayerMovement : MonoBehaviour
     [Header("Parry Settings")]
     [SerializeField] public float parryCooldown = 2.85f;
     [SerializeField] public float parryStaminaCost = 30f;
+    [Tooltip("Segundos en los que se bloquean ataques desde que se pulsa.")]
+    public float parryInvulnerability = 0.35f;
     
 
     private Vector2 minBounds;
@@ -189,7 +191,7 @@ public class PlayerMovement : MonoBehaviour
 
         // === SLOW DEL 80% (queda al 20%) ===
         stats.moveSpeed.SetPercent(this, -0.8f);
-        GetComponent<PlayerHealth>().StartParryInvulnerability(0.25f);
+        GetComponent<PlayerHealth>().StartParryInvulnerability(parryInvulnerability);
 
         yield return new WaitForSeconds(0.15f);
 

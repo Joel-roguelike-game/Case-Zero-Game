@@ -5,7 +5,7 @@ using System.Collections;
  * BladeActive
  *
  * Activa: Cambio de alma
- * - Teleport al eco más cercano a caducar
+ * - Teleport al eco más cercano a caducar, con 0,5 s de invulnerabilidad
  * - Explosión
  * - +30% MS durante 1s
  */
@@ -15,6 +15,7 @@ public class BladeActive : SOClassActive
     public float moveSpeedBonus = 0.30f;
     public float moveSpeedDuration = 1f;
     public float internalCooldown = 1f;
+    public float invulnerableDuration = 0.5f;
 
     public override void Activar(PlayerStats stats)
     {
@@ -62,6 +63,7 @@ public class BladeActive : SOClassActive
         Debug.Log("[BladeActive] TELEPORT");
 
         stats.transform.position = echo.transform.position;
+        stats.GetComponent<PlayerHealth>().StartSkillInvulnerability(invulnerableDuration);
 
         passive.RemoveEcho(stats, echo);
         echo.Explode();

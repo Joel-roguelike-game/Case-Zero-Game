@@ -70,7 +70,7 @@ En el código, la energía se llama `stamina`.
 
 ### Defensa
 
-- Parry: ventana de 0,15 s y cooldown de 4 s.
+- Parry: ventana de 0,35 s y cooldown de 4 s.
 - Esquiva: 0,4 s de invulnerabilidad y cooldown de 1,5 s.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
 - Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden (Caela).
@@ -121,7 +121,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Máximo, 2 ecos.
-- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y **rompe la estabilidad al instante**. Después, +30 % de velocidad durante 1 s.
+- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y **rompe la estabilidad al instante**. Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y cargas**
 - Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
@@ -227,7 +227,7 @@ Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tien
 | 60 s | 10 s | 2 |
 
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
-- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. De momento sueltan entre un 5 % y un 20 % de la munición máxima del arma, que se recoge al tocarla. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
+- **Bloques destruibles:** en algunas salas aparecen cajas, siempre en las esquinas, que se rompen con un disparo o un golpe melee. De momento sueltan entre un 5 % y un 20 % de la munición máxima del arma, que se recoge al tocarla. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos
@@ -252,7 +252,6 @@ Todos los jefes comparten fases:
 
 | Tema | Diseño | Código actual |
 |---|---|---|
-| Ventana de parry | 0,15 s | 0,25 s |
 | Cooldown de parry | 4 s | 2,85 s |
 | Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
 | Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
@@ -305,7 +304,7 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 ## 10. Decisiones pendientes
 
 1. **Focus:** resuelto (sección 2, Habilidades). Queda decidir si el parry también da focus.
-2. **Parry:** 0,15 s y 4 s, o los valores actuales, más permisivos.
+2. **Parry:** ventana resuelta: 0,35 s. Queda decidir el cooldown: 4 s o los 2,85 s actuales, más permisivos.
 3. **Levee:** si el daño final va al siguiente ataque o a toda la sala. Propuesta: al siguiente ataque, porque es una clase de objetivo único.
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
 5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.

@@ -32,9 +32,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 46f;
+    private const float RowHeight = 41f;
+    private const float ButtonHeight = 38f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 15;
+    private const int TestsPerColumn = 17;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -46,6 +47,12 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
+        new MenuTest { name = CaseMaxAmmo, prepare = PrepareMaxAmmo,
+            help = "Automática: compara el máximo de las 5 armas a distancia." },
+        new MenuTest { name = CaseParryWindow, prepare = PrepareParryWindow,
+            help = "Automática: hace un parry y mide cuánto protege. Espera unos segundos." },
+        new MenuTest { name = CaseBladeInvul, prepare = PrepareBladeInvul,
+            help = "Automática: Blade vuelve a un eco y recibe 3 golpes. Espera unos segundos." },
         new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
             help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." },
         new MenuTest { name = CaseMeleeAll, prepare = PrepareMeleeAll,
@@ -55,7 +62,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
             help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
         new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
-            help = "Mira la sala: debe tener de 1 a 3 cajas con una bala." },
+            help = "Mira las esquinas: debe haber de 1 a 3 cajas, y el HUD no debe taparlas." },
         new MenuTest { name = CaseBlockShot, prepare = PrepareBlocks,
             help = "Rompe una caja de un disparo." },
         new MenuTest { name = CaseBlockMelee, prepare = PrepareBlocks,
@@ -289,6 +296,26 @@ public static partial class CombatDebug
         UseClass("Class_Levee");
         SpawnStillEnemy("Bruiser");
         runner.StartCoroutine(TestNoReward());
+    }
+
+    private static void PrepareMaxAmmo()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestMaxAmmo());
+    }
+
+    private static void PrepareParryWindow()
+    {
+        PrepareRoom();
+        UseClass("Class_Blade");
+        runner.StartCoroutine(TestParryWindow());
+    }
+
+    private static void PrepareBladeInvul()
+    {
+        PrepareRoom();
+        UseClass("Class_Blade");
+        runner.StartCoroutine(TestBladeInvul());
     }
 
     private static void PrepareCaela()
@@ -600,6 +627,139 @@ public static partial class CombatDebug
             PassCase(CaseNoReward, "focus, crítico, bajas, munición y experiencia iguales");
     }
 
+    // Al preparar otra prueba, CloseTestMenu devuelve los controles
+    private static void SetPlayerControls(bool active)
+    {
+        player.GetComponent<PlayerInputController>().SetInputActive(active);
+    }
+
+    private static IEnumerator TestMaxAmmo()
+    {
+        // PassCase muestra el texto de la prueba, que StartTest escribe en este frame
+        yield return null;
+
+        (string weapon, int max)[] expected =
+            { ("Shotgun", 80), ("Pistol", 200), ("Crossbow", 50), ("SMG", 400), ("Rifle", 100) };
+        List<string> wrong = new();
+
+        foreach ((string weapon, int max) in expected)
+        {
+            SOWeapon asset = UnityEditor.AssetDatabase.LoadAssetAtPath<SOWeapon>($"Assets/Scripts/Weapons/Weapons/Weapons_{weapon}.asset");
+
+            if (asset == null)
+                wrong.Add($"{weapon} no se encuentra");
+            else if (asset.maxAmmo != max)
+                wrong.Add($"{weapon} tiene {asset.maxAmmo} y debería tener {max}");
+        }
+
+        if (wrong.Count > 0)
+            Fail("Máximos de munición: " + string.Join(", ", wrong));
+        else
+            PassCase(CaseMaxAmmo, "las 5 armas coinciden");
+    }
+
+    /*
+     * Hace un parry de verdad y mide cuánto tiempo sigue activo.
+     */
+    private static IEnumerator TestParryWindow()
+    {
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        float limit = Time.time + 6f;
+
+        // Puede quedar cooldown de un parry anterior. OnParry es privado: SendMessage lo
+        // llama igual que la tecla
+        while (!health.IsParrying && Time.time < limit)
+        {
+            yield return null;
+            movement.SendMessage("OnParry");
+        }
+
+        if (!health.IsParrying)
+        {
+            Fail("Parry: no se activa en 6 s");
+            yield break;
+        }
+
+        float start = Time.time;
+        float lastActive = 0f;
+
+        while (health.IsParrying)
+        {
+            lastActive = Time.time - start;
+            yield return null;
+        }
+
+        // Termina entre estos dos frames: así un tirón del editor no falsea la medida
+        float firstInactive = Time.time - start;
+        string detail = $"termina entre {lastActive:F2} y {firstInactive:F2} s";
+
+        if (lastActive > ExpectedParryWindow + 0.01f || firstInactive < ExpectedParryWindow - 0.01f)
+            Fail($"Parry: {detail} y debería ser a los {ExpectedParryWindow:F2}");
+        else
+            PassCase(CaseParryWindow, detail);
+    }
+
+    /*
+     * Vuelve a un eco con la activa y recibe un golpe a los 0,1 s, otro a los 0,4 s y
+     * otro a los 0,6 s. Solo el último debe quitar vida, y ninguno cuenta como parry.
+     */
+    private static IEnumerator TestBladeInvul()
+    {
+        GameObject enemy = SpawnStillEnemy("Squishy");
+
+        if (enemy == null)
+            yield break;
+
+        // Que no quede invulnerabilidad de un golpe o un parry anterior
+        yield return new WaitForSeconds(1.2f);
+        SetPlayerControls(false);
+
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+        EnemyCombat source = enemy.GetComponent<EnemyCombat>();
+        Vector3 echoPosition = player.transform.position;
+        int parries = 0;
+        int dashes = 0;
+
+        // El aviso del dash basta para que la pasiva deje un eco
+        CombatEvents.OnDash?.Invoke(player);
+        player.transform.position += Vector3.left * 5f;
+        yield return new WaitForSeconds(0.1f);
+
+        void OnParrySuccess(PlayerStats owner) => parries++;
+        void OnDash(PlayerStats owner) => dashes++;
+        CombatEvents.OnParrySuccess += OnParrySuccess;
+        CombatEvents.OnDash += OnDash;
+
+        float hp = player.currentHp;
+        player.TryActivate();
+        bool returned = Vector2.Distance(player.transform.position, echoPosition) < 0.1f;
+
+        yield return new WaitForSeconds(0.1f);
+        health.TakeDamage(1f, source);
+        yield return new WaitForSeconds(0.3f);
+        health.TakeDamage(1f, source);
+        float protectedHp = player.currentHp;
+        yield return new WaitForSeconds(0.2f);
+        health.TakeDamage(1f, source);
+        float finalHp = player.currentHp;
+
+        CombatEvents.OnParrySuccess -= OnParrySuccess;
+        CombatEvents.OnDash -= OnDash;
+        SetPlayerControls(true);
+
+        if (!returned)
+            Fail("Blade: la activa no vuelve al eco");
+        else if (protectedHp != hp)
+            Fail($"Blade: pierde vida durante los 0,5 s ({hp:F1} -> {protectedHp:F1})");
+        else if (finalHp >= protectedHp)
+            Fail("Blade: sigue invulnerable a los 0,6 s");
+        else if (parries > 0 || dashes > 0)
+            Fail($"Blade: cuenta como {parries} parry y {dashes} dash");
+        else
+            PassCase(CaseBladeInvul, "2 golpes ignorados, el tercero quita vida, sin parry ni dash");
+    }
+
     /*
      * Usa la activa de verdad: una carga de parry, 3 s de bloqueo y dos golpes. El
      * primero lleva el bonus en los 3 enemigos; el segundo ya no.
@@ -615,12 +775,15 @@ public static partial class CombatDebug
         object noCrit = new();
         player.critChance.SetFixed(noCrit, 0f);
 
+        // Sin controles: si el jugador se mueve, los golpes salen desde otro sitio
+        SetPlayerControls(false);
         CombatEvents.OnParrySuccess?.Invoke(player);
         player.TryActivate();
         yield return new WaitForSeconds(3.3f);
         yield return Slash(first);
         yield return Slash(second);
         player.critChance.RemoveModifiers(noCrit);
+        SetPlayerControls(true);
 
         if (!HitsAllOnce(first) || !HitsAllOnce(second))
         {
@@ -861,6 +1024,8 @@ public static partial class CombatDebug
         AddAction(screen, "Parar la sala", ref y, StopRoom);
         AddAction(screen, "Crear 3 cajas de munición", ref y, () =>
         {
+            // Las esquinas pueden estar ocupadas
+            RoomCombat.ClearBlocks();
             RunManager.Instance.Combat.SpawnBlocks(3);
             CloseTestMenu();
         });
@@ -890,7 +1055,7 @@ public static partial class CombatDebug
     private static Button AddMenuButton(RectTransform screen, string text, float x, float y, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect("Button", screen);
-        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(ColumnWidth, 42f));
+        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(ColumnWidth, ButtonHeight));
         return AddButton(rect, text, 20f, MenuButtonColor, onClick);
     }
 }

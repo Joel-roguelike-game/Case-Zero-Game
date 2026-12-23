@@ -127,6 +127,8 @@ ScriptableObject que define:
 - Munición inicial (actualAmmo).
 - ScriptableObject de pasiva (passive) y de activa (active).
 
+Los assets están en Resources/Classes. GameMenu ofrece todos los que haya en esa carpeta.
+
 ### SOClassPassive
 
 ScriptableObject abstracto para pasivas de personaje.
@@ -205,7 +207,7 @@ Flujo:
 2. Se comprueba disponibilidad y se consumen 30 de stamina (parryStaminaCost).
 3. Se activa isParrying.
 4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
-5. PlayerHealth activa una ventana de invulnerabilidad de 0,25 s.
+5. PlayerHealth activa una ventana de invulnerabilidad de 0,35 s (parryInvulnerability).
 6. Se recupera la velocidad.
 7. Se aplica cooldown (parryCooldown, 2,85 s por defecto).
 
@@ -229,11 +231,11 @@ Muerte (Die), al llegar a 0 de vida:
 4. Cancela la cámara lenta.
 5. Lanza CombatEvents.OnPlayerDeath. GameMenu muestra la pantalla de muerte.
 
-Estados: damageInvulUntil, dashInvulUntil y parryInvulUntil guardan cuándo termina cada invulnerabilidad. Son independientes: ninguna corta otra, y volver a activar una nunca la acorta.
+Estados: damageInvulUntil, dashInvulUntil, parryInvulUntil y skillInvulUntil guardan cuándo termina cada invulnerabilidad. Son independientes: ninguna corta otra, y volver a activar una nunca la acorta.
 
 Al recibir un ataque, TakeDamage comprueba en este orden:
 1. Parry activo: bloquea el ataque y cuenta el parry, aunque también haya dash o invulnerabilidad por daño.
-2. Otra invulnerabilidad activa: ignora el ataque.
+2. Otra invulnerabilidad activa (daño, dash o habilidad): ignora el ataque.
 3. Ninguna: aplica el daño.
 
 Cada ataque cuenta una sola vez por parry. Un proyectil se identifica por sí mismo; el resto de ataques, por su enemigo. Durante un bloqueo largo (Caela), el mismo enemigo vuelve a contar cada 0,9 s (parryRepeatInterval).
@@ -611,7 +613,7 @@ SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos.
 - SetStatus(): texto de arriba a la derecha.
-- SpawnBlocks(): coloca bloques con munición. Al empezar la sala lo decide SORoom: blockChance (50 %) y maxBlocks (3).
+- SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala. Al empezar la sala lo decide SORoom: blockChance (50 %) y maxBlocks (3).
 - KillAll(): mata a todos sin dar focus ni bajas.
 - Al terminar Run(), Complete() lanza el evento Cleared.
 
@@ -661,10 +663,11 @@ Funcionamiento:
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, Settings, Pause, Death y None durante la partida.
+Pantallas del juego (MenuScreen): Main, ClassSelect, Settings, Pause, Death y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
-- Reiniciar recarga la escena con la misma clase. Volver al menú la recarga con la clase asignada en ella. OnSceneLoaded decide qué pantalla toca.
-- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración. Con la pantalla de muerte no hace nada.
+- "Empezar run" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y empieza la run.
+- Reiniciar recarga la escena con la misma clase, sin preguntar. Volver al menú la recarga con la clase asignada en ella, que solo dura hasta elegir otra. OnSceneLoaded decide qué pantalla toca.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de personaje. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
 - La pausa muestra a la derecha tiempo, bajas y sala, de RunManager.GetSummary().
 - Salir desde la pausa abandona la run y vuelve al menú principal.
@@ -760,7 +763,7 @@ Durante un parry exitoso:
 |---|---|---|---|
 | Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 50 / 50 |
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
-| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar, explosión y velocidad | 20 / 40 |
+| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 20 / 40 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
 | Zhex | Incompleta: DoT de sangre y detonación | Incompleta: zona ritual que aplica DoT | 60 (fijo en código) / sin asset |
 

@@ -19,7 +19,7 @@ MonoBehaviour:
   flatDamage: 4
   stabilityBreak: 8
   attackSpeed: 0.5
-  maxAmmo: 50
+  maxAmmo: 80
   minSpread: 18
   maxSpread: 25
   shotsToMaxSpread: 6

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -13,6 +14,7 @@ using static UIBuilder;
  *
  * Pantallas del juego y paso de una a otra:
  * - Menú principal: empezar la run, abrir la configuración o cerrar el juego.
+ * - Elección de personaje, antes de cada run nueva.
  * - Configuración.
  * - Pausa (Escape): continuar o salir al menú principal. Muestra los datos de la run.
  * - Muerte: reiniciar o volver al menú principal.
@@ -22,11 +24,15 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, Settings, Pause, Death }
+    public enum MenuScreen { None, Main, ClassSelect, Settings, Pause, Death }
 
     public static GameMenu Instance { get; private set; }
 
     public MenuScreen Current { get; private set; }
+
+    // Personajes que se pueden elegir y el último elegido
+    public List<SOPlayerClass> Classes { get; private set; }
+    public SOPlayerClass ChosenClass { get; private set; }
 
     // La pantalla de muerte solo responde cuando ha terminado de aparecer
     public bool DeathReady { get; private set; }
@@ -43,8 +49,15 @@ public class GameMenu : MonoBehaviour
     private const int SortingOrder = 100;
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 ButtonSize = new Vector2(480f, 70f);
+    private static readonly Vector2 CardSize = new Vector2(360f, 400f);
+    private const float CardSpacing = 380f;
+
+    // Carpeta dentro de Resources y principio del nombre de sus assets
+    private const string ClassFolder = "Classes";
+    private const string ClassPrefix = "Class_";
 
     private RectTransform mainScreen;
+    private RectTransform classScreen;
     private RectTransform settingsScreen;
     private RectTransform pauseScreen;
     private RectTransform deathScreen;
@@ -121,6 +134,7 @@ public class GameMenu : MonoBehaviour
                 Resume();
                 break;
 
+            case MenuScreen.ClassSelect:
             case MenuScreen.Settings:
                 Show(MenuScreen.Main);
                 break;
@@ -139,6 +153,21 @@ public class GameMenu : MonoBehaviour
         Time.timeScale = 0f;
         SetPlayerInput(false);
         Show(MenuScreen.Main);
+    }
+
+    /*
+     * Carga la clase aunque sea la que ya tiene la escena: así todo empieza de cero.
+     */
+    private void ChooseClass(SOPlayerClass playerClass)
+    {
+        PlayerStats player = FindFirstObjectByType<PlayerStats>();
+
+        if (player == null)
+            return;
+
+        ChosenClass = playerClass;
+        player.LoadClass(playerClass);
+        StartRun();
     }
 
     private void StartRun()
@@ -266,12 +295,15 @@ public class GameMenu : MonoBehaviour
     {
         Current = screen;
         mainScreen.gameObject.SetActive(screen == MenuScreen.Main);
+        classScreen.gameObject.SetActive(screen == MenuScreen.ClassSelect);
         settingsScreen.gameObject.SetActive(screen == MenuScreen.Settings);
         pauseScreen.gameObject.SetActive(screen == MenuScreen.Pause);
         deathScreen.gameObject.SetActive(screen == MenuScreen.Death);
 
         if (screen == MenuScreen.Main)
             SelectFirstButton(mainScreen);
+        else if (screen == MenuScreen.ClassSelect)
+            SelectFirstButton(classScreen);
         else if (screen == MenuScreen.Pause)
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
@@ -323,9 +355,11 @@ public class GameMenu : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
 
         mainScreen = CreateScreen("Main", "Case Zero", menuBackground);
-        CreateButton(mainScreen, "Start", "Empezar run", 20f, StartRun);
+        CreateButton(mainScreen, "Start", "Empezar run", 20f, () => Show(MenuScreen.ClassSelect));
         CreateButton(mainScreen, "Settings", "Configuración", -70f, () => Show(MenuScreen.Settings));
         CreateButton(mainScreen, "Quit", "Salir del juego", -160f, QuitGame);
+
+        BuildClassScreen();
 
         settingsScreen = CreateScreen("SettingsScreen", "Configuración", menuBackground);
         fullscreenButton = CreateButton(settingsScreen, "Fullscreen", "", 80f, () =>
@@ -357,6 +391,42 @@ public class GameMenu : MonoBehaviour
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
         CreateButton(deathScreen, "Restart", "Reiniciar (R)", 20f, Restart);
         CreateButton(deathScreen, "MainMenu", "Menú principal", -70f, ReturnToMainMenu);
+    }
+
+    /*
+     * Una tarjeta por cada clase de Resources/Classes. Para añadir un personaje basta
+     * con dejar su asset en esa carpeta.
+     */
+    private void BuildClassScreen()
+    {
+        classScreen = CreateScreen("ClassSelect", "Elige personaje", menuBackground);
+        Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
+        Classes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+
+        // Centradas, haya las que haya
+        float firstX = -CardSpacing * (Classes.Count - 1) / 2f;
+
+        for (int i = 0; i < Classes.Count; i++)
+        {
+            SOPlayerClass playerClass = Classes[i];
+            RectTransform card = CreateRect(playerClass.name, classScreen);
+            Place(card, Center, new Vector2(firstX + (CardSpacing * i), -60f), CardSize);
+            AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ChooseClass(playerClass));
+        }
+
+        CreateButton(classScreen, "Back", "Volver", -340f, () => Show(MenuScreen.Main));
+    }
+
+    // Los datos salen del asset: si cambian, la tarjeta también
+    private static string GetClassText(SOPlayerClass c)
+    {
+        return $"<size=48>{c.name.Replace(ClassPrefix, "")}</size>\n\n" +
+               $"{c.weaponMelee.weaponName} y {c.weaponRanged.weaponName.ToLower()}\n\n" +
+               $"Vida: {c.maxHP}\n" +
+               $"Stamina: {c.maxStamina}\n" +
+               $"Velocidad: {c.moveSpeed}\n" +
+               $"Munición: {c.actualAmmo} / {c.weaponRanged.maxAmmo}\n" +
+               $"Focus: {c.active.focusCost} / {c.maxFocus}";
     }
 
     /*

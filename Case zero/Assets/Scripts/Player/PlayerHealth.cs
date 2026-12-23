@@ -8,7 +8,7 @@ using System.Collections.Generic;
  * Controla:
  * - Invulnerabilidad tras recibir daño
  * - Parpadeo visual
- * - Invulnerabilidad especial durante parry y dash
+ * - Invulnerabilidad especial durante parry, dash y algunas habilidades
  * - Interacción con el sistema de parry de los enemigos
  * - Muerte del jugador
  */
@@ -33,6 +33,7 @@ public class PlayerHealth : MonoBehaviour
     private float damageInvulUntil = -1f;
     private float dashInvulUntil = -1f;
     private float parryInvulUntil = -1f;
+    private float skillInvulUntil = -1f;
 
     private float damageInvulStart;
     private bool feedbackActive;
@@ -42,8 +43,9 @@ public class PlayerHealth : MonoBehaviour
 
     private bool IsDamageInvulnerable => Time.time < damageInvulUntil;
     private bool IsDashInvulnerable => Time.time < dashInvulUntil;
-    private bool IsParrying => Time.time < parryInvulUntil;
-    private bool IsInvulnerable => IsDamageInvulnerable || IsDashInvulnerable || IsParrying;
+    private bool IsSkillInvulnerable => Time.time < skillInvulUntil;
+    public bool IsParrying => Time.time < parryInvulUntil;
+    private bool IsInvulnerable => IsDamageInvulnerable || IsDashInvulnerable || IsSkillInvulnerable || IsParrying;
 
     [Header("Lifesteal")]
     public float lifestealCooldown = 1f;
@@ -179,7 +181,8 @@ public class PlayerHealth : MonoBehaviour
     }
 
     /*
-     * Rojo durante el parry, amarillo durante el dash y parpadeo tras recibir daño.
+     * Rojo durante el parry, amarillo durante el dash, celeste con una habilidad y
+     * parpadeo tras recibir daño.
      */
     private void UpdateInvulnerabilityFeedback()
     {
@@ -206,6 +209,11 @@ public class PlayerHealth : MonoBehaviour
         {
             sr.enabled = true;
             sr.color = Color.yellow;
+        }
+        else if (IsSkillInvulnerable)
+        {
+            sr.enabled = true;
+            sr.color = Color.cyan;
         }
         else
         {
@@ -235,6 +243,15 @@ public class PlayerHealth : MonoBehaviour
     public void StartDashInvulnerability(float duration)
     {
         dashInvulUntil = Mathf.Max(dashInvulUntil, Time.time + duration);
+    }
+
+    /*
+     * Invulnerabilidad de una habilidad: ignora los ataques, sin contar como parry ni
+     * como dash.
+     */
+    public void StartSkillInvulnerability(float duration)
+    {
+        skillInvulUntil = Mathf.Max(skillInvulUntil, Time.time + duration);
     }
 
     /*

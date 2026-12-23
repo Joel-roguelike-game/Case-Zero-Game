@@ -12,7 +12,7 @@ using Random = UnityEngine.Random;
  * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
- * - Colocar a veces bloques con munición al empezar.
+ * - Colocar a veces bloques con munición en las esquinas al empezar.
  * - Mostrar el estado de la sala arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
@@ -27,6 +27,9 @@ public class RoomCombat : MonoBehaviour
 
     // Separación con las paredes y entre enemigos que aparecen a la vez
     private const float WallMargin = 2f;
+
+    // Más que WallMargin: pegados a la esquina, el HUD taparía los bloques
+    private const float BlockMargin = 3f;
     private const float EnemySpacing = 2.5f;
 
     public SORoom room;
@@ -109,17 +112,25 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Usa las mismas posiciones que los enemigos: dentro de la sala, separadas entre sí
-     * y lejos del jugador.
+     * Cada bloque va a una esquina de la sala, elegida al azar entre las libres. Por eso
+     * caben 4 como mucho.
      */
     public void SpawnBlocks(int count)
     {
+        Bounds bounds = area.bounds;
+        Vector2 min = (Vector2)bounds.min + Vector2.one * BlockMargin;
+        Vector2 max = (Vector2)bounds.max - Vector2.one * BlockMargin;
+        List<Vector2> corners = new() { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) };
         List<Vector2> positions = new();
 
-        for (int i = 0; i < count; i++)
+        while (positions.Count < count && corners.Count > 0)
         {
-            positions.Add(FindPosition(positions));
-            BreakableBlock.Create(positions[i]);
+            int index = Random.Range(0, corners.Count);
+            positions.Add(corners[index]);
+            BreakableBlock.Create(corners[index]);
+
+            // Esquina ocupada: no puede volver a salir
+            corners.RemoveAt(index);
         }
 
         CombatDebug.BlocksSpawned(this, positions);

@@ -14,12 +14,13 @@ using Object = UnityEngine.Object;
  * CombatDebug (TEMPORAL)
  *
  * Comprueba en consola, durante la partida normal:
- * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
+ * - El menú, la elección de personaje, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
  * - La precisión de las armas a distancia.
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
- * - Que el melee golpea a todos, y los bloques con munición.
+ * - Que el melee golpea a todos, y los bloques con munición de las esquinas.
+ * - Los máximos de munición, la ventana del parry y la invulnerabilidad de Blade.
  * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
@@ -277,6 +278,7 @@ public static partial class CombatDebug
     private const string CaseDeath = "muerte del jugador (F11)";
     private const string CaseRestart = "reiniciar tras morir";
     private const string CaseBackToMenu = "volver al menú tras morir";
+    private const string CaseClassSelect = "elegir personaje";
     private const string CasePause = "pausar (Escape)";
     private const string CaseResume = "continuar tras la pausa";
     private const string CaseQuitRun = "salir al menú desde la pausa";
@@ -307,7 +309,10 @@ public static partial class CombatDebug
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
     private const string CaseMeleeAll = "el melee golpea a todos a la vez";
     private const string CaseCaela = "el bonus de Caela vale para todos";
-    private const string CaseBlocks = "bloques en la sala";
+    private const string CaseBlocks = "bloques en las esquinas";
+    private const string CaseMaxAmmo = "máximos de munición";
+    private const string CaseParryWindow = "el parry protege 0,35 s";
+    private const string CaseBladeInvul = "Blade invulnerable 0,5 s al volver al eco";
     private const string CaseBlockShot = "romper un bloque de un disparo";
     private const string CaseBlockMelee = "romper un bloque de un golpe";
     private const string CaseAmmoPicked = "recoger munición";
@@ -316,6 +321,7 @@ public static partial class CombatDebug
     private const string CaseNextRoom = "pasar a la sala elegida";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
+    private const float ExpectedParryWindow = 0.35f;
     private const float ExpectedWarning = 1.3f;
     private const float ExpectedSpawnDistance = 7f;
 
@@ -329,7 +335,8 @@ public static partial class CombatDebug
         CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
-        CasePause, CaseResume, CaseQuitRun,
+        CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
+        CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
         CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
         CaseFocusSummon, CaseMeleeAll, CaseCaela, CaseBlocks, CaseBlockShot, CaseBlockMelee, CaseAmmoPicked,
@@ -741,9 +748,20 @@ public static partial class CombatDebug
         if (positions.Count < 1 || positions.Count > 3)
             error = $"hay {positions.Count}";
 
+        HashSet<Vector2Int> corners = new();
+
         foreach (Vector2 position in positions)
-            if (!bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
+        {
+            float gapX = bounds.extents.x - Mathf.Abs(position.x - bounds.center.x);
+            float gapY = bounds.extents.y - Mathf.Abs(position.y - bounds.center.y);
+
+            if (gapX < 0f || gapY < 0f)
                 error = $"uno está fuera de la sala, en {position}";
+            else if (gapX > 4f || gapY > 4f)
+                error = $"uno no está en una esquina, sino en {position}";
+            else if (!corners.Add(new Vector2Int(position.x > bounds.center.x ? 1 : 0, position.y > bounds.center.y ? 1 : 0)))
+                error = $"hay dos en la misma esquina, en {position}";
+        }
 
         if (error != null)
             Fail($"Bloques: {error}");
@@ -1046,10 +1064,16 @@ public static partial class CombatDebug
                 if (changed && previous == GameMenu.MenuScreen.Pause && player == pausedPlayer)
                     CheckResume();
                 else if (changed)
+                {
                     CheckRunStart(previous == GameMenu.MenuScreen.Death);
+
+                    if (previous == GameMenu.MenuScreen.ClassSelect)
+                        CheckClassChosen(menu);
+                }
                 return;
 
             case GameMenu.MenuScreen.Main:
+            case GameMenu.MenuScreen.ClassSelect:
             case GameMenu.MenuScreen.Settings:
                 if (changed && screen == GameMenu.MenuScreen.Settings)
                     settingsBefore = GetSettings();
@@ -1113,6 +1137,16 @@ public static partial class CombatDebug
 
         screenFailed = true;
         Fail($"Pantalla {screen}: {error}");
+    }
+
+    private static void CheckClassChosen(GameMenu menu)
+    {
+        if (menu.Classes.Count != classes.Count)
+            Fail($"Elegir personaje: salen {menu.Classes.Count} y hay {classes.Count} clases");
+        else if (player.pClass != menu.ChosenClass)
+            Fail($"Elegir personaje: se elige {menu.ChosenClass.name} y se juega con {player.pClass.name}");
+        else
+            PassCase(CaseClassSelect, $"{menu.Classes.Count} personajes; se juega con {player.pClass.name}");
     }
 
     private static string GetMainMenuCase()
