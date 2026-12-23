@@ -53,6 +53,20 @@ public class SlowMotionController : MonoBehaviour
     }
 
     /*
+     * Termina la cámara lenta antes de tiempo y restaura los valores normales.
+     */
+    public void Cancel()
+    {
+        if (slowRoutine == null)
+            return;
+
+        StopCoroutine(slowRoutine);
+        slowRoutine = null;
+        Time.timeScale = previousTimeScale;
+        Time.fixedDeltaTime = previousFixedDelta;
+    }
+
+    /*
      * Rutina que reduce el timeScale durante un tiempo
      * y luego lo restaura a valores normales.
      */
@@ -70,7 +84,7 @@ public class SlowMotionController : MonoBehaviour
 
         Time.timeScale = previousTimeScale;
         Time.fixedDeltaTime = previousFixedDelta;
-
+        slowRoutine = null;
 
         Debug.Log("SLOW MOTION DESACTIVADO");
     }

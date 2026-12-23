@@ -100,9 +100,10 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
-     * Detiene y limpia las habilidades de la clase actual.
+     * Detiene y limpia las habilidades de la clase actual: al cambiar de clase, al
+     * morir y al destruir al jugador.
      */
-    private void DeactivateClass()
+    public void DeactivateClass()
     {
         if (!classLoaded)
             return;

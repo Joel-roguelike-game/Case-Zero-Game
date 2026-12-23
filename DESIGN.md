@@ -39,6 +39,7 @@ Bucle de una run:
 | Esquivar | Shift | Energía |
 | Parry | Ctrl | Mucha energía |
 | Habilidad activa | E | Focus |
+| Pausa | Escape | - |
 
 En el código, la energía se llama `stamina`.
 
@@ -50,6 +51,18 @@ En el código, la energía se llama `stamina`.
 - **Parry y rotura nunca se acumulan: se aplica solo el mayor.** Es una decisión de diseño, no un error.
 - El golpe posterior a un parry hace el doble de daño a la estabilidad.
 - No habrá daño verdadero.
+
+### Precisión de las armas a distancia
+
+- Se pierde poco a poco al disparar de forma continuada y se recupera mientras no se dispara.
+- Falta definir los valores de cada arma y si la escopeta y las armas sin dispersión (Ballesta y Rifle) también la usan.
+
+### Golpes cuerpo a cuerpo
+
+- Al golpear se muestra brevemente la hitbox, tanto la del jugador como la de los enemigos.
+- Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,5 s. Los que embisten, como Squishy, siguen igual.
+- El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
+- El daño por contacto se mantiene (por confirmar: sección 10, punto 7).
 
 ### Defensa
 
@@ -169,6 +182,15 @@ Subir de nivel aumenta también la vida y ambos daños. Nivel máximo estimadota
 
 Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
 
+### Progresión entre runs y guardado
+
+Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tiene fase.
+
+- 3 archivos de guardado independientes.
+- Progresión sencilla: jugar runs y cumplir desafíos y requisitos desbloquea objetos.
+- Cada desbloqueo es una clave. El archivo guarda las claves conseguidas, el tiempo total de juego, las runs hechas y otros datos generales.
+- Estas claves de desbloqueo no tienen relación con las pistas clave.
+
 ---
 
 ## 6. Mundo
@@ -207,6 +229,8 @@ Todos los jefes comparten fases:
 | Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
 | Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
 | Señal de ataque enemigo | En todos | Solo en el AOE de Abomination |
+| Precisión | Baja al disparar seguido y se recupera | Dispersión fija por arma |
+| Golpe de enemigos sin embestida | Canalizado, con hitbox visible | Solo daño por contacto |
 | Regeneración de focus | x1 | No existe |
 | Levee, daño a distancia | 15 | 10 |
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
@@ -262,3 +286,4 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
 5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.
 6. **Nombres definitivos** de las tres evoluciones contradictorias.
+7. **Daño por contacto:** si se mantiene en los enemigos que pasen a tener golpe canalizado. Propuesta: sí, como indicó Joel al final de su idea.

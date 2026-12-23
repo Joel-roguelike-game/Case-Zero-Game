@@ -159,7 +159,9 @@ Centraliza:
 - MeleeAttack
 - RangedAttack
 - Ability: llama a PlayerStats.TryActivate()
-- InGameMenu
+- InGameMenu (Escape): la lee GameMenu para la pausa
+
+SetInputActive() activa o bloquea solo el mapa Gameplay. El mapa Ui queda activo, para que Escape responda también en los menús.
 
 Expone valores y estados de input para otros componentes.
 
@@ -218,7 +220,12 @@ Controla:
 - Regeneración de vida: hpRegen cada segundo, si ha pasado 1 s sin recibir daño.
 - Robo de vida: TryApplyLifesteal(), con cooldown de 1 s. Un golpe sin robo de vida no lo gasta. lifestealPercent va en porcentaje (2.5 = 2,5 %).
 
-No existe lógica de muerte del jugador: la vida se limita a 0.
+Muerte (Die), al llegar a 0 de vida:
+1. Marca IsDead: ya no recibe daño ni curación.
+2. Detiene las habilidades (PlayerStats.DeactivateClass) y bloquea los controles (PlayerInputController.SetInputActive).
+3. Detiene las corrutinas de PlayerMovement y lo desactiva junto con WeaponHandler, el movimiento y el collider.
+4. Cancela la cámara lenta.
+5. Lanza CombatEvents.OnPlayerDeath. GameMenu muestra la pantalla de muerte.
 
 Estados: damageInvulUntil, dashInvulUntil y parryInvulUntil guardan cuándo termina cada invulnerabilidad. Son independientes: ninguna corta otra, y volver a activar una nunca la acorta.
 
@@ -570,6 +577,18 @@ Funcionamiento:
 - En cada LateUpdate lee los valores de PlayerStats. El relleno de cada barra se ancla a la fracción valor actual / máximo.
 - La experiencia por nivel (PlayerStats.XpToNextLevel, 100 x nivel) es provisional. El juego aún no da experiencia ni sube de nivel.
 
+### GameMenu
+
+Pantallas del juego (MenuScreen): Main, Settings, Pause, Death y None durante la partida.
+- Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
+- Reiniciar recarga la escena con la misma clase. Volver al menú la recarga con la clase asignada en ella. OnSceneLoaded decide qué pantalla toca.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración. Con la pantalla de muerte no hace nada.
+- Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
+- Salir desde la pausa abandona la run y vuelve al menú principal.
+- La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
+
+GameSettings guarda en PlayerPrefs pantalla completa, VSync y límite de FPS. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD.
+
 ### DamageTextSpawner
 
 Singleton que instancia textos de daño.
@@ -605,7 +624,7 @@ Singleton persistente mediante DontDestroyOnLoad.
 Durante un parry exitoso:
 - Reduce Time.timeScale.
 - Ajusta Time.fixedDeltaTime.
-- Restaura los valores de tiempo previos después de duration.
+- Restaura los valores de tiempo previos después de duration, o antes con Cancel().
 
 ---
 
@@ -673,6 +692,7 @@ Durante un parry exitoso:
 | OnParry | PlayerMovement | Nadie |
 | OnDashEvade | Nadie | Nadie |
 | OnEnemyKilled | EnemyCombat.ReceiveHit | Nadie |
+| OnPlayerDeath | PlayerHealth | GameMenu |
 
 CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos.
 
@@ -762,7 +782,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 - WeaponHandler depende de Mouse.current y Camera.main.
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
 - El focus no se regenera: focusRegen no tiene efecto.
-- No existe muerte del jugador ni forma de recuperar munición.
+- No existe forma de recuperar munición.
 - No existe todavía una arquitectura completa de oleadas, recompensas y progresión.
 
 ---

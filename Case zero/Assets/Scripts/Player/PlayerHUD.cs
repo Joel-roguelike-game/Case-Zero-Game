@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static UIBuilder;
 
 /*
  * PlayerHUD
@@ -39,7 +40,6 @@ public class PlayerHUD : MonoBehaviour
     public Color experienceBackground = new Color(0f, 0f, 0f, 0.25f);
 
     // Medidas para una pantalla de 1920 x 1080; el Canvas las adapta al resto
-    private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
     private const float Margin = 30f;
     private const float Spacing = 10f;
     private const float BorderThickness = 3f;
@@ -196,14 +196,7 @@ public class PlayerHUD : MonoBehaviour
 
     private void Build()
     {
-        Canvas canvas = gameObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-        // El HUD crece o encoge con la ventana
-        CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = ReferenceResolution;
-        scaler.matchWidthOrHeight = 0.5f;
+        AddCanvas(gameObject, 0);
 
         BuildHealth();
         BuildLevel();
@@ -379,58 +372,6 @@ public class PlayerHUD : MonoBehaviour
         Image image = AddImage(round, color);
         image.sprite = sprite;
         return image;
-    }
-
-    private static RectTransform CreateRect(string rectName, Transform parent)
-    {
-        GameObject obj = new GameObject(rectName, typeof(RectTransform));
-        obj.transform.SetParent(parent, false);
-        return (RectTransform)obj.transform;
-    }
-
-    /*
-     * Fija un elemento a una esquina de la pantalla. position se mide desde esa esquina.
-     */
-    private static void Place(RectTransform rect, Vector2 corner, Vector2 position, Vector2 size)
-    {
-        rect.anchorMin = corner;
-        rect.anchorMax = corner;
-        rect.pivot = corner;
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-    }
-
-    private static void Stretch(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-    }
-
-    private static Image AddImage(RectTransform rect, Color color)
-    {
-        Image image = rect.gameObject.AddComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    private static TextMeshProUGUI AddText(RectTransform rect, float fontSize, TextAlignmentOptions alignment)
-    {
-        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        text.fontSize = fontSize;
-        text.alignment = alignment;
-        text.color = Color.white;
-        text.raycastTarget = false;
-
-        // Contorno negro: se lee sobre cualquier color de fondo
-        Material outline = Resources.Load<Material>("Fonts & Materials/LiberationSans SDF - Outline");
-
-        if (outline != null)
-            text.fontSharedMaterial = outline;
-
-        return text;
     }
 
     // =========================

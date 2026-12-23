@@ -16,7 +16,6 @@ public class PlayerInputController : MonoBehaviour
     public bool ParryPressed { get; private set; }
     public bool MeleePressed { get; private set; }
     public bool RangedPressed { get; private set; }
-    public bool MenuPressed { get; private set; }
 
     /*
      * Inicializa el sistema de input.
@@ -50,10 +49,6 @@ public class PlayerInputController : MonoBehaviour
         inputActions.Gameplay.RangedAttack.canceled += ctx => RangedPressed = false;
 
         inputActions.Gameplay.Ability.performed += ctx => OnActive();
-
-        // UI map
-        inputActions.Ui.InGameMenu.performed += ctx => MenuPressed = true;
-        inputActions.Ui.InGameMenu.canceled += ctx => MenuPressed = false;
     }
 
     /*
@@ -62,6 +57,19 @@ public class PlayerInputController : MonoBehaviour
     private void OnDisable()
     {
         inputActions.Disable();
+    }
+
+    /*
+     * Activa o bloquea los controles de juego, por ejemplo en los menús. El mapa Ui
+     * sigue activo para que la tecla de pausa responda siempre. No se hace con
+     * enabled porque OnEnable volvería a registrar los callbacks.
+     */
+    public void SetInputActive(bool active)
+    {
+        if (active)
+            inputActions.Gameplay.Enable();
+        else
+            inputActions.Gameplay.Disable();
     }
 
     /*

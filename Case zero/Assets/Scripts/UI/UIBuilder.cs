@@ -1,0 +1,83 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/*
+ * UIBuilder
+ *
+ * Piezas comunes para crear interfaz por código. Las usan PlayerHUD y GameMenu.
+ */
+public static class UIBuilder
+{
+    // Las medidas de la interfaz son para esta pantalla; el Canvas las adapta al resto
+    private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
+
+    /*
+     * Canvas fijo en la pantalla que crece o encoge con la ventana.
+     * El de mayor sortingOrder se dibuja encima.
+     */
+    public static void AddCanvas(GameObject obj, int sortingOrder)
+    {
+        Canvas canvas = obj.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = sortingOrder;
+
+        CanvasScaler scaler = obj.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = ReferenceResolution;
+        scaler.matchWidthOrHeight = 0.5f;
+    }
+
+    public static RectTransform CreateRect(string rectName, Transform parent)
+    {
+        GameObject obj = new GameObject(rectName, typeof(RectTransform));
+        obj.transform.SetParent(parent, false);
+        return (RectTransform)obj.transform;
+    }
+
+    /*
+     * Fija un elemento a un punto de la pantalla, como una esquina o el centro.
+     * position se mide desde ese punto.
+     */
+    public static void Place(RectTransform rect, Vector2 corner, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = corner;
+        rect.anchorMax = corner;
+        rect.pivot = corner;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+    }
+
+    public static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+    }
+
+    public static Image AddImage(RectTransform rect, Color color)
+    {
+        Image image = rect.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    public static TextMeshProUGUI AddText(RectTransform rect, float fontSize, TextAlignmentOptions alignment)
+    {
+        TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+        text.fontSize = fontSize;
+        text.alignment = alignment;
+        text.color = Color.white;
+        text.raycastTarget = false;
+
+        // Contorno negro: se lee sobre cualquier color de fondo
+        Material outline = Resources.Load<Material>("Fonts & Materials/LiberationSans SDF - Outline");
+
+        if (outline != null)
+            text.fontSharedMaterial = outline;
+
+        return text;
+    }
+}

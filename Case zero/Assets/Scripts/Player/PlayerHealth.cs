@@ -10,11 +10,14 @@ using System.Collections.Generic;
  * - Parpadeo visual
  * - Invulnerabilidad especial durante parry y dash
  * - Interacción con el sistema de parry de los enemigos
+ * - Muerte del jugador
  */
 public class PlayerHealth : MonoBehaviour
 {
     private PlayerStats stats;
     private SpriteRenderer sr;
+
+    public bool IsDead { get; private set; }
 
     private float hpRegenTimer;
     private float timeSinceLastHit;
@@ -62,6 +65,9 @@ public class PlayerHealth : MonoBehaviour
      */
     private void Update()
     {
+        if (IsDead)
+            return;
+
         UpdateInvulnerabilityFeedback();
 
         timeSinceLastHit += Time.deltaTime;
@@ -94,6 +100,9 @@ public class PlayerHealth : MonoBehaviour
      */
     public void TakeDamage(float dmg, EnemyCombat source = null, Object attack = null)
     {
+        if (IsDead)
+            return;
+
         Object attackKey = attack != null ? attack : source;
 
         if (IsParrying)
@@ -109,6 +118,39 @@ public class PlayerHealth : MonoBehaviour
 
         damageInvulStart = Time.time;
         damageInvulUntil = Time.time + invulDuration;
+
+        if (stats.currentHp <= 0f)
+            Die();
+    }
+
+    /*
+     * Muerte del jugador: deja de moverse, atacar y usar habilidades, y los enemigos
+     * ya no lo golpean. GameMenu escucha OnPlayerDeath y muestra la pantalla de muerte.
+     */
+    private void Die()
+    {
+        IsDead = true;
+
+        stats.DeactivateClass();
+        GetComponent<PlayerInputController>().SetInputActive(false);
+
+        // Desactivar un script no detiene sus corrutinas (dash y parry)
+        PlayerMovement movement = GetComponent<PlayerMovement>();
+        movement.StopAllCoroutines();
+        movement.enabled = false;
+        GetComponent<WeaponHandler>().enabled = false;
+
+        GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+        GetComponent<Collider2D>().enabled = false;
+
+        // Si queda cámara lenta de un parry, terminaría durante la pausa y la quitaría
+        if (SlowMotionController.Instance != null)
+            SlowMotionController.Instance.Cancel();
+
+        sr.enabled = true;
+        sr.color = Color.gray;
+
+        CombatEvents.OnPlayerDeath?.Invoke(stats);
     }
 
     /*
@@ -219,6 +261,10 @@ public class PlayerHealth : MonoBehaviour
      */
     public void Heal(float amount)
     {
+        // Un proyectil lanzado antes de morir aún puede acertar
+        if (IsDead)
+            return;
+
         stats.currentHp =
             Mathf.Min(stats.currentHp + amount, stats.maxHP.Current);
     }

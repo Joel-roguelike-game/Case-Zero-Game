@@ -79,7 +79,6 @@ public class PlayerMovement : MonoBehaviour
 
         input.inputActions.Gameplay.Dodge.performed += ctx => OnDodge();
         input.inputActions.Gameplay.Parry.performed += ctx => OnParry();
-        input.inputActions.Ui.InGameMenu.performed += ctx => OnMenu();
     }
 
     /*
@@ -202,9 +201,4 @@ public class PlayerMovement : MonoBehaviour
         canParry = true;
     }
 
-
-    /*
-     * Callback del menú.
-     */
-    private void OnMenu() => Debug.Log("MENU!");
 }

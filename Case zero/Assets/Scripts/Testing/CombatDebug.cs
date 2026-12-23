@@ -14,6 +14,7 @@ using Object = UnityEngine.Object;
  * CombatDebug (TEMPORAL)
  *
  * Comprueba en consola, durante la partida normal:
+ * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -22,6 +23,7 @@ using Object = UnityEngine.Object;
  * - F7: da 25 de experiencia, para probar la barra. Matar aún no la da (fase 4).
  * - F8: quita un tercio de la vida; si queda 1, la rellena.
  * - F9: quita 5 de focus. F10: da 5 de focus, sin pasar del máximo.
+ * - F11: el jugador recibe un golpe mortal.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
  *
@@ -83,10 +85,22 @@ public static class CombatDebug
     private const string CaseClass = "cambio de clase (F6)";
     private const string CaseWindow = "cambio de tamaño de la ventana";
 
+    private const string CaseMenu = "menú principal en pausa";
+    private const string CaseSettings = "cambiar la configuración";
+    private const string CaseStart = "empezar run";
+    private const string CaseDeath = "muerte del jugador (F11)";
+    private const string CaseRestart = "reiniciar tras morir";
+    private const string CaseBackToMenu = "volver al menú tras morir";
+    private const string CasePause = "pausar (Escape)";
+    private const string CaseResume = "continuar tras la pausa";
+    private const string CaseQuitRun = "salir al menú desde la pausa";
+
     private static readonly string[] allCases =
     {
         CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
-        CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow
+        CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
+        CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
+        CasePause, CaseResume, CaseQuitRun
     };
 
     // Valores del jugador en el frame anterior
@@ -104,6 +118,19 @@ public static class CombatDebug
     private static HudValues lastHud;
     private static bool hudFailed;
     private static float hudOutsideSince;
+    private static GameMenu.MenuScreen lastScreen;
+    private static float screenSince;
+    private static bool screenFailed;
+    private static GameMenu.MenuScreen screenBeforeMain;
+    private static PlayerStats pausedPlayer;
+    private static Vector3 pausedPosition;
+    private static string pausedValues;
+    private static Vector3 deathPosition;
+    private static SOPlayerClass classAtDeath;
+    private static string settingsBefore;
+
+    // Suscriptores de CombatEvents al empezar una run con cada clase
+    private static readonly Dictionary<SOPlayerClass, int> listenersAtStart = new();
     private static readonly HashSet<string> tested = new();
     private static readonly HashSet<string> testedNow = new();
 
@@ -145,8 +172,11 @@ public static class CombatDebug
             if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
                 classAfterReload = player.pClass;
-                watches.Clear();
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+            else if (GameMenu.Instance != null && GameMenu.Instance.Current != GameMenu.MenuScreen.None)
+            {
+                // Con un menú abierto solo funciona F5
             }
             else if (Keyboard.current.f6Key.wasPressedThisFrame && classes.Count > 0)
             {
@@ -166,6 +196,14 @@ public static class CombatDebug
                 AddFocus(-5f);
             else if (Keyboard.current.f10Key.wasPressedThisFrame)
                 AddFocus(5f);
+            else if (Keyboard.current.f11Key.wasPressedThisFrame)
+            {
+                PlayerHealth health = player.GetComponent<PlayerHealth>();
+                health.TakeDamage(99999f);
+
+                if (!health.IsDead)
+                    Info("El jugador era invulnerable en ese momento: pulsa F11 otra vez");
+            }
         }
 
         private void LateUpdate()
@@ -187,6 +225,14 @@ public static class CombatDebug
         hudFailed = false;
         hudOutsideSince = -1f;
 
+        lastScreen = GameMenu.MenuScreen.None;
+        screenFailed = false;
+        screenBeforeMain = GameMenu.MenuScreen.None;
+        pausedPlayer = null;
+        listenersAtStart.Clear();
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+
         testedNow.Clear();
         tested.Clear();
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
@@ -204,7 +250,218 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador del HUD activo. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. Sin probar: " + MissingText());
+        Info("Comprobador activo. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
+    }
+
+    // Los enemigos vigilados desaparecen con la escena, no por terminar su muerte
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        watches.Clear();
+    }
+
+    // =========================
+    // MENÚ, MUERTE Y REINICIO
+    // =========================
+
+    private static void CheckMenu()
+    {
+        GameMenu menu = GameMenu.Instance;
+
+        if (menu == null)
+        {
+            if (!screenFailed)
+                Fail("No existe el menú");
+
+            screenFailed = true;
+            return;
+        }
+
+        GameMenu.MenuScreen screen = menu.Current;
+        GameMenu.MenuScreen previous = lastScreen;
+        bool changed = screen != previous;
+        lastScreen = screen;
+
+        if (changed)
+        {
+            screenSince = Time.unscaledTime;
+            screenFailed = false;
+        }
+
+        if (changed && previous == GameMenu.MenuScreen.Settings)
+            CheckSettings();
+
+        if (screenFailed)
+            return;
+
+        float elapsed = Time.unscaledTime - screenSince;
+        string error = null;
+
+        switch (screen)
+        {
+            case GameMenu.MenuScreen.None:
+                // Tras F5 en pausa el jugador es otro: es una run nueva
+                if (changed && previous == GameMenu.MenuScreen.Pause && player == pausedPlayer)
+                    CheckResume();
+                else if (changed)
+                    CheckRunStart(previous == GameMenu.MenuScreen.Death);
+                return;
+
+            case GameMenu.MenuScreen.Main:
+            case GameMenu.MenuScreen.Settings:
+                if (changed && screen == GameMenu.MenuScreen.Settings)
+                    settingsBefore = GetSettings();
+
+                if (changed)
+                    screenBeforeMain = previous;
+
+                if (Time.timeScale != 0f)
+                    error = "el juego no está en pausa";
+                else if (IsInputActive())
+                    error = "los controles del jugador siguen activos";
+                else if (screen == GameMenu.MenuScreen.Main && elapsed > 0.5f)
+                    PassCase(GetMainMenuCase(), "juego en pausa y controles bloqueados");
+                break;
+
+            case GameMenu.MenuScreen.Pause:
+                if (changed)
+                {
+                    pausedPlayer = player;
+                    pausedPosition = player.transform.position;
+                    pausedValues = GetPlayerValues();
+                }
+
+                if (Time.timeScale != 0f)
+                    error = $"el tiempo va a x{Time.timeScale:F2}";
+                else if (IsInputActive())
+                    error = "los controles del jugador siguen activos";
+                else if (Vector3.Distance(player.transform.position, pausedPosition) > 0.05f)
+                    error = "el jugador se mueve";
+                else if (GetPlayerValues() != pausedValues)
+                    error = $"cambian los valores del jugador: {pausedValues} -> {GetPlayerValues()}";
+                else if (elapsed > 1f)
+                    PassCase(CasePause, "1 s sin que cambie nada y con los controles bloqueados");
+                break;
+
+            case GameMenu.MenuScreen.Death:
+                if (changed)
+                {
+                    deathPosition = player.transform.position;
+                    classAtDeath = player.pClass;
+                }
+
+                if (player.currentHp != 0f)
+                    error = $"la vida cambia después de morir ({player.currentHp:F1})";
+                else if (IsInputActive())
+                    error = "los controles siguen activos";
+                else if (elapsed > 0.1f && Vector3.Distance(player.transform.position, deathPosition) > 0.05f)
+                    error = "el jugador se mueve";
+                else if (menu.DeathReady && Time.timeScale != 0f)
+                    error = "el juego no se pausa";
+                else if (menu.DeathReady)
+                    PassCase(CaseDeath, $"controles bloqueados, sin más daño y pantalla completa a los {elapsed:F1} s");
+                else if (elapsed > menu.deathFadeTime + 1f)
+                    error = "la pantalla de muerte no termina de aparecer";
+                break;
+        }
+
+        if (error == null)
+            return;
+
+        screenFailed = true;
+        Fail($"Pantalla {screen}: {error}");
+    }
+
+    private static string GetMainMenuCase()
+    {
+        if (screenBeforeMain == GameMenu.MenuScreen.Death)
+            return CaseBackToMenu;
+
+        return screenBeforeMain == GameMenu.MenuScreen.Pause ? CaseQuitRun : CaseMenu;
+    }
+
+    private static string GetPlayerValues()
+    {
+        return $"vida {player.currentHp:F1}, stamina {player.currentStamina:F1}, focus {player.currentFocus:F1}, munición {player.currentAmmo}";
+    }
+
+    private static void CheckResume()
+    {
+        if (Time.timeScale != 1f)
+            Fail($"Continuar: el tiempo va a x{Time.timeScale:F2}");
+        else if (!IsInputActive())
+            Fail("Continuar: los controles no responden");
+        else
+            PassCase(CaseResume, $"sigue la misma partida: {GetPlayerValues()}");
+    }
+
+    /*
+     * Al empezar una run todo está como dice la clase, y no quedan restos de la anterior.
+     */
+    private static void CheckRunStart(bool afterDeath)
+    {
+        SOPlayerClass c = player.pClass;
+        int listeners = CountListeners();
+        string error = null;
+
+        if (Time.timeScale != 1f)
+            error = $"el tiempo va a x{Time.timeScale:F2}";
+        else if (!IsInputActive())
+            error = "los controles no responden";
+        else if (player.GetComponent<PlayerHealth>().IsDead)
+            error = "el jugador sigue muerto";
+        else if (player.currentHp != player.maxHP.Current || player.currentStamina != player.maxStamina.Current)
+            error = $"vida {player.currentHp:F0}/{player.maxHP.Current:F0}, stamina {player.currentStamina:F0}/{player.maxStamina.Current:F0}";
+        else if (player.currentFocus != player.maxFocus.Current || player.currentAmmo != c.actualAmmo)
+            error = $"focus {player.currentFocus:F0}/{player.maxFocus.Current:F0}, munición {player.currentAmmo}/{c.actualAmmo}";
+        else if (player.level != c.level || player.xP != c.xP)
+            error = $"nivel {player.level}, experiencia {player.xP:F0}";
+        else if (afterDeath && c != classAtDeath)
+            error = $"la clase ha cambiado de {classAtDeath.name} a {c.name}";
+        else if (listenersAtStart.TryGetValue(c, out int before) && before != listeners)
+            error = $"CombatEvents tiene {listeners} suscriptores y antes tenía {before}";
+
+        listenersAtStart.TryAdd(c, listeners);
+
+        if (error != null)
+            Fail((afterDeath ? "Reinicio: " : "Inicio de run: ") + error);
+        else
+            PassCase(afterDeath ? CaseRestart : CaseStart, $"{c.name} con todo a su valor inicial");
+    }
+
+    private static void CheckSettings()
+    {
+        int vSync = GameSettings.VSync ? 1 : 0;
+
+        if (QualitySettings.vSyncCount != vSync || Application.targetFrameRate != GameSettings.FrameLimit)
+            Fail($"Configuración sin aplicar: VSync {QualitySettings.vSyncCount}, límite {Application.targetFrameRate}. Guardado: {GetSettings()}");
+        else if (GetSettings() != settingsBefore)
+            PassCase(CaseSettings, $"{settingsBefore} -> {GetSettings()}");
+    }
+
+    private static string GetSettings()
+    {
+        return $"pantalla completa {GameSettings.Fullscreen}, VSync {GameSettings.VSync}, límite {GameSettings.FrameLimit}";
+    }
+
+    private static bool IsInputActive()
+    {
+        return player.GetComponent<PlayerInputController>().inputActions.Gameplay.enabled;
+    }
+
+    private static int CountListeners()
+    {
+        Delegate[] events =
+        {
+            CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry,
+            CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
+        };
+        int count = 0;
+
+        foreach (Delegate e in events)
+            if (e != null)
+                count += e.GetInvocationList().Length;
+
+        return count;
     }
 
     // =========================
@@ -470,7 +727,7 @@ public static class CombatDebug
         if (!testedNow.Add(scenario))
             return;
 
-        Pass($"HUD, {scenario}: {message}");
+        Pass($"{scenario}: {message}");
 
         if (!tested.Add(scenario))
             return;
@@ -647,6 +904,7 @@ public static class CombatDebug
             lastHud = default;
         }
 
+        CheckMenu();
         CheckHud();
         CheckDeaths();
     }

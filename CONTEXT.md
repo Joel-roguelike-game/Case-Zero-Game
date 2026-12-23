@@ -91,9 +91,11 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
 - HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia y munición.
+- Muerte del jugador y reinicio de la run.
+- Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el HUD, el robo de vida y que los enemigos muertos no actúen. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, el HUD, el robo de vida y que los enemigos muertos no actúen. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -109,7 +111,6 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 
 ### Pendiente de implementar o completar
 
-- Muerte del jugador (la vida llega a 0 sin consecuencias) y reinicio de la partida.
 - Recarga u obtención de munición.
 - Regeneración de focus.
 - Selección de clase (ahora se asigna en el Inspector).
@@ -119,10 +120,11 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.
 - Evolución funcional de armas.
-- Resto de la interfaz de usuario (el HUD ya existe).
-- Menús y navegación.
+- Resto de la interfaz de usuario.
+- Precisión variable de las armas a distancia.
+- Hitbox visible en los golpes cuerpo a cuerpo y ataque canalizado de los enemigos.
 - Sonido y efectos visuales.
-- Guardado y persistencia de progreso.
+- Guardado y persistencia de progreso (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
 - Jefes y encuentros especiales.
 - Señales visuales antes de los ataques enemigos (solo las tiene el AOE de Abomination).
