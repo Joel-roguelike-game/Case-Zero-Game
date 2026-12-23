@@ -598,12 +598,23 @@ RoomWaves (carpeta Room) las ejecuta en una corrutina:
 1. Espera startDelay. Usa el tiempo del juego: no empieza hasta salir del menú.
 2. Elige las posiciones, dentro de la sala y a 7 o más del jugador, y las marca en el suelo durante warningTime (0,8 s).
 3. Crea los enemigos y espera a que EnemyCombat.Alive quede vacío.
-4. Espera timeBetweenWaves y sigue con la siguiente. Tras la última, IsCleared pasa a true.
+4. Espera timeBetweenWaves y sigue con la siguiente. Tras la última, Complete() lanza el evento Cleared.
 
-- Se crea sola al cargar la escena, con Resources/RoomWaves_Test, salvo que la escena ya tenga una.
+- La crea RunManager, que le asigna las oleadas de cada sala.
+- En FixedUpdate devuelve a la sala a los enemigos que se salen: una embestida que empieza tocando la pared puede atravesarla, y la oleada no terminaría.
 - Desactiva los enemigos colocados en la escena. No modifica el archivo de la escena.
 - Muestra la oleada y los enemigos vivos arriba a la derecha.
 - EnemyCombat.Alive es la lista estática de enemigos vivos: entran en OnEnable y salen en OnDisable, que también se ejecuta al morir. Incluye a los invocados.
+
+### Run: RunManager y RoomDoor
+
+RunManager lleva la run de sala en sala dentro de la misma escena. Se crea solo al cargarla: reiniciar la recarga y deja los datos a cero.
+- La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoomWaves de esa carpeta: para añadir una sala basta con crear su asset.
+- Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
+- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles y charcos), funde a negro, coloca al jugador en la entrada inferior y arranca las oleadas elegidas. El jugador conserva vida, focus, munición, nivel y clase.
+- Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
+
+RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece encima del jugador, no se activa hasta que sale.
 
 ---
 
@@ -631,6 +642,7 @@ Pantallas del juego (MenuScreen): Main, Settings, Pause, Death y None durante la
 - Reiniciar recarga la escena con la misma clase. Volver al menú la recarga con la clase asignada en ella. OnSceneLoaded decide qué pantalla toca.
 - Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
+- La pausa muestra a la derecha tiempo, bajas y sala, de RunManager.GetSummary().
 - Salir desde la pausa abandona la run y vuelve al menú principal.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
@@ -828,7 +840,12 @@ C. **Estado y limpieza de habilidades** (corregido)
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
 - El focus no se regenera: focusRegen no tiene efecto.
 - No existe forma de recuperar munición.
-- No existe todavía una arquitectura completa de recompensas, progresión y paso entre salas.
+- No existe todavía una arquitectura completa de recompensas y progresión.
+- Los proyectiles del jugador van a 90 unidades/s sin Rigidbody2D: avanzan 1,8 por paso de física y pueden atravesar enemigos pequeños (Squishy y bala ocupan 1,3).
+- XenoActive inicia su cooldown de 18 s antes de comprobar el focus: pulsar E sin focus suficiente la bloquea.
+- LeveeActive busca al enemigo con OverlapCircle, que devuelve un solo collider. El de los límites cubre toda la sala y podría salir en su lugar.
+- Los proyectiles enemigos atraviesan las paredes: ni ellos ni los límites tienen Rigidbody2D, y no hay contacto entre ambos.
+- Assets/_Recovery/0.unity es una copia de recuperación de Unity y está en git.
 
 ---
 

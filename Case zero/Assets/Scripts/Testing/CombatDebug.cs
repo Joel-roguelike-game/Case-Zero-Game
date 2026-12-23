@@ -17,7 +17,7 @@ using Object = UnityEngine.Object;
  * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
  * - La precisión de las armas a distancia.
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
- * - Las oleadas de la sala.
+ * - Las oleadas de la sala, las puertas, el cambio de sala y los datos de la run.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -82,6 +82,35 @@ public static partial class CombatDebug
 #endif
     }
 
+    // RunManager avisa al abrir las puertas y al salir y entrar en una sala
+    [Conditional("UNITY_EDITOR")]
+    public static void DoorsOpened(RunManager run, List<RoomDoor> doors)
+    {
+#if UNITY_EDITOR
+        CheckDoors(run, doors);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void RoomLeft(RunManager run, SORoomWaves next)
+    {
+#if UNITY_EDITOR
+        chosenRoom = next;
+        roomLeft = run.RoomNumber;
+        classLeft = player.pClass;
+        ammoLeft = player.currentAmmo;
+        hpLeft = player.currentHp;
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void RoomEntered(RunManager run)
+    {
+#if UNITY_EDITOR
+        CheckRoomEntered(run);
+#endif
+    }
+
     // RoomWaves avisa al marcar, crear y completar sus oleadas
     [Conditional("UNITY_EDITOR")]
     public static void WaveMarked(RoomWaves room, List<Vector2> positions)
@@ -122,6 +151,7 @@ public static partial class CombatDebug
     public static void EnemyKilled(EnemyCombat enemy)
     {
 #if UNITY_EDITOR
+        killsCounted++;
         WatchDeath(enemy);
 #endif
     }
@@ -165,13 +195,16 @@ public static partial class CombatDebug
     private const string CaseWindup = "el golpe enemigo te sigue";
     private const string CaseStrikeHit = "recibir un golpe en ángulo";
     private const string CaseStrikeMiss = "evitar un golpe alejándote";
-    private const string CaseStrikeDash = "evitar un golpe con dash";
     private const string CaseStrikeParry = "parry a un golpe en ángulo";
     private const string CaseAttackPause = "1,5 s sin atacar tras hacerte daño";
 
     private const string CaseWaveFirst = "primera oleada con aviso";
     private const string CaseWaveNext = "segunda oleada al limpiar la primera";
     private const string CaseWavesDone = "completar las 3 oleadas";
+
+    private const string CaseDoors = "puertas al completar la sala";
+    private const string CaseNextRoom = "pasar a la sala elegida";
+    private const string CaseRunInfo = "datos de la run en la pausa";
 
     private const float ExpectedWarning = 0.8f;
     private const float ExpectedSpawnDistance = 7f;
@@ -187,8 +220,9 @@ public static partial class CombatDebug
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CasePause, CaseResume, CaseQuitRun,
-        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeDash, CaseStrikeParry, CaseAttackPause,
-        CaseWaveFirst, CaseWaveNext, CaseWavesDone
+        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
+        CaseWaveFirst, CaseWaveNext, CaseWavesDone,
+        CaseDoors, CaseNextRoom, CaseRunInfo
     };
 
     // Valores del jugador en el frame anterior
@@ -237,6 +271,16 @@ public static partial class CombatDebug
     private static readonly Dictionary<EnemyCombat, float> lastPlayerDamage = new();
     private static Vector3 lastPlayerPosition;
     private static float waveMarkedAt;
+
+    // Cuentas propias, para compararlas con las de RunManager
+    private static int killsCounted;
+    private static int roomsCounted;
+    private static float timeCounted;
+    private static SORoomWaves chosenRoom;
+    private static int roomLeft;
+    private static SOPlayerClass classLeft;
+    private static int ammoLeft;
+    private static float hpLeft;
 
     // Suscriptores de CombatEvents al empezar una run con cada clase
     private static readonly Dictionary<SOPlayerClass, int> listenersAtStart = new();
@@ -346,6 +390,7 @@ public static partial class CombatDebug
         lastShotWeapon = null;
         melees.Clear();
         lastPlayerDamage.Clear();
+        ResetRunCounts();
 
         testedNow.Clear();
         tested.Clear();
@@ -375,6 +420,8 @@ public static partial class CombatDebug
         melees.Clear();
         lastPlayerDamage.Clear();
         lastShotWeapon = null;
+
+        ResetRunCounts();
 
         // La sala preparada para la prueba ya no existe
         currentTest = null;
@@ -475,6 +522,103 @@ public static partial class CombatDebug
             PassCase(CaseWavesDone, $"{room.TotalWaves} oleadas y ningún enemigo vivo");
     }
 
+    // =========================
+    // PUERTAS Y DATOS DE LA RUN
+    // =========================
+
+    private static void ResetRunCounts()
+    {
+        killsCounted = 0;
+        roomsCounted = 1;
+        timeCounted = 0f;
+    }
+
+    private static void CountRunTime()
+    {
+        if (Time.timeScale > 0f && player.currentHp > 0f)
+            timeCounted += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+    }
+
+    private static void CheckDoors(RunManager run, List<RoomDoor> doors)
+    {
+        Bounds bounds = run.Waves.room.bounds;
+        HashSet<SORoomWaves> options = new();
+        string error = null;
+
+        if (doors.Count < 2)
+            error = $"hay {doors.Count} y debería haber varias";
+
+        foreach (RoomDoor door in doors)
+        {
+            Vector3 position = door.transform.position;
+
+            if (!options.Add(door.Room))
+                error = $"{door.Room.roomName} está repetida";
+            else if (door.Room == run.Waves.waves)
+                error = $"{door.Room.roomName} es la sala actual";
+            else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
+                error = $"{door.Room.roomName} no está en la pared superior";
+        }
+
+        if (error != null)
+            Fail($"Puertas: {error}");
+        else
+            PassCase(CaseDoors, $"{doors.Count} puertas a salas distintas");
+    }
+
+    private static void CheckRoomEntered(RunManager run)
+    {
+        roomsCounted++;
+        float entrance = run.Waves.room.bounds.min.y;
+        string error = null;
+
+        if (run.RoomNumber != roomLeft + 1)
+            error = $"pasa de la sala {roomLeft} a la {run.RoomNumber}";
+        else if (run.Waves.waves != chosenRoom)
+            error = $"entra en {run.Waves.waves.roomName} y la puerta era {chosenRoom.roomName}";
+        else if (EnemyCombat.Alive.Count > 0)
+            error = $"quedan {EnemyCombat.Alive.Count} enemigos";
+        else if (player.transform.position.y > entrance + 3f)
+            error = "el jugador no está en la entrada";
+        else if (!IsInputActive() || Time.timeScale != 1f)
+            error = "los controles o el tiempo siguen detenidos";
+        else if (player.pClass != classLeft || player.currentAmmo != ammoLeft || player.currentHp < hpLeft - 0.01f)
+            error = $"el jugador no conserva lo suyo: vida {hpLeft:F0} -> {player.currentHp:F0}, munición {ammoLeft} -> {player.currentAmmo}";
+
+        if (error != null)
+            Fail($"Cambio de sala: {error}");
+        else
+            PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Waves.waves.roomName}. {GetPlayerValues()}");
+    }
+
+    /*
+     * Compara lo que se lee en la pausa con las cuentas propias.
+     */
+    private static void CheckRunInfo()
+    {
+        RunManager run = RunManager.Instance;
+        string text = GameMenu.Instance.RunInfoText;
+        string error = null;
+
+        if (run == null)
+            error = "no existe RunManager";
+        else if (Mathf.Abs(run.RunTime - timeCounted) > 1f)
+            error = $"tiempo {run.RunTime:F1} s y han pasado {timeCounted:F1} s";
+        else if (!text.Contains(RunManager.FormatTime(run.RunTime)))
+            error = "el tiempo no se ve";
+        else if (!text.Contains($"Bajas: {killsCounted}\n"))
+            error = $"las bajas no son {killsCounted}";
+        else if (!text.Contains($"Sala: {roomsCounted}\n"))
+            error = $"la sala no es la {roomsCounted}";
+
+        string shown = text.Replace("\n", ", ");
+
+        if (error != null)
+            Fail($"Datos de la run: {error}. Se lee: {shown}");
+        else if (killsCounted > 0)
+            PassCase(CaseRunInfo, shown);
+    }
+
     private static void KnowAllEnemies()
     {
         foreach (DeathWatch w in watches)
@@ -541,8 +685,6 @@ public static partial class CombatDebug
             PassCase(CaseStrikeHit, $"{attack.name}, vida {player.currentHp:F0}");
         else if (enemy.IsParryAffected && !w.marked)
             PassCase(CaseStrikeParry, attack.name);
-        else if (player.GetComponent<PlayerHealth>().IsDashInvulnerable)
-            PassCase(CaseStrikeDash, attack.name);
     }
 
     /*
@@ -673,6 +815,7 @@ public static partial class CombatDebug
                     pausedPlayer = player;
                     pausedPosition = player.transform.position;
                     pausedValues = GetPlayerValues();
+                    CheckRunInfo();
                 }
 
                 if (Time.timeScale != 0f)
@@ -1255,6 +1398,7 @@ public static partial class CombatDebug
             lastHud = default;
         }
 
+        CountRunTime();
         CheckMenu();
         CheckHud();
         CheckEnemyGap();

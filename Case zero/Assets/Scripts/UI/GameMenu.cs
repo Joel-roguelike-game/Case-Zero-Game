@@ -14,7 +14,7 @@ using static UIBuilder;
  * Pantallas del juego y paso de una a otra:
  * - Menú principal: empezar la run, abrir la configuración o cerrar el juego.
  * - Configuración.
- * - Pausa (Escape): continuar o salir al menú principal.
+ * - Pausa (Escape): continuar o salir al menú principal. Muestra los datos de la run.
  * - Muerte: reiniciar o volver al menú principal.
  *
  * Se muestran sobre la escena de juego, en pausa. El menú se crea solo al abrir el
@@ -48,6 +48,7 @@ public class GameMenu : MonoBehaviour
     private RectTransform settingsScreen;
     private RectTransform pauseScreen;
     private RectTransform deathScreen;
+    private TextMeshProUGUI runInfo;
     private CanvasGroup deathGroup;
 
     private Button fullscreenButton;
@@ -125,6 +126,9 @@ public class GameMenu : MonoBehaviour
                 break;
         }
     }
+
+    // Lo que se está viendo en la pausa, para el comprobador
+    public string RunInfoText => runInfo.text;
 
     // =========================
     // PASO ENTRE PANTALLAS
@@ -269,7 +273,11 @@ public class GameMenu : MonoBehaviour
         if (screen == MenuScreen.Main)
             SelectFirstButton(mainScreen);
         else if (screen == MenuScreen.Pause)
+        {
+            // En pausa los datos no cambian: basta con leerlos al abrirla
+            runInfo.text = RunManager.Instance != null ? RunManager.Instance.GetSummary() : "";
             SelectFirstButton(pauseScreen);
+        }
         else if (screen == MenuScreen.Settings)
         {
             RefreshSettings();
@@ -340,6 +348,10 @@ public class GameMenu : MonoBehaviour
         pauseScreen = CreateScreen("Pause", "Pausa", pauseBackground);
         CreateButton(pauseScreen, "Resume", "Continuar", 20f, Resume);
         CreateButton(pauseScreen, "MainMenu", "Salir", -70f, ReturnToMainMenu);
+
+        RectTransform info = CreateRect("RunInfo", pauseScreen);
+        Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
+        runInfo = AddText(info, 38f, TextAlignmentOptions.Left);
 
         deathScreen = CreateScreen("Death", "Has muerto", deathBackground);
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();

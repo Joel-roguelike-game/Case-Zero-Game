@@ -34,7 +34,7 @@ La intención es construir una experiencia de acción con profundidad mecánica 
 7. Mejora sus estadísticas, armas y habilidades.
 8. Avanza hacia nuevos encuentros y desafíos.
 
-NOTA: El bucle completo de progresión, recompensas y avance entre salas todavía no está implementado.
+NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas todavía no están implementadas.
 
 ## 3. Estado actual del proyecto
 
@@ -85,7 +85,9 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Abomination: embestida y ataque AOE.
 
 **Sistemas generales**
-- Oleadas de enemigos con aviso en el suelo (una sala de prueba con 3 oleadas).
+- Oleadas de enemigos con aviso en el suelo (5 salas de prueba).
+- Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
+- Tiempo, bajas y sala actual en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
 - Escalado de estadísticas de enemigos por nivel.
@@ -98,7 +100,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las oleadas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las oleadas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -117,7 +119,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Recarga u obtención de munición.
 - Regeneración de focus.
 - Selección de clase (ahora se asigna en el Inspector).
-- Bucle completo de salas y encuentros.
+- Tipos de sala: descanso, maletín y jefe. Por ahora todas son de combate.
 - Recompensas y obtención de XP/oro.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.

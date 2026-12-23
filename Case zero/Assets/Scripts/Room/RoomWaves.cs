@@ -1,9 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using static UIBuilder;
+using Random = UnityEngine.Random;
 
 /*
  * RoomWaves
@@ -11,15 +12,13 @@ using static UIBuilder;
  * Oleadas de la sala:
  * - Marca en el suelo dónde aparecerá cada enemigo y después los crea.
  * - Espera a que no quede ninguno vivo y pasa a la siguiente oleada.
- * - Tras la última, da la sala por completada (IsCleared).
+ * - Tras la última, da la sala por completada y avisa con Cleared.
  *
- * Se crea sola al cargar una escena con jugador y sala, con las oleadas de
- * Resources/RoomWaves_Test. Los enemigos colocados en la escena se desactivan.
+ * La crea RunManager, que decide qué oleadas tocan en cada sala. Los enemigos
+ * colocados en la escena se desactivan.
  */
 public class RoomWaves : MonoBehaviour
 {
-    private const string DefaultWaves = "RoomWaves_Test";
-
     // Por encima del HUD y por debajo de los menús
     private const int SortingOrder = 50;
     private const int PositionAttempts = 30;
@@ -36,46 +35,13 @@ public class RoomWaves : MonoBehaviour
     public int TotalWaves => waves.waves.Count;
     public bool IsCleared { get; private set; }
 
+    public event Action Cleared;
+
     private Transform player;
     private readonly List<SpriteRenderer> marks = new();
 
     private TextMeshProUGUI text;
     private string shownText;
-
-    // =========================
-    // CREACIÓN
-    // =========================
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void Init()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
-        CreateInScene();
-    }
-
-    // Reiniciar la run recarga la escena, y con ella las oleadas
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        CreateInScene();
-    }
-
-    private static void CreateInScene()
-    {
-        PlayerMovement movement = FindFirstObjectByType<PlayerMovement>();
-        SORoomWaves config = Resources.Load<SORoomWaves>(DefaultWaves);
-
-        if (movement == null || movement.roomCollider == null || config == null)
-            return;
-
-        // Si la escena ya trae las suyas, se usan esas
-        if (FindFirstObjectByType<RoomWaves>() != null)
-            return;
-
-        RoomWaves created = new GameObject("RoomWaves").AddComponent<RoomWaves>();
-        created.waves = config;
-        created.room = movement.roomCollider;
-    }
 
     private void Start()
     {
@@ -94,7 +60,7 @@ public class RoomWaves : MonoBehaviour
         string current = "";
 
         if (IsCleared)
-            current = "Sala completada";
+            current = "Sala completada\nElige una puerta";
         else if (CurrentWave > 0)
             current = $"Oleada {CurrentWave}/{TotalWaves}\nEnemigos: {EnemyCombat.Alive.Count}";
 
@@ -104,6 +70,28 @@ public class RoomWaves : MonoBehaviour
 
         shownText = current;
         text.text = current;
+    }
+
+    /*
+     * Una embestida que empieza pegada a la pared puede atravesarla. Un enemigo fuera
+     * de la sala no se podría matar, y la oleada no terminaría nunca.
+     */
+    private void FixedUpdate()
+    {
+        Bounds bounds = room.bounds;
+
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+        {
+            Vector3 position = enemy.transform.position;
+            Vector3 inside = new Vector3(
+                Mathf.Clamp(position.x, bounds.min.x, bounds.max.x),
+                Mathf.Clamp(position.y, bounds.min.y, bounds.max.y),
+                position.z
+            );
+
+            if (inside != position)
+                enemy.transform.position = inside;
+        }
     }
 
     // =========================
@@ -146,8 +134,18 @@ public class RoomWaves : MonoBehaviour
                 yield return null;
         }
 
-        IsCleared = true;
         CombatDebug.WavesCleared(this);
+        Complete();
+    }
+
+    /*
+     * Da la sala por completada. El menú de pruebas la llama para saltarse las oleadas.
+     */
+    public void Complete()
+    {
+        StopWaves();
+        IsCleared = true;
+        Cleared?.Invoke();
     }
 
     private IEnumerator SpawnWave(SORoomWaves.Wave wave, int number)

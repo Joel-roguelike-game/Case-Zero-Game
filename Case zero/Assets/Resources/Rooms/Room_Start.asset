@@ -10,8 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0918bf16f80c06d1a9f626893480e864, type: 3}
-  m_Name: RoomWaves_Test
+  m_Name: Room_Start
   m_EditorClassIdentifier: Assembly-CSharp::SORoomWaves
+  roomName: Sala inicial
+  doorColor: {r: 0.5, g: 0.5, b: 0.55, a: 1}
   waves:
   - groups:
     - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}

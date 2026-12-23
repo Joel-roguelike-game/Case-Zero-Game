@@ -23,6 +23,11 @@ public class SORoomWaves : ScriptableObject
         public List<EnemyGroup> groups = new();
     }
 
+    [Header("Puerta")]
+    public string roomName = "Sala";
+    public Color doorColor = Color.gray;
+
+    [Header("Oleadas")]
     public List<Wave> waves = new();
 
     [Header("Tiempos")]

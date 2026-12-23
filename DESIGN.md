@@ -203,6 +203,7 @@ Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tien
 - 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, enemigos, maletín, supervivencia, pacto, descanso y jefe.
+- Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos

@@ -1,0 +1,256 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using static UIBuilder;
+
+/*
+ * RunManager
+ *
+ * Lleva la run de sala en sala y sus datos:
+ * - Al completar una sala abre varias puertas en la pared superior.
+ * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
+ * - Cuenta el tiempo, las bajas y el número de sala, que se ven en la pausa.
+ *
+ * Todas las salas usan la misma escena. Se crea solo al cargarla: reiniciar la run la
+ * recarga y deja los datos a cero. Las salas son los SORoomWaves de Resources/Rooms.
+ */
+public class RunManager : MonoBehaviour
+{
+    private const string RoomsFolder = "Rooms";
+    private const string FirstRoom = "Room_Start";
+
+    // Por encima del texto de las oleadas y por debajo de los menús
+    private const int FadeOrder = 60;
+    private const float FadeTime = 0.3f;
+
+    public static RunManager Instance { get; private set; }
+
+    public int minDoors = 2;
+    public int maxDoors = 3;
+
+    public int RoomNumber { get; private set; } = 1;
+    public int Kills { get; private set; }
+    public float RunTime { get; private set; }
+    public RoomWaves Waves { get; private set; }
+    public bool IsChangingRoom { get; private set; }
+
+    private PlayerHealth player;
+    private BoxCollider2D room;
+    private Image fade;
+
+    private readonly List<SORoomWaves> rooms = new();
+    private readonly List<RoomDoor> doors = new();
+
+    // =========================
+    // CREACIÓN
+    // =========================
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Init()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        CreateInScene();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        CreateInScene();
+    }
+
+    private static void CreateInScene()
+    {
+        PlayerMovement movement = FindFirstObjectByType<PlayerMovement>();
+
+        if (Instance != null || movement == null || movement.roomCollider == null)
+            return;
+
+        SORoomWaves first = Resources.Load<SORoomWaves>($"{RoomsFolder}/{FirstRoom}");
+
+        if (first == null)
+        {
+            Debug.LogError($"[RunManager] Falta la sala {FirstRoom}");
+            return;
+        }
+
+        RunManager run = new GameObject("RunManager").AddComponent<RunManager>();
+        run.player = movement.GetComponent<PlayerHealth>();
+        run.room = movement.roomCollider;
+
+        run.Waves = run.gameObject.AddComponent<RoomWaves>();
+        run.Waves.waves = first;
+        run.Waves.room = run.room;
+        run.Waves.Cleared += run.OpenDoors;
+
+        // La sala inicial solo es la primera
+        foreach (SORoomWaves option in Resources.LoadAll<SORoomWaves>(RoomsFolder))
+            if (option != first)
+                run.rooms.Add(option);
+    }
+
+    private void Awake()
+    {
+        Instance = this;
+        BuildFade();
+    }
+
+    private void OnEnable()
+    {
+        CombatEvents.OnEnemyKilled += OnEnemyKilled;
+    }
+
+    // CombatEvents es estático: sin esto seguiría llamando a este objeto tras recargar
+    private void OnDisable()
+    {
+        CombatEvents.OnEnemyKilled -= OnEnemyKilled;
+    }
+
+    private void OnEnemyKilled(PlayerStats source, EnemyCombat enemy)
+    {
+        Kills++;
+    }
+
+    /*
+     * Tiempo real, para que la cámara lenta del parry no lo frene. Se detiene con el
+     * juego en pausa y al morir.
+     */
+    private void Update()
+    {
+        if (Time.timeScale > 0f && !player.IsDead)
+            RunTime += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+    }
+
+    /*
+     * Resumen para el menú de pausa.
+     */
+    public string GetSummary()
+    {
+        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Waves.waves.roomName}</size>";
+    }
+
+    public static string FormatTime(float seconds)
+    {
+        int total = Mathf.FloorToInt(seconds);
+        string minutesAndSeconds = $"{total / 60 % 60:00}:{total % 60:00}";
+        return total >= 3600 ? $"{total / 3600}:{minutesAndSeconds}" : minutesAndSeconds;
+    }
+
+    // =========================
+    // PUERTAS
+    // =========================
+
+    private void OpenDoors()
+    {
+        CloseDoors();
+
+        // Se saca cada opción de la lista para no repetir sala
+        List<SORoomWaves> options = new(rooms);
+        options.Remove(Waves.waves);
+
+        int count = Mathf.Min(Random.Range(minDoors, maxDoors + 1), options.Count);
+        Bounds bounds = room.bounds;
+        float spacing = bounds.size.x / (count + 1);
+
+        for (int i = 0; i < count; i++)
+        {
+            int index = Random.Range(0, options.Count);
+            SORoomWaves option = options[index];
+            options.RemoveAt(index);
+
+            // Está en la pared, y asoma lo justo para poder tocarla desde la sala
+            Vector2 position = new Vector2(bounds.min.x + (spacing * (i + 1)), bounds.max.y + 0.9f);
+            doors.Add(RoomDoor.Create(option, position, player.GetComponent<Collider2D>(), EnterDoor));
+        }
+
+        CombatDebug.DoorsOpened(this, doors);
+    }
+
+    public void CloseDoors()
+    {
+        foreach (RoomDoor door in doors)
+            if (door != null)
+                Destroy(door.gameObject);
+
+        doors.Clear();
+    }
+
+    private void EnterDoor(RoomDoor door)
+    {
+        if (!IsChangingRoom && !player.IsDead)
+            StartCoroutine(ChangeRoom(door.Room));
+    }
+
+    // =========================
+    // CAMBIO DE SALA
+    // =========================
+
+    private IEnumerator ChangeRoom(SORoomWaves next)
+    {
+        IsChangingRoom = true;
+        CombatDebug.RoomLeft(this, next);
+
+        PlayerInputController input = player.GetComponent<PlayerInputController>();
+        input.SetInputActive(false);
+        CloseDoors();
+        ClearRoom();
+
+        yield return Fade(0f, 1f);
+
+        RoomNumber++;
+        PlacePlayerAtEntrance();
+        Waves.waves = next;
+        Waves.StartWaves();
+        input.SetInputActive(true);
+        CombatDebug.RoomEntered(this);
+
+        yield return Fade(1f, 0f);
+        IsChangingRoom = false;
+    }
+
+    /*
+     * Quita lo que quede de la sala anterior: enemigos muertos, proyectiles y charcos.
+     */
+    private static void ClearRoom()
+    {
+        foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
+            Destroy(enemy.gameObject);
+
+        foreach (EnemyProjectile projectile in FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
+            Destroy(projectile.gameObject);
+
+        foreach (ToxicPuddle puddle in FindObjectsByType<ToxicPuddle>(FindObjectsSortMode.None))
+            Destroy(puddle.gameObject);
+    }
+
+    // Sale por arriba y entra por abajo
+    private void PlacePlayerAtEntrance()
+    {
+        Bounds bounds = room.bounds;
+        player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+        player.transform.position = new Vector3(bounds.center.x, bounds.min.y + 1.5f, player.transform.position.z);
+    }
+
+    private IEnumerator Fade(float from, float to)
+    {
+        float elapsed = 0f;
+
+        while (elapsed < FadeTime)
+        {
+            elapsed += Time.deltaTime;
+            fade.color = new Color(0f, 0f, 0f, Mathf.Lerp(from, to, elapsed / FadeTime));
+            yield return null;
+        }
+    }
+
+    private void BuildFade()
+    {
+        RectTransform canvas = CreateRect("RoomFade", null);
+        AddCanvas(canvas.gameObject, FadeOrder);
+
+        RectTransform rect = CreateRect("Black", canvas);
+        Stretch(rect);
+        fade = AddImage(rect, Color.clear);
+    }
+}

@@ -41,7 +41,7 @@ public class PlayerHealth : MonoBehaviour
     private readonly Dictionary<Object, float> parriedAttacks = new();
 
     private bool IsDamageInvulnerable => Time.time < damageInvulUntil;
-    public bool IsDashInvulnerable => Time.time < dashInvulUntil;
+    private bool IsDashInvulnerable => Time.time < dashInvulUntil;
     private bool IsParrying => Time.time < parryInvulUntil;
     private bool IsInvulnerable => IsDamageInvulnerable || IsDashInvulnerable || IsParrying;
 

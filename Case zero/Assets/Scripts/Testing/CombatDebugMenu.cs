@@ -31,7 +31,7 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 58f;
+    private const float RowHeight = 52f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
 
     private static readonly Vector2 MenuCenter = new Vector2(0.5f, 0.5f);
@@ -53,8 +53,6 @@ public static partial class CombatDebug
             help = "Quédate quieto y recibe el golpe." },
         new MenuTest { name = CaseStrikeMiss, prepare = () => PrepareEnemy("Bruiser"),
             help = "Cuando salga la estrella, corre en dirección contraria." },
-        new MenuTest { name = CaseStrikeDash, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Muévete y pulsa Shift justo antes de que caiga el golpe." },
         new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
             help = "Pulsa Ctrl justo antes de que caiga el golpe." },
         new MenuTest { name = CaseAttackPause, prepare = () => PrepareEnemy("Bruiser"),
@@ -64,7 +62,13 @@ public static partial class CombatDebug
         new MenuTest { name = CaseWaveNext, prepare = PrepareWaves,
             help = "Elimina a toda la primera oleada." },
         new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
-            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." }
+            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." },
+        new MenuTest { name = CaseDoors, prepare = PrepareDoors,
+            help = "Mira la pared superior: debe haber varias puertas con nombres distintos." },
+        new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
+            help = "Sube y toca una de las puertas." },
+        new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
+            help = "Elimina al menos a un enemigo y pulsa Escape." }
     };
 
     private static GameObject testMenu;
@@ -88,6 +92,10 @@ public static partial class CombatDebug
             testMenu.SetActive(false);
             return false;
         }
+
+        // Preparar una prueba a mitad del cambio de sala mezclaría las dos cosas
+        if (RunManager.Instance == null || RunManager.Instance.IsChangingRoom)
+            return false;
 
         if (Keyboard.current.f1Key.wasPressedThisFrame)
         {
@@ -222,22 +230,30 @@ public static partial class CombatDebug
         StartRoomWaves();
     }
 
+    private static void PrepareDoors()
+    {
+        PrepareRoom();
+        CompleteRoom();
+    }
+
+    // Quita a los enemigos y abre las puertas sin jugar las oleadas
+    private static void CompleteRoom()
+    {
+        StopRoomWaves();
+        RemoveEnemies();
+        RunManager.Instance.Waves.Complete();
+    }
+
     private static void StartRoomWaves()
     {
-        RoomWaves room = Object.FindFirstObjectByType<RoomWaves>();
-
-        if (room == null)
-            Fail("No existe RoomWaves en la escena");
-        else
-            room.StartWaves();
+        RunManager.Instance.CloseDoors();
+        RunManager.Instance.Waves.StartWaves();
     }
 
     private static void StopRoomWaves()
     {
-        RoomWaves room = Object.FindFirstObjectByType<RoomWaves>();
-
-        if (room != null)
-            room.StopWaves();
+        RunManager.Instance.CloseDoors();
+        RunManager.Instance.Waves.StopWaves();
     }
 
     /*
@@ -376,7 +392,12 @@ public static partial class CombatDebug
             CloseTestMenu();
         });
         AddMenuButton(screen, "Parar las oleadas", 420f, y - 20f - (RowHeight * 4f), StopRoomWaves);
-        AddMenuButton(screen, "Cerrar (F1)", 420f, y - 20f - (RowHeight * 5f), CloseTestMenu);
+        AddMenuButton(screen, "Completar la sala y abrir las puertas", 420f, y - 20f - (RowHeight * 5f), () =>
+        {
+            CompleteRoom();
+            CloseTestMenu();
+        });
+        AddMenuButton(screen, "Cerrar (F1)", 420f, y - 20f - (RowHeight * 6f), CloseTestMenu);
 
         testMenu.SetActive(false);
     }
@@ -391,7 +412,7 @@ public static partial class CombatDebug
     private static Button AddMenuButton(RectTransform screen, string text, float x, float y, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect("Button", screen);
-        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(780f, 50f));
+        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(780f, 46f));
         return AddButton(rect, text, 26f, MenuButtonColor, onClick);
     }
 }
