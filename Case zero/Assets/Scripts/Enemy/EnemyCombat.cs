@@ -18,6 +18,7 @@ public class EnemyCombat : MonoBehaviour
     public EnemyHealth health;
 
     private DamageText activeDamageText;
+    private EnemyBars bars;
     private Dictionary<object, float> damageTakenModifiers =
         new Dictionary<object, float>();
     [Header("Stability")]
@@ -84,6 +85,8 @@ public class EnemyCombat : MonoBehaviour
         bool killed = health.isDead;
 
         SpawnDamageText(finalDamage, ctx.isCrit);
+        ShowBars();
+        CombatDebug.EnemyHit(this);
 
         Debug.Log(
             $"[EnemyCombat] Damage received: {ctx.damage} → {finalDamage} " +
@@ -199,6 +202,17 @@ public class EnemyCombat : MonoBehaviour
                 DamageTextSpawner.Instance.config
             );
         }
+    }
+
+    /*
+     * Barras de vida y estabilidad. Se crean con el primer golpe
+     */
+    private void ShowBars()
+    {
+        if (bars == null)
+            bars = EnemyBars.Create(stats);
+
+        bars.Show();
     }
 
     private void OnDestroy()

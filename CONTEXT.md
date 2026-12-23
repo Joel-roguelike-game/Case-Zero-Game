@@ -89,6 +89,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Sistema de estabilidad.
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
+- Barras de vida y estabilidad sobre los enemigos golpeados.
 - Cámara ortográfica con límites de sala.
 - Cámara lenta durante parry exitoso.
 - CombatDebug (temporal): comprobaciones en consola de la tarea en curso. Solo funciona en el editor.

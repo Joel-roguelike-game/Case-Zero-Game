@@ -54,7 +54,6 @@ public class MeleeSlash : MonoBehaviour
 
         hasHit = true;
 
-        CombatDebug.BeforeHit(CombatDebug.Melee, owner, enemy);
         PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Melee);
     }
 }

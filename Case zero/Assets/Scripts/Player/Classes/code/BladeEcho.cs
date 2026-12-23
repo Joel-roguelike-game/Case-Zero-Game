@@ -108,8 +108,6 @@ public class BladeEcho : MonoBehaviour
             EnemyCombat enemy = col.GetComponent<EnemyCombat>();
             if (!enemy || enemy.health.isDead) continue;
 
-            CombatDebug.BeforeHit(CombatDebug.Explosion, owner, enemy);
-
             // 200 % del daño melee más 200 % del daño a distancia, con ambas armas
             PlayerAttack.Hit(
                 owner,

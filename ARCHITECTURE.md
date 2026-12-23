@@ -420,6 +420,7 @@ Centraliza:
 - Cooldown de contacto.
 - Estado de parry.
 - Textos de daño.
+- Barras de vida y estabilidad (EnemyBars).
 - Modificadores de daño recibido: AddDamageTakenModifier() y RemoveDamageTakenModifier().
 
 ReceiveHit():
@@ -429,7 +430,7 @@ ReceiveHit():
 3. Comprueba si se ha roto.
 4. Multiplica el daño por los modificadores de daño recibido.
 5. Aplica daño mediante EnemyHealth.
-6. Genera o acumula DamageText.
+6. Genera o acumula DamageText y muestra las barras.
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
@@ -445,6 +446,14 @@ Daño de contacto:
 - OnTriggerStay2D.
 - Aplica baseDamage al jugador.
 - Tiene cooldown configurable.
+
+### EnemyBars
+
+Barras de vida (roja) y estabilidad (blanca, fina) sobre el enemigo. EnemyCombat las crea en un objeto hijo con el primer golpe y llama a Show() en cada golpe.
+- Muestran el valor actual sobre baseHealth y baseStability.
+- Se desvanecen tras visibleTime (3 s) sin golpes, o al morir el enemigo.
+- Mantienen su tamaño sea cual sea la escala del enemigo.
+- Tamaños, colores y tiempos son campos del componente; sus valores por defecto están en EnemyBars.cs.
 
 ### EnemyHealth
 

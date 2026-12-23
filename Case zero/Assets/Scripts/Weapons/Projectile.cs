@@ -40,7 +40,6 @@ public class Projectile : MonoBehaviour
 
         hasHit = true;
 
-        CombatDebug.BeforeHit(isEchoProjectile ? CombatDebug.EchoRanged : CombatDebug.Ranged, owner, enemy);
         PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
         Destroy(gameObject);
     }

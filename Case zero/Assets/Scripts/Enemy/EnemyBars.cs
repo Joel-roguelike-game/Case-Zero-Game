@@ -1,0 +1,175 @@
+using UnityEngine;
+
+/*
+ * EnemyBars
+ *
+ * Barras de vida y estabilidad sobre un enemigo:
+ * - Vida: roja.
+ * - Estabilidad: blanca y muy fina, justo debajo.
+ * Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo y se
+ * desvanecen cuando pasa visibleTime sin golpes, o al morir.
+ *
+ * EnemyCombat las crea con el primer golpe. Van en un objeto hijo para seguir
+ * activas mientras el enemigo muere.
+ */
+public class EnemyBars : MonoBehaviour
+{
+    [Header("Time")]
+    public float visibleTime = 3f;
+    public float fadeTime = 0.75f;
+
+    [Header("Size")]
+    public float width = 1.3f;
+    public float healthHeight = 0.14f;
+    public float stabilityHeight = 0.05f;
+    public float border = 0.03f;
+    [Tooltip("Distancia entre el borde superior del enemigo y las barras.")]
+    public float offset = 0.3f;
+
+    [Header("Colors")]
+    public Color healthColor = new Color(0.85f, 0.1f, 0.1f);
+    public Color stabilityColor = Color.white;
+    public Color backgroundColor = new Color(0f, 0f, 0f, 0.8f);
+
+    // Por encima de los enemigos (80) y por debajo de los textos de daño (95)
+    private const int SortingOrder = 90;
+
+    private static Sprite barSprite;
+    private static Material barMaterial;
+
+    private EnemyStats stats;
+    private EnemyHealth health;
+    private SpriteRenderer enemyRenderer;
+
+    private SpriteRenderer background;
+    private SpriteRenderer healthBar;
+    private SpriteRenderer stabilityBar;
+
+    private float fadeStart;
+
+    /*
+     * Crea las barras de un enemigo.
+     */
+    public static EnemyBars Create(EnemyStats enemy)
+    {
+        GameObject obj = new GameObject("EnemyBars");
+        obj.transform.SetParent(enemy.transform, false);
+
+        EnemyBars bars = obj.AddComponent<EnemyBars>();
+        bars.stats = enemy;
+        bars.health = enemy.GetComponent<EnemyHealth>();
+        bars.enemyRenderer = enemy.GetComponent<SpriteRenderer>();
+        bars.background = bars.CreateBar("Background", SortingOrder);
+        bars.healthBar = bars.CreateBar("Health", SortingOrder + 1);
+        bars.stabilityBar = bars.CreateBar("Stability", SortingOrder + 1);
+        return bars;
+    }
+
+    /*
+     * Muestra las barras y reinicia su tiempo visible.
+     */
+    public void Show()
+    {
+        fadeStart = Time.time + visibleTime;
+    }
+
+    private void LateUpdate()
+    {
+        // Al morir se desvanecen sin esperar
+        if (health.isDead)
+            fadeStart = Mathf.Min(fadeStart, Time.time);
+
+        float alpha = 1f - Mathf.Clamp01((Time.time - fadeStart) / Mathf.Max(fadeTime, 0.01f));
+        bool visible = alpha > 0f;
+
+        background.enabled = visible;
+        healthBar.enabled = visible;
+        stabilityBar.enabled = visible;
+
+        if (!visible)
+            return;
+
+        FollowEnemy();
+        UpdateBars(alpha);
+    }
+
+    /*
+     * Coloca las barras sobre el enemigo, con el mismo tamaño sea cual sea su escala.
+     */
+    private void FollowEnemy()
+    {
+        Bounds bounds = enemyRenderer.bounds;
+        transform.position = new Vector3(bounds.center.x, bounds.max.y + offset, 0f);
+        transform.rotation = Quaternion.identity;
+
+        Vector3 scale = stats.transform.lossyScale;
+        transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f);
+    }
+
+    private void UpdateBars(float alpha)
+    {
+        // De abajo arriba: borde, estabilidad, separación, vida y borde
+        float left = -width / 2f;
+        float healthBottom = border + stabilityHeight + border;
+        float totalHeight = healthBottom + healthHeight + border;
+
+        SetBar(background, left - border, 0f, width + (border * 2f), totalHeight, backgroundColor, alpha);
+        SetBar(stabilityBar, left, border, width * Ratio(stats.currentStability, stats.baseStability), stabilityHeight, stabilityColor, alpha);
+        SetBar(healthBar, left, healthBottom, width * Ratio(stats.currentHealth, stats.baseHealth), healthHeight, healthColor, alpha);
+    }
+
+    private static float Ratio(float current, float max)
+    {
+        return max > 0f ? Mathf.Clamp01(current / max) : 0f;
+    }
+
+    /*
+     * x e y son la esquina inferior izquierda: al vaciarse, la barra se recorta por la derecha.
+     */
+    private static void SetBar(SpriteRenderer bar, float x, float y, float barWidth, float height, Color color, float alpha)
+    {
+        bar.transform.localPosition = new Vector3(x, y, 0f);
+        bar.transform.localScale = new Vector3(barWidth, height, 1f);
+        color.a *= alpha;
+        bar.color = color;
+    }
+
+    private SpriteRenderer CreateBar(string barName, int order)
+    {
+        GameObject obj = new GameObject(barName);
+        obj.transform.SetParent(transform, false);
+
+        SpriteRenderer bar = obj.AddComponent<SpriteRenderer>();
+        bar.sprite = GetBarSprite();
+        bar.sharedMaterial = GetBarMaterial();
+        bar.sortingOrder = order;
+        bar.enabled = false;
+        return bar;
+    }
+
+    /*
+     * Cuadrado blanco de 1 x 1 unidades con el origen en la esquina inferior izquierda.
+     */
+    private static Sprite GetBarSprite()
+    {
+        if (barSprite == null)
+        {
+            Texture2D texture = Texture2D.whiteTexture;
+            Rect rect = new Rect(0f, 0f, texture.width, texture.height);
+            barSprite = Sprite.Create(texture, rect, Vector2.zero, texture.width);
+        }
+
+        return barSprite;
+    }
+
+    /*
+     * Material sin iluminación: la luz de la sala no oscurece las barras.
+     */
+    private static Material GetBarMaterial()
+    {
+        if (barMaterial == null)
+            barMaterial = new Material(Shader.Find("Sprites/Default"));
+
+        return barMaterial;
+    }
+}

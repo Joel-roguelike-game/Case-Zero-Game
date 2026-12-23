@@ -17,7 +17,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Barras de vida y estabilidad de los enemigos
+### 1. Barras de vida y estabilidad de los enemigos (pendiente de probar)
 - **Qué:** una barra roja de vida encima del enemigo y, debajo, una muy fina y blanca de estabilidad, como la de maná del LoL. Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo y se desvanecen tras 3 s sin golpearlo.
 - **Depende de:** nada. Es de la fase 2; Joel la adelanta el 23-12-2026.
 - **Cómo probarla:** golpear a un enemigo, esperar 3 s y volver a golpearlo. Romper su estabilidad y matarlo.
@@ -71,6 +71,7 @@ Resto de la fase 1. Esta tarea y las 2 y 3 de "Ahora" las añade Claude: no est�
 - Selección de clase.
 - Señales visuales antes de los ataques enemigos.
 - Doble daño a la estabilidad tras un parry.
+- Relleno de la estabilidad rota: el diseño dice que se rellena durante los 5 s (DESIGN.md, sección 2) y el código la deja a 0 y la restaura de golpe al final. Se nota en la barra blanca. Decidir cuál se queda.
 - Explosión de Blade: rotura instantánea y daño fijo.
 - Revisar el resto de diferencias con el diseño (DESIGN.md, sección 7).
 - Cooldown propio del ataque melee del Necromancer.
@@ -99,8 +100,8 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 ### 2026-12-23
 - **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado. Con esto quedan resueltos los problemas A, B y C.
 - **Probado:** Joel probó las cuatro en Unity, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza) y "Unificar el cálculo de daño del jugador". `Joel` fusionada en `develop`.
-- **Siguiente paso:** barras de vida y estabilidad.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza) y `f3be82f` (cálculo de daño). `Joel` fusionada en `develop`.
+- **Siguiente paso:** probar las barras de vida y estabilidad (programadas, sin commit); después, robo de vida de Caela.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

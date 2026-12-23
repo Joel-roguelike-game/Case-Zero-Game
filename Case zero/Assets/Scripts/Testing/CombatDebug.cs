@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -11,12 +10,13 @@ using Object = UnityEngine.Object;
 /*
  * CombatDebug (TEMPORAL)
  *
- * Comprueba en consola la tarea en curso de TASKS.md. Ahora: que el daño de todos
- * los ataques del jugador sea el mismo que antes de unificar su cálculo. Calcula
- * por su cuenta el daño esperado de cada golpe y lo compara con el recibido.
- * - F5: recarga la escena con la misma clase (focus y enemigos nuevos).
+ * Comprueba en consola la tarea en curso de TASKS.md. Ahora: las barras de vida y
+ * estabilidad de los enemigos. Mide las barras dibujadas y las compara con los
+ * valores reales del enemigo y con los tiempos esperados.
+ * - F5: recarga la escena con la misma clase.
  * - F6: cambia a la siguiente clase.
  * - F7: deja la estabilidad de los enemigos a 1; el siguiente golpe la rompe.
+ * - F8: quita a los enemigos un 25 % de su vida máxima, sin bajar de 1.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
  * Los casos probados se recuerdan entre partidas y no hay que repetirlos.
@@ -26,61 +26,61 @@ using Object = UnityEngine.Object;
  */
 public static class CombatDebug
 {
-    public const string Melee = "Melee";
-    public const string Ranged = "Distancia";
-    public const string EchoMelee = "Eco melee";
-    public const string EchoRanged = "Eco a distancia";
-    public const string Explosion = "Explosión de Blade";
-
     /*
-     * Cada ataque avisa justo antes de golpear.
+     * EnemyCombat avisa de cada golpe recibido.
      */
     [Conditional("UNITY_EDITOR")]
-    public static void BeforeHit(string attack, PlayerStats owner, EnemyCombat enemy)
+    public static void EnemyHit(EnemyCombat enemy)
     {
 #if UNITY_EDITOR
-        ExpectHit(attack, owner, enemy);
+        RegisterHit(enemy);
 #endif
     }
 
 #if UNITY_EDITOR
-    private const BindingFlags PrivateField = BindingFlags.Instance | BindingFlags.NonPublic;
-    private const string SaveKey = "CaseZero.CombatDebug.CalculoDano";
+    private const string SaveKey = "CaseZero.CombatDebug.Barras";
 
-    private const string CaseNormal = "golpe normal";
-    private const string CaseCrit = "crítico";
-    private const string CaseParry = "tras un parry";
-    private const string CaseBroken = "con estabilidad rota (F7)";
-    private const string CaseBoth = "parry y estabilidad rota a la vez";
+    // Tiempo pedido en TASKS.md, independiente del configurado en EnemyBars
+    private const float ExpectedVisibleTime = 3f;
 
-    // Blade puede hacer todos los ataques
+    private const string CaseHit = "aparecen al golpear";
+    private const string CaseFade = "desaparecen a los 3 s";
+    private const string CaseAgain = "vuelven a aparecer con otro golpe";
+    private const string CaseBroken = "estabilidad rota (F7)";
+    private const string CaseSeveral = "dos enemigos a la vez";
+    private const string CaseDeath = "muerte del enemigo (F8)";
+
     private static readonly string[] allCases =
     {
-        Melee, Ranged, EchoMelee, EchoRanged, Explosion,
-        CaseNormal, CaseCrit, CaseParry, CaseBroken, CaseBoth
+        CaseHit, CaseFade, CaseAgain, CaseBroken, CaseSeveral, CaseDeath
     };
 
-    // Golpe esperado, con el estado del enemigo y del jugador antes de golpear
-    private class Expected
+    private class Tracked
     {
-        public string attack;
         public EnemyCombat enemy;
-        public float damage;
-        public float critMultiplier;
-        public bool parry;
-        public bool broken;
-        public float stability;
+        public EnemyStats stats;
+        public string name;
+        public float lastHit;
+        public int hitFrame;
+        public bool newHit;
+        public bool wasHidden;
+        public bool fading;
+        public bool hidden;
+        public bool failed;
+        public bool died;
     }
 
+    private static readonly List<Tracked> trackedEnemies = new();
     private static readonly List<SOPlayerClass> classes = new();
     private static readonly HashSet<string> tested = new();
 
-    private static Expected pending;
     private static PlayerStats player;
     private static SOPlayerClass classAfterReload;
     private static int good;
     private static int bad;
 
+    // Después de EnemyBars, para medir las barras ya actualizadas
+    [DefaultExecutionOrder(1000)]
     private class Runner : MonoBehaviour
     {
         private void Update()
@@ -101,6 +101,8 @@ public static class CombatDebug
             }
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
                 WeakenEnemies();
+            else if (Keyboard.current.f8Key.wasPressedThisFrame)
+                DamageEnemies();
         }
 
         private void LateUpdate()
@@ -112,9 +114,9 @@ public static class CombatDebug
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
     {
-        pending = null;
         player = null;
         classAfterReload = null;
+        trackedEnemies.Clear();
         classes.Clear();
         good = 0;
         bad = 0;
@@ -128,8 +130,6 @@ public static class CombatDebug
             classes.Add(UnityEditor.AssetDatabase.LoadAssetAtPath<SOPlayerClass>(path));
         }
 
-        CombatEvents.OnPlayerHit -= CheckHit;
-        CombatEvents.OnPlayerHit += CheckHit;
         Application.quitting -= Summary;
         Application.quitting += Summary;
 
@@ -137,7 +137,45 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador de daño activo. F5: recargar. F6: siguiente clase. F7: romper estabilidad con el siguiente golpe");
+        Info("Comprobador de barras activo. F5: recargar. F6: clase. F7: estabilidad a 1. F8: -25 % de vida. Sin probar: " + MissingText());
+    }
+
+    private static void WeakenEnemies()
+    {
+        foreach (EnemyStats enemy in Object.FindObjectsByType<EnemyStats>(FindObjectsSortMode.None))
+            if (!enemy.stabilityBroken)
+                enemy.currentStability = 1f;
+
+        Info("Estabilidad de los enemigos a 1: el siguiente golpe la rompe");
+    }
+
+    private static void DamageEnemies()
+    {
+        foreach (EnemyStats enemy in Object.FindObjectsByType<EnemyStats>(FindObjectsSortMode.None))
+            if (enemy.currentHealth > 0f)
+                enemy.currentHealth = Mathf.Max(1f, enemy.currentHealth - (enemy.baseHealth * 0.25f));
+
+        Info("Vida de los enemigos reducida un 25 %. Con 1 de vida, el siguiente golpe los mata");
+    }
+
+    private static void RegisterHit(EnemyCombat enemy)
+    {
+        Tracked t = trackedEnemies.Find(x => x.enemy == enemy);
+
+        if (t == null)
+        {
+            t = new Tracked { enemy = enemy, stats = enemy.GetComponent<EnemyStats>(), name = enemy.name };
+            trackedEnemies.Add(t);
+        }
+
+        t.wasHidden = t.hidden;
+        t.lastHit = Time.time;
+        t.hitFrame = Time.frameCount;
+        t.newHit = true;
+        t.fading = false;
+        t.hidden = false;
+        t.failed = false;
+        t.died = enemy.health.isDead;
     }
 
     private static void Tick()
@@ -149,150 +187,137 @@ public static class CombatDebug
             if (player == null || player.pClass == null)
                 return;
 
-            // Al arrancar, empieza con Blade si queda algo por probar
-            if (classAfterReload == null && MissingCases().Count > 0)
-                classAfterReload = classes.Find(c => c.passive is BladePassive);
-
             if (classAfterReload != null && player.pClass != classAfterReload)
                 player.LoadClass(classAfterReload);
 
             classAfterReload = null;
-            Info($"Clase {player.pClass.name}. Sin probar: {MissingText()}");
         }
 
-        if (pending != null)
-        {
-            Check(false, $"{pending.attack}: el golpe no ha llegado al enemigo");
-            pending = null;
-        }
-    }
+        // Enemigos destruidos, por muerte o al recargar la escena
+        trackedEnemies.RemoveAll(t => t.enemy == null);
 
-    private static void WeakenEnemies()
-    {
-        foreach (EnemyStats enemy in Object.FindObjectsByType<EnemyStats>(FindObjectsSortMode.None))
-            if (!enemy.stabilityBroken)
-                enemy.currentStability = 1f;
+        int visible = 0;
 
-        Info("Estabilidad de los enemigos a 1: el siguiente golpe la rompe y los de los 5 s siguientes hacen más daño");
+        foreach (Tracked t in trackedEnemies)
+            if (CheckBars(t))
+                visible++;
+
+        if (visible > 1 && !tested.Contains(CaseSeveral))
+            Pass(CaseSeveral, $"{visible} enemigos con sus propias barras a la vez");
     }
 
     /*
-     * Daño esperado, calculado aquí sin usar PlayerAttack ni DamageCalculator.
+     * Revisa las barras de un enemigo. Devuelve true si se ven por completo y son correctas.
      */
-    private static void ExpectHit(string attack, PlayerStats owner, EnemyCombat enemy)
+    private static bool CheckBars(Tracked t)
     {
-        if (enemy.health.isDead)
-            return;
+        if (t.hidden || t.failed)
+            return false;
 
-        SOWeapon melee = owner.weaponMelee;
-        SOWeapon ranged = owner.weaponRanged;
-        float meleeDamage = owner.caCDmg.Current;
-        float rangedDamage = owner.distDmg.Current;
+        EnemyBars bars = t.enemy.GetComponentInChildren<EnemyBars>();
 
-        float damage = attack switch
+        if (bars == null)
         {
-            Melee => melee.flatDamage + melee.damagePercent / 100f * meleeDamage,
-            Ranged => ranged.flatDamage + ranged.damagePercent / 100f * rangedDamage,
-            EchoMelee => (melee.flatDamage + melee.damagePercent / 100f * meleeDamage) * 1.25f,
-            EchoRanged => (ranged.flatDamage + ranged.damagePercent / 100f * rangedDamage) * 1.25f,
-            _ => (melee.flatDamage + ranged.flatDamage +
-                  (melee.damagePercent + ranged.damagePercent) / 100f * (meleeDamage * 2f + rangedDamage * 2f)) * 1.25f
-        };
-
-        float stabilityBreak = attack switch
-        {
-            Melee or EchoMelee => melee.stabilityBreak,
-            Ranged or EchoRanged => ranged.stabilityBreak,
-            _ => melee.stabilityBreak + ranged.stabilityBreak
-        };
-
-        EnemyStats stats = enemy.GetComponent<EnemyStats>();
-        bool parry = (bool)typeof(EnemyCombat).GetField("parryAffected", PrivateField).GetValue(enemy);
-        bool broken = stats.stabilityBroken;
-
-        // Parry y rotura no se acumulan: solo cuenta el mayor
-        float extra = 1f;
-
-        if (parry)
-            extra = Mathf.Max(extra, owner.parryMultiplier.Current);
-
-        if (broken)
-            extra = Mathf.Max(extra, owner.stabilityMultiplier.Current);
-
-        // Vulnerabilidad de la activa de Levee
-        var modifiers = (Dictionary<object, float>)typeof(EnemyCombat)
-            .GetField("damageTakenModifiers", PrivateField).GetValue(enemy);
-
-        foreach (float modifier in modifiers.Values)
-            extra *= 1f + modifier;
-
-        pending = new Expected
-        {
-            attack = attack,
-            enemy = enemy,
-            damage = damage * extra,
-            critMultiplier = owner.critDamage.Current / 100f,
-            parry = parry,
-            broken = broken,
-            stability = broken ? stats.currentStability : Mathf.Max(0f, stats.currentStability - stabilityBreak)
-        };
-    }
-
-    /*
-     * Compara el golpe recibido con el esperado.
-     */
-    private static void CheckHit(PlayerStats source, DamageContext ctx)
-    {
-        if (pending == null || ctx.target != pending.enemy)
-            return;
-
-        Expected e = pending;
-        pending = null;
-
-        float expected = ctx.isCrit ? e.damage * e.critMultiplier : e.damage;
-        float stability = e.enemy.GetComponent<EnemyStats>().currentStability;
-        bool damageOk = Mathf.Abs(ctx.damage - expected) <= Mathf.Max(0.01f, expected * 0.0001f);
-        bool stabilityOk = Mathf.Abs(stability - e.stability) <= 0.01f;
-
-        List<string> cases = new();
-
-        if (e.parry && e.broken)
-            cases.Add(CaseBoth);
-        else if (e.parry)
-            cases.Add(CaseParry);
-        else if (e.broken)
-            cases.Add(CaseBroken);
-
-        if (ctx.isCrit)
-            cases.Add(CaseCrit);
-
-        if (cases.Count == 0)
-            cases.Add(CaseNormal);
-
-        string text = $"{e.attack} a {e.enemy.name}, {string.Join(", ", cases)}: {ctx.damage:F2} de daño";
-
-        if (!damageOk || !stabilityOk)
-        {
-            Check(false,
-                text + $" (se esperan {expected:F2})" +
-                (stabilityOk ? "" : $" | estabilidad {stability:F1} (se espera {e.stability:F1})"));
-            return;
+            Fail(t, "no tiene barras");
+            return false;
         }
 
-        int before = tested.Count;
-        tested.Add(e.attack);
-        tested.UnionWith(cases);
+        SpriteRenderer health = bars.transform.Find("Health").GetComponent<SpriteRenderer>();
+        SpriteRenderer stability = bars.transform.Find("Stability").GetComponent<SpriteRenderer>();
+        float alpha = health.enabled ? health.color.a : 0f;
+        float elapsed = Time.time - t.lastHit;
+        float margin = Time.deltaTime + 0.05f;
 
-        Check(true, text);
+        // Barras recién creadas: pueden dibujarse en el frame siguiente
+        if (alpha <= 0f && Time.frameCount == t.hitFrame)
+            return false;
 
-        if (tested.Count > before)
+        if (alpha <= 0f)
         {
-            UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
-            Info("Sin probar: " + MissingText());
+            float expectedEnd = (t.died ? 0f : ExpectedVisibleTime) + bars.fadeTime;
+
+            if (elapsed < expectedEnd - margin)
+                Fail(t, $"las barras desaparecen demasiado pronto: a los {elapsed:F2} s");
+            else if (!t.fading)
+                Fail(t, "las barras desaparecen de golpe, sin desvanecerse");
+            else
+            {
+                t.hidden = true;
+                Pass(t.died ? CaseDeath : CaseFade, $"{t.name}: las barras terminan de desvanecerse a los {elapsed:F2} s del último golpe{(t.died ? " (muerto)" : "")}");
+            }
+
+            return false;
         }
+
+        if (alpha < 1f)
+        {
+            t.fading = true;
+
+            if (!t.died && elapsed < ExpectedVisibleTime - margin)
+                Fail(t, $"las barras empiezan a desvanecerse a los {elapsed:F2} s (se esperan {ExpectedVisibleTime:F0} s)");
+        }
+        else if (elapsed > ExpectedVisibleTime + margin || (t.died && elapsed > margin))
+            Fail(t, $"las barras siguen visibles a los {elapsed:F2} s del último golpe");
+
+        // Tamaño real en pantalla de cada barra respecto a su ancho completo
+        float healthShown = health.bounds.size.x / bars.width;
+        float stabilityShown = stability.bounds.size.x / bars.width;
+        float healthReal = Mathf.Clamp01(t.stats.currentHealth / t.stats.baseHealth);
+        float stabilityReal = Mathf.Clamp01(t.stats.currentStability / t.stats.baseStability);
+
+        string values =
+            $"vida {Mathf.Max(0f, t.stats.currentHealth):F0}/{t.stats.baseHealth:F0} (barra al {healthShown * 100f:F1} %), " +
+            $"estabilidad {t.stats.currentStability:F0}/{t.stats.baseStability:F0} (barra al {stabilityShown * 100f:F1} %)";
+
+        if (Mathf.Abs(healthShown - healthReal) > 0.005f || Mathf.Abs(stabilityShown - stabilityReal) > 0.005f)
+            Fail(t, "las barras no coinciden: " + values);
+        else if (health.bounds.min.y < t.enemy.GetComponent<SpriteRenderer>().bounds.max.y)
+            Fail(t, "las barras no están por encima del enemigo");
+        else if (stability.bounds.max.y > health.bounds.min.y)
+            Fail(t, "la barra de estabilidad no está debajo de la de vida");
+
+        if (t.failed)
+            return false;
+
+        if (t.newHit)
+        {
+            t.newHit = false;
+            Pass(CaseHit, $"{t.name}: {values}");
+
+            if (t.wasHidden)
+                Pass(CaseAgain, $"{t.name}: las barras vuelven a aparecer");
+
+            if (t.stats.stabilityBroken && !t.died)
+                Pass(CaseBroken, $"{t.name}: estabilidad rota, barra blanca vacía");
+        }
+
+        return alpha >= 1f;
     }
 
-    private static List<string> MissingCases()
+    private static void Pass(string scenario, string message)
+    {
+        good++;
+        Debug.Log($"<color=lime>[PRUEBA] BIEN</color> {message}");
+
+        if (!tested.Add(scenario))
+            return;
+
+        UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
+        Info("Sin probar: " + MissingText());
+    }
+
+    // Un solo aviso por golpe, para no llenar la consola
+    private static void Fail(Tracked t, string message)
+    {
+        if (t.failed)
+            return;
+
+        t.failed = true;
+        bad++;
+        Debug.LogError($"<color=red>[PRUEBA] MAL</color> {t.name}: {message}");
+    }
+
+    private static string MissingText()
     {
         List<string> missing = new();
 
@@ -300,32 +325,12 @@ public static class CombatDebug
             if (!tested.Contains(c))
                 missing.Add(c);
 
-        return missing;
-    }
-
-    private static string MissingText()
-    {
-        List<string> missing = MissingCases();
         return missing.Count == 0 ? "nada, todos los casos probados" : string.Join(", ", missing);
     }
 
     private static void Info(string message)
     {
         Debug.Log($"<color=cyan>[PRUEBA] INFO</color> {message}");
-    }
-
-    private static void Check(bool ok, string message)
-    {
-        if (ok)
-        {
-            good++;
-            Debug.Log($"<color=lime>[PRUEBA] BIEN</color> {message}");
-        }
-        else
-        {
-            bad++;
-            Debug.LogError($"<color=red>[PRUEBA] MAL</color> {message}");
-        }
     }
 
     private static void Summary()

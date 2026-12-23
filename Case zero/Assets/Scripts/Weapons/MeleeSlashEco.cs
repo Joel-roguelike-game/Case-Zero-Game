@@ -79,7 +79,6 @@ public class MeleeSlashEco : MonoBehaviour
 
         hasHit = true;
 
-        CombatDebug.BeforeHit(CombatDebug.EchoMelee, sourcePlayer, enemy);
         PlayerAttack.HitWithWeapon(sourcePlayer, enemy, AttackType.Melee, damageMultiplier);
     }
 }
