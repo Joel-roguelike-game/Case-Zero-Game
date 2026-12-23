@@ -82,7 +82,14 @@ En el código, la energía se llama `stamina`.
 ### Habilidades
 
 - Las activas se limitan por **focus**, no por cooldown.
-- Cada clase tiene un focus máximo y una tasa de regeneración (x1 en casi todas). Falta definir a qué equivale x1.
+- Cada clase tiene un focus máximo.
+- El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
+  - Quitar a un enemigo un 25 % de su vida máxima da 1. Cada enemigo puede dar 4.
+  - Matarlo da de 2 a 10, según el tipo. Joel fijó los extremos y el 10 de Abomination; el resto son propuestas de Claude:
+
+| Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
+|---|---|---|---|---|---|
+| 2 | 3 | 4 | 5 | 8 | 10 |
 
 ---
 
@@ -185,6 +192,10 @@ Subir de nivel aumenta también la vida y ambos daños. Nivel máximo estimadota
 
 Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
 
+### Pociones
+
+Idea de Joel del 23-12-2026, para más adelante: pociones curativas como las de Dark Souls, con usos limitados que se recargan en las salas de descanso.
+
 ### Progresión entre runs y guardado
 
 Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tiene fase.
@@ -202,7 +213,16 @@ Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tien
 
 - 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
 - Entre el 70 % y el 80 % de las salas son de combate.
-- Tipos: inicial, enemigos, maletín, supervivencia, pacto, descanso y jefe.
+- Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
+- **Combate:** varias oleadas; hay que eliminarlas todas.
+- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe. Valores propuestos por Claude:
+
+| Duración | Un grupo cada | Enemigos por grupo |
+|---|---|---|
+| 30 s | 8 s | 4 |
+| 45 s | 8 s | 3 |
+| 60 s | 10 s | 2 |
+
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
@@ -233,7 +253,6 @@ Todos los jefes comparten fases:
 | Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
 | Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
 | Señal de ataque enemigo | En todos | Falta en disparos, embestidas e invocaciones |
-| Regeneración de focus | x1 | No existe |
 | Levee, daño a distancia | 15 | 10 |
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
 | Levee, velocidad máxima | +40 % | Cada acumulación se calcula sobre la velocidad ya aumentada |
@@ -256,7 +275,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Clases | Las 4 actuales; Zhex después | Las otras 7 |
 | Pisos | 3, con 5 o 6 salas | 8 |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
-| Salas | Combate, maletín, descanso y jefe | Pacto y supervivencia |
+| Salas | Combate, supervivencia (añadida el 23-12-2026), maletín, descanso y jefe | Pacto |
 | Facciones | 1 | 5 más |
 | Jefes | 1 con 2 fases | Resto, con 4 fases |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
@@ -282,7 +301,7 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 
 ## 10. Decisiones pendientes
 
-1. **Focus:** cómo se recupera. Propuesta: al golpear, al matar y sobre todo con parry, para premiar el juego activo.
+1. **Focus:** resuelto (sección 2, Habilidades). Queda decidir si el parry también da focus.
 2. **Parry:** 0,15 s y 4 s, o los valores actuales, más permisivos.
 3. **Levee:** si el daño final va al siguiente ataque o a toda la sala. Propuesta: al siguiente ataque, porque es una clase de objetivo único.
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.

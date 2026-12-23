@@ -14,14 +14,14 @@ using static UIBuilder;
  * - Cuenta el tiempo, las bajas y el número de sala, que se ven en la pausa.
  *
  * Todas las salas usan la misma escena. Se crea solo al cargarla: reiniciar la run la
- * recarga y deja los datos a cero. Las salas son los SORoomWaves de Resources/Rooms.
+ * recarga y deja los datos a cero. Las salas son los SORoom de Resources/Rooms.
  */
 public class RunManager : MonoBehaviour
 {
     private const string RoomsFolder = "Rooms";
     private const string FirstRoom = "Room_Start";
 
-    // Por encima del texto de las oleadas y por debajo de los menús
+    // Por encima del texto de la sala y por debajo de los menús
     private const int FadeOrder = 60;
     private const float FadeTime = 0.3f;
 
@@ -33,14 +33,14 @@ public class RunManager : MonoBehaviour
     public int RoomNumber { get; private set; } = 1;
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
-    public RoomWaves Waves { get; private set; }
+    public RoomCombat Combat { get; private set; }
     public bool IsChangingRoom { get; private set; }
 
     private PlayerHealth player;
     private BoxCollider2D room;
     private Image fade;
 
-    private readonly List<SORoomWaves> rooms = new();
+    private readonly List<SORoom> rooms = new();
     private readonly List<RoomDoor> doors = new();
 
     // =========================
@@ -67,7 +67,7 @@ public class RunManager : MonoBehaviour
         if (Instance != null || movement == null || movement.roomCollider == null)
             return;
 
-        SORoomWaves first = Resources.Load<SORoomWaves>($"{RoomsFolder}/{FirstRoom}");
+        SORoom first = Resources.Load<SORoom>($"{RoomsFolder}/{FirstRoom}");
 
         if (first == null)
         {
@@ -79,13 +79,13 @@ public class RunManager : MonoBehaviour
         run.player = movement.GetComponent<PlayerHealth>();
         run.room = movement.roomCollider;
 
-        run.Waves = run.gameObject.AddComponent<RoomWaves>();
-        run.Waves.waves = first;
-        run.Waves.room = run.room;
-        run.Waves.Cleared += run.OpenDoors;
+        run.Combat = run.gameObject.AddComponent<RoomCombat>();
+        run.Combat.room = first;
+        run.Combat.area = run.room;
+        run.Combat.Cleared += run.OpenDoors;
 
         // La sala inicial solo es la primera
-        foreach (SORoomWaves option in Resources.LoadAll<SORoomWaves>(RoomsFolder))
+        foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
             if (option != first)
                 run.rooms.Add(option);
     }
@@ -127,7 +127,7 @@ public class RunManager : MonoBehaviour
      */
     public string GetSummary()
     {
-        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Waves.waves.roomName}</size>";
+        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>";
     }
 
     public static string FormatTime(float seconds)
@@ -146,8 +146,8 @@ public class RunManager : MonoBehaviour
         CloseDoors();
 
         // Se saca cada opción de la lista para no repetir sala
-        List<SORoomWaves> options = new(rooms);
-        options.Remove(Waves.waves);
+        List<SORoom> options = new(rooms);
+        options.Remove(Combat.room);
 
         int count = Mathf.Min(Random.Range(minDoors, maxDoors + 1), options.Count);
         Bounds bounds = room.bounds;
@@ -156,7 +156,7 @@ public class RunManager : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             int index = Random.Range(0, options.Count);
-            SORoomWaves option = options[index];
+            SORoom option = options[index];
             options.RemoveAt(index);
 
             // Está en la pared, y asoma lo justo para poder tocarla desde la sala
@@ -186,7 +186,7 @@ public class RunManager : MonoBehaviour
     // CAMBIO DE SALA
     // =========================
 
-    private IEnumerator ChangeRoom(SORoomWaves next)
+    private IEnumerator ChangeRoom(SORoom next)
     {
         IsChangingRoom = true;
         CombatDebug.RoomLeft(this, next);
@@ -200,8 +200,8 @@ public class RunManager : MonoBehaviour
 
         RoomNumber++;
         PlacePlayerAtEntrance();
-        Waves.waves = next;
-        Waves.StartWaves();
+        Combat.room = next;
+        Combat.StartRoom();
         input.SetInputActive(true);
         CombatDebug.RoomEntered(this);
 

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0918bf16f80c06d1a9f626893480e864, type: 3}
   m_Name: Room_Start
   m_EditorClassIdentifier: Assembly-CSharp::SORoomWaves
-  roomName: Sala inicial
+  roomName: Inicial
   doorColor: {r: 0.5, g: 0.5, b: 0.55, a: 1}
   waves:
   - groups:

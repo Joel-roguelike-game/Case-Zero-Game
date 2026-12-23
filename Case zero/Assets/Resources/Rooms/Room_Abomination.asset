@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0918bf16f80c06d1a9f626893480e864, type: 3}
   m_Name: Room_Abomination
   m_EditorClassIdentifier: Assembly-CSharp::SORoomWaves
-  roomName: "Abominaci\xF3n"
-  doorColor: {r: 0.6, g: 0.3, b: 0.7, a: 1}
+  roomName: Combate
+  doorColor: {r: 0.75, g: 0.25, b: 0.2, a: 1}
   waves:
   - groups:
     - prefab: {fileID: 2633973366028521012, guid: 1cc37e31877d13c42a39a88ddeabbcd2, type: 3}

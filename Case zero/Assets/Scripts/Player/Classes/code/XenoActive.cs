@@ -41,13 +41,14 @@ public class XenoActive : SOClassActive
             return;
         }
 
-        stats.SetActiveCooldown(this, duration + postDuration);
-
         if (!stats.ConsumeFocus(focusCost))
         {
             Debug.Log("[XenoActive] ❌ Focus insuficiente");
             return;
         }
+
+        // Después de gastar el focus: sin focus suficiente no hay cooldown
+        stats.SetActiveCooldown(this, duration + postDuration);
 
         stats.StartCoroutine(Run(stats));
     }

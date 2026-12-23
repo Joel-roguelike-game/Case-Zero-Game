@@ -15,7 +15,7 @@ public class RoomDoor : MonoBehaviour
 
     private static readonly Vector2 Size = new Vector2(3f, 2.4f);
 
-    public SORoomWaves Room { get; private set; }
+    public SORoom Room { get; private set; }
 
     private Collider2D player;
     private Action<RoomDoor> onEnter;
@@ -26,7 +26,7 @@ public class RoomDoor : MonoBehaviour
     // Si aparece encima del jugador, espera a que salga: así no elige sin querer
     private bool armed;
 
-    public static RoomDoor Create(SORoomWaves room, Vector2 position, Collider2D player, Action<RoomDoor> onEnter)
+    public static RoomDoor Create(SORoom room, Vector2 position, Collider2D player, Action<RoomDoor> onEnter)
     {
         RoomDoor door = new GameObject("Door " + room.roomName).AddComponent<RoomDoor>();
         door.transform.position = position;

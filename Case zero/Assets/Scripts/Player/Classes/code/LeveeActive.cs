@@ -15,6 +15,9 @@ public class LeveeActive : SOClassActive
     [Tooltip("Extra % based on current move speed (relative)")]
     public float moveSpeedScaling = 0.20f;
 
+    [Tooltip("Distancia máxima entre el cursor y el enemigo que se marca.")]
+    public float cursorRadius = 2.5f;
+
     [Header("Kill Reward")]
     public float focusOnKill = 25f;
     public float critChanceOnKill = 20f;
@@ -58,7 +61,7 @@ public class LeveeActive : SOClassActive
         }
 
 
-        EnemyCombat target = FindEnemyUnderCursor();
+        EnemyCombat target = FindEnemyNearCursor();
         if (!target)
         {
             Debug.Log("[LeveeActive] ❌ Sin objetivo");
@@ -72,6 +75,7 @@ public class LeveeActive : SOClassActive
         }
         
         stats.SetActiveCooldown(this, duration); // similar a BladeActive
+        CombatDebug.LeveeMarked(target);
 
         if (!states.TryGetValue(stats, out State state))
             states[stats] = state = new State();
@@ -117,10 +121,7 @@ public class LeveeActive : SOClassActive
 
         if (killed)
         {
-            stats.currentFocus = Mathf.Min(
-                stats.currentFocus + focusOnKill,
-                stats.maxFocus.Current
-            );
+            stats.GainFocus(focusOnKill);
 
             Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");
 
@@ -171,14 +172,34 @@ public class LeveeActive : SOClassActive
         Debug.Log("[LeveeActive] Crit buff ended");
     }
 
-    private EnemyCombat FindEnemyUnderCursor()
+    /*
+     * Enemigo vivo más cercano al cursor, hasta cursorRadius. Recorre la lista de
+     * enemigos en vez de preguntar a la física, que podía devolver otro collider, como
+     * el de los límites de la sala.
+     */
+    private EnemyCombat FindEnemyNearCursor()
     {
         Vector3 m = Mouse.current.position.ReadValue();
-        Vector3 w = Camera.main.ScreenToWorldPoint(
+        Vector2 cursor = Camera.main.ScreenToWorldPoint(
             new Vector3(m.x, m.y, 10f)
         );
 
-        Collider2D hit = Physics2D.OverlapCircle(w, 0.1f);
-        return hit ? hit.GetComponent<EnemyCombat>() : null;
+        EnemyCombat nearest = null;
+        float nearestDistance = cursorRadius;
+
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+        {
+            // Hasta su borde: con el cursor encima, la distancia es 0
+            Vector2 edge = enemy.GetComponent<Collider2D>().bounds.ClosestPoint(cursor);
+            float distance = Vector2.Distance(cursor, edge);
+
+            if (distance > nearestDistance)
+                continue;
+
+            nearest = enemy;
+            nearestDistance = distance;
+        }
+
+        return nearest;
     }
 }

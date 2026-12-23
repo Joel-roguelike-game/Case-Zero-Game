@@ -85,8 +85,9 @@ NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas to
 - Abomination: embestida y ataque AOE.
 
 **Sistemas generales**
-- Oleadas de enemigos con aviso en el suelo (5 salas de prueba).
+- Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
+- Focus al herir y matar enemigos.
 - Tiempo, bajas y sala actual en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
@@ -100,13 +101,12 @@ NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas to
 - Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las oleadas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, las activas de Xeno y Levee, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
 - Zhex: solo existe el código, sin assets ni prefabs, y con fallos conocidos (ver ARCHITECTURE.md, sección 13).
 - Daño en el tiempo (DoT): solo código. Ningún enemigo tiene EnemyDotController.
-- Focus: se consume, pero no se regenera (solo Levee recupera parte al matar a su objetivo).
 - Estructura de evoluciones de armas.
 - Componentes A/B para evoluciones.
 - Estadísticas de XP, nivel y oro.
@@ -117,9 +117,8 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 ### Pendiente de implementar o completar
 
 - Recarga u obtención de munición.
-- Regeneración de focus.
 - Selección de clase (ahora se asigna en el Inspector).
-- Tipos de sala: descanso, maletín y jefe. Por ahora todas son de combate.
+- Tipos de sala: descanso, maletín, pacto y jefe.
 - Recompensas y obtención de XP/oro.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.

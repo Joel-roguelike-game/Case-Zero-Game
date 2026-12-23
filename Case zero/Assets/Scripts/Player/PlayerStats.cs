@@ -212,6 +212,14 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
+     * Da focus sin pasar del máximo.
+     */
+    public void GainFocus(float amount)
+    {
+        currentFocus = Mathf.Min(currentFocus + amount, maxFocus.Current);
+    }
+
+    /*
      * Controla la regeneración de stamina.
      */
     public void RegenerateStamina(bool canRegen)

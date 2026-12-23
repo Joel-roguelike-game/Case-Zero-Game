@@ -213,6 +213,7 @@ MonoBehaviour:
   baseDamage: 12
   baseStability: 60
   moveSpeed: 5
+  focusOnKill: 5
   currentHealth: 0
   currentStability: 0
   stabilityBroken: 0

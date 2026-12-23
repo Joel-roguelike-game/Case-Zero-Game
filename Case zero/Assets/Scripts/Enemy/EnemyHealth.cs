@@ -40,6 +40,17 @@ public class EnemyHealth : MonoBehaviour
             HandleDeath();
     }
 
+    /*
+     * Lo mata sin que cuente como baja del jugador: no da focus ni lanza OnEnemyKilled.
+     * La usan las salas de supervivencia al terminar.
+     */
+    public void Kill()
+    {
+        if (isDead) return;
+
+        stats.currentHealth = 0f;
+        HandleDeath();
+    }
 
     /*
      * Maneja la muerte del enemigo.

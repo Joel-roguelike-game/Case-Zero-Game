@@ -91,7 +91,7 @@ También contiene:
 
 Además gestiona:
 - LoadClass(): limpia las habilidades de la clase anterior, carga estadísticas y armas y activa la nueva pasiva.
-- ConsumeStamina() y ConsumeFocus().
+- ConsumeStamina(), ConsumeFocus() y GainFocus(), que no pasa del máximo.
 - RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
 - TryActivate(): lanza la habilidad activa.
 - Cooldowns de activas y pasivas.
@@ -322,7 +322,7 @@ Proyectil del jugador.
 Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
-- Detección de enemigos y golpe mediante PlayerAttack.
+- Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. ZhexBloodOrbProjectile amplía HitEnemy().
 - Destrucción tras impacto.
 - Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
@@ -459,7 +459,11 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
-Los eventos solo se lanzan si el DamageContext tiene source.
+Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab).
+
+EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos.
+
+El focus y los eventos solo se dan si el DamageContext tiene source.
 
 Al romperse, la estabilidad pasa a 0 y se rellena cada 0,1 s hasta su máximo en stabilityRegenDelay (5 s). Cada paso es una fracción de baseStability, así que todos los enemigos tardan lo mismo. Hasta completarse sigue rota: conserva el bonus de rotura y los golpes no la reducen. El golpe que la rompe no recibe el bonus de rotura.
 
@@ -539,6 +543,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Movimiento lineal.
 - Daño al jugador.
 - Destrucción al impactar o alcanzar lifetime.
+- Se destruye al llegar a una pared. La busca con LinecastAll (tag MapBoundary y no trigger), porque sin Rigidbody2D Unity no avisa del contacto.
 
 ### EnemySquishyAI — Squishy
 
@@ -590,28 +595,32 @@ Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
 ---
 
-### Oleadas: RoomWaves y SORoomWaves
+### Salas: SORoom y RoomCombat
 
-SORoomWaves (ScriptableObject) define las oleadas de una sala: grupos de prefab y cantidad, tiempos y distancia al jugador.
+SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
+- **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente.
+- **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll().
 
-RoomWaves (carpeta Room) las ejecuta en una corrutina:
-1. Espera startDelay. Usa el tiempo del juego: no empieza hasta salir del menú.
-2. Elige las posiciones, dentro de la sala y a 7 o más del jugador, y las marca en el suelo durante warningTime (0,8 s).
-3. Crea los enemigos y espera a que EnemyCombat.Alive quede vacío.
-4. Espera timeBetweenWaves y sigue con la siguiente. Tras la última, Complete() lanza el evento Cleared.
+RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (0,8 s) y crea los enemigos.
+- SetStatus(): texto de arriba a la derecha.
+- KillAll(): mata a todos sin dar focus ni bajas.
+- Al terminar Run(), Complete() lanza el evento Cleared.
 
-- La crea RunManager, que le asigna las oleadas de cada sala.
-- En FixedUpdate devuelve a la sala a los enemigos que se salen: una embestida que empieza tocando la pared puede atravesarla, y la oleada no terminaría.
+- Lo crea RunManager, que le asigna cada sala.
+- Las esperas usan el tiempo del juego: nada empieza hasta salir del menú.
+- En FixedUpdate devuelve a la sala a los enemigos que se salen: una embestida que empieza tocando la pared puede atravesarla, y una sala de combate no terminaría.
 - Desactiva los enemigos colocados en la escena. No modifica el archivo de la escena.
-- Muestra la oleada y los enemigos vivos arriba a la derecha.
 - EnemyCombat.Alive es la lista estática de enemigos vivos: entran en OnEnable y salen en OnDisable, que también se ejecuta al morir. Incluye a los invocados.
+
+Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Run: RunManager y RoomDoor
 
 RunManager lleva la run de sala en sala dentro de la misma escena. Se crea solo al cargarla: reiniciar la recarga y deja los datos a cero.
-- La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoomWaves de esa carpeta: para añadir una sala basta con crear su asset.
+- La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
-- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles y charcos), funde a negro, coloca al jugador en la entrada inferior y arranca las oleadas elegidas. El jugador conserva vida, focus, munición, nivel y clase.
+- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles y charcos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
 
 RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece encima del jugador, no se activa hasta que sale.
@@ -734,7 +743,7 @@ Durante un parry exitoso:
 
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
-| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo bajo el cursor y aumenta el daño que recibe; si muere, da focus y crítico | 50 / 50 |
+| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus y crítico | 50 / 50 |
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
 | Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar, explosión y velocidad | 20 / 40 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
@@ -822,7 +831,6 @@ C. **Estado y limpieza de habilidades** (corregido)
     - Puede interferir con otros sistemas que utilicen modificaciones globales de tiempo.
 
 10. **Zhex (resolver antes de crear sus assets)**
-    - ZhexBloodOrbProjectile se invoca a sí mismo por reflexión: recursión infinita al impactar.
     - ZhexBloodDot trata critChance y critDamage como fracciones, pero son porcentajes.
     - El daño base del DoT no divide damagePercent entre 100.
     - ZhexPassive busca al enemigo entre los hijos del jugador, así que la detonación melee no lo encuentra.
@@ -838,13 +846,10 @@ C. **Estado y limpieza de habilidades** (corregido)
 - Las búsquedas del jugador mediante FindGameObjectWithTag deberían gestionar la ausencia del jugador.
 - WeaponHandler depende de Mouse.current y Camera.main.
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
-- El focus no se regenera: focusRegen no tiene efecto.
+- focusRegen no tiene efecto: el focus solo se recupera combatiendo.
+- Los Bruisers que invoca un Necromancer dan focus: mantenerlo vivo permite conseguir focus sin límite.
 - No existe forma de recuperar munición.
 - No existe todavía una arquitectura completa de recompensas y progresión.
-- Los proyectiles del jugador van a 90 unidades/s sin Rigidbody2D: avanzan 1,8 por paso de física y pueden atravesar enemigos pequeños (Squishy y bala ocupan 1,3).
-- XenoActive inicia su cooldown de 18 s antes de comprobar el focus: pulsar E sin focus suficiente la bloquea.
-- LeveeActive busca al enemigo con OverlapCircle, que devuelve un solo collider. El de los límites cubre toda la sala y podría salir en su lugar.
-- Los proyectiles enemigos atraviesan las paredes: ni ellos ni los límites tienen Rigidbody2D, y no hay contacto entre ambos.
 - Assets/_Recovery/0.unity es una copia de recuperación de Unity y está en git.
 
 ---

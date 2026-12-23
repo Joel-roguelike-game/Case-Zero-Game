@@ -11,6 +11,7 @@ using System.Collections.Generic;
  * - Daño por contacto
  * - Interacción con parry
  * - Textos de daño
+ * - Focus para el jugador por herirlo y matarlo
  */
 public class EnemyCombat : MonoBehaviour
 {
@@ -44,6 +45,11 @@ public class EnemyCombat : MonoBehaviour
 
     // Lo consultan las IA antes de lanzar un ataque
     public bool CanAttack => Time.time >= attackPausedUntil;
+
+    // Cada cuarto de la vida máxima perdido da focus, una sola vez
+    private const int HealthQuarters = 4;
+    private const float FocusPerQuarter = 1f;
+    private int quartersLost;
 
     private void Awake()
     {
@@ -103,6 +109,7 @@ public class EnemyCombat : MonoBehaviour
         // Copia con el daño final: el contexto original no se modifica
         DamageContext finalCtx = ctx.ResolveFor(this, finalDamage);
 
+        float healthBefore = stats.currentHealth;
         health.TakeDamage(finalCtx);
 
         // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
@@ -122,6 +129,8 @@ public class EnemyCombat : MonoBehaviour
         if (finalCtx.source == null)
             return;
 
+        GiveFocus(finalCtx.source, killed, healthBefore);
+
         if (finalCtx.triggersOnHit)
             CombatEvents.OnPlayerHit?.Invoke(finalCtx.source, finalCtx);
 
@@ -129,6 +138,26 @@ public class EnemyCombat : MonoBehaviour
             CombatEvents.OnEnemyKilled?.Invoke(finalCtx.source, this);
     }
 
+    /*
+     * Un golpe fuerte puede quitar varios cuartos de una vez, y los da todos. El último
+     * se da al morir, junto al focus propio de cada enemigo.
+     */
+    private void GiveFocus(PlayerStats player, bool killed, float healthBefore)
+    {
+        float lost = 1f - (stats.currentHealth / stats.baseHealth);
+
+        // Margen: 0,25 exacto puede quedar en 0,2499999
+        int quarters = Mathf.Clamp(Mathf.FloorToInt((lost * HealthQuarters) + 0.0001f), 0, HealthQuarters);
+        float amount = Mathf.Max(0, quarters - quartersLost) * FocusPerQuarter;
+        quartersLost = Mathf.Max(quartersLost, quarters);
+
+        if (killed)
+            amount += stats.focusOnKill;
+
+        float focusBefore = player.currentFocus;
+        player.GainFocus(amount);
+        CombatDebug.FocusGained(this, player, killed, healthBefore, focusBefore);
+    }
 
     /*
      * Manejo de estabilidad

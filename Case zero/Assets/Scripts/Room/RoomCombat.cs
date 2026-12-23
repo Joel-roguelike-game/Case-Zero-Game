@@ -7,17 +7,18 @@ using static UIBuilder;
 using Random = UnityEngine.Random;
 
 /*
- * RoomWaves
+ * RoomCombat
  *
- * Oleadas de la sala:
- * - Marca en el suelo dónde aparecerá cada enemigo y después los crea.
- * - Espera a que no quede ninguno vivo y pasa a la siguiente oleada.
- * - Tras la última, da la sala por completada y avisa con Cleared.
+ * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
+ * hace el trabajo común:
+ * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
+ * - Mostrar el estado de la sala arriba a la derecha.
+ * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
- * La crea RunManager, que decide qué oleadas tocan en cada sala. Los enemigos
- * colocados en la escena se desactivan.
+ * Lo crea RunManager, que le asigna cada sala. Los enemigos colocados en la escena se
+ * desactivan.
  */
-public class RoomWaves : MonoBehaviour
+public class RoomCombat : MonoBehaviour
 {
     // Por encima del HUD y por debajo de los menús
     private const int SortingOrder = 50;
@@ -27,12 +28,10 @@ public class RoomWaves : MonoBehaviour
     private const float WallMargin = 2f;
     private const float EnemySpacing = 2.5f;
 
-    public SORoomWaves waves;
-    public BoxCollider2D room;
+    public SORoom room;
+    public BoxCollider2D area;
     public Color markColor = new Color(0.6f, 0.1f, 0.8f);
 
-    public int CurrentWave { get; private set; }
-    public int TotalWaves => waves.waves.Count;
     public bool IsCleared { get; private set; }
 
     public event Action Cleared;
@@ -41,6 +40,7 @@ public class RoomWaves : MonoBehaviour
     private readonly List<SpriteRenderer> marks = new();
 
     private TextMeshProUGUI text;
+    private string status = "";
     private string shownText;
 
     private void Start()
@@ -52,17 +52,12 @@ public class RoomWaves : MonoBehaviour
             enemy.gameObject.SetActive(false);
 
         BuildText();
-        StartWaves();
+        StartRoom();
     }
 
     private void Update()
     {
-        string current = "";
-
-        if (IsCleared)
-            current = "Sala completada\nElige una puerta";
-        else if (CurrentWave > 0)
-            current = $"Oleada {CurrentWave}/{TotalWaves}\nEnemigos: {EnemyCombat.Alive.Count}";
+        string current = IsCleared ? "Sala completada\nElige una puerta" : status;
 
         // Cambiar un texto obliga a redibujarlo: solo cuando hace falta
         if (current == shownText)
@@ -74,11 +69,11 @@ public class RoomWaves : MonoBehaviour
 
     /*
      * Una embestida que empieza pegada a la pared puede atravesarla. Un enemigo fuera
-     * de la sala no se podría matar, y la oleada no terminaría nunca.
+     * de la sala no se podría matar, y una sala de combate no terminaría nunca.
      */
     private void FixedUpdate()
     {
-        Bounds bounds = room.bounds;
+        Bounds bounds = area.bounds;
 
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
         {
@@ -95,80 +90,71 @@ public class RoomWaves : MonoBehaviour
     }
 
     // =========================
-    // OLEADAS
+    // SALA
     // =========================
 
     /*
-     * Empieza desde la primera oleada.
+     * Empieza la sala desde el principio.
      */
-    public void StartWaves()
+    public void StartRoom()
     {
-        StopWaves();
-        StartCoroutine(WavesRoutine());
+        StopRoom();
+        StartCoroutine(RoomRoutine());
     }
 
-    public void StopWaves()
+    public void StopRoom()
     {
         StopAllCoroutines();
         ClearMarks();
-        CurrentWave = 0;
+        SetStatus("");
         IsCleared = false;
     }
 
     /*
      * Las esperas usan el tiempo del juego: se detienen en la pausa y en el menú.
      */
-    private IEnumerator WavesRoutine()
+    private IEnumerator RoomRoutine()
     {
-        yield return new WaitForSeconds(waves.startDelay);
-
-        for (int i = 0; i < TotalWaves; i++)
-        {
-            if (i > 0)
-                yield return new WaitForSeconds(waves.timeBetweenWaves);
-
-            yield return SpawnWave(waves.waves[i], i + 1);
-
-            // También cuentan los enemigos que invoca el Necromancer
-            while (EnemyCombat.Alive.Count > 0)
-                yield return null;
-        }
-
-        CombatDebug.WavesCleared(this);
+        yield return room.Run(this);
         Complete();
     }
 
     /*
-     * Da la sala por completada. El menú de pruebas la llama para saltarse las oleadas.
+     * Da la sala por completada. El menú de pruebas la llama para saltarse el combate.
      */
     public void Complete()
     {
-        StopWaves();
+        StopRoom();
         IsCleared = true;
         Cleared?.Invoke();
     }
 
-    private IEnumerator SpawnWave(SORoomWaves.Wave wave, int number)
+    // =========================
+    // LO QUE USAN LAS SALAS
+    // =========================
+
+    public void SetStatus(string text)
     {
-        List<GameObject> prefabs = new();
+        status = text;
+    }
+
+    /*
+     * Marca el sitio de cada enemigo, espera warningTime y los crea.
+     */
+    public IEnumerator SpawnGroup(List<GameObject> prefabs)
+    {
         List<Vector2> positions = new();
 
-        foreach (SORoomWaves.EnemyGroup group in wave.groups)
-        {
-            for (int i = 0; i < group.count; i++)
-            {
-                prefabs.Add(group.prefab);
-                positions.Add(FindPosition(positions));
-            }
-        }
+        for (int i = 0; i < prefabs.Count; i++)
+            positions.Add(FindPosition(positions));
 
-        CombatDebug.WaveMarked(this, positions);
+        CombatDebug.GroupMarked(this, positions);
 
         float elapsed = 0f;
 
-        while (elapsed < waves.warningTime)
+        while (elapsed < room.warningTime)
         {
-            ShowMarks(prefabs, positions, elapsed / waves.warningTime);
+            ShowMarks(prefabs, positions, elapsed / room.warningTime);
             yield return null;
             elapsed += Time.deltaTime;
         }
@@ -181,8 +167,17 @@ public class RoomWaves : MonoBehaviour
             enemy.name = prefabs[i].name;
         }
 
-        CurrentWave = number;
-        CombatDebug.WaveSpawned(this, prefabs.Count);
+        CombatDebug.GroupSpawned();
+    }
+
+    /*
+     * Mata a todos los enemigos vivos. Recorre una copia: al morir salen de Alive, y
+     * una lista no se puede cambiar mientras se recorre.
+     */
+    public void KillAll()
+    {
+        foreach (EnemyCombat enemy in new List<EnemyCombat>(EnemyCombat.Alive))
+            enemy.health.Kill();
     }
 
     /*
@@ -191,7 +186,7 @@ public class RoomWaves : MonoBehaviour
      */
     private Vector2 FindPosition(List<Vector2> used)
     {
-        Bounds bounds = room.bounds;
+        Bounds bounds = area.bounds;
         Vector2 min = (Vector2)bounds.min + Vector2.one * WallMargin;
         Vector2 max = (Vector2)bounds.max - Vector2.one * WallMargin;
         Vector2 center = player.position;
@@ -200,13 +195,13 @@ public class RoomWaves : MonoBehaviour
         for (int i = 0; i < PositionAttempts; i++)
         {
             float angle = Random.Range(0f, 2f * Mathf.PI);
-            float distance = Random.Range(waves.minPlayerDistance, waves.maxPlayerDistance);
+            float distance = Random.Range(room.minPlayerDistance, room.maxPlayerDistance);
             Vector2 point = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
 
             // Un punto fuera de la sala se lleva a la pared, y puede quedar demasiado cerca
             point = Vector2.Max(min, Vector2.Min(max, point));
 
-            bool farFromPlayer = Vector2.Distance(point, center) >= waves.minPlayerDistance;
+            bool farFromPlayer = Vector2.Distance(point, center) >= room.minPlayerDistance;
             bool farFromOthers = !used.Exists(other => Vector2.Distance(other, point) < EnemySpacing);
 
             if (farFromPlayer && farFromOthers)
@@ -250,7 +245,7 @@ public class RoomWaves : MonoBehaviour
 
     private void BuildText()
     {
-        RectTransform canvas = CreateRect("WavesText", null);
+        RectTransform canvas = CreateRect("RoomText", null);
         AddCanvas(canvas.gameObject, SortingOrder);
 
         RectTransform rect = CreateRect("Text", canvas);

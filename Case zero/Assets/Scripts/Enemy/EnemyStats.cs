@@ -21,6 +21,10 @@ public class EnemyStats : MonoBehaviour
     public float baseStability = 50f;
     public float moveSpeed = 2f;
 
+    [Header("Reward")]
+    [Tooltip("Focus que recibe el jugador al matarlo.")]
+    public float focusOnKill = 2f;
+
     [Header("Runtime")]
     public float currentHealth;
     public float currentStability;

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0918bf16f80c06d1a9f626893480e864, type: 3}
   m_Name: Room_Brutes
   m_EditorClassIdentifier: Assembly-CSharp::SORoomWaves
-  roomName: Matones
+  roomName: Combate
   doorColor: {r: 0.75, g: 0.25, b: 0.2, a: 1}
   waves:
   - groups:

@@ -17,7 +17,9 @@ using Object = UnityEngine.Object;
  * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
  * - La precisión de las armas a distancia.
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
- * - Las oleadas de la sala, las puertas, el cambio de sala y los datos de la run.
+ * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
+ * - El focus que da cada golpe y cada muerte.
+ * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -92,7 +94,7 @@ public static partial class CombatDebug
     }
 
     [Conditional("UNITY_EDITOR")]
-    public static void RoomLeft(RunManager run, SORoomWaves next)
+    public static void RoomLeft(RunManager run, SORoom next)
     {
 #if UNITY_EDITOR
         chosenRoom = next;
@@ -111,28 +113,92 @@ public static partial class CombatDebug
 #endif
     }
 
-    // RoomWaves avisa al marcar, crear y completar sus oleadas
+    // RoomCombat avisa al marcar y al crear cada grupo de enemigos
     [Conditional("UNITY_EDITOR")]
-    public static void WaveMarked(RoomWaves room, List<Vector2> positions)
+    public static void GroupMarked(RoomCombat room, List<Vector2> positions)
     {
 #if UNITY_EDITOR
-        CheckWaveMarked(room, positions);
+        CheckGroupMarked(room, positions);
 #endif
     }
 
     [Conditional("UNITY_EDITOR")]
-    public static void WaveSpawned(RoomWaves room, int count)
+    public static void GroupSpawned()
     {
 #if UNITY_EDITOR
-        CheckWaveSpawned(room, count);
+        CheckGroupSpawned();
+#endif
+    }
+
+    // SORoomWaves avisa al empezar, crear y completar sus oleadas
+    [Conditional("UNITY_EDITOR")]
+    public static void WaveStarted(int wave)
+    {
+#if UNITY_EDITOR
+        lastWave = wave;
+
+        if (EnemyCombat.Alive.Count > 0)
+            Fail($"Oleada {wave}: empieza con {EnemyCombat.Alive.Count} enemigos vivos");
 #endif
     }
 
     [Conditional("UNITY_EDITOR")]
-    public static void WavesCleared(RoomWaves room)
+    public static void WaveSpawned(int wave, int total, int count)
     {
 #if UNITY_EDITOR
-        CheckWavesCleared(room);
+        CheckWaveSpawned(wave, total, count);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void WavesCleared(int total)
+    {
+#if UNITY_EDITOR
+        CheckWavesCleared(total);
+#endif
+    }
+
+    // SORoomSurvival avisa al empezar, en cada grupo y al terminar
+    [Conditional("UNITY_EDITOR")]
+    public static void SurvivalStarted(float duration)
+    {
+#if UNITY_EDITOR
+        survivalStart = Time.time;
+        survivalGroups = 0;
+        Info($"Supervivencia de {duration:F0} s");
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void SurvivalGroup()
+    {
+#if UNITY_EDITOR
+        CheckSurvivalGroup();
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void SurvivalEnded(float duration)
+    {
+#if UNITY_EDITOR
+        CheckSurvivalEnded(duration);
+#endif
+    }
+
+    // EnemyCombat avisa tras dar el focus de cada golpe
+    [Conditional("UNITY_EDITOR")]
+    public static void FocusGained(EnemyCombat enemy, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
+    {
+#if UNITY_EDITOR
+        CheckFocusGained(enemy, owner, killed, healthBefore, focusBefore);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void LeveeMarked(EnemyCombat target)
+    {
+#if UNITY_EDITOR
+        PassCase(CaseLevee, $"marca a {target.name}");
 #endif
     }
 
@@ -198,11 +264,21 @@ public static partial class CombatDebug
     private const string CaseStrikeParry = "parry a un golpe en ángulo";
     private const string CaseAttackPause = "1,5 s sin atacar tras hacerte daño";
 
-    private const string CaseWaveFirst = "primera oleada con aviso";
-    private const string CaseWaveNext = "segunda oleada al limpiar la primera";
-    private const string CaseWavesDone = "completar las 3 oleadas";
+    private const string CaseWaveFirst = "combate: primera oleada";
+    private const string CaseWaveNext = "combate: segunda oleada";
+    private const string CaseWavesDone = "combate: completar las oleadas";
 
-    private const string CaseDoors = "puertas al completar la sala";
+    private const string CaseSurvivalGroups = "supervivencia: grupo cada 8 o 10 s";
+    private const string CaseSurvivalEnd = "supervivencia: al acabar mueren todos";
+
+    private const string CaseBullets = "las balas no atraviesan enemigos";
+    private const string CaseWall = "los disparos enemigos paran en la pared";
+    private const string CaseXeno = "Xeno sin focus no bloquea la activa";
+    private const string CaseLevee = "Levee marca al enemigo del cursor";
+    private const string CaseFocusHit = "focus al quitar un 25 % de vida";
+    private const string CaseFocusKill = "focus al matar";
+
+    private const string CaseDoors = "puertas con el tipo de sala";
     private const string CaseNextRoom = "pasar a la sala elegida";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
@@ -221,7 +297,8 @@ public static partial class CombatDebug
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CasePause, CaseResume, CaseQuitRun,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
-        CaseWaveFirst, CaseWaveNext, CaseWavesDone,
+        CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
+        CaseWaveFirst, CaseWaveNext, CaseWavesDone, CaseSurvivalGroups, CaseSurvivalEnd,
         CaseDoors, CaseNextRoom, CaseRunInfo
     };
 
@@ -270,13 +347,24 @@ public static partial class CombatDebug
     private static readonly Dictionary<EnemyMeleeAttack, MeleeWatch> melees = new();
     private static readonly Dictionary<EnemyCombat, float> lastPlayerDamage = new();
     private static Vector3 lastPlayerPosition;
-    private static float waveMarkedAt;
+    private static float groupMarkedAt;
+    private static int lastWave;
+    private static float survivalStart;
+    private static float lastGroupTime;
+    private static int survivalGroups;
+
+    // Focus que debe dar cada enemigo al morir
+    private static readonly Dictionary<string, float> expectedKillFocus = new()
+    {
+        { "Squishy", 2f }, { "Bruiser", 3f }, { "Shooter", 4f },
+        { "Trapper", 5f }, { "Necromancer", 8f }, { "Abomination", 10f }
+    };
 
     // Cuentas propias, para compararlas con las de RunManager
     private static int killsCounted;
     private static int roomsCounted;
     private static float timeCounted;
-    private static SORoomWaves chosenRoom;
+    private static SORoom chosenRoom;
     private static int roomLeft;
     private static SOPlayerClass classLeft;
     private static int ammoLeft;
@@ -304,6 +392,7 @@ public static partial class CombatDebug
     private static readonly List<DeathWatch> watches = new();
     private static readonly List<SOPlayerClass> classes = new();
 
+    private static Runner runner;
     private static PlayerStats player;
     private static SOPlayerClass classAfterReload;
     private static int good;
@@ -405,9 +494,8 @@ public static partial class CombatDebug
         Application.quitting -= Summary;
         Application.quitting += Summary;
 
-        GameObject runner = new GameObject("CombatDebug (temporal)");
-        Object.DontDestroyOnLoad(runner);
-        runner.AddComponent<Runner>();
+        runner = new GameObject("CombatDebug (temporal)").AddComponent<Runner>();
+        Object.DontDestroyOnLoad(runner.gameObject);
         BuildTestMenu(runner.transform);
 
         Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
@@ -416,6 +504,7 @@ public static partial class CombatDebug
     // Los enemigos vigilados desaparecen con la escena, no por terminar su muerte
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        runner.StopAllCoroutines();
         watches.Clear();
         melees.Clear();
         lastPlayerDamage.Clear();
@@ -471,55 +560,133 @@ public static partial class CombatDebug
     }
 
     // =========================
-    // OLEADAS
+    // SALAS
     // =========================
 
-    private static void CheckWaveMarked(RoomWaves room, List<Vector2> positions)
+    private static void CheckGroupMarked(RoomCombat room, List<Vector2> positions)
     {
-        waveMarkedAt = Time.time;
-
-        if (EnemyCombat.Alive.Count > 0)
-            Fail($"Oleada {room.CurrentWave + 1}: empieza con {EnemyCombat.Alive.Count} enemigos vivos");
-
-        Bounds bounds = room.room.bounds;
+        groupMarkedAt = Time.time;
+        Bounds bounds = room.area.bounds;
 
         foreach (Vector2 position in positions)
         {
             float distance = Vector2.Distance(position, player.transform.position);
 
             if (!bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
-                Fail($"Oleada {room.CurrentWave + 1}: marca fuera de la sala, en {position}");
+                Fail($"Aparición: marca fuera de la sala, en {position}");
             else if (distance < ExpectedSpawnDistance - 0.01f)
-                Fail($"Oleada {room.CurrentWave + 1}: marca a {distance:F1} del jugador");
+                Fail($"Aparición: marca a {distance:F1} del jugador");
         }
     }
 
-    private static void CheckWaveSpawned(RoomWaves room, int count)
+    private static void CheckGroupSpawned()
     {
         // Los enemigos nuevos no los ha creado ningún muerto
         KnowAllEnemies();
 
-        int wave = room.CurrentWave;
-        float warning = Time.time - waveMarkedAt;
+        float warning = Time.time - groupMarkedAt;
 
         if (warning < ExpectedWarning - 0.01f)
-            Fail($"Oleada {wave}: solo avisa {warning:F2} s");
-        else if (EnemyCombat.Alive.Count != count)
-            Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {count}");
-        else if (wave == 1)
-            PassCase(CaseWaveFirst, $"{count} enemigos tras {warning:F2} s de aviso");
-        else if (wave == 2)
-            PassCase(CaseWaveNext, $"{count} enemigos tras {warning:F2} s de aviso");
-        else
-            Info($"Oleada {wave}/{room.TotalWaves}: {count} enemigos");
+            Fail($"Aparición: solo avisa {warning:F2} s");
     }
 
-    private static void CheckWavesCleared(RoomWaves room)
+    private static void CheckWaveSpawned(int wave, int total, int count)
     {
-        if (room.CurrentWave != room.TotalWaves || EnemyCombat.Alive.Count > 0)
-            Fail($"Sala completada en la oleada {room.CurrentWave}/{room.TotalWaves} con {EnemyCombat.Alive.Count} enemigos vivos");
+        if (EnemyCombat.Alive.Count != count)
+            Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {count}");
+        else if (wave == 1)
+            PassCase(CaseWaveFirst, $"{count} enemigos");
+        else if (wave == 2)
+            PassCase(CaseWaveNext, $"{count} enemigos");
         else
-            PassCase(CaseWavesDone, $"{room.TotalWaves} oleadas y ningún enemigo vivo");
+            Info($"Oleada {wave}/{total}: {count} enemigos");
+    }
+
+    private static void CheckWavesCleared(int total)
+    {
+        if (lastWave != total || EnemyCombat.Alive.Count > 0)
+            Fail($"Sala completada en la oleada {lastWave}/{total} con {EnemyCombat.Alive.Count} enemigos vivos");
+        else
+            PassCase(CaseWavesDone, $"{total} oleadas y ningún enemigo vivo");
+    }
+
+    /*
+     * Un tirón del juego puede retrasar un grupo: se aceptan 0,4 s de diferencia.
+     */
+    private static void CheckSurvivalGroup()
+    {
+        float elapsed = Time.time - lastGroupTime;
+        lastGroupTime = Time.time;
+        survivalGroups++;
+
+        if (survivalGroups == 1)
+            return;
+
+        if (Mathf.Abs(elapsed - 8f) > 0.4f && Mathf.Abs(elapsed - 10f) > 0.4f)
+            Fail($"Supervivencia: el grupo {survivalGroups} llega a los {elapsed:F1} s del anterior");
+        else if (survivalGroups >= 3)
+            PassCase(CaseSurvivalGroups, $"{elapsed:F1} s entre los dos últimos");
+    }
+
+    private static void CheckSurvivalEnded(float duration)
+    {
+        float elapsed = Time.time - survivalStart;
+        int alive = 0;
+
+        foreach (EnemyCombat enemy in Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
+            if (!enemy.health.isDead)
+                alive++;
+
+        if (duration != 30f && duration != 45f && duration != 60f)
+            Fail($"Supervivencia: dura {duration:F0} s");
+        else if (Mathf.Abs(elapsed - duration) > 0.4f)
+            Fail($"Supervivencia: termina a los {elapsed:F1} s y son {duration:F0}");
+        else if (alive > 0 || EnemyCombat.Alive.Count > 0)
+            Fail($"Supervivencia: quedan {alive} enemigos vivos al terminar");
+        else
+            PassCase(CaseSurvivalEnd, $"{duration:F0} s, {survivalGroups} grupos y ningún enemigo vivo");
+    }
+
+    // =========================
+    // FOCUS
+    // =========================
+
+    /*
+     * Calcula por su cuenta el focus que toca y lo compara con el recibido.
+     */
+    private static void CheckFocusGained(EnemyCombat enemy, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
+    {
+        EnemyStats stats = enemy.GetComponent<EnemyStats>();
+        string enemyName = enemy.name.Replace("(Clone)", "");
+        int quarters = CountQuarters(stats.currentHealth, stats.baseHealth) - CountQuarters(healthBefore, stats.baseHealth);
+        float expected = quarters;
+
+        if (killed)
+        {
+            if (!expectedKillFocus.TryGetValue(enemyName, out float killFocus))
+                return;
+
+            expected += killFocus;
+        }
+
+        // Con el focus casi lleno solo cabe una parte
+        float expectedFocus = Mathf.Min(focusBefore + expected, owner.maxFocus.Current);
+        string detail = $"{enemyName} pasa de {healthBefore:F0} a {Mathf.Max(0f, stats.currentHealth):F0} de {stats.baseHealth:F0}: " +
+            $"focus {focusBefore:F0} -> {owner.currentFocus:F0}";
+
+        if (Mathf.Abs(owner.currentFocus - expectedFocus) > 0.01f)
+            Fail($"Focus: {detail} y debería ser {expectedFocus:F0}");
+        else if (owner.currentFocus <= focusBefore)
+            return;
+        else if (killed)
+            PassCase(CaseFocusKill, detail);
+        else
+            PassCase(CaseFocusHit, detail);
+    }
+
+    private static int CountQuarters(float health, float max)
+    {
+        return Mathf.Clamp(Mathf.FloorToInt((1f - (health / max)) * 4f + 0.0001f), 0, 4);
     }
 
     // =========================
@@ -541,8 +708,8 @@ public static partial class CombatDebug
 
     private static void CheckDoors(RunManager run, List<RoomDoor> doors)
     {
-        Bounds bounds = run.Waves.room.bounds;
-        HashSet<SORoomWaves> options = new();
+        Bounds bounds = run.Combat.area.bounds;
+        HashSet<SORoom> options = new();
         string error = null;
 
         if (doors.Count < 2)
@@ -554,8 +721,10 @@ public static partial class CombatDebug
 
             if (!options.Add(door.Room))
                 error = $"{door.Room.roomName} está repetida";
-            else if (door.Room == run.Waves.waves)
+            else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
+            else if (door.Room.roomName != "Combate" && door.Room.roomName != "Supervivencia")
+                error = $"{door.Room.roomName} no es un tipo de sala";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
         }
@@ -563,19 +732,19 @@ public static partial class CombatDebug
         if (error != null)
             Fail($"Puertas: {error}");
         else
-            PassCase(CaseDoors, $"{doors.Count} puertas a salas distintas");
+            PassCase(CaseDoors, $"{string.Join(", ", doors.ConvertAll(d => d.Room.roomName))}");
     }
 
     private static void CheckRoomEntered(RunManager run)
     {
         roomsCounted++;
-        float entrance = run.Waves.room.bounds.min.y;
+        float entrance = run.Combat.area.bounds.min.y;
         string error = null;
 
         if (run.RoomNumber != roomLeft + 1)
             error = $"pasa de la sala {roomLeft} a la {run.RoomNumber}";
-        else if (run.Waves.waves != chosenRoom)
-            error = $"entra en {run.Waves.waves.roomName} y la puerta era {chosenRoom.roomName}";
+        else if (run.Combat.room != chosenRoom)
+            error = $"entra en {run.Combat.room.roomName} y la puerta era {chosenRoom.roomName}";
         else if (EnemyCombat.Alive.Count > 0)
             error = $"quedan {EnemyCombat.Alive.Count} enemigos";
         else if (player.transform.position.y > entrance + 3f)
@@ -588,7 +757,7 @@ public static partial class CombatDebug
         if (error != null)
             Fail($"Cambio de sala: {error}");
         else
-            PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Waves.waves.roomName}. {GetPlayerValues()}");
+            PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.roomName}. {GetPlayerValues()}");
     }
 
     /*

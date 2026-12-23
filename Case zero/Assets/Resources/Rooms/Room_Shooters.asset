@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0918bf16f80c06d1a9f626893480e864, type: 3}
   m_Name: Room_Shooters
   m_EditorClassIdentifier: Assembly-CSharp::SORoomWaves
-  roomName: Tiradores
-  doorColor: {r: 0.25, g: 0.45, b: 0.8, a: 1}
+  roomName: Combate
+  doorColor: {r: 0.75, g: 0.25, b: 0.2, a: 1}
   waves:
   - groups:
     - prefab: {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
