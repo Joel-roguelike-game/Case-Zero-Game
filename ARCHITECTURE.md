@@ -436,10 +436,10 @@ ReceiveHit():
 
 Los eventos solo se lanzan si el DamageContext tiene source.
 
-Al romperse, la estabilidad se restaura por completo tras stabilityRegenDelay (5 s). El golpe que la rompe no recibe el bonus de rotura.
+Al romperse, la estabilidad pasa a 0 y se rellena cada 0,1 s hasta su máximo en stabilityRegenDelay (5 s). Cada paso es una fracción de baseStability, así que todos los enemigos tardan lo mismo. Hasta completarse sigue rota: conserva el bonus de rotura y los golpes no la reducen. El golpe que la rompe no recibe el bonus de rotura.
 
 Parry:
-- SetParryAffected(): marca el enemigo.
+- SetParryAffected(): marca el enemigo y muestra sus barras.
 - ConsumeParryAffected(): consume la marca en el siguiente golpe del jugador.
 
 Daño de contacto:
@@ -449,10 +449,13 @@ Daño de contacto:
 
 ### EnemyBars
 
-Barras de vida (roja) y estabilidad (blanca, fina) sobre el enemigo. EnemyCombat las crea en un objeto hijo con el primer golpe y llama a Show() en cada golpe.
+Barras de vida (roja) y estabilidad (blanca, fina) sobre el enemigo. EnemyCombat las crea en un objeto hijo con el primer golpe o parry y llama a Show() en cada uno.
 - Muestran el valor actual sobre baseHealth y baseStability.
-- Se desvanecen tras visibleTime (3 s) sin golpes, o al morir el enemigo.
+- Con la estabilidad rota, la vida pasa a dorado y la estabilidad a gris.
+- Mientras el enemigo está marcado por un parry, la vida lleva un reborde amarillo oscuro.
+- Se desvanecen tras visibleTime (3 s) sin golpes ni parry, o al morir el enemigo.
 - Mantienen su tamaño sea cual sea la escala del enemigo.
+- No reciben avisos de cambio: en cada LateUpdate leen los valores de EnemyStats y la marca de parry de EnemyCombat.
 - Tamaños, colores y tiempos son campos del componente; sus valores por defecto están en EnemyBars.cs.
 
 ### EnemyHealth

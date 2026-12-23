@@ -22,10 +22,13 @@ public class EnemyCombat : MonoBehaviour
     private Dictionary<object, float> damageTakenModifiers =
         new Dictionary<object, float>();
     [Header("Stability")]
+    [Tooltip("Tiempo que tarda en rellenarse por completo la estabilidad rota.")]
     public float stabilityRegenDelay = 5f;
+    private const float StabilityRegenInterval = 0.1f;
     private Coroutine stabilityRoutine;
 
     private bool parryAffected;
+    public bool IsParryAffected => parryAffected;
 
     [Header("Contact Damage")]
     public float contactDamageCooldown = 1f;
@@ -126,9 +129,24 @@ public class EnemyCombat : MonoBehaviour
         }
     }
 
+    /*
+     * Rellena la estabilidad rota cada 0,1 s hasta su máximo.
+     * Cada paso es una fracción del máximo del enemigo: todos tardan stabilityRegenDelay,
+     * sea cual sea su tipo o nivel. Sigue rota hasta completarse.
+     */
     private IEnumerator RegenerateStability()
     {
-        yield return new WaitForSeconds(stabilityRegenDelay);
+        float start = Time.time;
+
+        while (Time.time - start < stabilityRegenDelay)
+        {
+            // Pasos según el tiempo real: los FPS no cambian la duración total
+            int steps = Mathf.FloorToInt((Time.time - start) / StabilityRegenInterval);
+            float progress = Mathf.Clamp01(steps * StabilityRegenInterval / stabilityRegenDelay);
+
+            stats.currentStability = stats.baseStability * progress;
+            yield return null;
+        }
 
         stats.currentStability = stats.baseStability;
         stats.stabilityBroken = false;
@@ -161,11 +179,17 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Parry
+     * Parry. Muestra las barras: su reborde indica que el enemigo está marcado
      */
     public void SetParryAffected()
     {
         parryAffected = true;
+
+        if (health.isDead)
+            return;
+
+        ShowBars();
+        CombatDebug.EnemyParried(this);
     }
 
     public bool ConsumeParryAffected()
@@ -205,7 +229,7 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Barras de vida y estabilidad. Se crean con el primer golpe
+     * Barras de vida y estabilidad. Se crean con el primer golpe o parry
      */
     private void ShowBars()
     {

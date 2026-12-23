@@ -11,7 +11,8 @@ using Object = UnityEngine.Object;
  * CombatDebug (TEMPORAL)
  *
  * Comprueba en consola la tarea en curso de TASKS.md. Ahora: las barras de vida y
- * estabilidad de los enemigos. Mide las barras dibujadas y las compara con los
+ * estabilidad de los enemigos, el relleno de la estabilidad rota, los colores de
+ * rotura y el reborde de parry. Mide las barras dibujadas y las compara con los
  * valores reales del enemigo y con los tiempos esperados.
  * - F5: recarga la escena con la misma clase.
  * - F6: cambia a la siguiente clase.
@@ -33,7 +34,18 @@ public static class CombatDebug
     public static void EnemyHit(EnemyCombat enemy)
     {
 #if UNITY_EDITOR
-        RegisterHit(enemy);
+        Register(enemy).newHit = true;
+#endif
+    }
+
+    /*
+     * EnemyCombat avisa de cada parry que marca al enemigo.
+     */
+    [Conditional("UNITY_EDITOR")]
+    public static void EnemyParried(EnemyCombat enemy)
+    {
+#if UNITY_EDITOR
+        Register(enemy).newParry = true;
 #endif
     }
 
@@ -42,17 +54,23 @@ public static class CombatDebug
 
     // Tiempo pedido en TASKS.md, independiente del configurado en EnemyBars
     private const float ExpectedVisibleTime = 3f;
+    private const float ExpectedRefillTime = 5f;
 
     private const string CaseHit = "aparecen al golpear";
     private const string CaseFade = "desaparecen a los 3 s";
     private const string CaseAgain = "vuelven a aparecer con otro golpe";
-    private const string CaseBroken = "estabilidad rota (F7)";
+    private const string CaseBroken = "vida dorada y estabilidad gris al romperse (F7)";
+    private const string CaseRefill = "la estabilidad se rellena en 5 s";
+    private const string CaseNormal = "vuelven el rojo y el blanco al recuperarse (golpear tras romperla, sin parar)";
+    private const string CaseParry = "reborde al hacer parry";
+    private const string CaseParryEnd = "el reborde se quita al golpear tras el parry";
     private const string CaseSeveral = "dos enemigos a la vez";
     private const string CaseDeath = "muerte del enemigo (F8)";
 
     private static readonly string[] allCases =
     {
-        CaseHit, CaseFade, CaseAgain, CaseBroken, CaseSeveral, CaseDeath
+        CaseHit, CaseFade, CaseAgain, CaseSeveral, CaseDeath,
+        CaseBroken, CaseRefill, CaseNormal, CaseParry, CaseParryEnd
     };
 
     private class Tracked
@@ -63,6 +81,10 @@ public static class CombatDebug
         public float lastHit;
         public int hitFrame;
         public bool newHit;
+        public bool newParry;
+        public bool parried;
+        public float brokenSince = -1f;
+        public bool recovered;
         public bool wasHidden;
         public bool fading;
         public bool hidden;
@@ -158,7 +180,7 @@ public static class CombatDebug
         Info("Vida de los enemigos reducida un 25 %. Con 1 de vida, el siguiente golpe los mata");
     }
 
-    private static void RegisterHit(EnemyCombat enemy)
+    private static Tracked Register(EnemyCombat enemy)
     {
         Tracked t = trackedEnemies.Find(x => x.enemy == enemy);
 
@@ -171,11 +193,11 @@ public static class CombatDebug
         t.wasHidden = t.hidden;
         t.lastHit = Time.time;
         t.hitFrame = Time.frameCount;
-        t.newHit = true;
         t.fading = false;
         t.hidden = false;
         t.failed = false;
         t.died = enemy.health.isDead;
+        return t;
     }
 
     private static void Tick()
@@ -199,11 +221,54 @@ public static class CombatDebug
         int visible = 0;
 
         foreach (Tracked t in trackedEnemies)
+        {
+            CheckRefill(t);
+
             if (CheckBars(t))
                 visible++;
+        }
 
         if (visible > 1 && !tested.Contains(CaseSeveral))
             Pass(CaseSeveral, $"{visible} enemigos con sus propias barras a la vez");
+    }
+
+    /*
+     * Compara el relleno de la estabilidad rota con el esperado: de 0 al máximo en 5 s.
+     * Se revisa aunque las barras ya no se vean.
+     */
+    private static void CheckRefill(Tracked t)
+    {
+        if (t.died)
+            return;
+
+        float margin = Time.deltaTime + 0.05f;
+
+        if (t.stats.stabilityBroken)
+        {
+            if (t.brokenSince < 0f)
+                t.brokenSince = Time.time;
+
+            float elapsed = Time.time - t.brokenSince;
+            float expected = Mathf.Clamp01(elapsed / ExpectedRefillTime);
+            float real = t.stats.currentStability / t.stats.baseStability;
+
+            // Margen de un paso de 0,1 s más un frame
+            if (Mathf.Abs(real - expected) > (0.1f + margin) / ExpectedRefillTime)
+                Fail(t, $"estabilidad al {real * 100f:F0} % a los {elapsed:F2} s de romperse (se espera {expected * 100f:F0} %)");
+            else if (elapsed > ExpectedRefillTime + margin)
+                Fail(t, $"la estabilidad sigue rota a los {elapsed:F2} s");
+        }
+        else if (t.brokenSince >= 0f)
+        {
+            float elapsed = Time.time - t.brokenSince;
+            t.brokenSince = -1f;
+            t.recovered = true;
+
+            if (Mathf.Abs(elapsed - ExpectedRefillTime) > margin)
+                Fail(t, $"la estabilidad se recupera a los {elapsed:F2} s (se esperan {ExpectedRefillTime:F0} s)");
+            else if (!t.failed)
+                Pass(CaseRefill, $"{t.name}: estabilidad de 0 a {t.stats.baseStability:F0} en {elapsed:F2} s");
+        }
     }
 
     /*
@@ -224,6 +289,7 @@ public static class CombatDebug
 
         SpriteRenderer health = bars.transform.Find("Health").GetComponent<SpriteRenderer>();
         SpriteRenderer stability = bars.transform.Find("Stability").GetComponent<SpriteRenderer>();
+        SpriteRenderer parryBorder = bars.transform.Find("ParryTop").GetComponent<SpriteRenderer>();
         float alpha = health.enabled ? health.color.a : 0f;
         float elapsed = Time.time - t.lastHit;
         float margin = Time.deltaTime + 0.05f;
@@ -275,23 +341,56 @@ public static class CombatDebug
             Fail(t, "las barras no están por encima del enemigo");
         else if (stability.bounds.max.y > health.bounds.min.y)
             Fail(t, "la barra de estabilidad no está debajo de la de vida");
+        else if (!SameColor(health.color, t.stats.stabilityBroken ? bars.healthBrokenColor : bars.healthColor))
+            Fail(t, $"color de vida incorrecto con la estabilidad {(t.stats.stabilityBroken ? "rota" : "sin romper")}");
+        else if (!SameColor(stability.color, t.stats.stabilityBroken ? bars.stabilityBrokenColor : bars.stabilityColor))
+            Fail(t, $"color de estabilidad incorrecto con la estabilidad {(t.stats.stabilityBroken ? "rota" : "sin romper")}");
+        else if (parryBorder.enabled != t.enemy.IsParryAffected)
+            Fail(t, t.enemy.IsParryAffected ? "marcado por parry y sin reborde" : "tiene reborde sin estar marcado por parry");
 
         if (t.failed)
             return false;
 
+        if (t.newParry)
+        {
+            t.newParry = false;
+            t.parried = true;
+            Pass(CaseParry, $"{t.name}: marcado por parry, con reborde");
+        }
+
+        if (t.recovered)
+        {
+            t.recovered = false;
+
+            if (!t.stats.stabilityBroken)
+                Pass(CaseNormal, $"{t.name}: vida en rojo y estabilidad en blanco tras recuperarse");
+        }
+
         if (t.newHit)
         {
             t.newHit = false;
+
+            if (t.parried && !t.enemy.IsParryAffected)
+            {
+                t.parried = false;
+                Pass(CaseParryEnd, $"{t.name}: el golpe gasta el parry y quita el reborde");
+            }
+
             Pass(CaseHit, $"{t.name}: {values}");
 
             if (t.wasHidden)
                 Pass(CaseAgain, $"{t.name}: las barras vuelven a aparecer");
 
             if (t.stats.stabilityBroken && !t.died)
-                Pass(CaseBroken, $"{t.name}: estabilidad rota, barra blanca vacía");
+                Pass(CaseBroken, $"{t.name}: estabilidad rota, vida dorada y estabilidad gris");
         }
 
         return alpha >= 1f;
+    }
+
+    private static bool SameColor(Color a, Color b)
+    {
+        return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.01f;
     }
 
     private static void Pass(string scenario, string message)

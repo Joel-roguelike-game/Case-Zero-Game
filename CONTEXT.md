@@ -86,10 +86,10 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
 - Escalado de estadísticas de enemigos por nivel.
-- Sistema de estabilidad.
+- Sistema de estabilidad, con relleno progresivo tras la rotura.
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
-- Barras de vida y estabilidad sobre los enemigos golpeados.
+- Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
 - Cámara ortográfica con límites de sala.
 - Cámara lenta durante parry exitoso.
 - CombatDebug (temporal): comprobaciones en consola de la tarea en curso. Solo funciona en el editor.

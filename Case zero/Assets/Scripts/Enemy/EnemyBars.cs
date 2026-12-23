@@ -4,12 +4,13 @@ using UnityEngine;
  * EnemyBars
  *
  * Barras de vida y estabilidad sobre un enemigo:
- * - Vida: roja.
- * - Estabilidad: blanca y muy fina, justo debajo.
- * Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo y se
- * desvanecen cuando pasa visibleTime sin golpes, o al morir.
+ * - Vida: roja; dorada mientras la estabilidad está rota.
+ * - Estabilidad: blanca y muy fina, justo debajo; gris mientras está rota.
+ * - Reborde amarillo oscuro en la de vida mientras el enemigo está marcado por un parry.
+ * Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo o hacerle
+ * parry y se desvanecen cuando pasa visibleTime sin ninguna de las dos cosas, o al morir.
  *
- * EnemyCombat las crea con el primer golpe. Van en un objeto hijo para seguir
+ * EnemyCombat las crea con el primer golpe o parry. Van en un objeto hijo para seguir
  * activas mientras el enemigo muere.
  */
 public class EnemyBars : MonoBehaviour
@@ -19,16 +20,20 @@ public class EnemyBars : MonoBehaviour
     public float fadeTime = 0.75f;
 
     [Header("Size")]
-    public float width = 1.3f;
-    public float healthHeight = 0.14f;
-    public float stabilityHeight = 0.05f;
-    public float border = 0.03f;
+    public float width = 1.495f;
+    public float healthHeight = 0.161f;
+    public float stabilityHeight = 0.0575f;
+    [Tooltip("Margen del fondo, separación entre barras y grosor del reborde de parry.")]
+    public float border = 0.039f;
     [Tooltip("Distancia entre el borde superior del enemigo y las barras.")]
     public float offset = 0.3f;
 
     [Header("Colors")]
     public Color healthColor = new Color(0.85f, 0.1f, 0.1f);
+    public Color healthBrokenColor = new Color(1f, 0.78f, 0.15f);
     public Color stabilityColor = Color.white;
+    public Color stabilityBrokenColor = new Color(0.5f, 0.5f, 0.5f);
+    public Color parryColor = new Color(0.7f, 0.48f, 0f);
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.8f);
 
     // Por encima de los enemigos (80) y por debajo de los textos de daño (95)
@@ -39,11 +44,18 @@ public class EnemyBars : MonoBehaviour
 
     private EnemyStats stats;
     private EnemyHealth health;
+    private EnemyCombat combat;
     private SpriteRenderer enemyRenderer;
 
     private SpriteRenderer background;
     private SpriteRenderer healthBar;
     private SpriteRenderer stabilityBar;
+
+    // Reborde de parry: cuatro tiras alrededor de la barra de vida
+    private SpriteRenderer parryTop;
+    private SpriteRenderer parryBottom;
+    private SpriteRenderer parryLeft;
+    private SpriteRenderer parryRight;
 
     private float fadeStart;
 
@@ -58,10 +70,15 @@ public class EnemyBars : MonoBehaviour
         EnemyBars bars = obj.AddComponent<EnemyBars>();
         bars.stats = enemy;
         bars.health = enemy.GetComponent<EnemyHealth>();
+        bars.combat = enemy.GetComponent<EnemyCombat>();
         bars.enemyRenderer = enemy.GetComponent<SpriteRenderer>();
         bars.background = bars.CreateBar("Background", SortingOrder);
         bars.healthBar = bars.CreateBar("Health", SortingOrder + 1);
         bars.stabilityBar = bars.CreateBar("Stability", SortingOrder + 1);
+        bars.parryTop = bars.CreateBar("ParryTop", SortingOrder + 2);
+        bars.parryBottom = bars.CreateBar("ParryBottom", SortingOrder + 2);
+        bars.parryLeft = bars.CreateBar("ParryLeft", SortingOrder + 2);
+        bars.parryRight = bars.CreateBar("ParryRight", SortingOrder + 2);
         return bars;
     }
 
@@ -85,6 +102,12 @@ public class EnemyBars : MonoBehaviour
         background.enabled = visible;
         healthBar.enabled = visible;
         stabilityBar.enabled = visible;
+
+        bool parried = visible && combat.IsParryAffected;
+        parryTop.enabled = parried;
+        parryBottom.enabled = parried;
+        parryLeft.enabled = parried;
+        parryRight.enabled = parried;
 
         if (!visible)
             return;
@@ -113,9 +136,18 @@ public class EnemyBars : MonoBehaviour
         float healthBottom = border + stabilityHeight + border;
         float totalHeight = healthBottom + healthHeight + border;
 
+        Color currentHealthColor = stats.stabilityBroken ? healthBrokenColor : healthColor;
+        Color currentStabilityColor = stats.stabilityBroken ? stabilityBrokenColor : stabilityColor;
+
         SetBar(background, left - border, 0f, width + (border * 2f), totalHeight, backgroundColor, alpha);
-        SetBar(stabilityBar, left, border, width * Ratio(stats.currentStability, stats.baseStability), stabilityHeight, stabilityColor, alpha);
-        SetBar(healthBar, left, healthBottom, width * Ratio(stats.currentHealth, stats.baseHealth), healthHeight, healthColor, alpha);
+        SetBar(stabilityBar, left, border, width * Ratio(stats.currentStability, stats.baseStability), stabilityHeight, currentStabilityColor, alpha);
+        SetBar(healthBar, left, healthBottom, width * Ratio(stats.currentHealth, stats.baseHealth), healthHeight, currentHealthColor, alpha);
+
+        // El reborde ocupa el margen del fondo, sin tapar la vida
+        SetBar(parryTop, left - border, healthBottom + healthHeight, width + (border * 2f), border, parryColor, alpha);
+        SetBar(parryBottom, left - border, healthBottom - border, width + (border * 2f), border, parryColor, alpha);
+        SetBar(parryLeft, left - border, healthBottom, border, healthHeight, parryColor, alpha);
+        SetBar(parryRight, left + width, healthBottom, border, healthHeight, parryColor, alpha);
     }
 
     private static float Ratio(float current, float max)
