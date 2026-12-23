@@ -192,7 +192,9 @@ public class CaelaPassive : SOClassPassive
     {
         stats.caCDmg.SetPercent(this, cacBonusPerCharge * stacks);
         stats.distDmg.SetPercent(this, distBonusPerCharge * stacks);
-        stats.lifestealPercent.SetFlat(this, lifestealPerCharge * stacks);
+
+        // lifestealPercent va en porcentaje (2.5 = 2,5 %) y lifestealPerCharge, en fracción (0.025)
+        stats.lifestealPercent.SetFlat(this, lifestealPerCharge * 100f * stacks);
 
         Debug.Log(
             $"[CaelaPassive] Bonus ({stacks}) → " +

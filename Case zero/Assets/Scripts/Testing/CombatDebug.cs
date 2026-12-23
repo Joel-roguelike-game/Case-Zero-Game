@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -10,17 +11,13 @@ using Object = UnityEngine.Object;
 /*
  * CombatDebug (TEMPORAL)
  *
- * Comprueba en consola la tarea en curso de TASKS.md. Ahora: las barras de vida y
- * estabilidad de los enemigos, el relleno de la estabilidad rota, los colores de
- * rotura, el reborde de parry y la adaptación de la cámara a la ventana. Mide las barras dibujadas y las compara con los
- * valores reales del enemigo y con los tiempos esperados.
- * - F5: recarga la escena con la misma clase.
- * - F6: cambia a la siguiente clase.
- * - F7: deja la estabilidad de los enemigos a 1; el siguiente golpe la rompe.
- * - F8: quita a los enemigos un 25 % de su vida máxima, sin bajar de 1.
+ * Comprueba en consola, durante la partida normal:
+ * - Que el robo de vida de Caela cura lo previsto.
+ * - Que un enemigo muerto deja de actuar hasta que desaparece.
+ *
+ * - F5: recarga la escena con la misma clase. F6: cambia de clase.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
- * Los casos probados se recuerdan entre partidas y no hay que repetirlos.
  *
  * Solo funciona en el editor. Para ver solo estos mensajes, escribir [PRUEBA]
  * en el buscador de la consola.
@@ -28,91 +25,67 @@ using Object = UnityEngine.Object;
 public static class CombatDebug
 {
     /*
-     * EnemyCombat avisa de cada golpe recibido.
+     * PlayerAttack avisa antes y después de intentar el robo de vida de cada golpe.
      */
     [Conditional("UNITY_EDITOR")]
-    public static void EnemyHit(EnemyCombat enemy)
+    public static void BeforeLifesteal(PlayerStats owner)
     {
 #if UNITY_EDITOR
-        Register(enemy).newHit = true;
+        hpBeforeLifesteal = owner.currentHp;
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void AfterLifesteal(PlayerStats owner)
+    {
+#if UNITY_EDITOR
+        CheckLifesteal(owner);
 #endif
     }
 
     /*
-     * EnemyCombat avisa de cada parry que marca al enemigo.
+     * EnemyCombat avisa de cada golpe que mata a un enemigo.
      */
     [Conditional("UNITY_EDITOR")]
-    public static void EnemyParried(EnemyCombat enemy)
+    public static void EnemyKilled(EnemyCombat enemy)
     {
 #if UNITY_EDITOR
-        Register(enemy).newParry = true;
+        WatchDeath(enemy);
 #endif
     }
 
 #if UNITY_EDITOR
-    private const string SaveKey = "CaseZero.CombatDebug.Barras";
+    // Valores pedidos en el diseño, independientes de los configurados en el juego
+    private const float ExpectedLifesteal = 0.025f;
+    private const float ExpectedCooldown = 1f;
 
-    // Tiempo pedido en TASKS.md, independiente del configurado en EnemyBars
-    private const float ExpectedVisibleTime = 3f;
-    private const float ExpectedRefillTime = 5f;
-
-    private const string CaseHit = "aparecen al golpear";
-    private const string CaseFade = "desaparecen a los 3 s";
-    private const string CaseAgain = "vuelven a aparecer con otro golpe";
-    private const string CaseBroken = "vida dorada y estabilidad gris al romperse (F7)";
-    private const string CaseRefill = "la estabilidad se rellena en 5 s";
-    private const string CaseNormal = "vuelven el rojo y el blanco al recuperarse (golpear tras romperla, sin parar)";
-    private const string CaseParry = "reborde al hacer parry";
-    private const string CaseParryEnd = "el reborde se quita al golpear tras el parry";
-    private const string CaseSeveral = "dos enemigos a la vez";
-    private const string CaseDeath = "muerte del enemigo (F8)";
-
-    private const string CaseCamNormal = "cámara en 16:9";
-    private const string CaseCamWide = "cámara en ventana ancha (21:9 o más)";
-    private const string CaseCamNarrow = "cámara en ventana estrecha (4:3 o menos)";
-    private const string CaseCamResize = "cambiar la ventana durante la partida";
-
-    private static readonly string[] allCases =
-    {
-        CaseHit, CaseFade, CaseAgain, CaseSeveral, CaseDeath,
-        CaseBroken, CaseRefill, CaseNormal, CaseParry, CaseParryEnd,
-        CaseCamNormal, CaseCamWide, CaseCamNarrow, CaseCamResize
-    };
-
-    private class Tracked
+    // Seguimiento de un enemigo desde que muere hasta que desaparece
+    private class DeathWatch
     {
         public EnemyCombat enemy;
-        public EnemyStats stats;
         public string name;
-        public float lastHit;
-        public int hitFrame;
-        public bool newHit;
-        public bool newParry;
-        public bool parried;
-        public float brokenSince = -1f;
-        public bool recovered;
-        public bool wasHidden;
-        public bool fading;
-        public bool hidden;
+        public MonoBehaviour ai;
+        public readonly Dictionary<FieldInfo, bool> aiState = new();
+        public readonly HashSet<EnemyCombat> known = new();
+        public float time;
+        public bool positionSaved;
+        public Vector3 position;
         public bool failed;
-        public bool died;
     }
 
-    private static readonly List<Tracked> trackedEnemies = new();
+    private static readonly List<DeathWatch> watches = new();
     private static readonly List<SOPlayerClass> classes = new();
-    private static readonly HashSet<string> tested = new();
 
     private static PlayerStats player;
     private static SOPlayerClass classAfterReload;
-    private static float cameraAspect;
-    private static float cameraAspectSince;
-    private static bool cameraReported;
-    private static bool cameraFailed;
-    private static int cameraShapes;
     private static int good;
     private static int bad;
 
-    // Después de EnemyBars, para medir las barras ya actualizadas
+    private static float hpBeforeLifesteal;
+    private static float lastHealTime;
+
+    private static float previousHp;
+
     [DefaultExecutionOrder(1000)]
     private class Runner : MonoBehaviour
     {
@@ -124,6 +97,7 @@ public static class CombatDebug
             if (Keyboard.current.f5Key.wasPressedThisFrame)
             {
                 classAfterReload = player.pClass;
+                watches.Clear();
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
             else if (Keyboard.current.f6Key.wasPressedThisFrame && classes.Count > 0)
@@ -132,10 +106,6 @@ public static class CombatDebug
                 player.LoadClass(classes[next]);
                 Info($"Clase {player.pClass.name}");
             }
-            else if (Keyboard.current.f7Key.wasPressedThisFrame)
-                WeakenEnemies();
-            else if (Keyboard.current.f8Key.wasPressedThisFrame)
-                DamageEnemies();
         }
 
         private void LateUpdate()
@@ -149,15 +119,11 @@ public static class CombatDebug
     {
         player = null;
         classAfterReload = null;
-        trackedEnemies.Clear();
+        lastHealTime = -999f;
+        watches.Clear();
         classes.Clear();
-        cameraAspect = 0f;
-        cameraShapes = 0;
         good = 0;
         bad = 0;
-
-        tested.Clear();
-        tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -172,46 +138,147 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador de barras y cámara activo. F5: recargar. F6: clase. F7: estabilidad a 1. F8: -25 % de vida. Sin probar: " + MissingText());
+        Info("Comprobador de robo de vida y muerte activo. F5: recargar. F6: cambiar de clase");
     }
 
-    private static void WeakenEnemies()
-    {
-        foreach (EnemyStats enemy in Object.FindObjectsByType<EnemyStats>(FindObjectsSortMode.None))
-            if (!enemy.stabilityBroken)
-                enemy.currentStability = 1f;
+    // =========================
+    // ROBO DE VIDA
+    // =========================
 
-        Info("Estabilidad de los enemigos a 1: el siguiente golpe la rompe");
+    private static void CheckLifesteal(PlayerStats owner)
+    {
+        int charges = GetCharges(owner);
+        bool onCooldown = Time.time < lastHealTime + ExpectedCooldown;
+        bool shouldHeal = charges > 0 && !onCooldown;
+
+        float full = owner.maxHP.Current * ExpectedLifesteal * charges;
+        float room = owner.maxHP.Current - hpBeforeLifesteal;
+        float expected = shouldHeal ? Mathf.Min(full, room) : 0f;
+        float healed = owner.currentHp - hpBeforeLifesteal;
+
+        if (shouldHeal)
+            lastHealTime = Time.time;
+
+        string detail =
+            $"{charges} cargas, vida {hpBeforeLifesteal:F1} -> {owner.currentHp:F1} de {owner.maxHP.Current:F0}: " +
+            $"cura {healed:F2} (se espera {expected:F2}{(charges > 0 && onCooldown ? ", ya curó hace menos de 1 s" : "")})";
+
+        if (Mathf.Abs(healed - expected) > 0.01f)
+            Fail("Robo de vida: " + detail);
+        else if (charges > 0)
+            Pass("Robo de vida: " + detail);
     }
 
-    private static void DamageEnemies()
+    private static int GetCharges(PlayerStats owner)
     {
-        foreach (EnemyStats enemy in Object.FindObjectsByType<EnemyStats>(FindObjectsSortMode.None))
-            if (enemy.currentHealth > 0f)
-                enemy.currentHealth = Mathf.Max(1f, enemy.currentHealth - (enemy.baseHealth * 0.25f));
-
-        Info("Vida de los enemigos reducida un 25 %. Con 1 de vida, el siguiente golpe los mata");
+        return owner.classPassive is CaelaPassive passive ? passive.GetCharges(owner) : 0;
     }
 
-    private static Tracked Register(EnemyCombat enemy)
-    {
-        Tracked t = trackedEnemies.Find(x => x.enemy == enemy);
+    // =========================
+    // MUERTE DE ENEMIGOS
+    // =========================
 
-        if (t == null)
+    /*
+     * Guarda el estado del enemigo al morir. Hasta que desaparezca no debe cambiar nada.
+     */
+    private static void WatchDeath(EnemyCombat enemy)
+    {
+        DeathWatch w = new DeathWatch
         {
-            t = new Tracked { enemy = enemy, stats = enemy.GetComponent<EnemyStats>(), name = enemy.name };
-            trackedEnemies.Add(t);
+            enemy = enemy,
+            name = enemy.name,
+            time = Time.time
+        };
+
+        foreach (MonoBehaviour script in enemy.GetComponents<MonoBehaviour>())
+        {
+            string type = script.GetType().Name;
+
+            if (type.EndsWith("AI") || type == nameof(EnemyMovement))
+                w.ai = script;
         }
 
-        t.wasHidden = t.hidden;
-        t.lastHit = Time.time;
-        t.hitFrame = Time.frameCount;
-        t.fading = false;
-        t.hidden = false;
-        t.failed = false;
-        t.died = enemy.health.isDead;
-        return t;
+        if (w.ai != null)
+            foreach (FieldInfo field in w.ai.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+                if (field.FieldType == typeof(bool) && field.DeclaringType == w.ai.GetType())
+                    w.aiState[field] = (bool)field.GetValue(w.ai);
+
+        w.known.UnionWith(Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None));
+        watches.Add(w);
     }
+
+    private static void CheckDeaths()
+    {
+        if (watches.Count > 0)
+        {
+            EnemyCombat[] enemies = Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None);
+            bool livingNecromancer = false;
+            bool anyLiving = false;
+
+            foreach (EnemyCombat e in enemies)
+            {
+                if (e.health.isDead)
+                    continue;
+
+                anyLiving = true;
+                livingNecromancer |= e.GetComponent<EnemyNecromancerAI>() != null;
+            }
+
+            // Si no queda nada vivo ni ataques sueltos, solo un muerto puede haber hecho daño
+            bool nothingElse = !anyLiving &&
+                Object.FindFirstObjectByType<EnemyProjectile>() == null &&
+                Object.FindFirstObjectByType<ToxicPuddle>() == null;
+
+            foreach (DeathWatch w in watches)
+                CheckDeath(w, enemies, livingNecromancer, nothingElse);
+
+            watches.RemoveAll(w => w.enemy == null || w.failed);
+        }
+
+        previousHp = player.currentHp;
+    }
+
+    private static void CheckDeath(DeathWatch w, EnemyCombat[] enemies, bool livingNecromancer, bool nothingElse)
+    {
+        if (w.enemy == null)
+        {
+            Pass($"{w.name} no hace nada tras morir ({Time.time - w.time:F1} s)");
+            return;
+        }
+
+        string error = null;
+
+        foreach (KeyValuePair<FieldInfo, bool> state in w.aiState)
+            if ((bool)state.Key.GetValue(w.ai) != state.Value)
+                error = $"su IA sigue activa ({state.Key.Name} pasa a {!state.Value})";
+
+        // Se espera un momento para que termine el último paso de física
+        if (!w.positionSaved && Time.time - w.time > 0.1f)
+        {
+            w.positionSaved = true;
+            w.position = w.enemy.transform.position;
+        }
+        else if (w.positionSaved && Vector3.Distance(w.position, w.enemy.transform.position) > 0.05f)
+            error = "se mueve";
+
+        if (nothingElse && player.currentHp < previousHp - 0.01f)
+            error = "hace daño al jugador";
+
+        if (!livingNecromancer)
+            foreach (EnemyCombat e in enemies)
+                if (!w.known.Contains(e))
+                    error = $"ha aparecido {e.name}";
+
+        if (error == null)
+            return;
+
+        w.failed = true;
+        Fail($"{w.name} muerto hace {Time.time - w.time:F2} s: {error}");
+    }
+
+    // =========================
+    // COMÚN
+    // =========================
 
     private static void Tick()
     {
@@ -226,291 +293,23 @@ public static class CombatDebug
                 player.LoadClass(classAfterReload);
 
             classAfterReload = null;
+            lastHealTime = -999f;
+            previousHp = player.currentHp;
         }
 
-        CheckCamera();
-
-        // Enemigos destruidos, por muerte o al recargar la escena
-        trackedEnemies.RemoveAll(t => t.enemy == null);
-
-        int visible = 0;
-
-        foreach (Tracked t in trackedEnemies)
-        {
-            CheckRefill(t);
-
-            if (CheckBars(t))
-                visible++;
-        }
-
-        if (visible > 1 && !tested.Contains(CaseSeveral))
-            Pass(CaseSeveral, $"{visible} enemigos con sus propias barras a la vez");
+        CheckDeaths();
     }
 
-    /*
-     * Comprueba en cada frame que la vista no se sale de la imagen de la sala y que
-     * el jugador está dentro. Da un único aviso por forma de ventana, tras 1 s estable.
-     */
-    private static void CheckCamera()
-    {
-        Camera cam = Camera.main;
-        CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
-
-        if (follow == null || follow.roomCollider == null)
-            return;
-
-        SpriteRenderer room = follow.roomCollider.GetComponentInParent<SpriteRenderer>();
-
-        if (room == null)
-            return;
-
-        if (Mathf.Abs(cam.aspect - cameraAspect) > 0.001f)
-        {
-            cameraAspect = cam.aspect;
-            cameraAspectSince = Time.unscaledTime;
-            cameraReported = false;
-            cameraFailed = false;
-        }
-
-        float halfHeight = cam.orthographicSize;
-        float halfWidth = halfHeight * cam.aspect;
-        Vector2 center = cam.transform.position;
-        Vector2 playerPosition = player.transform.position;
-        Bounds image = room.bounds;
-
-        bool outside =
-            center.x - halfWidth < image.min.x - 0.01f || center.x + halfWidth > image.max.x + 0.01f ||
-            center.y - halfHeight < image.min.y - 0.01f || center.y + halfHeight > image.max.y + 0.01f;
-        bool playerLost =
-            Mathf.Abs(playerPosition.x - center.x) > halfWidth || Mathf.Abs(playerPosition.y - center.y) > halfHeight;
-
-        string view = $"ventana {cam.pixelWidth}x{cam.pixelHeight} ({cam.aspect:F2}:1), se ven {halfWidth * 2f:F1} x {halfHeight * 2f:F1} unidades";
-
-        if (outside || playerLost)
-        {
-            if (cameraFailed)
-                return;
-
-            cameraFailed = true;
-            bad++;
-            Debug.LogError($"<color=red>[PRUEBA] MAL</color> Cámara: {(outside ? "se ve el exterior de la sala" : "el jugador queda fuera de la vista")}, {view}");
-            return;
-        }
-
-        if (cameraReported || cameraFailed || Time.unscaledTime - cameraAspectSince < 1f)
-            return;
-
-        cameraReported = true;
-        cameraShapes++;
-
-        string shape = cam.aspect > 2.3f ? CaseCamWide
-            : cam.aspect < 1.34f ? CaseCamNarrow
-            : Mathf.Abs(cam.aspect - (16f / 9f)) < 0.02f ? CaseCamNormal
-            : null;
-
-        // Otras formas también se comprueban, pero no completan ningún caso
-        if (shape != null)
-            Pass(shape, $"Cámara: {view}");
-        else
-            Info($"Cámara correcta: {view}");
-
-        if (cameraShapes == 2)
-            Pass(CaseCamResize, "Cámara: se adapta al cambiar la ventana durante la partida");
-    }
-
-    /*
-     * Compara el relleno de la estabilidad rota con el esperado: de 0 al máximo en 5 s.
-     * Se revisa aunque las barras ya no se vean.
-     */
-    private static void CheckRefill(Tracked t)
-    {
-        if (t.died)
-            return;
-
-        float margin = Time.deltaTime + 0.05f;
-
-        if (t.stats.stabilityBroken)
-        {
-            if (t.brokenSince < 0f)
-                t.brokenSince = Time.time;
-
-            float elapsed = Time.time - t.brokenSince;
-            float expected = Mathf.Clamp01(elapsed / ExpectedRefillTime);
-            float real = t.stats.currentStability / t.stats.baseStability;
-
-            // Margen de un paso de 0,1 s más un frame
-            if (Mathf.Abs(real - expected) > (0.1f + margin) / ExpectedRefillTime)
-                Fail(t, $"estabilidad al {real * 100f:F0} % a los {elapsed:F2} s de romperse (se espera {expected * 100f:F0} %)");
-            else if (elapsed > ExpectedRefillTime + margin)
-                Fail(t, $"la estabilidad sigue rota a los {elapsed:F2} s");
-        }
-        else if (t.brokenSince >= 0f)
-        {
-            float elapsed = Time.time - t.brokenSince;
-            t.brokenSince = -1f;
-            t.recovered = true;
-
-            if (Mathf.Abs(elapsed - ExpectedRefillTime) > margin)
-                Fail(t, $"la estabilidad se recupera a los {elapsed:F2} s (se esperan {ExpectedRefillTime:F0} s)");
-            else if (!t.failed)
-                Pass(CaseRefill, $"{t.name}: estabilidad de 0 a {t.stats.baseStability:F0} en {elapsed:F2} s");
-        }
-    }
-
-    /*
-     * Revisa las barras de un enemigo. Devuelve true si se ven por completo y son correctas.
-     */
-    private static bool CheckBars(Tracked t)
-    {
-        if (t.hidden || t.failed)
-            return false;
-
-        EnemyBars bars = t.enemy.GetComponentInChildren<EnemyBars>();
-
-        if (bars == null)
-        {
-            Fail(t, "no tiene barras");
-            return false;
-        }
-
-        SpriteRenderer health = bars.transform.Find("Health").GetComponent<SpriteRenderer>();
-        SpriteRenderer stability = bars.transform.Find("Stability").GetComponent<SpriteRenderer>();
-        SpriteRenderer parryBorder = bars.transform.Find("ParryTop").GetComponent<SpriteRenderer>();
-        float alpha = health.enabled ? health.color.a : 0f;
-        float elapsed = Time.time - t.lastHit;
-        float margin = Time.deltaTime + 0.05f;
-
-        // Barras recién creadas: pueden dibujarse en el frame siguiente
-        if (alpha <= 0f && Time.frameCount == t.hitFrame)
-            return false;
-
-        if (alpha <= 0f)
-        {
-            float expectedEnd = (t.died ? 0f : ExpectedVisibleTime) + bars.fadeTime;
-
-            if (elapsed < expectedEnd - margin)
-                Fail(t, $"las barras desaparecen demasiado pronto: a los {elapsed:F2} s");
-            else if (!t.fading)
-                Fail(t, "las barras desaparecen de golpe, sin desvanecerse");
-            else
-            {
-                t.hidden = true;
-                Pass(t.died ? CaseDeath : CaseFade, $"{t.name}: las barras terminan de desvanecerse a los {elapsed:F2} s del último golpe{(t.died ? " (muerto)" : "")}");
-            }
-
-            return false;
-        }
-
-        if (alpha < 1f)
-        {
-            t.fading = true;
-
-            if (!t.died && elapsed < ExpectedVisibleTime - margin)
-                Fail(t, $"las barras empiezan a desvanecerse a los {elapsed:F2} s (se esperan {ExpectedVisibleTime:F0} s)");
-        }
-        else if (elapsed > ExpectedVisibleTime + margin || (t.died && elapsed > margin))
-            Fail(t, $"las barras siguen visibles a los {elapsed:F2} s del último golpe");
-
-        // Tamaño real en pantalla de cada barra respecto a su ancho completo
-        float healthShown = health.bounds.size.x / bars.width;
-        float stabilityShown = stability.bounds.size.x / bars.width;
-        float healthReal = Mathf.Clamp01(t.stats.currentHealth / t.stats.baseHealth);
-        float stabilityReal = Mathf.Clamp01(t.stats.currentStability / t.stats.baseStability);
-
-        string values =
-            $"vida {Mathf.Max(0f, t.stats.currentHealth):F0}/{t.stats.baseHealth:F0} (barra al {healthShown * 100f:F1} %), " +
-            $"estabilidad {t.stats.currentStability:F0}/{t.stats.baseStability:F0} (barra al {stabilityShown * 100f:F1} %)";
-
-        if (Mathf.Abs(healthShown - healthReal) > 0.005f || Mathf.Abs(stabilityShown - stabilityReal) > 0.005f)
-            Fail(t, "las barras no coinciden: " + values);
-        else if (health.bounds.min.y < t.enemy.GetComponent<SpriteRenderer>().bounds.max.y)
-            Fail(t, "las barras no están por encima del enemigo");
-        else if (stability.bounds.max.y > health.bounds.min.y)
-            Fail(t, "la barra de estabilidad no está debajo de la de vida");
-        else if (!SameColor(health.color, t.stats.stabilityBroken ? bars.healthBrokenColor : bars.healthColor))
-            Fail(t, $"color de vida incorrecto con la estabilidad {(t.stats.stabilityBroken ? "rota" : "sin romper")}");
-        else if (!SameColor(stability.color, t.stats.stabilityBroken ? bars.stabilityBrokenColor : bars.stabilityColor))
-            Fail(t, $"color de estabilidad incorrecto con la estabilidad {(t.stats.stabilityBroken ? "rota" : "sin romper")}");
-        else if (parryBorder.enabled != t.enemy.IsParryAffected)
-            Fail(t, t.enemy.IsParryAffected ? "marcado por parry y sin reborde" : "tiene reborde sin estar marcado por parry");
-
-        if (t.failed)
-            return false;
-
-        if (t.newParry)
-        {
-            t.newParry = false;
-            t.parried = true;
-            Pass(CaseParry, $"{t.name}: marcado por parry, con reborde");
-        }
-
-        if (t.recovered)
-        {
-            t.recovered = false;
-
-            if (!t.stats.stabilityBroken)
-                Pass(CaseNormal, $"{t.name}: vida en rojo y estabilidad en blanco tras recuperarse");
-        }
-
-        if (t.newHit)
-        {
-            t.newHit = false;
-
-            if (t.parried && !t.enemy.IsParryAffected)
-            {
-                t.parried = false;
-                Pass(CaseParryEnd, $"{t.name}: el golpe gasta el parry y quita el reborde");
-            }
-
-            Pass(CaseHit, $"{t.name}: {values}");
-
-            if (t.wasHidden)
-                Pass(CaseAgain, $"{t.name}: las barras vuelven a aparecer");
-
-            if (t.stats.stabilityBroken && !t.died)
-                Pass(CaseBroken, $"{t.name}: estabilidad rota, vida dorada y estabilidad gris");
-        }
-
-        return alpha >= 1f;
-    }
-
-    private static bool SameColor(Color a, Color b)
-    {
-        return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.01f;
-    }
-
-    private static void Pass(string scenario, string message)
+    private static void Pass(string message)
     {
         good++;
         Debug.Log($"<color=lime>[PRUEBA] BIEN</color> {message}");
-
-        if (!tested.Add(scenario))
-            return;
-
-        UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
-        Info("Sin probar: " + MissingText());
     }
 
-    // Un solo aviso por golpe, para no llenar la consola
-    private static void Fail(Tracked t, string message)
+    private static void Fail(string message)
     {
-        if (t.failed)
-            return;
-
-        t.failed = true;
         bad++;
-        Debug.LogError($"<color=red>[PRUEBA] MAL</color> {t.name}: {message}");
-    }
-
-    private static string MissingText()
-    {
-        List<string> missing = new();
-
-        foreach (string c in allCases)
-            if (!tested.Contains(c))
-                missing.Add(c);
-
-        return missing.Count == 0 ? "nada, todos los casos probados" : string.Join(", ", missing);
+        Debug.LogError($"<color=red>[PRUEBA] MAL</color> {message}");
     }
 
     private static void Info(string message)
@@ -520,7 +319,7 @@ public static class CombatDebug
 
     private static void Summary()
     {
-        Info($"RESUMEN: {good} BIEN, {bad} MAL. Sin probar: {MissingText()}");
+        Info($"RESUMEN: {good} BIEN, {bad} MAL");
     }
 #endif
 }

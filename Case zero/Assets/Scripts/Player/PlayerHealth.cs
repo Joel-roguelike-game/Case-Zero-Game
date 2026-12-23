@@ -192,19 +192,23 @@ public class PlayerHealth : MonoBehaviour
 
     /*
      * Aplica curación por lifesteal al jugador si el cooldown lo permite.
+     * Un golpe sin robo de vida no gasta el cooldown.
      */
     public void TryApplyLifesteal()
     {
         if (Time.time < lastLifestealTime + lifestealCooldown)
             return;
 
-        lastLifestealTime = Time.time;
-
         float percentHeal = stats.maxHP.Current * (stats.lifestealPercent.Current / 100f);
 
         float flatHeal = stats.lifestealFlat.Current;
 
         float totalHeal = percentHeal + flatHeal;
+
+        if (totalHeal <= 0f)
+            return;
+
+        lastLifestealTime = Time.time;
 
         Heal(totalHeal);
     }

@@ -44,9 +44,8 @@ public class EnemyHealth : MonoBehaviour
     /*
      * Maneja la muerte del enemigo.
      * 
-     * NUEVO:
      * - Marca el enemigo como muerto
-     * - Detiene TODAS las coroutines
+     * - Detiene las coroutines de todos sus scripts
      * - Desactiva todos los scripts de comportamiento
      * - Detiene el Rigidbody
      * - Desactiva todos los colliders
@@ -55,12 +54,13 @@ public class EnemyHealth : MonoBehaviour
     {
         isDead = true;
 
-        // Detener TODAS las coroutines del enemigo
-        StopAllCoroutines();
-
-        // Desactivar todos los scripts excepto este
+        // Desactivar un script no detiene sus coroutines, y StopAllCoroutines solo
+        // afecta al script que lo llama: hay que hacerlo en cada uno
         foreach (var mb in GetComponents<MonoBehaviour>())
         {
+            mb.StopAllCoroutines();
+
+            // Este script sigue activo para ejecutar el fade
             if (mb != this)
                 mb.enabled = false;
         }

@@ -70,6 +70,9 @@ public static class PlayerAttack
         ctx.damage *= damageMultiplier;
 
         enemy.ReceiveHit(ctx, stabilityBreak, owner.stabilityMultiplier.Current);
+
+        CombatDebug.BeforeLifesteal(owner);
         owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
+        CombatDebug.AfterLifesteal(owner);
     }
 }

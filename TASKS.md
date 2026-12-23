@@ -8,7 +8,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 | Fase | Objetivo | Estado | Terminada cuando |
 |---|---|---|---|
-| 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | En curso | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
+| 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | Tareas terminadas y probadas. Falta decidir qué hacer con `CombatDebug` | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
 | 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | Pendiente. Adelantadas las barras de vida y estabilidad de los enemigos | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, y al morir se puede reiniciar |
 | 3. Core | Comprobar que evolucionar un arma es divertido | Pendiente | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | Pendiente | Matar da experiencia, subir de nivel ofrece pistas al terminar la sala y se puede recuperar munición |
@@ -17,29 +17,28 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Corregir el robo de vida de Caela
-- **Qué:** 2,5 % por carga en lugar de 0,025 %. ARCHITECTURE.md, sección 13, punto 10.
-- **Depende de:** nada.
-- **Cómo probarla:** con cargas y poca vida, golpear a un enemigo: debe curar un 2,5 % de la vida máxima por carga, como mucho una vez por segundo.
+### 1. Cerrar la fase 1
+- **Qué:** decidir si se retira `CombatDebug`, que es temporal, o se conserva para las siguientes fases.
+- **Depende de:** Joel.
 
-### 2. Detener las corrutinas de la IA al morir
-- **Qué:** un enemigo muerto no debe seguir actuando. Un Necromancer muerto aún puede invocar y falsearía el recuento de sala completada.
-- **Depende de:** nada.
-- **Cómo probarla:** matar a un Necromancer mientras canaliza: no debe aparecer ningún enemigo. Matar a un Squishy durante su embestida: debe quedarse quieto.
+### 2. Aprobar el orden de fases
+- **Qué:** confirmar o cambiar el orden de DESIGN.md, sección 9. Bloquea la fase 2.
+- **Depende de:** Joel.
+
+### 3. Muerte del jugador y reinicio
+- **Qué:** al llegar a 0 de vida, el jugador muere y puede volver a empezar. Hoy no pasa nada.
+- **Depende de:** la tarea 2.
+- **Cómo probarla:** dejarse matar y reiniciar: la partida empieza limpia y sin errores en consola.
 
 ## 3. Siguiente
 
-Resto de la fase 1. Esta tarea y las dos de "Ahora" las añade Claude: no están en la sección 9 de DESIGN.md.
+Fase 2, cuando se apruebe el orden:
 
-1. Al cerrar la fase, decidir si se retira `CombatDebug`, que es temporal.
+1. HUD de vida, nivel y barra de experiencia, stamina, focus y munición.
+2. Oleadas de enemigos.
+3. Sala completada y paso a la siguiente.
 
 ## 4. Más adelante
-
-**Fase 2**
-- Muerte del jugador y reinicio.
-- HUD de vida, nivel y barra de expoeriencia, stamina, focus y munición.
-- Oleadas de enemigos.
-- Sala completada y paso a la siguiente.
 
 **Fase 3**
 - tipos basicos de salas: combate normal, descanso, inicial, de momento estas.
@@ -58,7 +57,7 @@ Resto de la fase 1. Esta tarea y las dos de "Ahora" las añade Claude: no están
 - Un jefe con 2 fases.
 
 **Fase 6**
-- Zhex: corregir sus fallos y crear assets y prefabs (ARCHITECTURE.md, sección 13, punto 11).
+- Zhex: corregir sus fallos y crear assets y prefabs (ARCHITECTURE.md, sección 13, punto 10).
 - Más evoluciones.
 - Segunda facción.
 
@@ -93,10 +92,10 @@ Resto de la fase 1. Esta tarea y las dos de "Ahora" las añade Claude: no están
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-23
-- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana.
-- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras y la cámara (9 formas de ventana), sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras) y "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde) y "feature: adaptar la cámara a la ventana". `Joel` fusionada en `develop` hasta `f3be82f`.
-- **Siguiente paso:** robo de vida de Caela y corrutinas de la IA al morir.
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir.
+- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida y las muertes, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara) y "Corregir el robo de vida de Caela y detener a los enemigos al morir". `Joel` fusionada en `develop` hasta `f3be82f`.
+- **Siguiente paso:** decidir qué hacer con `CombatDebug` y aprobar el orden de fases; después, muerte del jugador y reinicio.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

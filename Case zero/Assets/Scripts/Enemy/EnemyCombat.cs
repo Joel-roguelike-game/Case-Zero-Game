@@ -89,7 +89,9 @@ public class EnemyCombat : MonoBehaviour
 
         SpawnDamageText(finalDamage, ctx.isCrit);
         ShowBars();
-        CombatDebug.EnemyHit(this);
+
+        if (killed)
+            CombatDebug.EnemyKilled(this);
 
         Debug.Log(
             $"[EnemyCombat] Damage received: {ctx.damage} → {finalDamage} " +
@@ -189,7 +191,6 @@ public class EnemyCombat : MonoBehaviour
             return;
 
         ShowBars();
-        CombatDebug.EnemyParried(this);
     }
 
     public bool ConsumeParryAffected()

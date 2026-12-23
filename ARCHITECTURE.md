@@ -216,7 +216,7 @@ Controla:
 - Feedback visual.
 - Interacción con parry.
 - Regeneración de vida: hpRegen cada segundo, si ha pasado 1 s sin recibir daño.
-- Robo de vida: TryApplyLifesteal(), con cooldown de 1 s.
+- Robo de vida: TryApplyLifesteal(), con cooldown de 1 s. Un golpe sin robo de vida no lo gasta. lifestealPercent va en porcentaje (2.5 = 2,5 %).
 
 No existe lógica de muerte del jugador: la vida se limita a 0.
 
@@ -471,7 +471,7 @@ Controla vida y muerte.
 
 Al morir:
 1. Marca isDead.
-2. Detiene las coroutines de EnemyHealth, no las de la IA ni las de EnemyCombat.
+2. Detiene las coroutines de todos los scripts del enemigo.
 3. Desactiva los demás MonoBehaviour del enemigo.
 4. Detiene Rigidbody2D.
 5. Desactiva colliders.
@@ -628,7 +628,7 @@ Durante un parry exitoso:
 ### Muerte del enemigo
 
 1. EnemyHealth detecta vida <= 0.
-2. Desactiva IA y combate (sus coroutines activas continúan).
+2. Desactiva IA y combate y detiene sus coroutines.
 3. Detiene movimiento y colisiones.
 4. Ejecuta fade.
 5. Destruye el enemigo.
@@ -701,7 +701,6 @@ C. **Estado y limpieza de habilidades** (corregido)
    - MeleeAttack se ejecuta en cada Update mientras el jugador está en rango.
    - Puede aplicar daño excesivamente rápido.
    - La invulnerabilidad de 1 s tras cada golpe lo limita, pero necesita un cooldown propio.
-   - Si muere mientras canaliza, la invocación puede completarse durante el fade.
 
 4. **ToxicPuddle**
    - OnTriggerStay2D intenta aplicar daño en cada paso de física; solo lo limita la invulnerabilidad del jugador.
@@ -709,7 +708,6 @@ C. **Estado y limpieza de habilidades** (corregido)
    - Necesita un temporizador real para controlar ticks.
 
 5. **EnemySquishyAI**
-   - EnemyHealth desactiva el script al morir, pero sus coroutines continúan.
    - Revisar gestión del estado de dash y colisiones.
 
 6. **EnemyAbominationAI**
@@ -731,10 +729,7 @@ C. **Estado y limpieza de habilidades** (corregido)
     - Restaura los valores previos, pero calcula fixedDeltaTime a partir de 0.02 fijo.
     - Puede interferir con otros sistemas que utilicen modificaciones globales de tiempo.
 
-10. **Robo de vida de Caela**
-    - lifestealPerCharge vale 0.025 y lifestealPercent se divide entre 100: cada carga da 0,025 %. El diseño confirma que debe ser 2,5 %.
-
-11. **Zhex (resolver antes de crear sus assets)**
+10. **Zhex (resolver antes de crear sus assets)**
     - ZhexBloodOrbProjectile se invoca a sí mismo por reflexión: recursión infinita al impactar.
     - ZhexBloodDot trata critChance y critDamage como fracciones, pero son porcentajes.
     - El daño base del DoT no divide damagePercent entre 100.

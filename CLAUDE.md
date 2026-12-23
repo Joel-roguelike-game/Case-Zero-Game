@@ -27,13 +27,14 @@ Las generales están en CONTEXT.md, sección 4; los sistemas delicados, en su se
 ## Al empezar una sesión
 
 1. Lee en TASKS.md "Ahora" y la última entrada del registro.
-2. Dile a Joel en 2 líneas por dónde vamos.
+2. Dile a Joel en 3 líneas por dónde vamos.
 
 ## Durante el trabajo
 
 - No marques una tarea como hecha hasta que Joel confirme que la ha probado. Mientras tanto, anótala como "pendiente de probar".
 - Si surge una idea o un fallo ajeno a la tarea actual, apúntalo en TASKS.md y no lo arregles sin preguntar.
 - Si algo no está claro, o un documento no coincide con el código, no lo inventes: dilo.
+- cuando hagas una feature, haz una explicación detallada de como lo hiciste para el estudio y aprendizaje de Joel
 
 ## Al terminar una tarea o cuando Joel diga "cierra sesión"
 
