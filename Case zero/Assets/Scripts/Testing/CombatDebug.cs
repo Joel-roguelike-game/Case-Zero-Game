@@ -17,6 +17,7 @@ using Object = UnityEngine.Object;
  * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
  * - La precisión de las armas a distancia.
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
+ * - Las oleadas de la sala.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -78,6 +79,31 @@ public static partial class CombatDebug
     {
 #if UNITY_EDITOR
         CheckStrike(attack, playerInside);
+#endif
+    }
+
+    // RoomWaves avisa al marcar, crear y completar sus oleadas
+    [Conditional("UNITY_EDITOR")]
+    public static void WaveMarked(RoomWaves room, List<Vector2> positions)
+    {
+#if UNITY_EDITOR
+        CheckWaveMarked(room, positions);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void WaveSpawned(RoomWaves room, int count)
+    {
+#if UNITY_EDITOR
+        CheckWaveSpawned(room, count);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void WavesCleared(RoomWaves room)
+    {
+#if UNITY_EDITOR
+        CheckWavesCleared(room);
 #endif
     }
 
@@ -143,6 +169,13 @@ public static partial class CombatDebug
     private const string CaseStrikeParry = "parry a un golpe en ángulo";
     private const string CaseAttackPause = "1,5 s sin atacar tras hacerte daño";
 
+    private const string CaseWaveFirst = "primera oleada con aviso";
+    private const string CaseWaveNext = "segunda oleada al limpiar la primera";
+    private const string CaseWavesDone = "completar las 3 oleadas";
+
+    private const float ExpectedWarning = 0.8f;
+    private const float ExpectedSpawnDistance = 7f;
+
     private const float ExpectedWindup = 0.6f;
     private const float ExpectedAngle = 90f;
     private const float ExpectedSpreadLimit = 25f;
@@ -154,7 +187,8 @@ public static partial class CombatDebug
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CasePause, CaseResume, CaseQuitRun,
-        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeDash, CaseStrikeParry, CaseAttackPause
+        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeDash, CaseStrikeParry, CaseAttackPause,
+        CaseWaveFirst, CaseWaveNext, CaseWavesDone
     };
 
     // Valores del jugador en el frame anterior
@@ -202,6 +236,7 @@ public static partial class CombatDebug
     private static readonly Dictionary<EnemyMeleeAttack, MeleeWatch> melees = new();
     private static readonly Dictionary<EnemyCombat, float> lastPlayerDamage = new();
     private static Vector3 lastPlayerPosition;
+    private static float waveMarkedAt;
 
     // Suscriptores de CombatEvents al empezar una run con cada clase
     private static readonly Dictionary<SOPlayerClass, int> listenersAtStart = new();
@@ -386,6 +421,64 @@ public static partial class CombatDebug
         lastShotTime = Time.time;
         lastShotSpread = spread;
         lastShotCooldown = cooldown;
+    }
+
+    // =========================
+    // OLEADAS
+    // =========================
+
+    private static void CheckWaveMarked(RoomWaves room, List<Vector2> positions)
+    {
+        waveMarkedAt = Time.time;
+
+        if (EnemyCombat.Alive.Count > 0)
+            Fail($"Oleada {room.CurrentWave + 1}: empieza con {EnemyCombat.Alive.Count} enemigos vivos");
+
+        Bounds bounds = room.room.bounds;
+
+        foreach (Vector2 position in positions)
+        {
+            float distance = Vector2.Distance(position, player.transform.position);
+
+            if (!bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
+                Fail($"Oleada {room.CurrentWave + 1}: marca fuera de la sala, en {position}");
+            else if (distance < ExpectedSpawnDistance - 0.01f)
+                Fail($"Oleada {room.CurrentWave + 1}: marca a {distance:F1} del jugador");
+        }
+    }
+
+    private static void CheckWaveSpawned(RoomWaves room, int count)
+    {
+        // Los enemigos nuevos no los ha creado ningún muerto
+        KnowAllEnemies();
+
+        int wave = room.CurrentWave;
+        float warning = Time.time - waveMarkedAt;
+
+        if (warning < ExpectedWarning - 0.01f)
+            Fail($"Oleada {wave}: solo avisa {warning:F2} s");
+        else if (EnemyCombat.Alive.Count != count)
+            Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {count}");
+        else if (wave == 1)
+            PassCase(CaseWaveFirst, $"{count} enemigos tras {warning:F2} s de aviso");
+        else if (wave == 2)
+            PassCase(CaseWaveNext, $"{count} enemigos tras {warning:F2} s de aviso");
+        else
+            Info($"Oleada {wave}/{room.TotalWaves}: {count} enemigos");
+    }
+
+    private static void CheckWavesCleared(RoomWaves room)
+    {
+        if (room.CurrentWave != room.TotalWaves || EnemyCombat.Alive.Count > 0)
+            Fail($"Sala completada en la oleada {room.CurrentWave}/{room.TotalWaves} con {EnemyCombat.Alive.Count} enemigos vivos");
+        else
+            PassCase(CaseWavesDone, $"{room.TotalWaves} oleadas y ningún enemigo vivo");
+    }
+
+    private static void KnowAllEnemies()
+    {
+        foreach (DeathWatch w in watches)
+            w.known.UnionWith(Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None));
     }
 
     // =========================

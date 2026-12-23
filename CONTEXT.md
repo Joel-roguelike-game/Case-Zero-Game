@@ -85,6 +85,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Abomination: embestida y ataque AOE.
 
 **Sistemas generales**
+- Oleadas de enemigos con aviso en el suelo (una sala de prueba con 3 oleadas).
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
 - Escalado de estadísticas de enemigos por nivel.
@@ -97,7 +98,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las oleadas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -117,7 +118,6 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Regeneración de focus.
 - Selección de clase (ahora se asigna en el Inspector).
 - Bucle completo de salas y encuentros.
-- Sistema de oleadas y aparición de enemigos.
 - Recompensas y obtención de XP/oro.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.

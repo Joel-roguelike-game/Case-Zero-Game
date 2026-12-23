@@ -14,6 +14,9 @@ using System.Collections.Generic;
  */
 public class EnemyCombat : MonoBehaviour
 {
+    // Enemigos vivos en la sala. Al morir, EnemyHealth desactiva este script y salen solos
+    public static readonly HashSet<EnemyCombat> Alive = new();
+
     private EnemyStats stats;
     public EnemyHealth health;
 
@@ -46,6 +49,16 @@ public class EnemyCombat : MonoBehaviour
     {
         stats = GetComponent<EnemyStats>();
         health = GetComponent<EnemyHealth>();
+    }
+
+    private void OnEnable()
+    {
+        Alive.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        Alive.Remove(this);
     }
 
     public void AddDamageTakenModifier(object source, float percent)

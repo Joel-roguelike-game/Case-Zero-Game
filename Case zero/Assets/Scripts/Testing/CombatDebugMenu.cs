@@ -31,6 +31,7 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
+    private const float RowHeight = 58f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
 
     private static readonly Vector2 MenuCenter = new Vector2(0.5f, 0.5f);
@@ -57,7 +58,13 @@ public static partial class CombatDebug
         new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
             help = "Pulsa Ctrl justo antes de que caiga el golpe." },
         new MenuTest { name = CaseAttackPause, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Recibe un golpe y espera cerca hasta que prepare el siguiente." }
+            help = "Recibe un golpe y espera cerca hasta que prepare el siguiente." },
+        new MenuTest { name = CaseWaveFirst, prepare = PrepareWaves,
+            help = "Espera: salen marcas moradas y después los enemigos." },
+        new MenuTest { name = CaseWaveNext, prepare = PrepareWaves,
+            help = "Elimina a toda la primera oleada." },
+        new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
+            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." }
     };
 
     private static GameObject testMenu;
@@ -209,8 +216,36 @@ public static partial class CombatDebug
         SpawnEnemy(enemyName);
     }
 
+    private static void PrepareWaves()
+    {
+        PrepareRoom();
+        StartRoomWaves();
+    }
+
+    private static void StartRoomWaves()
+    {
+        RoomWaves room = Object.FindFirstObjectByType<RoomWaves>();
+
+        if (room == null)
+            Fail("No existe RoomWaves en la escena");
+        else
+            room.StartWaves();
+    }
+
+    private static void StopRoomWaves()
+    {
+        RoomWaves room = Object.FindFirstObjectByType<RoomWaves>();
+
+        if (room != null)
+            room.StopWaves();
+    }
+
+    /*
+     * Las oleadas se paran para que no metan enemigos en mitad de otra prueba.
+     */
     private static void PrepareRoom()
     {
+        StopRoomWaves();
         RemoveEnemies();
         RefillPlayer();
 
@@ -267,6 +302,7 @@ public static partial class CombatDebug
 
         GameObject enemy = Object.Instantiate(prefab, player.transform.position + offset, Quaternion.identity);
         enemy.name = enemyName;
+        KnowAllEnemies();
     }
 
     private static void NextClass()
@@ -310,11 +346,11 @@ public static partial class CombatDebug
         {
             Button button = AddMenuButton(screen, test.name, -420f, y, () => StartTest(test));
             test.label = button.GetComponentInChildren<TextMeshProUGUI>();
-            y -= 66f;
+            y -= RowHeight;
         }
 
         AddMenuButton(screen, "Siguiente prueba pendiente (F2)", -420f, y - 20f, StartNextTest);
-        AddMenuButton(screen, "Repetir todas", -420f, y - 86f, ResetTests);
+        AddMenuButton(screen, "Repetir todas", -420f, y - 20f - RowHeight, ResetTests);
 
         y = 310f;
 
@@ -322,16 +358,25 @@ public static partial class CombatDebug
         {
             AddMenuButton(screen, "Crear " + enemyName, 420f, y, () =>
             {
+                // Un enemigo de más falsearía las comprobaciones de las oleadas
+                StopRoomWaves();
                 SpawnEnemy(enemyName);
                 CloseTestMenu();
             });
-            y -= 66f;
+            y -= RowHeight;
         }
 
         AddMenuButton(screen, "Quitar enemigos", 420f, y - 20f, RemoveEnemies);
-        AddMenuButton(screen, "Rellenar vida, stamina, focus y munición", 420f, y - 86f, RefillPlayer);
-        AddMenuButton(screen, "Cambiar de clase (F6)", 420f, y - 152f, NextClass);
-        AddMenuButton(screen, "Cerrar (F1)", 420f, y - 218f, CloseTestMenu);
+        AddMenuButton(screen, "Rellenar vida, stamina, focus y munición", 420f, y - 20f - RowHeight, RefillPlayer);
+        AddMenuButton(screen, "Cambiar de clase (F6)", 420f, y - 20f - (RowHeight * 2f), NextClass);
+        AddMenuButton(screen, "Empezar las oleadas de nuevo", 420f, y - 20f - (RowHeight * 3f), () =>
+        {
+            RemoveEnemies();
+            StartRoomWaves();
+            CloseTestMenu();
+        });
+        AddMenuButton(screen, "Parar las oleadas", 420f, y - 20f - (RowHeight * 4f), StopRoomWaves);
+        AddMenuButton(screen, "Cerrar (F1)", 420f, y - 20f - (RowHeight * 5f), CloseTestMenu);
 
         testMenu.SetActive(false);
     }
@@ -346,7 +391,7 @@ public static partial class CombatDebug
     private static Button AddMenuButton(RectTransform screen, string text, float x, float y, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect("Button", screen);
-        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(780f, 56f));
+        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(780f, 50f));
         return AddButton(rect, text, 26f, MenuButtonColor, onClick);
     }
 }

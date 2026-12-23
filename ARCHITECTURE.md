@@ -590,6 +590,23 @@ Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
 ---
 
+### Oleadas: RoomWaves y SORoomWaves
+
+SORoomWaves (ScriptableObject) define las oleadas de una sala: grupos de prefab y cantidad, tiempos y distancia al jugador.
+
+RoomWaves (carpeta Room) las ejecuta en una corrutina:
+1. Espera startDelay. Usa el tiempo del juego: no empieza hasta salir del menú.
+2. Elige las posiciones, dentro de la sala y a 7 o más del jugador, y las marca en el suelo durante warningTime (0,8 s).
+3. Crea los enemigos y espera a que EnemyCombat.Alive quede vacío.
+4. Espera timeBetweenWaves y sigue con la siguiente. Tras la última, IsCleared pasa a true.
+
+- Se crea sola al cargar la escena, con Resources/RoomWaves_Test, salvo que la escena ya tenga una.
+- Desactiva los enemigos colocados en la escena. No modifica el archivo de la escena.
+- Muestra la oleada y los enemigos vivos arriba a la derecha.
+- EnemyCombat.Alive es la lista estática de enemigos vivos: entran en OnEnable y salen en OnDisable, que también se ejecuta al morir. Incluye a los invocados.
+
+---
+
 ## 10. Feedback visual
 
 ### PlayerHUD
@@ -811,7 +828,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
 - El focus no se regenera: focusRegen no tiene efecto.
 - No existe forma de recuperar munición.
-- No existe todavía una arquitectura completa de oleadas, recompensas y progresión.
+- No existe todavía una arquitectura completa de recompensas, progresión y paso entre salas.
 
 ---
 
