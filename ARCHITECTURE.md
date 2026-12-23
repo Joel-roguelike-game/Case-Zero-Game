@@ -470,7 +470,7 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
-Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesFocus a false no da nada: así deja el Necromancer a los que invoca.
+Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
 
 EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque recompensa la muerte sin usar OnEnemyKilled.
 
@@ -638,9 +638,22 @@ RunManager lleva la run de sala en sala dentro de la misma escena. Se crea solo 
 - La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
 - Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques y munición), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
+- Monedas: cada baja da goldPerKill (5) de oro a PlayerStats, salvo los invocados (EnemyCombat.givesRewards), y cada sala completada suma knowledgePerRoom (1) a Knowledge. Valores provisionales.
+- EndRun() guarda la run en SaveSystem, una sola vez. La llama GameMenu al morir el jugador y al salir desde la pausa, y RunManager al cerrar el juego.
 - Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
 
 RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece encima del jugador, no se activa hasta que sale.
+
+### Guardado: SaveSystem y SaveData
+
+SaveData es lo que contiene un archivo: playTime (segundos de run) y knowledge. SaveSystem (estático, carpeta Save) lo lee y lo escribe:
+- 3 archivos JSON, save_1 a save_3, en Application.persistentDataPath. El 0 lo usa solo el comprobador.
+- Select() pone uno en uso hasta cerrar el juego; AddRun() le suma una run y lo escribe.
+- Write() escribe en un archivo temporal y después lo sustituye, para no perder el anterior si se corta.
+- TryRead() devuelve datos a cero si el archivo no existe, y false si está dañado. Uno dañado no se puede elegir ni se sobrescribe.
+- Para guardar algo más basta con añadir un campo a SaveData.
+
+La configuración va aparte, en PlayerPrefs (GameSettings): es común a los 3 archivos.
 
 ---
 
@@ -650,7 +663,7 @@ RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece
 
 Interfaz fija en la pantalla:
 - Abajo a la izquierda: vida (de verde a rojo, pasando por amarillo y naranja) y stamina debajo.
-- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia.
+- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia. Debajo, el oro.
 - Abajo a la derecha: círculo de focus, con el texto focus actual / coste, y a su izquierda la munición con un icono de bala provisional.
 
 El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
@@ -663,13 +676,14 @@ Funcionamiento:
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, ClassSelect, Settings, Pause, Death y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
-- "Empezar run" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y empieza la run.
+- SaveSelect muestra los 3 archivos de guardado. "Empezar run" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
+- Después, "Empezar run" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y empieza la run.
 - Reiniciar recarga la escena con la misma clase, sin preguntar. Volver al menú la recarga con la clase asignada en ella, que solo dura hasta elegir otra. OnSceneLoaded decide qué pantalla toca.
-- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de personaje. Con la pantalla de muerte no hace nada.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de archivo y de personaje. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
-- La pausa muestra a la derecha tiempo, bajas y sala, de RunManager.GetSummary().
+- La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary().
 - Salir desde la pausa abandona la run y vuelve al menú principal.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
@@ -777,7 +791,7 @@ Durante un parry exitoso:
 | OnDash | PlayerMovement | BladePassive |
 | OnParry | PlayerMovement | Nadie |
 | OnDashEvade | Nadie | Nadie |
-| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas) |
+| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas y oro) |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
 CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs.

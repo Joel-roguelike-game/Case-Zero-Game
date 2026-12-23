@@ -198,9 +198,17 @@ Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % dej
 
 Idea de Joel del 23-12-2026, para más adelante: pociones curativas como las de Dark Souls, con usos limitados que se recargan en las salas de descanso.
 
+### Monedas
+
+Decidido por Joel el 23-12-2026:
+- **Oro:** solo vale en la run y se pierde al terminarla. Se gasta en las salas de descanso, con vendedores, y en otros lugares.
+- **Conocimiento:** permanente, indica el progreso de la cuenta. Se guarda al terminar la run y se gasta en el lobby, antes de la siguiente. Joel también la ha llamado "ephrineda": falta confirmar el nombre.
+
+Propuesta de Claude, provisional: 5 de oro por baja (los invocados no dan) y 1 de conocimiento por sala completada. Salir desde la pausa o cerrar el juego también termina la run y conserva el conocimiento ganado.
+
 ### Progresión entre runs y guardado
 
-Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tiene fase.
+Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el conocimiento. El lobby y los desbloqueos aún no tienen fase.
 
 - 3 archivos de guardado independientes.
 - Progresión sencilla: jugar runs y cumplir desafíos y requisitos desbloquea objetos.

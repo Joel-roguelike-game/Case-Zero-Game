@@ -95,7 +95,7 @@ public class LeveeActive : SOClassActive
         Debug.Log($"[LeveeActive] Vulnerability +{currentBonus * 100f:F1}%");
 
         // Se guarda ahora: al terminar, el enemigo puede haber desaparecido
-        bool givesFocus = target.givesFocus;
+        bool givesRewards = target.givesRewards;
         float end = Time.time + duration;
         bool killed = false;
 
@@ -124,7 +124,7 @@ public class LeveeActive : SOClassActive
 
         if (killed)
         {
-            if (givesFocus)
+            if (givesRewards)
             {
                 stats.GainFocus(focusOnKill);
                 Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");

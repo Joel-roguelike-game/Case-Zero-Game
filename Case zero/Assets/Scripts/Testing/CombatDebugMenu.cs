@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -32,10 +33,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 41f;
-    private const float ButtonHeight = 38f;
+    private const float RowHeight = 39f;
+    private const float ButtonHeight = 36f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 17;
+    private const int TestsPerColumn = 18;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -47,6 +48,12 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
+        new MenuTest { name = CaseGold, prepare = PrepareGold,
+            help = "Automática: mata a un enemigo normal y a uno invocado. Mira el oro arriba a la izquierda." },
+        new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
+            help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
+        new MenuTest { name = CaseRunSaved, prepare = PrepareDoors,
+            help = "La sala está completada: +1. Pulsa Escape y Salir, o F11 para morir, y mira tu archivo." },
         new MenuTest { name = CaseMaxAmmo, prepare = PrepareMaxAmmo,
             help = "Automática: compara el máximo de las 5 armas a distancia." },
         new MenuTest { name = CaseParryWindow, prepare = PrepareParryWindow,
@@ -296,6 +303,18 @@ public static partial class CombatDebug
         UseClass("Class_Levee");
         SpawnStillEnemy("Bruiser");
         runner.StartCoroutine(TestNoReward());
+    }
+
+    private static void PrepareGold()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestGold());
+    }
+
+    private static void PrepareSaveFile()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestSaveFile());
     }
 
     private static void PrepareMaxAmmo()
@@ -617,20 +636,80 @@ public static partial class CombatDebug
         int kills = RunManager.Instance.Kills;
         int ammo = player.currentAmmo;
         float xp = player.xP;
+        int gold = player.gold;
 
         RunManager.Instance.Combat.KillAll();
         yield return new WaitForSeconds(0.3f);
 
-        if (player.currentFocus != focus || player.critChance.Current != crit || RunManager.Instance.Kills != kills || player.currentAmmo != ammo || player.xP != xp)
-            Fail($"Sin recompensa: focus {focus:F0} -> {player.currentFocus:F0}, crítico {crit:F0} -> {player.critChance.Current:F0}, bajas {kills} -> {RunManager.Instance.Kills}, munición {ammo} -> {player.currentAmmo}, experiencia {xp:F0} -> {player.xP:F0}");
+        if (player.currentFocus != focus || player.critChance.Current != crit || RunManager.Instance.Kills != kills || player.currentAmmo != ammo || player.xP != xp || player.gold != gold)
+            Fail($"Sin recompensa: focus {focus:F0} -> {player.currentFocus:F0}, crítico {crit:F0} -> {player.critChance.Current:F0}, bajas {kills} -> {RunManager.Instance.Kills}, munición {ammo} -> {player.currentAmmo}, experiencia {xp:F0} -> {player.xP:F0}, oro {gold} -> {player.gold}");
         else
-            PassCase(CaseNoReward, "focus, crítico, bajas, munición y experiencia iguales");
+            PassCase(CaseNoReward, "focus, crítico, bajas, munición, experiencia y oro iguales");
     }
 
     // Al preparar otra prueba, CloseTestMenu devuelve los controles
     private static void SetPlayerControls(bool active)
     {
         player.GetComponent<PlayerInputController>().SetInputActive(active);
+    }
+
+    private static IEnumerator TestGold()
+    {
+        int start = player.gold;
+        yield return KillStillEnemy(true);
+        int normal = player.gold - start;
+        yield return KillStillEnemy(false);
+        int summoned = player.gold - start - normal;
+
+        if (normal != RunManager.Instance.goldPerKill || summoned != 0)
+            Fail($"Oro: un enemigo da {normal} (se espera {RunManager.Instance.goldPerKill}) y un invocado, {summoned} (se espera 0)");
+        else
+            PassCase(CaseGold, $"un enemigo da {normal} y un invocado, {summoned}");
+    }
+
+    private static IEnumerator KillStillEnemy(bool givesRewards)
+    {
+        GameObject obj = SpawnStillEnemy("Squishy");
+
+        if (obj == null)
+            yield break;
+
+        yield return new WaitForSeconds(0.3f);
+        EnemyCombat enemy = obj.GetComponent<EnemyCombat>();
+        enemy.givesRewards = givesRewards;
+        obj.GetComponent<EnemyStats>().currentHealth = 1f;
+        PlayerAttack.HitWithWeapon(player, enemy, AttackType.Ranged);
+    }
+
+    /*
+     * Usa el archivo 0, que el juego no ofrece. Lo borra al terminar.
+     */
+    private static IEnumerator TestSaveFile()
+    {
+        const int slot = 0;
+        string path = SaveSystem.GetPath(slot);
+        File.Delete(path);
+        yield return null;
+
+        bool empty = SaveSystem.TryRead(slot, out SaveData none) && none.playTime == 0f && none.knowledge == 0;
+
+        // Dos veces: la primera crea el archivo y la segunda lo sustituye
+        SaveSystem.Write(slot, new SaveData { playTime = 10f, knowledge = 1 });
+        SaveSystem.Write(slot, new SaveData { playTime = 3725.5f, knowledge = 42 });
+        bool same = SaveSystem.TryRead(slot, out SaveData read) && read.playTime == 3725.5f && read.knowledge == 42;
+
+        File.WriteAllText(path, "{ \"playTime\": 12");
+        bool damaged = !SaveSystem.TryRead(slot, out _);
+        File.Delete(path);
+
+        if (!empty)
+            Fail("Guardado: un archivo que no existe debería dar datos a cero");
+        else if (!same)
+            Fail("Guardado: lo que se lee no es lo que se guardó");
+        else if (!damaged)
+            Fail("Guardado: un archivo dañado se acepta como bueno");
+        else
+            PassCase(CaseSaveFile, "vacío a cero, lectura idéntica y archivo dañado rechazado");
     }
 
     private static IEnumerator TestMaxAmmo()

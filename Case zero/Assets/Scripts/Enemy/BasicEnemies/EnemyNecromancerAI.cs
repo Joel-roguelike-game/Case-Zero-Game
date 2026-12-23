@@ -60,7 +60,7 @@ public class EnemyNecromancerAI : MonoBehaviour
         {
             GameObject b = Instantiate(bruiserPrefab, transform.position + Random.insideUnitSphere, Quaternion.identity);
 
-            b.GetComponent<EnemyCombat>().givesFocus = false;
+            b.GetComponent<EnemyCombat>().givesRewards = false;
 
             EnemyStats es = b.GetComponent<EnemyStats>();
             if (es != null)

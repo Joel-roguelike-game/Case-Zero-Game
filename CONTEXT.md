@@ -90,7 +90,9 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
 - Focus al herir y matar enemigos, salvo a los invocados.
 - Bloques destruibles que a veces aparecen en las esquinas de las salas y sueltan munición.
-- Tiempo, bajas y sala actual en el menú de pausa.
+- Oro de la run: lo dan las bajas y se pierde al terminar. Aún no se puede gastar.
+- 3 archivos de guardado, con el tiempo jugado y la moneda permanente. Aún no se puede gastar.
+- Tiempo, bajas, sala actual y moneda ganada en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
 - Escalado de estadísticas de enemigos por nivel.
@@ -98,12 +100,12 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
-- HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia y munición.
+- HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro y munición.
 - Muerte del jugador y reinicio de la run.
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, los máximos de munición, la ventana del parry, las activas de Xeno, Levee y Blade, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, los máximos de munición, el oro, el guardado, la ventana del parry, las activas de Xeno, Levee y Blade, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -111,7 +113,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Daño en el tiempo (DoT): solo código. Ningún enemigo tiene EnemyDotController.
 - Estructura de evoluciones de armas.
 - Componentes A/B para evoluciones.
-- Estadísticas de XP, nivel y oro.
+- Estadísticas de XP y nivel.
 - Sistema de progresión y builds.
 
 Estos elementos tienen estructuras de datos o código, pero no su funcionalidad completa.
@@ -119,13 +121,14 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 ### Pendiente de implementar o completar
 
 - Tipos de sala: descanso, maletín, pacto y jefe.
-- Recompensas y obtención de XP/oro.
+- Recompensas, obtención de XP y uso del oro.
+- Lobby y uso de la moneda permanente.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.
 - Evolución funcional de armas.
 - Resto de la interfaz de usuario.
 - Sonido y efectos visuales.
-- Guardado y persistencia de progreso (diseño en DESIGN.md, sección 5).
+- Desbloqueos entre runs (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
 - Jefes y encuentros especiales.
 - Señales visuales antes de los ataques enemigos (las tienen el AOE de Abomination y los golpes canalizados).

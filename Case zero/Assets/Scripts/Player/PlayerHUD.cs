@@ -37,6 +37,7 @@ public class PlayerHUD : MonoBehaviour
     public Color bulletTipColor = new Color(0.75f, 0.42f, 0.25f);
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.7f);
     [Tooltip("Parte vacía de la barra de experiencia: deja ver el mapa.")]
+    public Color goldColor = new Color(0.95f, 0.75f, 0.2f);
     public Color experienceBackground = new Color(0f, 0f, 0f, 0.25f);
 
     // Medidas para una pantalla de 1920 x 1080; el Canvas las adapta al resto
@@ -50,6 +51,7 @@ public class PlayerHUD : MonoBehaviour
     private static readonly Vector2 ExperienceSize = new Vector2(340f, 20f);
     private static readonly Vector2 AmmoSize = new Vector2(160f, 60f);
     private static readonly Vector2 BulletSize = new Vector2(18f, 54f);
+    private static readonly Vector2 GoldSize = new Vector2(200f, 34f);
     private const float DiamondSide = 58f;
     private const float FocusDiameter = 110f;
     private const float ExtraFocusDiameter = 134f;
@@ -79,6 +81,8 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI focusText;
     private TextMeshProUGUI levelText;
     private TextMeshProUGUI ammoText;
+
+    private TextMeshProUGUI goldText;
 
     private int shownAmmo = -1;
 
@@ -116,6 +120,7 @@ public class PlayerHUD : MonoBehaviour
         healthText.SetText("{0} / {1}", Mathf.Ceil(stats.currentHp), Mathf.Ceil(stats.maxHP.Current));
         staminaText.SetText("{0}", Mathf.Floor(stats.currentStamina));
         levelText.SetText("{0}", stats.level);
+        goldText.SetText("{0}", stats.gold);
         UpdateAmmo();
     }
 
@@ -200,6 +205,7 @@ public class PlayerHUD : MonoBehaviour
 
         BuildHealth();
         BuildLevel();
+        BuildGold();
         BuildFocus();
     }
 
@@ -251,6 +257,22 @@ public class PlayerHUD : MonoBehaviour
         Place(label, TopLeft, center, diamond.sizeDelta);
         label.pivot = Center;
         levelText = AddText(label, 30f, TextAlignmentOptions.Center);
+    }
+
+    /*
+     * Debajo del nivel: una moneda provisional, que es un círculo, y la cantidad.
+     */
+    private void BuildGold()
+    {
+        float top = -Margin - (DiamondSide * Mathf.Sqrt(2f)) - Spacing;
+
+        RectTransform coin = CreateRect("Coin", transform);
+        Place(coin, TopLeft, new Vector2(Margin, top), new Vector2(GoldSize.y, GoldSize.y));
+        AddImage(coin, goldColor).sprite = GetCircleSprite();
+
+        RectTransform label = CreateRect("Gold", transform);
+        Place(label, TopLeft, new Vector2(Margin + GoldSize.y + TextMargin, top), GoldSize);
+        goldText = AddText(label, 30f, TextAlignmentOptions.Left);
     }
 
     private void BuildFocus()

@@ -20,6 +20,7 @@ using Object = UnityEngine.Object;
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
  * - Que el melee golpea a todos, y los bloques con munición de las esquinas.
+ * - El oro, y que la run se guarda en su archivo al terminar.
  * - Los máximos de munición, la ventana del parry y la invulnerabilidad de Blade.
  * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
@@ -187,6 +188,15 @@ public static partial class CombatDebug
 #endif
     }
 
+    // RunManager avisa después de guardar, con lo que debería haber en el archivo
+    [Conditional("UNITY_EDITOR")]
+    public static void RunSaved(float expectedTime, int expectedKnowledge)
+    {
+#if UNITY_EDITOR
+        CheckRunSaved(expectedTime, expectedKnowledge);
+#endif
+    }
+
     // RoomCombat, BreakableBlock y AmmoPickup avisan de los bloques y su munición
     [Conditional("UNITY_EDITOR")]
     public static void BlocksSpawned(RoomCombat room, List<Vector2> positions)
@@ -310,6 +320,9 @@ public static partial class CombatDebug
     private const string CaseMeleeAll = "el melee golpea a todos a la vez";
     private const string CaseCaela = "el bonus de Caela vale para todos";
     private const string CaseBlocks = "bloques en las esquinas";
+    private const string CaseGold = "oro al matar, salvo invocados";
+    private const string CaseSaveFile = "guardar, leer y detectar daños";
+    private const string CaseRunSaved = "la run se guarda al terminar";
     private const string CaseMaxAmmo = "máximos de munición";
     private const string CaseParryWindow = "el parry protege 0,35 s";
     private const string CaseBladeInvul = "Blade invulnerable 0,5 s al volver al eco";
@@ -336,6 +349,7 @@ public static partial class CombatDebug
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
+        CaseGold, CaseSaveFile, CaseRunSaved,
         CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
         CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
@@ -736,6 +750,23 @@ public static partial class CombatDebug
     }
 
     // =========================
+    // GUARDADO
+    // =========================
+
+    // Lee el archivo del disco: lo que hay en memoria no demuestra que se haya guardado
+    private static void CheckRunSaved(float expectedTime, int expectedKnowledge)
+    {
+        int slot = SaveSystem.CurrentSlot;
+
+        if (!SaveSystem.Exists(slot) || !SaveSystem.TryRead(slot, out SaveData data))
+            Fail($"Guardado: el archivo {slot} no existe o no se puede leer");
+        else if (Mathf.Abs(data.playTime - expectedTime) > 0.1f || data.knowledge != expectedKnowledge)
+            Fail($"Guardado: hay {data.playTime:F1} s y {data.knowledge}, y debería haber {expectedTime:F1} s y {expectedKnowledge}");
+        else
+            PassCase(CaseRunSaved, $"archivo {slot}: {RunManager.FormatTime(data.playTime)} y {data.knowledge} de conocimiento");
+    }
+
+    // =========================
     // BLOQUES Y MUNICIÓN
     // =========================
 
@@ -1073,6 +1104,7 @@ public static partial class CombatDebug
                 return;
 
             case GameMenu.MenuScreen.Main:
+            case GameMenu.MenuScreen.SaveSelect:
             case GameMenu.MenuScreen.ClassSelect:
             case GameMenu.MenuScreen.Settings:
                 if (changed && screen == GameMenu.MenuScreen.Settings)
@@ -1193,6 +1225,8 @@ public static partial class CombatDebug
             error = $"focus {player.currentFocus:F0}/{player.maxFocus.Current:F0}, munición {player.currentAmmo}/{c.actualAmmo}";
         else if (player.level != c.level || player.xP != c.xP)
             error = $"nivel {player.level}, experiencia {player.xP:F0}";
+        else if (player.gold != c.gold)
+            error = $"quedan {player.gold} de oro";
         else if (afterDeath && c != classAtDeath)
             error = $"la clase ha cambiado de {classAtDeath.name} a {c.name}";
         else if (listenersAtStart.TryGetValue(c, out int before) && before != listeners)
@@ -1286,6 +1320,7 @@ public static partial class CombatDebug
             CheckBar(hud, "Stamina", player.currentStamina, player.maxStamina.Current, ref error);
             CheckBar(hud, "Experience", player.xP, player.XpToNextLevel, ref error);
             CheckText(hud, "Level", $"{player.level}", ref error);
+            CheckText(hud, "Gold", $"{player.gold}", ref error);
             CheckText(hud, "Ammo", $"{player.currentAmmo}", ref error);
             CheckText(hud, "Health/Text", $"{Mathf.Ceil(player.currentHp)}/{Mathf.Ceil(player.maxHP.Current)}", ref error);
             CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);

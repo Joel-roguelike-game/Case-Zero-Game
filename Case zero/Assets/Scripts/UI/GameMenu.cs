@@ -14,6 +14,7 @@ using static UIBuilder;
  *
  * Pantallas del juego y paso de una a otra:
  * - Menú principal: empezar la run, abrir la configuración o cerrar el juego.
+ * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de cada run nueva.
  * - Configuración.
  * - Pausa (Escape): continuar o salir al menú principal. Muestra los datos de la run.
@@ -24,7 +25,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, ClassSelect, Settings, Pause, Death }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death }
 
     public static GameMenu Instance { get; private set; }
 
@@ -57,11 +58,15 @@ public class GameMenu : MonoBehaviour
     private const string ClassPrefix = "Class_";
 
     private RectTransform mainScreen;
+    private RectTransform saveScreen;
     private RectTransform classScreen;
     private RectTransform settingsScreen;
     private RectTransform pauseScreen;
     private RectTransform deathScreen;
     private TextMeshProUGUI runInfo;
+    private TextMeshProUGUI saveInfo;
+    private TextMeshProUGUI deathInfo;
+    private readonly Button[] saveButtons = new Button[SaveSystem.SlotCount];
     private CanvasGroup deathGroup;
 
     private Button fullscreenButton;
@@ -134,6 +139,7 @@ public class GameMenu : MonoBehaviour
                 Resume();
                 break;
 
+            case MenuScreen.SaveSelect:
             case MenuScreen.ClassSelect:
             case MenuScreen.Settings:
                 Show(MenuScreen.Main);
@@ -153,6 +159,20 @@ public class GameMenu : MonoBehaviour
         Time.timeScale = 0f;
         SetPlayerInput(false);
         Show(MenuScreen.Main);
+    }
+
+    /*
+     * El archivo se elige una vez por sesión: después se pasa directamente al personaje.
+     */
+    private void PrepareRun()
+    {
+        Show(SaveSystem.HasSlot ? MenuScreen.ClassSelect : MenuScreen.SaveSelect);
+    }
+
+    private void ChooseSave(int slot)
+    {
+        if (SaveSystem.Select(slot))
+            Show(MenuScreen.ClassSelect);
     }
 
     /*
@@ -221,9 +241,17 @@ public class GameMenu : MonoBehaviour
 
     private void ReturnToMainMenu()
     {
+        // Salir desde la pausa abandona la run. Tras morir ya está guardada
+        EndRun();
         classAfterLoad = null;
         openMenuAfterLoad = true;
         ReloadScene();
+    }
+
+    private static void EndRun()
+    {
+        if (RunManager.Instance != null)
+            RunManager.Instance.EndRun();
     }
 
     private void ReloadScene()
@@ -263,6 +291,7 @@ public class GameMenu : MonoBehaviour
 
     private void OnPlayerDeath(PlayerStats player)
     {
+        EndRun();
         StartCoroutine(DeathRoutine());
     }
 
@@ -295,13 +324,26 @@ public class GameMenu : MonoBehaviour
     {
         Current = screen;
         mainScreen.gameObject.SetActive(screen == MenuScreen.Main);
+        saveScreen.gameObject.SetActive(screen == MenuScreen.SaveSelect);
         classScreen.gameObject.SetActive(screen == MenuScreen.ClassSelect);
         settingsScreen.gameObject.SetActive(screen == MenuScreen.Settings);
         pauseScreen.gameObject.SetActive(screen == MenuScreen.Pause);
         deathScreen.gameObject.SetActive(screen == MenuScreen.Death);
 
         if (screen == MenuScreen.Main)
+        {
+            saveInfo.text = SaveSystem.HasSlot
+                ? $"Archivo {SaveSystem.CurrentSlot}   {GetSaveText(SaveSystem.Current, "   ")}"
+                : "";
             SelectFirstButton(mainScreen);
+        }
+        else if (screen == MenuScreen.SaveSelect)
+        {
+            RefreshSaves();
+            SelectFirstButton(saveScreen);
+        }
+        else if (screen == MenuScreen.Death)
+            deathInfo.text = GetDeathText();
         else if (screen == MenuScreen.ClassSelect)
             SelectFirstButton(classScreen);
         else if (screen == MenuScreen.Pause)
@@ -331,6 +373,43 @@ public class GameMenu : MonoBehaviour
     }
 
     // =========================
+    // ARCHIVOS DE GUARDADO
+    // =========================
+
+    private void RefreshSaves()
+    {
+        for (int i = 0; i < saveButtons.Length; i++)
+        {
+            int slot = i + 1;
+            bool readable = SaveSystem.TryRead(slot, out SaveData data);
+            string text = "Vacío";
+
+            if (!readable)
+                text = "Dañado";
+            else if (SaveSystem.Exists(slot))
+                text = GetSaveText(data, "\n");
+
+            // Uno dañado no se puede elegir: al guardar se perdería lo que tenga
+            saveButtons[i].interactable = readable;
+            SetButtonText(saveButtons[i], $"<size=48>Archivo {slot}</size>\n\n{text}");
+        }
+    }
+
+    private static string GetSaveText(SaveData data, string separator)
+    {
+        return $"Tiempo: {RunManager.FormatTime(data.playTime)}{separator}{SaveSystem.KnowledgeName}: {data.knowledge}";
+    }
+
+    private static string GetDeathText()
+    {
+        if (RunManager.Instance == null)
+            return "";
+
+        string total = SaveSystem.HasSlot ? $" (total: {SaveSystem.Current.knowledge})" : "";
+        return $"{SaveSystem.KnowledgeName}: +{RunManager.Instance.Knowledge}{total}";
+    }
+
+    // =========================
     // CONFIGURACIÓN
     // =========================
 
@@ -355,10 +434,13 @@ public class GameMenu : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
 
         mainScreen = CreateScreen("Main", "Case Zero", menuBackground);
-        CreateButton(mainScreen, "Start", "Empezar run", 20f, () => Show(MenuScreen.ClassSelect));
-        CreateButton(mainScreen, "Settings", "Configuración", -70f, () => Show(MenuScreen.Settings));
-        CreateButton(mainScreen, "Quit", "Salir del juego", -160f, QuitGame);
+        CreateButton(mainScreen, "Start", "Empezar run", 20f, PrepareRun);
+        CreateButton(mainScreen, "Saves", "Archivos de guardado", -70f, () => Show(MenuScreen.SaveSelect));
+        CreateButton(mainScreen, "Settings", "Configuración", -160f, () => Show(MenuScreen.Settings));
+        CreateButton(mainScreen, "Quit", "Salir del juego", -250f, QuitGame);
+        saveInfo = CreateInfo(mainScreen);
 
+        BuildSaveScreen();
         BuildClassScreen();
 
         settingsScreen = CreateScreen("SettingsScreen", "Configuración", menuBackground);
@@ -389,8 +471,35 @@ public class GameMenu : MonoBehaviour
 
         deathScreen = CreateScreen("Death", "Has muerto", deathBackground);
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
+        deathInfo = CreateInfo(deathScreen);
         CreateButton(deathScreen, "Restart", "Reiniciar (R)", 20f, Restart);
         CreateButton(deathScreen, "MainMenu", "Menú principal", -70f, ReturnToMainMenu);
+    }
+
+    private void BuildSaveScreen()
+    {
+        saveScreen = CreateScreen("SaveSelect", "Elige archivo", menuBackground);
+
+        for (int i = 0; i < saveButtons.Length; i++)
+        {
+            int slot = i + 1;
+            float x = CardSpacing * (i - ((saveButtons.Length - 1) / 2f));
+            RectTransform card = CreateRect("Save" + slot, saveScreen);
+            Place(card, Center, new Vector2(x, -30f), new Vector2(CardSize.x, 280f));
+
+            // El texto lo pone RefreshSaves cada vez que se abre la pantalla
+            saveButtons[i] = AddButton(card, "", 27f, buttonColor, () => ChooseSave(slot));
+        }
+
+        CreateButton(saveScreen, "Back", "Volver", -260f, () => Show(MenuScreen.Main));
+    }
+
+    // Línea de datos entre el título y los botones
+    private static TextMeshProUGUI CreateInfo(RectTransform screen)
+    {
+        RectTransform rect = CreateRect("Info", screen);
+        Place(rect, Center, new Vector2(0f, 110f), new Vector2(1000f, 50f));
+        return AddText(rect, 32f, TextAlignmentOptions.Center);
     }
 
     /*

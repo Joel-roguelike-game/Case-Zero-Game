@@ -93,3 +93,63 @@ skillInvulUntil = Mathf.Max(skillInvulUntil, Time.time + duration);
 La prueba dio `MAL` dos veces y después `BIEN`. La pista estaba en la consola: en los intentos malos Caela acababa con 3 cargas y en el bueno con 1. La prueba solo da una, así que las otras venían de tocar a los enemigos: el jugador se había movido, y el golpe salía desde otro sitio.
 
 **Regla útil:** una prueba automática debe controlar todo lo que influye en su resultado. Ahora bloquea los controles mientras dura.
+
+## 6. Dos monedas, dos sitios donde vivir
+
+**Dónde:** `RunManager` y `PlayerStats.GainGold`.
+
+La pregunta que decide dónde guardar un dato es **cuánto debe durar**:
+
+| Dato | Dónde vive | Cuándo desaparece |
+|---|---|---|
+| Oro | `PlayerStats`, en la escena | Al recargar la escena, es decir, en cada run |
+| Conocimiento ganado en esta run | `RunManager`, en la escena | Igual, pero antes se suma al archivo |
+| Conocimiento total | Archivo en el disco | Nunca |
+
+Por eso no hay código para "borrar el oro al morir": desaparece con la escena.
+
+**Guardar una sola vez.** La run puede terminar de tres formas: morir, salir desde la pausa o cerrar el juego. Todas llaman a `EndRun()`, y a veces dos seguidas (morir y luego cerrar). La variable `saved` evita sumar dos veces:
+
+```csharp
+if (saved || RunTime <= 0f || !SaveSystem.HasSlot)
+    return;
+
+saved = true;
+```
+
+## 7. Archivos de guardado
+
+**Dónde:** `SaveSystem`.
+
+**De objeto a texto.** `JsonUtility` convierte una clase marcada con `[Serializable]` en texto, y al revés:
+
+```csharp
+string text = JsonUtility.ToJson(data, true);
+SaveData data = JsonUtility.FromJson<SaveData>(text);
+```
+
+El archivo queda así, y se puede abrir con el bloc de notas:
+
+```json
+{
+    "playTime": 3725.5,
+    "knowledge": 42
+}
+```
+
+Si más adelante se añade un campo, los archivos antiguos siguen valiendo: el campo que falta toma su valor por defecto.
+
+**Dónde se guarda.** En `Application.persistentDataPath`, una carpeta del usuario. La del juego puede ser de solo lectura y se sustituye al actualizar.
+
+**No perder la partida.** Si el juego se cierra mientras escribe, el archivo queda a medias. Por eso se escribe en otro y se cambia al final:
+
+```csharp
+File.WriteAllText(temporary, ...);
+File.Replace(temporary, path, null);
+```
+
+En todo momento hay un archivo completo: el viejo o el nuevo.
+
+**Vacío no es lo mismo que dañado.** Si los dos se trataran como "empezar de cero", un archivo dañado se borraría al guardar la siguiente run. `TryRead` los distingue, y el dañado no se puede elegir.
+
+**Probar sin romper nada.** La prueba automática usa el archivo 0, que el menú no ofrece. Así no toca tus partidas.

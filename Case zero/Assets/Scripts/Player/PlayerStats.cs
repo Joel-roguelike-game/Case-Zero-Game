@@ -231,6 +231,12 @@ public class PlayerStats : MonoBehaviour
         return true;
     }
 
+    // Dura lo que la run: LoadClass lo devuelve al valor inicial de la clase
+    public void GainGold(int amount)
+    {
+        gold += amount;
+    }
+
     /*
      * Controla la regeneración de stamina.
      */

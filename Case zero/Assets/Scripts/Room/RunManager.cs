@@ -12,6 +12,8 @@ using static UIBuilder;
  * - Al completar una sala abre varias puertas en la pared superior.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas y el número de sala, que se ven en la pausa.
+ * - Da oro por cada baja y conocimiento por cada sala completada.
+ * - Al terminar la run guarda su tiempo y su conocimiento. El oro se pierde.
  *
  * Todas las salas usan la misma escena. Se crea solo al cargarla: reiniciar la run la
  * recarga y deja los datos a cero. Las salas son los SORoom de Resources/Rooms.
@@ -30,11 +32,19 @@ public class RunManager : MonoBehaviour
     public int minDoors = 2;
     public int maxDoors = 3;
 
+    [Header("Monedas (valores provisionales)")]
+    public int goldPerKill = 5;
+    public int knowledgePerRoom = 1;
+
     public int RoomNumber { get; private set; } = 1;
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
+    public int Knowledge { get; private set; }
     public RoomCombat Combat { get; private set; }
     public bool IsChangingRoom { get; private set; }
+
+    // Una run solo se guarda una vez
+    private bool saved;
 
     private PlayerHealth player;
     private BoxCollider2D room;
@@ -82,7 +92,7 @@ public class RunManager : MonoBehaviour
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
         run.Combat.room = first;
         run.Combat.area = run.room;
-        run.Combat.Cleared += run.OpenDoors;
+        run.Combat.Cleared += run.OnRoomCleared;
 
         // La sala inicial solo es la primera
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
@@ -110,6 +120,37 @@ public class RunManager : MonoBehaviour
     private void OnEnemyKilled(PlayerStats source, EnemyCombat enemy)
     {
         Kills++;
+
+        // Los invocados no dan nada: si no, un Necromancer sería oro infinito
+        if (enemy.givesRewards)
+            source.GainGold(goldPerKill);
+    }
+
+    private void OnRoomCleared()
+    {
+        Knowledge += knowledgePerRoom;
+        OpenDoors();
+    }
+
+    /*
+     * Termina la run: al morir, al salir desde la pausa o al cerrar el juego. Sin tiempo
+     * jugado no hay run que guardar, como al cerrar desde el menú principal.
+     */
+    public void EndRun()
+    {
+        if (saved || RunTime <= 0f || !SaveSystem.HasSlot)
+            return;
+
+        saved = true;
+        float timeBefore = SaveSystem.Current.playTime;
+        int knowledgeBefore = SaveSystem.Current.knowledge;
+        SaveSystem.AddRun(RunTime, Knowledge);
+        CombatDebug.RunSaved(timeBefore + RunTime, knowledgeBefore + Knowledge);
+    }
+
+    private void OnApplicationQuit()
+    {
+        EndRun();
     }
 
     /*
@@ -127,7 +168,7 @@ public class RunManager : MonoBehaviour
      */
     public string GetSummary()
     {
-        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>";
+        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
     }
 
     public static string FormatTime(float seconds)
