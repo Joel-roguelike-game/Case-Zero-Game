@@ -35,6 +35,13 @@ Responsabilidades:
 - Utilizar cámara ortográfica.
 - Restringir la posición mediante los límites de un BoxCollider2D.
 - Aplicar padding configurable.
+- Adaptar el zoom a la ventana en cada frame (FitToScreen).
+
+Zoom según la proporción de la ventana:
+- 16:9 (referenceAspect): el tamaño configurado en la cámara.
+- Más ancha: misma altura visible y más ancho.
+- Más estrecha: mismo ancho visible y más altura.
+- Si la vista supera la sala más el padding, se acerca hasta caber. Nunca hay franjas ni se ve el exterior, siempre que la imagen de la sala cubra el padding.
 
 Referencias:
 - Transform del jugador.

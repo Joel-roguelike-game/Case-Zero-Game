@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
  *
  * Comprueba en consola la tarea en curso de TASKS.md. Ahora: las barras de vida y
  * estabilidad de los enemigos, el relleno de la estabilidad rota, los colores de
- * rotura y el reborde de parry. Mide las barras dibujadas y las compara con los
+ * rotura, el reborde de parry y la adaptación de la cámara a la ventana. Mide las barras dibujadas y las compara con los
  * valores reales del enemigo y con los tiempos esperados.
  * - F5: recarga la escena con la misma clase.
  * - F6: cambia a la siguiente clase.
@@ -67,10 +67,16 @@ public static class CombatDebug
     private const string CaseSeveral = "dos enemigos a la vez";
     private const string CaseDeath = "muerte del enemigo (F8)";
 
+    private const string CaseCamNormal = "cámara en 16:9";
+    private const string CaseCamWide = "cámara en ventana ancha (21:9 o más)";
+    private const string CaseCamNarrow = "cámara en ventana estrecha (4:3 o menos)";
+    private const string CaseCamResize = "cambiar la ventana durante la partida";
+
     private static readonly string[] allCases =
     {
         CaseHit, CaseFade, CaseAgain, CaseSeveral, CaseDeath,
-        CaseBroken, CaseRefill, CaseNormal, CaseParry, CaseParryEnd
+        CaseBroken, CaseRefill, CaseNormal, CaseParry, CaseParryEnd,
+        CaseCamNormal, CaseCamWide, CaseCamNarrow, CaseCamResize
     };
 
     private class Tracked
@@ -98,6 +104,11 @@ public static class CombatDebug
 
     private static PlayerStats player;
     private static SOPlayerClass classAfterReload;
+    private static float cameraAspect;
+    private static float cameraAspectSince;
+    private static bool cameraReported;
+    private static bool cameraFailed;
+    private static int cameraShapes;
     private static int good;
     private static int bad;
 
@@ -140,6 +151,8 @@ public static class CombatDebug
         classAfterReload = null;
         trackedEnemies.Clear();
         classes.Clear();
+        cameraAspect = 0f;
+        cameraShapes = 0;
         good = 0;
         bad = 0;
 
@@ -159,7 +172,7 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador de barras activo. F5: recargar. F6: clase. F7: estabilidad a 1. F8: -25 % de vida. Sin probar: " + MissingText());
+        Info("Comprobador de barras y cámara activo. F5: recargar. F6: clase. F7: estabilidad a 1. F8: -25 % de vida. Sin probar: " + MissingText());
     }
 
     private static void WeakenEnemies()
@@ -215,6 +228,8 @@ public static class CombatDebug
             classAfterReload = null;
         }
 
+        CheckCamera();
+
         // Enemigos destruidos, por muerte o al recargar la escena
         trackedEnemies.RemoveAll(t => t.enemy == null);
 
@@ -230,6 +245,77 @@ public static class CombatDebug
 
         if (visible > 1 && !tested.Contains(CaseSeveral))
             Pass(CaseSeveral, $"{visible} enemigos con sus propias barras a la vez");
+    }
+
+    /*
+     * Comprueba en cada frame que la vista no se sale de la imagen de la sala y que
+     * el jugador está dentro. Da un único aviso por forma de ventana, tras 1 s estable.
+     */
+    private static void CheckCamera()
+    {
+        Camera cam = Camera.main;
+        CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
+
+        if (follow == null || follow.roomCollider == null)
+            return;
+
+        SpriteRenderer room = follow.roomCollider.GetComponentInParent<SpriteRenderer>();
+
+        if (room == null)
+            return;
+
+        if (Mathf.Abs(cam.aspect - cameraAspect) > 0.001f)
+        {
+            cameraAspect = cam.aspect;
+            cameraAspectSince = Time.unscaledTime;
+            cameraReported = false;
+            cameraFailed = false;
+        }
+
+        float halfHeight = cam.orthographicSize;
+        float halfWidth = halfHeight * cam.aspect;
+        Vector2 center = cam.transform.position;
+        Vector2 playerPosition = player.transform.position;
+        Bounds image = room.bounds;
+
+        bool outside =
+            center.x - halfWidth < image.min.x - 0.01f || center.x + halfWidth > image.max.x + 0.01f ||
+            center.y - halfHeight < image.min.y - 0.01f || center.y + halfHeight > image.max.y + 0.01f;
+        bool playerLost =
+            Mathf.Abs(playerPosition.x - center.x) > halfWidth || Mathf.Abs(playerPosition.y - center.y) > halfHeight;
+
+        string view = $"ventana {cam.pixelWidth}x{cam.pixelHeight} ({cam.aspect:F2}:1), se ven {halfWidth * 2f:F1} x {halfHeight * 2f:F1} unidades";
+
+        if (outside || playerLost)
+        {
+            if (cameraFailed)
+                return;
+
+            cameraFailed = true;
+            bad++;
+            Debug.LogError($"<color=red>[PRUEBA] MAL</color> Cámara: {(outside ? "se ve el exterior de la sala" : "el jugador queda fuera de la vista")}, {view}");
+            return;
+        }
+
+        if (cameraReported || cameraFailed || Time.unscaledTime - cameraAspectSince < 1f)
+            return;
+
+        cameraReported = true;
+        cameraShapes++;
+
+        string shape = cam.aspect > 2.3f ? CaseCamWide
+            : cam.aspect < 1.34f ? CaseCamNarrow
+            : Mathf.Abs(cam.aspect - (16f / 9f)) < 0.02f ? CaseCamNormal
+            : null;
+
+        // Otras formas también se comprueban, pero no completan ningún caso
+        if (shape != null)
+            Pass(shape, $"Cámara: {view}");
+        else
+            Info($"Cámara correcta: {view}");
+
+        if (cameraShapes == 2)
+            Pass(CaseCamResize, "Cámara: se adapta al cambiar la ventana durante la partida");
     }
 
     /*
