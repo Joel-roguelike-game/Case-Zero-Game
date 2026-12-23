@@ -113,8 +113,6 @@ public class WeaponHandler : MonoBehaviour
         MeleeSlash slash = slashObj.GetComponent<MeleeSlash>();
         slash.owner = stats;
         slash.direction = dir;
-        slash.stabilityBreak = stats.weaponMelee.stabilityBreak;
-        slash.stabilityMultiplier = stats.stabilityMultiplier.Current;
 
         Collider2D slashCol = slashObj.GetComponent<Collider2D>();
         if (slashCol != null)

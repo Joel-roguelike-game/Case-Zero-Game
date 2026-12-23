@@ -147,14 +147,14 @@ Las tareas en curso están en TASKS.md. El orden de fases está propuesto en DES
 
 ## 5. Qué no tocar sin analizar antes
 
-1. DamageCalculator: es el punto central del cálculo de daño del jugador.
+1. PlayerAttack y DamageCalculator: todos los ataques del jugador pasan por ellos.
 2. DamageContext: datos de daño compartidos por ataques, eventos y habilidades. Es una clase, así que modificarlo afecta a todos los que lo reciben.
 3. PlayerStats y StatValue: base del sistema de estadísticas.
 4. SOPlayerClass y SOWeapon: fuentes de configuración de clases y armas.
 5. PlayerHealth y PlayerMovement: están estrechamente relacionados con dash, parry e invulnerabilidad.
 6. EnemyCombat: centraliza daño, estabilidad y parry.
 7. EnemyHealth: controla la muerte y desactivación de enemigos.
-8. Sistema de parry: depende de la comunicación entre PlayerHealth, EnemyCombat y MeleeSlash/Projectile.
+8. Sistema de parry: depende de la comunicación entre PlayerHealth, EnemyCombat y PlayerAttack.
 9. SlowMotionController: modifica variables globales de tiempo.
 10. CombatEvents: bus de eventos estático del que dependen las habilidades.
 11. SOClassPassive y SOClassActive: base de todas las habilidades de clase.

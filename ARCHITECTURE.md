@@ -286,9 +286,7 @@ Responsabilidades:
 - Orientarse hacia el ratón.
 - Escalar según caCRange.
 - Posicionarse desde el borde del collider del jugador.
-- Detectar un enemigo.
-- Calcular daño.
-- Enviar el resultado a EnemyCombat.
+- Detectar un enemigo y golpearlo mediante PlayerAttack.
 
 Solo puede golpear una vez por instancia.
 
@@ -303,8 +301,7 @@ Proyectil del jugador.
 Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
-- Detección de enemigos.
-- Cálculo de daño.
+- Detección de enemigos y golpe mediante PlayerAttack.
 - Destrucción tras impacto.
 - Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
@@ -327,9 +324,18 @@ El spread está fijado en WeaponHandler según weaponName, no en SOWeapon.
 
 ## 7. Sistema de daño
 
+### PlayerAttack
+
+Clase estática por la que pasan todos los ataques del jugador: MeleeSlash, MeleeSlashEco, Projectile y la explosión de BladeEcho.
+
+- HitWithWeapon(): golpe con el arma melee o a distancia equipada, con un multiplicador opcional (1,25 en los ecos).
+- Hit(): golpe con valores propios. Lo usa la explosión de Blade, que combina las dos armas.
+
+En cada golpe: consume la marca de parry, calcula el daño con DamageCalculator, llama a EnemyCombat.ReceiveHit e intenta el robo de vida.
+
 ### DamageCalculator
 
-Clase estática compartida por melee, ranged y habilidades.
+Clase estática que solo calcula. La usan PlayerAttack y, para daño ya calculado, las habilidades de Zhex.
 
 Método:
 CalculatePlayerDamage()
@@ -578,7 +584,7 @@ Durante un parry exitoso:
 3. Instancia MeleeSlash o Projectile y se lanza OnPlayerAttack.
 4. El ataque detecta un enemigo.
 5. Projectile comprueba si está muerto; en melee lo comprueba ReceiveHit.
-6. Consume el estado de parry si existe.
+6. PlayerAttack consume el estado de parry si existe.
 7. DamageCalculator calcula el daño.
 8. EnemyCombat.ReceiveHit recibe DamageContext.
 9. Se reduce estabilidad.
@@ -650,8 +656,8 @@ Los siguientes puntos deben revisarse antes de ampliar los sistemas.
 
 ### Prioridad de arquitectura
 
-A. **Cálculo de daño repetido**
-   - El mismo bloque está en MeleeSlash, MeleeSlashEco, Projectile y BladeEcho.
+A. **Cálculo de daño repetido** (corregido)
+   - Los cuatro scripts que lo repetían usan ahora PlayerAttack (sección 7).
 
 B. **Invulnerabilidades que se pisan** (corregido)
    - Daño, dash y parry tienen ahora tiempos independientes, y cada ataque cuenta un solo parry (sección 5, PlayerHealth).
@@ -734,7 +740,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 
 ## 14. Reglas para futuras modificaciones
 
-- No duplicar el cálculo de daño fuera de DamageCalculator.
+- No duplicar el cálculo de daño fuera de DamageCalculator. Los ataques nuevos del jugador deben usar PlayerAttack.
 - No implementar daño directo al enemigo ignorando EnemyCombat.
 - No modificar vida del jugador fuera de PlayerHealth salvo inicialización. XenoActive y LeveePassive ya incumplen esta regla.
 - No modificar estadísticas base para aplicar buffs runtime.

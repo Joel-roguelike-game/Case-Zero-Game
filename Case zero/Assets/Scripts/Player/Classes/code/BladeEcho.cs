@@ -108,35 +108,18 @@ public class BladeEcho : MonoBehaviour
             EnemyCombat enemy = col.GetComponent<EnemyCombat>();
             if (!enemy || enemy.health.isDead) continue;
 
-            bool isParry = enemy.ConsumeParryAffected();
+            CombatDebug.BeforeHit(CombatDebug.Explosion, owner, enemy);
 
-            float cacDmg = owner.caCDmg.Current * 2f;
-            float distDmg = owner.distDmg.Current * 2f;
-
-            DamageContext ctx = DamageCalculator.CalculatePlayerDamage(
+            // 200 % del daño melee más 200 % del daño a distancia, con ambas armas
+            PlayerAttack.Hit(
                 owner,
+                enemy,
                 owner.weaponMelee.flatDamage + owner.weaponRanged.flatDamage,
                 owner.weaponMelee.damagePercent + owner.weaponRanged.damagePercent,
-                cacDmg + distDmg,
-                owner.critChance.Current,
-                owner.critDamage.Current,
-                isParry,
-                owner.parryMultiplier.Current,
-                enemy.GetComponent<EnemyStats>().stabilityBroken,
-                owner.stabilityMultiplier.Current,
-                null
-            );
-
-            // +25% daño eco
-            ctx.damage *= echoDamageMultiplier;
-
-            enemy.ReceiveHit(
-                ctx,
+                (owner.caCDmg.Current * 2f) + (owner.distDmg.Current * 2f),
                 owner.weaponMelee.stabilityBreak + owner.weaponRanged.stabilityBreak,
-                owner.stabilityMultiplier.Current
+                echoDamageMultiplier
             );
-
-            owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
         }
 
         Destroy(gameObject);

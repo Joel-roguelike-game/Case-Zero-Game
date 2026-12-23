@@ -79,31 +79,7 @@ public class MeleeSlashEco : MonoBehaviour
 
         hasHit = true;
 
-        bool isParry = enemy.ConsumeParryAffected();
-
-        DamageContext ctx = DamageCalculator.CalculatePlayerDamage(
-            sourcePlayer,
-            sourcePlayer.weaponMelee.flatDamage,
-            sourcePlayer.weaponMelee.damagePercent,
-            sourcePlayer.caCDmg.Current,
-            sourcePlayer.critChance.Current,
-            sourcePlayer.critDamage.Current,
-            isParry,
-            sourcePlayer.parryMultiplier.Current,
-            enemy.GetComponent<EnemyStats>().stabilityBroken,
-            sourcePlayer.stabilityMultiplier.Current,
-            null
-        );
-
-        // +25% daño del eco
-        ctx.damage *= damageMultiplier;
-
-        enemy.ReceiveHit(
-            ctx,
-            sourcePlayer.weaponMelee.stabilityBreak,
-            sourcePlayer.stabilityMultiplier.Current
-        );
-
-        sourcePlayer.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
+        CombatDebug.BeforeHit(CombatDebug.EchoMelee, sourcePlayer, enemy);
+        PlayerAttack.HitWithWeapon(sourcePlayer, enemy, AttackType.Melee, damageMultiplier);
     }
 }

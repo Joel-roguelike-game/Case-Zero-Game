@@ -17,10 +17,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Unificar el cálculo de daño repetido
-- **Qué:** un solo cálculo en lugar del mismo bloque en cuatro scripts. Problema A de [ARCHITECTURE.md](ARCHITECTURE.md), sección 13.
-- **Depende de:** nada.
-- **Cómo probarla:** el daño melee, a distancia y de los ecos de Blade debe ser el mismo que antes, con y sin parry, rotura y crítico.
+### 1. Barras de vida y estabilidad de los enemigos
+- **Qué:** una barra roja de vida encima del enemigo y, debajo, una muy fina y blanca de estabilidad, como la de maná del LoL. Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo y se desvanecen tras 3 s sin golpearlo.
+- **Depende de:** nada. Es de la fase 2; Joel la adelanta el 23-12-2026.
+- **Cómo probarla:** golpear a un enemigo, esperar 3 s y volver a golpearlo. Romper su estabilidad y matarlo.
 
 ### 2. Corregir el robo de vida de Caela
 - **Qué:** 2,5 % por carga en lugar de 0,025 %. ARCHITECTURE.md, sección 13, punto 10.
@@ -44,7 +44,6 @@ Resto de la fase 1. Esta tarea y las 2 y 3 de "Ahora" las añade Claude: no est�
 - Muerte del jugador y reinicio.
 - HUD de vida, stamina, focus y munición.
 - Oleadas de enemigos.
-- Barras de los enemigos (idea de Joel): una pequeña de vida encima del enemigo y otra más pequeña de estabilidad debajo de ella. Solo aparecen al recibir daño, se ven durante 3 s y desaparecen poco a poco. Si el enemigo vuelve a recibir daño, vuelven a verse.
 - Sala completada y paso a la siguiente.
 
 **Fase 3**
@@ -98,10 +97,10 @@ Resto de la fase 1. Esta tarea y las 2 y 3 de "Ahora" las añade Claude: no est�
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-23
-- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar. Documentos al día.
-- **Probado:** Joel probó las tres en Unity, las dos últimas con las 4 clases, sin `MAL`. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) y "Limpiar las habilidades al recargar o cambiar de clase".
-- **Siguiente paso:** tarea 1, unificar el cálculo de daño.
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado. Con esto quedan resueltos los problemas A, B y C.
+- **Probado:** Joel probó las cuatro en Unity, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza) y "Unificar el cálculo de daño del jugador". `Joel` fusionada en `develop`.
+- **Siguiente paso:** barras de vida y estabilidad.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

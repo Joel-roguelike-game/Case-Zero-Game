@@ -4,8 +4,6 @@ using UnityEngine;
 public class MeleeSlash : MonoBehaviour
 {
     public PlayerStats owner;
-    public float stabilityBreak;
-    public float stabilityMultiplier;
     public Vector2 direction;
 
     public float duration = 1f;
@@ -56,23 +54,7 @@ public class MeleeSlash : MonoBehaviour
 
         hasHit = true;
 
-        bool isParry = enemy.ConsumeParryAffected();
-
-        DamageContext ctx = DamageCalculator.CalculatePlayerDamage(
-            owner,
-            owner.weaponMelee.flatDamage,
-            owner.weaponMelee.damagePercent,
-            owner.caCDmg.Current,
-            owner.critChance.Current,
-            owner.critDamage.Current,
-            isParry,
-            owner.parryMultiplier.Current,
-            enemy.GetComponent<EnemyStats>().stabilityBroken,
-            owner.stabilityMultiplier.Current,
-            null
-        );
-
-        enemy.ReceiveHit(ctx, stabilityBreak, owner.stabilityMultiplier.Current);
-        owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
+        CombatDebug.BeforeHit(CombatDebug.Melee, owner, enemy);
+        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Melee);
     }
 }

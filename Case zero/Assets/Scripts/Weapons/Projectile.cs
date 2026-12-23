@@ -40,32 +40,8 @@ public class Projectile : MonoBehaviour
 
         hasHit = true;
 
-        bool isParry = enemy.ConsumeParryAffected();
-
-        DamageContext ctx = DamageCalculator.CalculatePlayerDamage(
-            owner,
-            owner.weaponRanged.flatDamage,
-            owner.weaponRanged.damagePercent,
-            owner.distDmg.Current,
-            owner.critChance.Current,
-            owner.critDamage.Current,
-            isParry,
-            owner.parryMultiplier.Current,
-            enemy.GetComponent<EnemyStats>().stabilityBroken,
-            owner.stabilityMultiplier.Current,
-            null
-        );
-
-        if (isEchoProjectile)
-            ctx.damage *= 1.25f;
-
-        enemy.ReceiveHit(
-            ctx,
-            owner.weaponRanged.stabilityBreak,
-            owner.stabilityMultiplier.Current
-        );
-
-        owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
+        CombatDebug.BeforeHit(isEchoProjectile ? CombatDebug.EchoRanged : CombatDebug.Ranged, owner, enemy);
+        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
         Destroy(gameObject);
     }
 
