@@ -31,8 +31,6 @@ public class XenoActive : SOClassActive
     [Header("After Effect")]
     public float postDuration = 8f;
 
-    private bool isRunning;
-
     public override void Activar(PlayerStats stats)
     {
         Debug.Log($"[XenoActive] Try activate | Focus:{stats.currentFocus}");
@@ -56,7 +54,6 @@ public class XenoActive : SOClassActive
 
     private IEnumerator Run(PlayerStats stats)
     {
-        isRunning = true;
         Debug.Log("[XenoActive] IMPERECEDERO START");
 
         float baseMaxHpBonus =
@@ -114,7 +111,6 @@ public class XenoActive : SOClassActive
             stats.maxHP.Current
         );
 
-        isRunning = false;
         Debug.Log("[XenoActive] IMPERECEDERO FULL END");
     }
 }

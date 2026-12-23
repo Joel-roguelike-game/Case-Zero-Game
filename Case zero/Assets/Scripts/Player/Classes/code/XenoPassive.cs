@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -20,27 +21,40 @@ public class XenoPassive : SOClassPassive
     public float midHpPercent = 0.125f;
     public float lowHpPercent = 0.15f;
 
-    private Coroutine routine;
-    private int lastTier = -1;
+    private class State
+    {
+        public Coroutine routine;
+        public int lastTier = -1;
+    }
+
+    private readonly Dictionary<PlayerStats, State> states = new();
 
     public override void Activate(PlayerStats stats)
     {
         Debug.Log("[XenoPassive] ACTIVADA");
-        routine = stats.StartCoroutine(UpdateBonus(stats));
+
+        State state = new State();
+        states[stats] = state;
+        state.routine = stats.StartCoroutine(UpdateBonus(stats, state));
     }
 
     public override void Deactivate(PlayerStats stats)
     {
         Debug.Log("[XenoPassive] DESACTIVADA");
 
-        if (routine != null)
-            stats.StopCoroutine(routine);
+        if (!states.TryGetValue(stats, out State state))
+            return;
+
+        if (state.routine != null)
+            stats.StopCoroutine(state.routine);
+
+        states.Remove(stats);
 
         stats.caCDmg.RemoveModifiers(this);
         stats.distDmg.RemoveModifiers(this);
     }
 
-    private IEnumerator UpdateBonus(PlayerStats stats)
+    private IEnumerator UpdateBonus(PlayerStats stats, State state)
     {
         while (true)
         {
@@ -71,12 +85,12 @@ public class XenoPassive : SOClassPassive
             stats.caCDmg.SetFlat(this, bonus);
             stats.distDmg.SetFlat(this, bonus);
 
-            if (tier != lastTier)
+            if (tier != state.lastTier)
             {
                 Debug.Log(
                     $"[XenoPassive] Tier {tier} | HP% {(hpPercent * 100f):F1}% | Bonus {bonus:F1}"
                 );
-                lastTier = tier;
+                state.lastTier = tier;
             }
 
             yield return null;

@@ -83,11 +83,12 @@ También contiene:
 - classPassive y classActive
 
 Además gestiona:
-- LoadClass(): desactiva la pasiva anterior, carga estadísticas y armas y activa la nueva pasiva.
+- LoadClass(): limpia las habilidades de la clase anterior, carga estadísticas y armas y activa la nueva pasiva.
 - ConsumeStamina() y ConsumeFocus().
 - RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
 - TryActivate(): lanza la habilidad activa.
 - Cooldowns de activas y pasivas.
+- OnDestroy(): limpia las habilidades de la clase actual.
 
 ### StatValue
 
@@ -123,13 +124,16 @@ ScriptableObject abstracto para pasivas de personaje.
 
 Métodos:
 - Activate(PlayerStats stats).
-- Deactivate(PlayerStats stats). Solo se llama al cambiar de clase, no al destruir al jugador.
+- Deactivate(PlayerStats stats).
 
 ### SOClassActive
 
 ScriptableObject abstracto para activas.
 - focusCost.
 - Activar(PlayerStats stats).
+- Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive y CaelaActive.
+
+PlayerStats llama a Deactivate de la activa y de la pasiva, detiene sus corrutinas y reinicia sus cooldowns al cambiar de clase y al destruir al jugador. El estado de una habilidad se guarda por jugador en un diccionario y se borra en Deactivate.
 
 Las habilidades concretas se describen en la sección 12.
 
@@ -630,6 +634,8 @@ Durante un parry exitoso:
 | OnDashEvade | Nadie | Nadie |
 | OnEnemyKilled | EnemyCombat.ReceiveHit | Nadie |
 
+CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos.
+
 ### DoT
 
 - BaseDotInstance: clase base con duración, Tick() y Explode().
@@ -651,10 +657,9 @@ B. **Invulnerabilidades que se pisan** (corregido)
    - Daño, dash y parry tienen ahora tiempos independientes, y cada ataque cuenta un solo parry (sección 5, PlayerHealth).
    - Queda un caso: un charco cuyo Trapper ha muerto se bloquea, pero no cuenta como parry, porque ya no tiene enemigo de origen.
 
-C. **Estado y limpieza de habilidades**
-   - LeveeActive, XenoActive y XenoPassive guardan estado runtime en el ScriptableObject.
-   - Deactivate no se llama al destruir al jugador: al recargar la escena quedan suscripciones duplicadas.
-   - Corregido: los modificadores de estadísticas se identifican por origen (sección 3, StatValue).
+C. **Estado y limpieza de habilidades** (corregido)
+   - El estado se guarda por jugador y se limpia al destruirlo o cambiar de clase (sección 3, SOClassActive).
+   - Los modificadores de estadísticas se identifican por origen (sección 3, StatValue).
 
 ### Críticos / posibles bugs
 

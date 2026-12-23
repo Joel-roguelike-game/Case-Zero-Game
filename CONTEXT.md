@@ -8,6 +8,8 @@ Documentos del proyecto:
 - DESIGN.md: qué debe ser el juego, diferencias con el código, propuestas y decisiones pendientes.
 - CONTEXT.md: estado actual y normas de trabajo.
 - ARCHITECTURE.md: cómo funciona el código y su deuda técnica.
+- TASKS.md: tareas, roadmap, decisiones pendientes y registro de sesiones.
+- CLAUDE.md: normas de cada sesión para Claude.
 
 El juego se centra en el combate contra diferentes tipos de enemigos, priorizando:
 - Combate dinámico y técnico.
@@ -43,7 +45,8 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Restricción a los límites de la sala.
 - Dash direccional con cooldown.
 - Invulnerabilidad durante el dash.
-- Parry con ventana de invulnerabilidad.
+- Parry con ventana de invulnerabilidad. Cada ataque bloqueado cuenta una sola vez.
+- Invulnerabilidades de daño, dash y parry independientes entre sí.
 - Reducción temporal de velocidad durante el parry.
 - Sistema de vida.
 - Invulnerabilidad tras recibir daño.
@@ -55,6 +58,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 **Clases y habilidades**
 - Levee, Xeno, Blade y Caela, cada una con pasiva y activa.
 - Activación de la pasiva al cargar la clase.
+- Limpieza de pasiva y activa al cambiar de clase o destruir al jugador, para poder recargar la escena.
 - Focus como coste de las habilidades activas.
 - Cooldowns de habilidades gestionados desde PlayerStats.
 
@@ -80,13 +84,14 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 
 **Sistemas generales**
 - Estadísticas mediante ScriptableObjects.
-- Estadísticas runtime mediante StatValue.
+- Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
 - Escalado de estadísticas de enemigos por nivel.
 - Sistema de estabilidad.
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
 - Cámara ortográfica con límites de sala.
 - Cámara lenta durante parry exitoso.
+- CombatDebug (temporal): comprobaciones en consola de la tarea en curso. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -102,7 +107,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 
 ### Pendiente de implementar o completar
 
-- Muerte del jugador (la vida llega a 0 sin consecuencias).
+- Muerte del jugador (la vida llega a 0 sin consecuencias) y reinicio de la partida.
 - Recarga u obtención de munición.
 - Regeneración de focus.
 - Selección de clase (ahora se asigna en el Inspector).
@@ -123,7 +128,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Doble daño a la estabilidad en el golpe posterior a un parry.
 - Mejoras de pasiva y activa de cada clase.
 
-El orden de trabajo propuesto está en DESIGN.md, sección 9 (sin aprobar).
+Las tareas en curso están en TASKS.md. El orden de fases está propuesto en DESIGN.md, sección 9 (sin aprobar).
 
 ## 4. Convenciones de desarrollo
 

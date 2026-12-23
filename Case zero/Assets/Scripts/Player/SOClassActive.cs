@@ -1,9 +1,22 @@
 using UnityEngine;
-/**Clase abstracta para la activa del personaje*/
 
+/*
+ * Clase abstracta para la activa del personaje.
+ *
+ * Los ScriptableObjects solo guardan configuración. Si una activa necesita estado,
+ * lo guarda por jugador y lo limpia en Deactivate.
+ */
 public abstract class SOClassActive : ScriptableObject
 {
     public float focusCost = 100f; // coste base
     public abstract void Activar(PlayerStats stats);
-}
 
+    /*
+     * Limpia lo que la activa tenga en marcha: eventos, efectos sobre enemigos y estado.
+     * Se llama al cambiar de clase y al destruir al jugador. PlayerStats detiene
+     * después las corrutinas.
+     */
+    public virtual void Deactivate(PlayerStats stats)
+    {
+    }
+}

@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Classes/Actives/CaelaActive")]
@@ -11,6 +13,42 @@ public class CaelaActive : SOClassActive
 
     public float cacBonusPerCharge = 0.5f;
     public float distBonusPerCharge = 0.4f;
+
+    // Bonus pendientes de gastar en el siguiente golpe
+    private readonly Dictionary<PlayerStats, List<Action<PlayerStats, DamageContext>>> pendingHits = new();
+
+    public override void Deactivate(PlayerStats stats)
+    {
+        if (!pendingHits.TryGetValue(stats, out var listeners))
+            return;
+
+        foreach (var listener in listeners)
+            CombatEvents.OnPlayerHit -= listener;
+
+        pendingHits.Remove(stats);
+    }
+
+    private void AddPendingHit(PlayerStats stats, Action<PlayerStats, DamageContext> listener)
+    {
+        if (!pendingHits.TryGetValue(stats, out var listeners))
+            pendingHits[stats] = listeners = new();
+
+        listeners.Add(listener);
+        CombatEvents.OnPlayerHit += listener;
+    }
+
+    private void RemovePendingHit(PlayerStats stats, Action<PlayerStats, DamageContext> listener)
+    {
+        CombatEvents.OnPlayerHit -= listener;
+
+        if (!pendingHits.TryGetValue(stats, out var listeners))
+            return;
+
+        listeners.Remove(listener);
+
+        if (listeners.Count == 0)
+            pendingHits.Remove(stats);
+    }
 
     public override void Activar(PlayerStats stats)
     {
@@ -43,7 +81,6 @@ public class CaelaActive : SOClassActive
         // Velocidad fija: otros efectos, como el parry, no la cambian durante el bloqueo
         object blockSource = new object();
         stats.moveSpeed.SetFixed(blockSource, stats.moveSpeed.Base * (1f + moveSpeedSlowPercent));
-        CombatDebug.CaelaBlockStarted(duration);
         Debug.Log("[CaelaActive] Slow aplicado. MoveSpeed actual: " + stats.moveSpeed.Current);
 
         // === PARRY REAL ===
@@ -110,10 +147,10 @@ public class CaelaActive : SOClassActive
                 $"[CaelaActive] Bonus retirado → CaC: {stats.caCDmg.Current} | Dist: {stats.distDmg.Current}"
             );
 
-            CombatEvents.OnPlayerHit -= OnHit;
+            RemovePendingHit(stats, OnHit);
         }
 
-        CombatEvents.OnPlayerHit += OnHit;
+        AddPendingHit(stats, OnHit);
 
         yield return new WaitForSeconds(5f);
 
@@ -124,7 +161,7 @@ public class CaelaActive : SOClassActive
             stats.caCDmg.RemoveModifiers(bonusSource);
             stats.distDmg.RemoveModifiers(bonusSource);
 
-            CombatEvents.OnPlayerHit -= OnHit;
+            RemovePendingHit(stats, OnHit);
         }
     }
 }

@@ -17,29 +17,26 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Separar las invulnerabilidades de daño, dash y parry
-- **Qué:** cada una con su propio tiempo, y un solo parry contado por ataque. Problema B de [ARCHITECTURE.md](ARCHITECTURE.md), sección 13. También corta el parry hecho justo después de recibir daño.
-- **Depende de:** nada. No cambia los tiempos del parry (ver sección 5).
-- **Cómo probarla:** con Caela, hacer dash durante su activa: el bloqueo debe durar 3 s. Hacer parry justo después de recibir daño: debe funcionar entero. Hacer un parry a un charco y a un Necromancer: una sola carga por parry.
-
-### 2. Modificadores de estadísticas identificados por origen
-- **Qué:** que un efecto no borre ni acumule mal los de otro. Parte del problema C (`XenoPassive` y velocidad de Caela).
+### 1. Unificar el cálculo de daño repetido
+- **Qué:** un solo cálculo en lugar del mismo bloque en cuatro scripts. Problema A de [ARCHITECTURE.md](ARCHITECTURE.md), sección 13.
 - **Depende de:** nada.
-- **Cómo probarla:** con Caela, hacer parry durante su activa: la velocidad debe quedarse al 50 % y nunca invertirse. Con Xeno, perder vida y comprobar en el Inspector que su daño cambia por tramos y vuelve al recuperarla.
+- **Cómo probarla:** el daño melee, a distancia y de los ecos de Blade debe ser el mismo que antes, con y sin parry, rotura y crítico.
 
-### 3. Sacar el estado de las habilidades de los ScriptableObjects y limpiar eventos
-- **Qué:** estado por jugador y `Deactivate` al destruirlo. Resto del problema C.
-- **Depende de:** mejor después de la 2, porque tocan los mismos scripts.
-- **Cómo probarla:** el juego aún no recarga la escena, así que hará falta una tecla de prueba. Tras recargar con Blade, un dash debe crear un solo eco. Repetir pasiva y activa con las 4 clases.
+### 2. Corregir el robo de vida de Caela
+- **Qué:** 2,5 % por carga en lugar de 0,025 %. ARCHITECTURE.md, sección 13, punto 10.
+- **Depende de:** nada.
+- **Cómo probarla:** con cargas y poca vida, golpear a un enemigo: debe curar un 2,5 % de la vida máxima por carga, como mucho una vez por segundo.
+
+### 3. Detener las corrutinas de la IA al morir
+- **Qué:** un enemigo muerto no debe seguir actuando. Un Necromancer muerto aún puede invocar y falsearía el recuento de sala completada.
+- **Depende de:** nada.
+- **Cómo probarla:** matar a un Necromancer mientras canaliza: no debe aparecer ningún enemigo. Matar a un Squishy durante su embestida: debe quedarse quieto.
 
 ## 3. Siguiente
 
-Resto de la fase 1. Las tareas 2 a 4 las añade Claude: no están en la sección 9 de DESIGN.md.
+Resto de la fase 1. Esta tarea y las 2 y 3 de "Ahora" las añade Claude: no están en la sección 9 de DESIGN.md.
 
-1. Unificar el cálculo de daño repetido en cuatro scripts (problema A de ARCHITECTURE.md).
-2. Corregir el robo de vida de Caela: 2,5 % por carga (ARCHITECTURE.md, sección 13, punto 10).
-3. Detener las corrutinas de la IA al morir. Un Necromancer muerto aún puede invocar y falsearía el recuento de sala completada.
-4. Al cerrar la fase, decidir si se retira `CombatDebug`, que es temporal.
+1. Al cerrar la fase, decidir si se retira `CombatDebug`, que es temporal.
 
 ## 4. Más adelante
 
@@ -47,6 +44,7 @@ Resto de la fase 1. Las tareas 2 a 4 las añade Claude: no están en la sección
 - Muerte del jugador y reinicio.
 - HUD de vida, stamina, focus y munición.
 - Oleadas de enemigos.
+- Barras de los enemigos (idea de Joel): una pequeña de vida encima del enemigo y otra más pequeña de estabilidad debajo de ella. Solo aparecen al recibir daño, se ven durante 3 s y desaparecen poco a poco. Si el enemigo vuelve a recibir daño, vuelven a verse.
 - Sala completada y paso a la siguiente.
 
 **Fase 3**
@@ -78,6 +76,7 @@ Resto de la fase 1. Las tareas 2 a 4 las añade Claude: no están en la sección
 - Revisar el resto de diferencias con el diseño (DESIGN.md, sección 7).
 - Cooldown propio del ataque melee del Necromancer.
 - Ticks reales en el charco tóxico.
+- Un charco cuyo Trapper ha muerto se bloquea, pero no cuenta como parry.
 - Fin del dash de Abomination.
 - Escalado de nivel duplicado en enemigos.
 - Suscripciones de input sin limpiar.
@@ -89,7 +88,7 @@ Resto de la fase 1. Las tareas 2 a 4 las añade Claude: no están en la sección
 |---|---|---|
 | Aprobar el orden de fases | Empezar la fase 2 | DESIGN.md, sección 9 |
 | Cómo se recupera el focus | Regeneración de focus y retirada de cooldowns de activas | DESIGN.md, sección 10, puntos 1 y 5 |
-| Ventana y cooldown del parry | Ajustar esos valores, no la tarea 1 | DESIGN.md, sección 10, punto 2 |
+| Ventana y cooldown del parry | Ajustar esos valores | DESIGN.md, sección 10, punto 2 |
 | Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
 | Qué evoluciones se hacen primero, y sus nombres | Fase 3 | DESIGN.md, secciones 4, 8 y 10, punto 6 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
@@ -98,8 +97,14 @@ Resto de la fase 1. Las tareas 2 a 4 las añade Claude: no están en la sección
 
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
+### 2026-12-23
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar. Documentos al día.
+- **Probado:** Joel probó las tres en Unity, las dos últimas con las 4 clases, sin `MAL`. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) y "Limpiar las habilidades al recargar o cambiar de clase".
+- **Siguiente paso:** tarea 1, unificar el cálculo de daño.
+
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.
 - **Probado:** Joel probó los eventos en Unity con Levee y Caela: 58 `BIEN`, 0 `MAL`. Xeno y Blade, sin probar.
-- **Commits:** `cf76366` (documentos) y `2434890` (eventos). `TASKS.md` y `CLAUDE.md`, pendientes de revisión.
+- **Commits:** `cf76366` (documentos) y `2434890` (eventos). `TASKS.md` y `CLAUDE.md`, en `c76366a`.
 - **Siguiente paso:** tarea 1 de "Ahora", cuando Joel dé el visto bueno.

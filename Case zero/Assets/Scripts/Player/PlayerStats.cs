@@ -71,6 +71,8 @@ public class PlayerStats : MonoBehaviour
 
     public float lastActiveTime = -999f;
 
+    private bool classLoaded;
+
     /*
      * Carga la clase asignada al iniciar.
      */
@@ -81,14 +83,44 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
+     * Al recargar la escena, los ScriptableObjects y CombatEvents siguen vivos:
+     * hay que retirar lo que este jugador haya dejado en ellos.
+     */
+    private void OnDestroy()
+    {
+        DeactivateClass();
+    }
+
+    /*
+     * Detiene y limpia las habilidades de la clase actual.
+     */
+    private void DeactivateClass()
+    {
+        if (!classLoaded)
+            return;
+
+        if (classActive != null)
+            classActive.Deactivate(this);
+
+        if (classPassive != null)
+            classPassive.Deactivate(this);
+
+        // En PlayerStats solo se ejecutan corrutinas de habilidades
+        StopAllCoroutines();
+
+        activeCooldowns.Clear();
+        passiveCooldowns.Clear();
+        classLoaded = false;
+    }
+
+    /*
      * Inicializa todas las estadísticas a partir del ScriptableObject
      * de la clase del jugador.
      */
     public void LoadClass(SOPlayerClass data)
     {
-        // Desactivar pasiva anterior
-        if (classPassive != null)
-            classPassive.Deactivate(this);
+        // Limpiar la clase anterior
+        DeactivateClass();
 
         pClass = data;
 
@@ -138,6 +170,7 @@ public class PlayerStats : MonoBehaviour
         
         classPassive = data.passive;
         classActive = data.active;
+        classLoaded = true;
 
         // Activar pasiva de clase
         if (classPassive != null)

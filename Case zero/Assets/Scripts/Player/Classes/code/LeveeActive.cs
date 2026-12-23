@@ -20,14 +20,32 @@ public class LeveeActive : SOClassActive
     public float critChanceOnKill = 20f;
     public float critBuffDuration = 10f;
 
-    private readonly HashSet<PlayerStats> activePlayers = new();
-    private EnemyCombat target;
+    private class State
+    {
+        // Enemigo marcado mientras la activa está en marcha
+        public EnemyCombat target;
+        public bool running;
 
-    // 🔹 Control del buff de crítico para que no se acumule
-    private readonly Dictionary<PlayerStats, Coroutine> critBuffRoutines = new();
+        // 🔹 Control del buff de crítico para que no se acumule
+        public Coroutine critBuffRoutine;
+    }
+
+    private readonly Dictionary<PlayerStats, State> states = new();
 
     public bool IsRunning(PlayerStats stats)
-        => activePlayers.Contains(stats);
+        => states.TryGetValue(stats, out State state) && state.running;
+
+    public override void Deactivate(PlayerStats stats)
+    {
+        if (!states.TryGetValue(stats, out State state))
+            return;
+
+        if (state.target)
+            state.target.RemoveDamageTakenModifier(this);
+
+        stats.critChance.RemoveModifiers(this);
+        states.Remove(stats);
+    }
 
     public override void Activar(PlayerStats stats)
     {
@@ -40,7 +58,7 @@ public class LeveeActive : SOClassActive
         }
 
 
-        target = FindEnemyUnderCursor();
+        EnemyCombat target = FindEnemyUnderCursor();
         if (!target)
         {
             Debug.Log("[LeveeActive] ❌ Sin objetivo");
@@ -54,12 +72,17 @@ public class LeveeActive : SOClassActive
         }
         
         stats.SetActiveCooldown(this, duration); // similar a BladeActive
-        stats.StartCoroutine(Run(stats));
+
+        if (!states.TryGetValue(stats, out State state))
+            states[stats] = state = new State();
+
+        stats.StartCoroutine(Run(stats, state, target));
     }
 
-    private IEnumerator Run(PlayerStats stats)
+    private IEnumerator Run(PlayerStats stats, State state, EnemyCombat target)
     {
-        activePlayers.Add(stats);
+        state.target = target;
+        state.running = true;
         Debug.Log("[LeveeActive] ACTIVA RUNNING");
 
         float currentBonus = CalculateBonus(stats);
@@ -88,7 +111,8 @@ public class LeveeActive : SOClassActive
         if (target)
             target.RemoveDamageTakenModifier(this);
 
-        activePlayers.Remove(stats);
+        state.target = null;
+        state.running = false;
         Debug.Log("[LeveeActive] ACTIVA END");
 
         if (killed)
@@ -101,7 +125,7 @@ public class LeveeActive : SOClassActive
             Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");
 
             // ✅ Aplicar / refrescar buff de crítico
-            ApplyCritBuff(stats);
+            ApplyCritBuff(stats, state);
         }
     }
 
@@ -121,22 +145,19 @@ public class LeveeActive : SOClassActive
     }
 
     // 🔹 Buff de crítico NO acumulable, refrescable
-    private void ApplyCritBuff(PlayerStats stats)
+    private void ApplyCritBuff(PlayerStats stats, State state)
     {
-        // Si ya había un buff activo → eliminarlo
-        if (critBuffRoutines.TryGetValue(stats, out Coroutine routine))
+        // Si ya había un buff activo → reiniciar su duración
+        if (state.critBuffRoutine != null)
         {
-            stats.StopCoroutine(routine);
-            critBuffRoutines.Remove(stats);
-
+            stats.StopCoroutine(state.critBuffRoutine);
             Debug.Log("[LeveeActive] Crit buff refrescado");
         }
 
-        Coroutine newRoutine = stats.StartCoroutine(CritBuff(stats));
-        critBuffRoutines[stats] = newRoutine;
+        state.critBuffRoutine = stats.StartCoroutine(CritBuff(stats, state));
     }
 
-    private IEnumerator CritBuff(PlayerStats stats)
+    private IEnumerator CritBuff(PlayerStats stats, State state)
     {
         Debug.Log($"[LeveeActive] +{critChanceOnKill}% crit for {critBuffDuration}s");
 
@@ -145,7 +166,7 @@ public class LeveeActive : SOClassActive
         yield return new WaitForSeconds(critBuffDuration);
 
         stats.critChance.RemoveModifiers(this);
-        critBuffRoutines.Remove(stats);
+        state.critBuffRoutine = null;
 
         Debug.Log("[LeveeActive] Crit buff ended");
     }

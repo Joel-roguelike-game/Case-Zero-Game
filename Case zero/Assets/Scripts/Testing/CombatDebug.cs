@@ -1,13 +1,21 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.Reflection;
 using UnityEngine;
-using Debug = UnityEngine.Debug;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 /*
  * CombatDebug (TEMPORAL)
  *
- * Comprueba en consola la tarea en curso de TASKS.md. Ahora: que cada efecto
- * modifique las estadísticas del jugador sin borrar ni alterar los de otros.
+ * Comprueba en consola la tarea en curso de TASKS.md. Ahora: que al recargar la
+ * escena o cambiar de clase no quede nada de la partida anterior en CombatEvents,
+ * en los ScriptableObjects ni en los enemigos.
+ * - F5: recarga la escena y pasa a la siguiente clase con casos por probar.
+ * - F6: cambia a la siguiente clase sin recargar (opcional).
+ * Los casos probados se recuerdan entre partidas y no hay que repetirlos.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
  *
@@ -16,53 +24,51 @@ using Debug = UnityEngine.Debug;
  */
 public static class CombatDebug
 {
-    // Más que cualquier efecto actual: el más largo es la activa de Xeno (18 s)
-    private const float MaxEffectTime = 20f;
-    private const float Tolerance = 0.01f;
+#if UNITY_EDITOR
+    private const BindingFlags InstanceFields =
+        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-    private const string CaseBlockParry = "Caela: parry durante su bloqueo";
-    private const string CaseCharges = "Caela: ganar cargas y perderlas";
-    private const string CaseXenoDown = "Xeno: bajar de tramo de vida";
-    private const string CaseXenoUp = "Xeno: subir de tramo de vida";
-    private const string CaseXenoActive = "Xeno: activa completa (18 s)";
-    private const string CaseLevee = "Levee: velocidad de la pasiva";
-    private const string CaseBlade = "Blade: velocidad de la activa";
+    // Segundos tras gastar focus en los que se considera que la activa sigue en marcha
+    private const float ActiveTime = 8f;
 
-    // Estadística que debe volver a su valor inicial cuando acaban los efectos
-    private class Watched
+    private const string SaveKey = "CaseZero.CombatDebug.Limpieza";
+
+    // Ya probado por Joel el 23-12-2026, antes de que se guardaran los casos
+    private static readonly string[] alreadyTested =
     {
-        public string name;
-        public StatValue stat;
-        public float initial;
-        public float last;
-        public float lastChange;
-        public bool reported;
-        public string scenario;
-    }
+        "Class_Blade: recargar", "Class_Blade: con la activa en marcha", "Class_Blade: dash"
+    };
 
-    private static readonly List<Watched> watched = new();
-    private static readonly List<string> scenarios = new();
-    private static readonly HashSet<string> seen = new();
+    private static readonly List<SOPlayerClass> classes = new();
+    private static readonly HashSet<string> tested = new();
+
+    // Casos en curso: se dan por probados si las comprobaciones salen bien
+    private static readonly List<string> inProgress = new();
+    private static readonly HashSet<BladeEcho> knownEchoes = new();
 
     private static PlayerStats player;
-    private static SOPlayerClass playerClass;
-
-    private static float blockStart;
-    private static float blockEnd;
-    private static bool blocking;
-    private static bool blockWrong;
-    private static bool blockParry;
-
-    private static int xenoTier;
-    private static int xenoWrongFrames;
-
+    private static SOPlayerClass classAfterReload;
+    private static float lastFocus;
+    private static float lastActiveUse;
+    private static int dashes;
+    private static bool changed;
     private static int good;
     private static int bad;
 
-#if UNITY_EDITOR
-    // Llama a Tick después de los Update y las corrutinas de cada frame
     private class Runner : MonoBehaviour
     {
+        private void Update()
+        {
+            if (Keyboard.current == null)
+                return;
+
+            if (Keyboard.current.f5Key.wasPressedThisFrame)
+                Reload();
+            else if (Keyboard.current.f6Key.wasPressedThisFrame)
+                NextClass();
+        }
+
+        // Después de los Update y las corrutinas de cada frame
         private void LateUpdate()
         {
             Tick();
@@ -73,15 +79,24 @@ public static class CombatDebug
     private static void Init()
     {
         player = null;
-        playerClass = null;
-        watched.Clear();
-        scenarios.Clear();
-        seen.Clear();
+        classAfterReload = null;
+        classes.Clear();
+        inProgress.Clear();
+        LoadTested();
+        knownEchoes.Clear();
+        dashes = 0;
+        changed = false;
         good = 0;
         bad = 0;
 
-        CombatEvents.OnParry -= OnParry;
-        CombatEvents.OnParry += OnParry;
+        foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
+        {
+            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+            classes.Add(UnityEditor.AssetDatabase.LoadAssetAtPath<SOPlayerClass>(path));
+        }
+
+        CombatEvents.OnDash -= CountDash;
+        CombatEvents.OnDash += CountDash;
         Application.quitting -= Summary;
         Application.quitting += Summary;
 
@@ -89,239 +104,313 @@ public static class CombatDebug
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
 
-        Info("Comprobador de estadísticas activo");
-        CheckStatValue();
+        Info("Comprobador de limpieza activo. F5: recargar y pasar a la siguiente clase por probar");
+        CheckStateFields();
     }
-#endif
+
+    private static void CountDash(PlayerStats stats)
+    {
+        dashes++;
+    }
+
+    private static void Reload()
+    {
+        if (player == null)
+            return;
+
+        inProgress.Add($"{player.pClass.name}: recargar");
+        MarkChange("recargar (F5)");
+        classAfterReload = NextPendingClass();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
 
     /*
-     * Comprobación automática al arrancar, sin jugador.
+     * Siguiente clase con casos por probar, sin contar los que se están probando ahora.
+     * Si no queda ninguna, simplemente la siguiente.
      */
-    private static void CheckStatValue()
+    private static SOPlayerClass NextPendingClass()
     {
-        object a = new object();
-        object b = new object();
+        int current = classes.IndexOf(player.pClass);
 
-        StatValue stat = new StatValue(10f);
-        stat.SetFlat(a, 5f);
-        stat.SetFlat(b, 3f);
-        stat.SetFlat(a, 6f);
-        Check(Same(stat.Current, 19f), $"Dos efectos suman sin borrarse: {stat.Current} (se espera 19)");
+        for (int i = 1; i <= classes.Count; i++)
+        {
+            SOPlayerClass candidate = classes[(current + i) % classes.Count];
 
-        stat.RemoveModifiers(a);
-        Check(Same(stat.Current, 13f), $"Quitar un efecto conserva el otro: {stat.Current} (se espera 13)");
+            if (PendingCases(candidate).Count > 0)
+                return candidate;
+        }
 
-        stat = new StatValue(10f);
-        stat.SetPercent(a, -0.5f);
-        stat.SetPercent(b, -0.8f);
-        Check(Same(stat.Current, 0f), $"Dos ralentizaciones no invierten la velocidad: {stat.Current} (se espera 0)");
+        return classes[(current + 1) % classes.Count];
+    }
+
+    private static List<string> PendingCases(SOPlayerClass c)
+    {
+        List<string> cases = new() { $"{c.name}: recargar", $"{c.name}: con la activa en marcha" };
+
+        if (c.passive is BladePassive)
+            cases.Add($"{c.name}: dash");
+
+        cases.RemoveAll(x => tested.Contains(x) || inProgress.Contains(x));
+        return cases;
+    }
+
+    private static void LoadTested()
+    {
+        tested.Clear();
+        tested.UnionWith(alreadyTested);
+        tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    private static void MarkTested(string scenario)
+    {
+        if (tested.Add(scenario))
+            UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
+    }
+
+    /*
+     * Indica qué hay que hacer con la clase actual.
+     */
+    private static void ShowInstructions()
+    {
+        if (PendingCases(player.pClass).Count == 0)
+        {
+            Info($"{player.pClass.name}: ya está todo probado. F5 para seguir");
+            return;
+        }
+
+        string steps = player.classPassive switch
+        {
+            CaelaPassive => "usa la activa, haz un parry durante el bloqueo y pulsa F5 cuando termine",
+            LeveePassive => "pon el cursor sobre un enemigo, usa la activa y pulsa F5 sin matarlo",
+            BladePassive => "haz un dash, usa la activa y pulsa F5",
+            _ => "usa la activa y pulsa F5"
+        };
+
+        Info($"AHORA {player.pClass.name}: {steps} (antes de {ActiveTime:F0} s)");
+    }
+
+    private static void NextClass()
+    {
+        if (player == null || classes.Count == 0)
+            return;
+
+        MarkChange("cambiar de clase (F6)");
+        int next = (classes.IndexOf(player.pClass) + 1) % classes.Count;
+        player.LoadClass(classes[next]);
+        AfterChange();
+    }
+
+    /*
+     * Anota qué caso se está probando, según lo que haya en marcha.
+     */
+    private static void MarkChange(string action)
+    {
+        string name = player.pClass.name;
+        bool active = Time.time - lastActiveUse < ActiveTime;
+
+        if (active)
+            inProgress.Add($"{name}: con la activa en marcha");
+
+        Info($"{name}: {action}{(active ? ", con la activa en marcha" : "")}");
+        changed = true;
+    }
+
+    private static void AfterChange()
+    {
+        lastFocus = player.currentFocus;
+        lastActiveUse = -999f;
+        dashes = 0;
+        ShowInstructions();
     }
 
     private static void Tick()
     {
+        // La escena termina de recargar en el frame siguiente: hasta entonces sigue el jugador anterior
+        if (classAfterReload != null && player != null)
+            return;
+
         if (player == null)
+        {
             player = Object.FindFirstObjectByType<PlayerStats>();
 
-        if (player == null || player.pClass == null)
-            return;
+            if (player == null || player.pClass == null)
+                return;
 
-        if (playerClass != player.pClass || watched.Count == 0 || watched[0].stat != player.moveSpeed)
-            StartWatching();
+            // Al arrancar, empieza por una clase con casos por probar
+            if (classAfterReload == null && PendingCases(player.pClass).Count == 0)
+                classAfterReload = NextPendingClass();
 
-        CheckCaelaBlock();
-        CheckXenoDamage();
+            if (classAfterReload != null && player.pClass != classAfterReload)
+                player.LoadClass(classAfterReload);
 
-        foreach (Watched w in watched)
-            CheckReturn(w);
+            classAfterReload = null;
+            AfterChange();
+        }
+
+        if (player.currentFocus < lastFocus - 1f)
+            lastActiveUse = Time.time;
+
+        lastFocus = player.currentFocus;
+
+        if (changed)
+        {
+            changed = false;
+            int badBefore = bad;
+
+            CheckSubscriptions();
+            CheckLeftoverState();
+            CheckEnemies();
+
+            if (bad == badBefore)
+                foreach (string scenario in inProgress)
+                    MarkTested(scenario);
+
+            inProgress.Clear();
+        }
+
+        CheckEchoes();
     }
 
     /*
-     * Prepara las comprobaciones según la clase del jugador.
+     * Cuenta las habilidades suscritas a CombatEvents. Debe haber solo las de la clase actual.
      */
-    private static void StartWatching()
+    private static void CheckSubscriptions()
     {
-        playerClass = player.pClass;
-        watched.Clear();
-        scenarios.Clear();
-        blocking = false;
-        xenoTier = -1;
-        xenoWrongFrames = 0;
+        int count = 0;
+        List<string> names = new();
 
-        bool caela = player.classPassive is CaelaPassive;
-        bool xeno = player.classPassive is XenoPassive;
-        bool levee = player.classPassive is LeveePassive;
-        bool blade = player.classPassive is BladePassive;
-
-        Watch("Velocidad", player.moveSpeed, levee ? CaseLevee : blade ? CaseBlade : null);
-        Watch("Crítico", player.critChance, null);
-        Watch("Vida máxima", player.maxHP, xeno ? CaseXenoActive : null);
-        Watch("Rango melee", player.caCRange, null);
-        Watch("Robo de vida", player.lifestealPercent, null);
-
-        // El daño de Xeno cambia con su vida: se comprueba en CheckXenoDamage
-        if (!xeno)
+        foreach (FieldInfo field in typeof(CombatEvents).GetFields(BindingFlags.Static | BindingFlags.Public))
         {
-            Watch("Daño melee", player.caCDmg, caela ? CaseCharges : null);
-            Watch("Daño a distancia", player.distDmg, null);
-        }
+            if (field.GetValue(null) is not Delegate subscribers)
+                continue;
 
-        if (caela)
-            scenarios.Add(CaseBlockParry);
-
-        if (xeno)
-        {
-            scenarios.Add(CaseXenoDown);
-            scenarios.Add(CaseXenoUp);
-        }
-
-        Info($"Clase {playerClass.name}. Casos por probar: {string.Join(", ", scenarios)}");
-    }
-
-    private static void Watch(string name, StatValue stat, string scenario)
-    {
-        watched.Add(new Watched
-        {
-            name = name,
-            stat = stat,
-            initial = stat.Current,
-            last = stat.Current,
-            lastChange = Time.time,
-            scenario = scenario
-        });
-
-        if (scenario != null)
-            scenarios.Add(scenario);
-    }
-
-    /*
-     * Informa de cada cambio y comprueba que la estadística vuelve al valor inicial.
-     */
-    private static void CheckReturn(Watched w)
-    {
-        float current = w.stat.Current;
-
-        if (!Same(current, w.last))
-        {
-            if (current < 0f)
-                Check(false, $"{w.name} es negativa: {current:F2}");
-            else if (Same(current, w.initial))
+            foreach (Delegate subscriber in subscribers.GetInvocationList())
             {
-                if (w.scenario != null)
-                    seen.Add(w.scenario);
+                Type owner = subscriber.Method.DeclaringType;
 
-                Check(true, $"{w.name} vuelve a su valor inicial: {current:F2}");
+                if (owner == typeof(CombatDebug))
+                    continue;
+
+                count++;
+
+                // Las funciones locales pertenecen a una clase interna de la habilidad
+                names.Add($"{(owner.DeclaringType ?? owner).Name} en {field.Name}");
             }
-            else
-                Info($"{w.name}: {w.last:F2} → {current:F2} (inicial {w.initial:F2})");
+        }
 
-            w.last = current;
-            w.lastChange = Time.time;
-            w.reported = false;
-        }
-        else if (!Same(current, w.initial) && !w.reported && Time.time - w.lastChange > MaxEffectTime)
+        int expected = player.classPassive switch
         {
-            Check(false, $"{w.name} no vuelve a su valor inicial: {current:F2} en lugar de {w.initial:F2}");
-            w.reported = true;
-        }
+            BladePassive => 2,
+            CaelaPassive => 1,
+            LeveePassive => 1,
+            ZhexPassive => 1,
+            _ => 0
+        };
+
+        Check(count == expected,
+            $"{player.pClass.name}: {count} suscripciones a eventos (se esperan {expected})" +
+            (count == 0 ? "" : ": " + string.Join(", ", names)));
     }
 
     /*
-     * CaelaActive avisa de que empieza su bloqueo.
+     * Los ScriptableObjects solo pueden guardar estado del jugador actual.
      */
-    [Conditional("UNITY_EDITOR")]
-    public static void CaelaBlockStarted(float duration)
+    private static void CheckLeftoverState()
     {
-        blocking = true;
-        blockWrong = false;
-        blockParry = false;
-        blockStart = Time.time;
-        blockEnd = Time.time + duration;
-    }
+        List<string> leftovers = new();
 
-    private static void OnParry(PlayerStats stats)
-    {
-        if (blocking && Time.time < blockEnd)
-            blockParry = true;
-    }
-
-    /*
-     * Durante el bloqueo, la velocidad debe ser siempre la mitad de la base.
-     */
-    private static void CheckCaelaBlock()
-    {
-        if (!blocking)
-            return;
-
-        float expected = player.moveSpeed.Base * 0.5f;
-
-        // Margen al final: la corrutina puede retirarlo en este mismo frame
-        if (Time.time < blockEnd - 0.02f)
+        foreach (ScriptableObject ability in Abilities())
         {
-            if (!blockWrong && !Same(player.moveSpeed.Current, expected))
+            foreach (FieldInfo field in ability.GetType().GetFields(InstanceFields))
             {
-                blockWrong = true;
-                Check(false, $"Velocidad durante el bloqueo: {player.moveSpeed.Current:F2} (se espera {expected:F2}) a los {Time.time - blockStart:F2} s");
-            }
+                if (field.GetValue(ability) is not IDictionary states)
+                    continue;
 
-            return;
+                foreach (object key in states.Keys)
+                {
+                    bool current =
+                        key as PlayerStats == player &&
+                        (ability == player.classPassive || ability == player.classActive);
+
+                    if (!current)
+                        leftovers.Add($"{ability.GetType().Name}.{field.Name}");
+                }
+            }
         }
 
-        blocking = false;
-
-        if (blockParry)
-            seen.Add(CaseBlockParry);
-
-        if (!blockWrong)
-            Check(true, $"Velocidad fija en {expected:F2} todo el bloqueo{(blockParry ? ", con un parry en medio" : "")}");
+        Check(leftovers.Count == 0, leftovers.Count == 0
+            ? "Las habilidades no guardan datos de la partida o clase anterior"
+            : "Quedan datos anteriores en " + string.Join(", ", leftovers));
     }
 
     /*
-     * El daño de Xeno debe ser la base más el porcentaje de vida máxima de su tramo.
+     * Un cambio de clase no debe dejar enemigos marcados por la activa de Levee.
      */
-    private static void CheckXenoDamage()
+    private static void CheckEnemies()
     {
-        if (player.classPassive is not XenoPassive passive)
-            return;
+        FieldInfo field = typeof(EnemyCombat).GetField("damageTakenModifiers", InstanceFields);
+        int marked = 0;
 
-        float hp = player.currentHp / player.maxHP.Current;
-        int tier = hp > 0.66f ? 0 : hp > 0.33f ? 1 : 2;
-        float percent = tier == 0 ? passive.highHpPercent : tier == 1 ? passive.midHpPercent : passive.lowHpPercent;
-        float bonus = player.maxHP.Current * percent;
+        foreach (EnemyCombat enemy in Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
+            if (((IDictionary)field.GetValue(enemy)).Count > 0)
+                marked++;
 
-        bool ok =
-            Same(player.caCDmg.Current, player.caCDmg.Base + bonus) &&
-            Same(player.distDmg.Current, player.distDmg.Base + bonus);
+        Check(marked == 0, $"Enemigos con vulnerabilidad de la activa anterior: {marked} (se esperan 0)");
+    }
 
-        if (!ok)
+    /*
+     * Cada dash de Blade debe crear un solo eco.
+     */
+    private static void CheckEchoes()
+    {
+        int created = 0;
+
+        foreach (BladeEcho echo in Object.FindObjectsByType<BladeEcho>(FindObjectsSortMode.None))
+            if (knownEchoes.Add(echo))
+                created++;
+
+        if (dashes > 0 && player.classPassive is BladePassive)
         {
-            // La pasiva y la vida pueden actualizarse con unos frames de diferencia
-            xenoWrongFrames++;
+            if (created == dashes)
+                MarkTested($"{player.pClass.name}: dash");
 
-            if (xenoWrongFrames == 5)
-                Check(false, $"Daño de Xeno: melee {player.caCDmg.Current:F2} (se espera {player.caCDmg.Base + bonus:F2}), distancia {player.distDmg.Current:F2} (se espera {player.distDmg.Base + bonus:F2})");
-
-            return;
+            Check(created == dashes, $"Blade: {dashes} dash crea {created} eco(s)");
         }
 
-        xenoWrongFrames = 0;
-
-        if (tier == xenoTier)
-            return;
-
-        if (xenoTier >= 0)
-            seen.Add(tier > xenoTier ? CaseXenoDown : CaseXenoUp);
-
-        xenoTier = tier;
-        Check(true, $"Xeno con {hp * 100f:F0} % de vida: melee {player.caCDmg.Current:F2}, distancia {player.distDmg.Current:F2} (+{percent * 100f:F1} % de la vida máxima)");
+        dashes = 0;
     }
 
-    private static bool Same(float a, float b)
+    /*
+     * Comprobación al arrancar: un campo privado que no sea readonly es estado
+     * compartido por todas las partidas.
+     */
+    private static void CheckStateFields()
     {
-        return Mathf.Abs(a - b) < Tolerance;
+        List<string> found = new();
+
+        foreach (ScriptableObject ability in Abilities())
+            foreach (FieldInfo field in ability.GetType().GetFields(InstanceFields))
+                if (field.IsPrivate && !field.IsInitOnly && field.DeclaringType == ability.GetType())
+                    found.Add($"{ability.GetType().Name}.{field.Name}");
+
+        Check(found.Count == 0, found.Count == 0
+            ? "Ninguna habilidad guarda estado compartido en su ScriptableObject"
+            : "Estado compartido en " + string.Join(", ", found));
     }
 
-    [Conditional("UNITY_EDITOR")]
-    public static void Info(string message)
+    private static IEnumerable<ScriptableObject> Abilities()
+    {
+        foreach (SOPlayerClass c in classes)
+        {
+            if (c.passive != null)
+                yield return c.passive;
+
+            if (c.active != null)
+                yield return c.active;
+        }
+    }
+
+    private static void Info(string message)
     {
         Debug.Log($"<color=cyan>[PRUEBA] INFO</color> {message}");
     }
@@ -343,24 +432,16 @@ public static class CombatDebug
     private static void Summary()
     {
         List<string> missing = new();
-        foreach (string s in scenarios)
-            if (!seen.Contains(s))
-                missing.Add(s);
 
-        // Estadísticas que siguen cambiadas al parar: solo es un fallo si no hay efectos activos
-        List<string> changed = new();
-        foreach (Watched w in watched)
-            if (!Same(w.last, w.initial))
-                changed.Add(w.name);
+        foreach (SOPlayerClass c in classes)
+            missing.AddRange(PendingCases(c));
 
         Info(
             $"RESUMEN: {good} BIEN, {bad} MAL. " +
             (missing.Count == 0
-                ? "Todos los casos de esta clase probados"
-                : "Sin probar: " + string.Join(", ", missing)) +
-            (changed.Count == 0
-                ? ""
-                : ". Efectos aún activos al parar en: " + string.Join(", ", changed))
+                ? "Todos los casos probados"
+                : "Sin probar: " + string.Join(", ", missing))
         );
     }
+#endif
 }
