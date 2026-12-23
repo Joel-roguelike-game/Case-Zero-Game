@@ -4,12 +4,12 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 1. Roadmap
 
-> **Orden sin aprobar.** Sale de [DESIGN.md](DESIGN.md), sección 9. Los criterios de cierre son una propuesta de Claude. El alcance (sección 8) sí está aprobado.
+> **Orden aprobado por Joel el 23-12-2026.** Sale de [DESIGN.md](DESIGN.md), sección 9. Los criterios de cierre son una propuesta de Claude.
 
 | Fase | Objetivo | Estado | Terminada cuando |
 |---|---|---|---|
-| 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | Tareas terminadas y probadas. Falta decidir qué hacer con `CombatDebug` | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
-| 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | Pendiente. Adelantadas las barras de vida y estabilidad de los enemigos | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, y al morir se puede reiniciar |
+| 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | Terminada el 23-12-2026 | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
+| 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | En curso. Hechas las barras de vida y estabilidad de los enemigos | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, y al morir se puede reiniciar |
 | 3. Core | Comprobar que evolucionar un arma es divertido | Pendiente | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | Pendiente | Matar da experiencia, subir de nivel ofrece pistas al terminar la sala y se puede recuperar munición |
 | 5. Run completa | Una partida de principio a fin | Pendiente | Se completan 3 pisos con herrero, objetos y un jefe |
@@ -17,26 +17,24 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Cerrar la fase 1
-- **Qué:** decidir si se retira `CombatDebug`, que es temporal, o se conserva para las siguientes fases.
-- **Depende de:** Joel.
+### 1. HUD del jugador (pendiente de probar)
+- **Qué:** vida, nivel, barra de experiencia, stamina, focus y munición en pantalla. La experiencia real llega en la fase 4: de momento solo sube con una tecla de prueba.
+- **Depende de:** nada.
+- **Cómo probarla:** en Play, recibir daño, golpear, disparar y usar la habilidad. F7 da 25 de experiencia: la barra sube y, al llenarse, sube el nivel.
 
-### 2. Aprobar el orden de fases
-- **Qué:** confirmar o cambiar el orden de DESIGN.md, sección 9. Bloquea la fase 2.
-- **Depende de:** Joel.
-
-### 3. Muerte del jugador y reinicio
+### 2. Muerte del jugador y reinicio
 - **Qué:** al llegar a 0 de vida, el jugador muere y puede volver a empezar. Hoy no pasa nada.
-- **Depende de:** la tarea 2.
+- **Depende de:** nada.
 - **Cómo probarla:** dejarse matar y reiniciar: la partida empieza limpia y sin errores en consola.
+
+### 3. Oleadas de enemigos
+- **Qué:** la sala genera enemigos por oleadas en lugar de tenerlos colocados en la escena.
+- **Depende de:** nada.
+- **Cómo probarla:** al eliminar una oleada aparece la siguiente, hasta la última.
 
 ## 3. Siguiente
 
-Fase 2, cuando se apruebe el orden:
-
-1. HUD de vida, nivel y barra de experiencia, stamina, focus y munición.
-2. Oleadas de enemigos.
-3. Sala completada y paso a la siguiente.
+1. Sala completada y paso a la siguiente.
 
 ## 4. Más adelante
 
@@ -80,7 +78,8 @@ Fase 2, cuando se apruebe el orden:
 
 | Decisión | Qué bloquea | Detalle |
 |---|---|---|
-| Aprobar el orden de fases | Empezar la fase 2 | DESIGN.md, sección 9 |
+| Qué hacer con `CombatDebug` | Nada. Mientras tanto se conserva | Es temporal y solo funciona en el editor |
+| Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Cómo se recupera el focus | Regeneración de focus y retirada de cooldowns de activas | DESIGN.md, sección 10, puntos 1 y 5 |
 | Ventana y cooldown del parry | Ajustar esos valores | DESIGN.md, sección 10, punto 2 |
 | Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
@@ -92,10 +91,10 @@ Fase 2, cuando se apruebe el orden:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-23
-- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir.
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador, sin probar.
 - **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida y las muertes, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara) y "Corregir el robo de vida de Caela y detener a los enemigos al morir". `Joel` fusionada en `develop` hasta `f3be82f`.
-- **Siguiente paso:** decidir qué hacer con `CombatDebug` y aprobar el orden de fases; después, muerte del jugador y reinicio.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara) y `c03301a` (robo de vida y muertes). `Joel` fusionada en `develop` hasta `f3be82f`.
+- **Siguiente paso:** probar el HUD (sin commit); después, muerte del jugador y reinicio.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

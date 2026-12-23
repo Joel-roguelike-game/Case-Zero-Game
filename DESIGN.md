@@ -241,7 +241,7 @@ Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, lo
 
 ---
 
-## 9. Orden de trabajo propuesto (sin aprobar)
+## 9. Orden de trabajo (aprobado el 23-12-2026)
 
 1. **Base estable:** los problemas A, B y C de ARCHITECTURE.md, sección 13.
 2. **Bucle mínimo:** muerte del jugador, HUD, oleadas, sala completada y siguiente sala.

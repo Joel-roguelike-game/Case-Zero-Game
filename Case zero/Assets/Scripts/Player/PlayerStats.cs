@@ -56,6 +56,9 @@ public class PlayerStats : MonoBehaviour
     public float xP;
     public int gold;
 
+    // Provisional: la curva de experiencia se decide en la fase 4
+    public float XpToNextLevel => 100f * level;
+
     // === RUNTIME ===
     public float currentHp;
     public float currentStamina;
@@ -80,6 +83,11 @@ public class PlayerStats : MonoBehaviour
     {
         if (pClass != null)
             LoadClass(pClass);
+    }
+
+    private void Start()
+    {
+        PlayerHUD.Create(this);
     }
 
     /*
