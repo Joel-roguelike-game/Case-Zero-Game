@@ -210,10 +210,13 @@ public class RunManager : MonoBehaviour
     }
 
     /*
-     * Quita lo que quede de la sala anterior: enemigos muertos, proyectiles y charcos.
+     * Quita lo que quede de la sala anterior: enemigos muertos, proyectiles, charcos,
+     * bloques y munición.
      */
     private static void ClearRoom()
     {
+        RoomCombat.ClearBlocks();
+
         foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
             Destroy(enemy.gameObject);
 

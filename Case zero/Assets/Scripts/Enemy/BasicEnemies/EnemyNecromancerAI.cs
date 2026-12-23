@@ -49,6 +49,7 @@ public class EnemyNecromancerAI : MonoBehaviour
      * - Espera un tiempo de canalización.
      * - Invoca varios enemigos aliados alrededor del necromancer.
      * - Aplica el nivel del necromancer a los enemigos invocados.
+     * - No dan focus: si lo dieran, convendría dejar vivo al necromancer.
      */
     private IEnumerator SummonRoutine()
     {
@@ -58,6 +59,8 @@ public class EnemyNecromancerAI : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             GameObject b = Instantiate(bruiserPrefab, transform.position + Random.insideUnitSphere, Quaternion.identity);
+
+            b.GetComponent<EnemyCombat>().givesFocus = false;
 
             EnemyStats es = b.GetComponent<EnemyStats>();
             if (es != null)

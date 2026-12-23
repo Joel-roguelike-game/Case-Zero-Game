@@ -94,6 +94,8 @@ public class LeveeActive : SOClassActive
 
         Debug.Log($"[LeveeActive] Vulnerability +{currentBonus * 100f:F1}%");
 
+        // Se guarda ahora: al terminar, el enemigo puede haber desaparecido
+        bool givesFocus = target.givesFocus;
         float end = Time.time + duration;
         bool killed = false;
 
@@ -101,7 +103,8 @@ public class LeveeActive : SOClassActive
         {
             if (!target || target.health.isDead)
             {
-                killed = true;
+                // Si lo mata la sala o desaparece con ella, no hay recompensa
+                killed = target && !target.health.KilledByRoom;
                 break;
             }
 
@@ -121,9 +124,11 @@ public class LeveeActive : SOClassActive
 
         if (killed)
         {
-            stats.GainFocus(focusOnKill);
-
-            Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");
+            if (givesFocus)
+            {
+                stats.GainFocus(focusOnKill);
+                Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");
+            }
 
             // ✅ Aplicar / refrescar buff de crítico
             ApplyCritBuff(stats, state);

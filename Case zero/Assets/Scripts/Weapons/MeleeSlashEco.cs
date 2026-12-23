@@ -11,11 +11,10 @@ public class MeleeSlashEco : MonoBehaviour
     private PlayerStats sourcePlayer;
     private Transform echoTransform;
     private Vector2 direction;
-    private float damageMultiplier;
 
     private float duration = 1f;
     private float timer;
-    private bool hasHit;
+    private MeleeArea area;
 
     private static readonly Color HitboxColor = new Color(0.6f, 0.8f, 1f, 0.25f);
     private SpriteRenderer hitbox;
@@ -28,10 +27,11 @@ public class MeleeSlashEco : MonoBehaviour
         sourcePlayer = player;
         echoTransform = echo;
         direction = dir.normalized;
-        damageMultiplier = dmgMult;
 
         SetupTransform();
-        hitbox = AttackVisuals.ShowCollider(GetComponent<BoxCollider2D>(), HitboxColor);
+        BoxCollider2D box = GetComponent<BoxCollider2D>();
+        hitbox = AttackVisuals.ShowCollider(box, HitboxColor);
+        area = new MeleeArea(box, player, dmgMult);
     }
 
     private void SetupTransform()
@@ -69,6 +69,7 @@ public class MeleeSlashEco : MonoBehaviour
 
     private void Update()
     {
+        area?.Hit();
         timer += Time.deltaTime;
 
         if (hitbox != null)
@@ -76,17 +77,5 @@ public class MeleeSlashEco : MonoBehaviour
 
         if (timer >= duration)
             Destroy(gameObject);
-    }
-
-    private void OnTriggerEnter2D(Collider2D col)
-    {
-        if (hasHit) return;
-
-        EnemyCombat enemy = col.GetComponent<EnemyCombat>();
-        if (!enemy) return;
-
-        hasHit = true;
-
-        PlayerAttack.HitWithWeapon(sourcePlayer, enemy, AttackType.Melee, damageMultiplier);
     }
 }

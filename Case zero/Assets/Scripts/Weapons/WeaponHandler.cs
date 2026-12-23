@@ -147,12 +147,13 @@ public class WeaponHandler : MonoBehaviour
         float spread = Mathf.Lerp(weapon.minSpread, weapon.maxSpread, accuracyLoss);
         int pellets = weapon.weaponName == "Escopeta" ? ShotgunPellets : 1;
         float widestAngle = 0f;
+        SharedDamage damage = new();
 
         for (int i = 0; i < pellets; i++)
         {
             Vector2 dir = ApplySpread(baseDir, spread);
             widestAngle = Mathf.Max(widestAngle, Vector2.Angle(baseDir, dir));
-            ShootProjectile(dir);
+            ShootProjectile(dir, damage);
         }
 
         CombatDebug.PlayerShot(weapon, spread, widestAngle, GetRangedCooldown());
@@ -192,7 +193,7 @@ public class WeaponHandler : MonoBehaviour
         return Quaternion.Euler(0, 0, angle) * dir;
     }
 
-    private void ShootProjectile(Vector2 direction)
+    private void ShootProjectile(Vector2 direction, SharedDamage damage)
     {
         Vector2 firePoint = GetDynamicFirePoint(direction);
 
@@ -205,6 +206,7 @@ public class WeaponHandler : MonoBehaviour
         Projectile p = projObj.GetComponent<Projectile>();
         p.direction = direction;
         p.owner = stats;
+        p.sharedDamage = damage;
 
         //Debug.Log("[WeaponHandler] Projectile spawned");
     }

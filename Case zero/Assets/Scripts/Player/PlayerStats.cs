@@ -220,6 +220,18 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
+     * Da munición sin pasar del máximo del arma. Devuelve false si ya estaba llena.
+     */
+    public bool GainAmmo(int amount)
+    {
+        if (currentAmmo >= weaponRanged.maxAmmo)
+            return false;
+
+        currentAmmo = Mathf.Min(currentAmmo + amount, weaponRanged.maxAmmo);
+        return true;
+    }
+
+    /*
      * Controla la regeneración de stamina.
      */
     public void RegenerateStamina(bool canRegen)

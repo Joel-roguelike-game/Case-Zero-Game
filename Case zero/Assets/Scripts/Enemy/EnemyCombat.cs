@@ -51,6 +51,9 @@ public class EnemyCombat : MonoBehaviour
     private const float FocusPerQuarter = 1f;
     private int quartersLost;
 
+    // El Necromancer lo desactiva en los enemigos que invoca
+    [HideInInspector] public bool givesFocus = true;
+
     private void Awake()
     {
         stats = GetComponent<EnemyStats>();
@@ -153,6 +156,9 @@ public class EnemyCombat : MonoBehaviour
 
         if (killed)
             amount += stats.focusOnKill;
+
+        if (!givesFocus)
+            amount = 0f;
 
         float focusBefore = player.currentFocus;
         player.GainFocus(amount);

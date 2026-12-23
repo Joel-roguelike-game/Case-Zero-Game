@@ -15,17 +15,22 @@ public static class PlayerAttack
     /*
      * Golpe con el arma melee o a distancia equipada.
      * damageMultiplier: por ejemplo, 1.25 en los ecos de Blade.
+     * shared: si el ataque puede dar varios impactos, el daño que comparten.
      */
     public static void HitWithWeapon(
         PlayerStats owner,
         EnemyCombat enemy,
         AttackType type,
-        float damageMultiplier = 1f
+        float damageMultiplier = 1f,
+        SharedDamage shared = null
     )
     {
         bool isMelee = type == AttackType.Melee;
         SOWeapon weapon = isMelee ? owner.weaponMelee : owner.weaponRanged;
         float playerDamage = isMelee ? owner.caCDmg.Current : owner.distDmg.Current;
+
+        if (shared != null)
+            playerDamage = shared.Get(playerDamage);
 
         Hit(
             owner,

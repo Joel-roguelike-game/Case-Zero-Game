@@ -20,6 +20,7 @@ Principales bloques:
 - Daño en el tiempo (DoT).
 - Combate de enemigos.
 - Inteligencia artificial.
+- Salas y run.
 - Feedback visual.
 
 ---
@@ -91,7 +92,8 @@ También contiene:
 
 Además gestiona:
 - LoadClass(): limpia las habilidades de la clase anterior, carga estadísticas y armas y activa la nueva pasiva.
-- ConsumeStamina(), ConsumeFocus() y GainFocus(), que no pasa del máximo.
+- ConsumeStamina() y ConsumeFocus().
+- GainFocus() y GainAmmo(): no pasan del máximo. El de munición es weaponRanged.maxAmmo; si ya está llena, GainAmmo() devuelve false.
 - RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
 - TryActivate(): lanza la habilidad activa.
 - Cooldowns de activas y pasivas.
@@ -258,7 +260,7 @@ Responsabilidades:
 - Instanciar prefabs.
 - Lanzar OnPlayerAttack en melee (en ranged lo lanza Projectile).
 
-Cada ataque melee consume 10 de stamina. La munición inicial viene de SOPlayerClass.actualAmmo; SOWeapon.maxAmmo no se utiliza.
+Cada ataque melee consume 10 de stamina. La munición inicial viene de SOPlayerClass.actualAmmo. SOWeapon.maxAmmo es el máximo al recogerla.
 
 La cadencia se calcula mediante:
 
@@ -307,9 +309,13 @@ Responsabilidades:
 - Orientarse hacia el ratón.
 - Escalar según caCRange.
 - Posicionarse desde el borde del collider del jugador.
-- Detectar un enemigo y golpearlo mediante PlayerAttack.
+- Golpear mediante MeleeArea.
 
-Solo puede golpear una vez por instancia. Muestra su collider con AttackVisuals.ShowCollider() y lo desvanece mientras dura.
+Muestra su collider con AttackVisuals.ShowCollider() y lo desvanece mientras dura.
+
+### MeleeArea
+
+Golpe compartido por MeleeSlash y MeleeSlashEco. En cada frame busca con OverlapBoxAll todo lo que toca la hitbox: rompe los bloques y golpea a los enemigos vivos con PlayerAttack, cada uno una sola vez por ataque (HashSet).
 
 ### MeleeSlashEco
 
@@ -323,6 +329,7 @@ Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
 - Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. ZhexBloodOrbProjectile amplía HitEnemy().
+- Se detiene en lo primero que golpea: un enemigo o un bloque.
 - Destrucción tras impacto.
 - Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
@@ -353,6 +360,7 @@ Ninguna puede pasar de 25 (SOWeapon.SpreadLimit).
 Clase estática por la que pasan todos los ataques del jugador: MeleeSlash, MeleeSlashEco, Projectile y la explosión de BladeEcho.
 
 - HitWithWeapon(): golpe con el arma melee o a distancia equipada, con un multiplicador opcional (1,25 en los ecos).
+- SharedDamage: daño del jugador que comparten todos los impactos de un mismo ataque (enemigos de un melee o perdigones de un disparo). Lo fija el primer impacto, así que un bonus que se gasta con él, como el de Caela, vale para todo el ataque.
 - Hit(): golpe con valores propios. Lo usa la explosión de Blade, que combina las dos armas.
 
 En cada golpe: consume la marca de parry, calcula el daño con DamageCalculator, llama a EnemyCombat.ReceiveHit e intenta el robo de vida.
@@ -420,6 +428,7 @@ Contiene:
 - baseDamage
 - baseStability
 - moveSpeed
+- focusOnKill
 - currentHealth
 - currentStability
 - stabilityBroken
@@ -459,9 +468,9 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
-Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab).
+Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesFocus a false no da nada: así deja el Necromancer a los que invoca.
 
-EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos.
+EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque recompensa la muerte sin usar OnEnemyKilled.
 
 El focus y los eventos solo se dan si el DamageContext tiene source.
 
@@ -494,7 +503,7 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 
 ### AttackVisuals
 
-Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso.
+Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso. RoomCombat y RoomDoor usan sus rectángulos.
 
 ### EnemyBars
 
@@ -522,7 +531,7 @@ Al morir:
 
 ---
 
-## 9. Inteligencia artificial de enemigos
+## 9. Inteligencia artificial de enemigos y salas
 
 Cada tipo de enemigo tiene su propio script de comportamiento.
 
@@ -571,7 +580,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - No se mueve: elige acción según la distancia al jugador.
 - Si el jugador está lejos, canaliza una invocación.
 - Invoca dos Bruisers.
-- Hereda el nivel del Necromancer.
+- Los invocados heredan su nivel y no dan focus.
 - Si el jugador se acerca, cancela la invocación y golpea con EnemyMeleeAttack.
 
 ### EnemyAbominationAI — Abomination
@@ -593,8 +602,6 @@ Dos ataques:
 
 Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
----
-
 ### Salas: SORoom y RoomCombat
 
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
@@ -602,8 +609,9 @@ SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre 
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll().
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (0,8 s) y crea los enemigos.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos.
 - SetStatus(): texto de arriba a la derecha.
+- SpawnBlocks(): coloca bloques con munición. Al empezar la sala lo decide SORoom: blockChance (50 %) y maxBlocks (3).
 - KillAll(): mata a todos sin dar focus ni bajas.
 - Al terminar Run(), Complete() lanza el evento Cleared.
 
@@ -615,12 +623,19 @@ RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas
 
 Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
+### Bloques y munición: BreakableBlock, AmmoPickup y AmmoVisuals
+
+- BreakableBlock: caja con un collider trigger, que no estorba. Break() la llaman MeleeArea y Projectile; suelta entre el 5 % y el 20 % de weaponRanged.maxAmmo. Los disparos enemigos no la rompen.
+- AmmoPickup: munición en el suelo. Se recoge al tocarla, comparando rectángulos como RoomDoor. Con la munición llena no se gasta.
+- AmmoVisuals: genera por código los dos dibujos, provisionales.
+- Duran hasta cambiar de sala: RoomCombat.ClearBlocks().
+
 ### Run: RunManager y RoomDoor
 
 RunManager lleva la run de sala en sala dentro de la misma escena. Se crea solo al cargarla: reiniciar la recarga y deja los datos a cero.
 - La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
-- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles y charcos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
+- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques y munición), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
 
 RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece encima del jugador, no se activa hasta que sale.
@@ -703,15 +718,15 @@ Durante un parry exitoso:
 1. WeaponHandler detecta input.
 2. Calcula dirección hacia el ratón.
 3. Instancia MeleeSlash o Projectile y se lanza OnPlayerAttack.
-4. El ataque detecta un enemigo.
-5. Projectile comprueba si está muerto; en melee lo comprueba ReceiveHit.
+4. El ataque busca enemigos en su camino (Projectile) o en su área (MeleeArea).
+5. Descarta a los muertos. El proyectil golpea al primero; el melee, a todos.
 6. PlayerAttack consume el estado de parry si existe.
 7. DamageCalculator calcula el daño.
 8. EnemyCombat.ReceiveHit recibe DamageContext.
 9. Se reduce estabilidad.
 10. Se aplican los modificadores de daño recibido.
 11. EnemyHealth recibe el daño.
-12. DamageText muestra o acumula el daño.
+12. DamageText muestra o acumula el daño, y el jugador recibe focus si toca.
 13. EnemyCombat lanza OnPlayerHit y, si el enemigo muere, OnEnemyKilled.
 14. Se intenta aplicar el robo de vida.
 
@@ -743,7 +758,7 @@ Durante un parry exitoso:
 
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
-| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus y crítico | 50 / 50 |
+| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 50 / 50 |
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
 | Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar, explosión y velocidad | 20 / 40 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
@@ -759,7 +774,7 @@ Durante un parry exitoso:
 | OnDash | PlayerMovement | BladePassive |
 | OnParry | PlayerMovement | Nadie |
 | OnDashEvade | Nadie | Nadie |
-| OnEnemyKilled | EnemyCombat.ReceiveHit | Nadie |
+| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas) |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
 CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs.
@@ -847,8 +862,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 - WeaponHandler depende de Mouse.current y Camera.main.
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
 - focusRegen no tiene efecto: el focus solo se recupera combatiendo.
-- Los Bruisers que invoca un Necromancer dan focus: mantenerlo vivo permite conseguir focus sin límite.
-- No existe forma de recuperar munición.
+- PlayerStats.maxAmmo está declarado, pero no se usa: el máximo está en el arma.
 - No existe todavía una arquitectura completa de recompensas y progresión.
 - Assets/_Recovery/0.unity es una copia de recuperación de Unity y está en git.
 

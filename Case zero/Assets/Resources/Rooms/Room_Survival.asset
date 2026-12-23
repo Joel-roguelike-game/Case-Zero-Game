@@ -15,7 +15,7 @@ MonoBehaviour:
   roomName: Supervivencia
   doorColor: {r: 0.85, g: 0.6, b: 0.15, a: 1}
   startDelay: 1.5
-  warningTime: 0.8
+  warningTime: 1.3
   minPlayerDistance: 7
   maxPlayerDistance: 14
   options:

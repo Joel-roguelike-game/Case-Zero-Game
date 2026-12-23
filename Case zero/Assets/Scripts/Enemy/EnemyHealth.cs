@@ -18,6 +18,9 @@ public class EnemyHealth : MonoBehaviour
     // Indica si el enemigo ya está muerto (estado global)
     public bool isDead { get; private set; }
 
+    // Ha muerto por la sala, no por el jugador: no da ninguna recompensa
+    public bool KilledByRoom { get; private set; }
+
     /*
      * Inicializa referencias a estadísticas y SpriteRenderer.
      */
@@ -42,12 +45,14 @@ public class EnemyHealth : MonoBehaviour
 
     /*
      * Lo mata sin que cuente como baja del jugador: no da focus ni lanza OnEnemyKilled.
+     * Si algo recompensa una muerte sin usar ese evento, debe mirar KilledByRoom.
      * La usan las salas de supervivencia al terminar.
      */
     public void Kill()
     {
         if (isDead) return;
 
+        KilledByRoom = true;
         stats.currentHealth = 0f;
         HandleDeath();
     }

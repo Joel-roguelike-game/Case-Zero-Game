@@ -88,7 +88,7 @@ public static class AttackVisuals
         visual.color = color;
     }
 
-    private static SpriteRenderer Create(string visualName, Transform parent, Sprite sprite, int order)
+    public static SpriteRenderer Create(string visualName, Transform parent, Sprite sprite, int order)
     {
         // Sin iluminación: la luz de la sala no lo oscurece
         if (material == null)

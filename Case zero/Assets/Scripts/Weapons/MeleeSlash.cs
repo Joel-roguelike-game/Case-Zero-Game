@@ -1,6 +1,11 @@
-// MeleeSlash.cs
 using UnityEngine;
 
+/*
+ * MeleeSlash
+ *
+ * Golpe cuerpo a cuerpo del jugador. Mientras dura, daña una vez a cada enemigo que
+ * toca y rompe los bloques.
+ */
 public class MeleeSlash : MonoBehaviour
 {
     public PlayerStats owner;
@@ -8,7 +13,7 @@ public class MeleeSlash : MonoBehaviour
 
     public float duration = 1f;
     private float timer;
-    private bool hasHit;
+    private MeleeArea area;
 
     [Header("Hitbox visible")]
     public Color hitboxColor = new Color(1f, 1f, 1f, 0.4f);
@@ -32,7 +37,9 @@ public class MeleeSlash : MonoBehaviour
             transform.position = edge + direction * extent;
         }
 
-        hitbox = AttackVisuals.ShowCollider(GetComponent<BoxCollider2D>(), hitboxColor);
+        BoxCollider2D box = GetComponent<BoxCollider2D>();
+        hitbox = AttackVisuals.ShowCollider(box, hitboxColor);
+        area = new MeleeArea(box, owner);
 
         // ⚠️ Solo disparar el evento si es un ataque de jugador
         /*if (owner != null && !this.CompareTag("EchoMelee"))
@@ -45,22 +52,11 @@ public class MeleeSlash : MonoBehaviour
 
     private void Update()
     {
+        area.Hit();
         timer += Time.deltaTime;
         AttackVisuals.SetAlpha(hitbox, hitboxColor.a * Mathf.Clamp01(1f - (timer / duration)));
 
         if (timer >= duration)
             Destroy(gameObject);
-    }
-
-    private void OnTriggerEnter2D(Collider2D col)
-    {
-        if (hasHit) return;
-
-        EnemyCombat enemy = col.GetComponent<EnemyCombat>();
-        if (!enemy) return;
-
-        hasHit = true;
-
-        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Melee);
     }
 }

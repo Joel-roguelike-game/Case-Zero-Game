@@ -23,7 +23,7 @@ MonoBehaviour:
   moveSpeed: 8
   atkSpeedCaC: 1
   atkSpeedDist: 1
-  actualAmmo: 1000
+  actualAmmo: 30
   maxFocus: 85
   focusRegen: 0
   parryMultiplier: 3

@@ -9,6 +9,7 @@ Documentos del proyecto:
 - CONTEXT.md: estado actual y normas de trabajo.
 - ARCHITECTURE.md: cómo funciona el código y su deuda técnica.
 - TASKS.md: tareas, roadmap, decisiones pendientes y registro de sesiones.
+- ESTUDIO.md: guía para aprender cómo se hicieron los últimos cambios.
 - CLAUDE.md: normas de cada sesión para Claude.
 
 El juego se centra en el combate contra diferentes tipos de enemigos, priorizando:
@@ -34,7 +35,7 @@ La intención es construir una experiencia de acción con profundidad mecánica 
 7. Mejora sus estadísticas, armas y habilidades.
 8. Avanza hacia nuevos encuentros y desafíos.
 
-NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas todavía no están implementadas.
+NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el resto de recompensas y la progresión todavía no están implementados.
 
 ## 3. Estado actual del proyecto
 
@@ -63,7 +64,7 @@ NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas to
 - Cooldowns de habilidades gestionados desde PlayerStats.
 
 **Combate**
-- Ataques melee orientados hacia el ratón.
+- Ataques melee orientados hacia el ratón, que golpean a todos los enemigos que tocan.
 - Ataques ranged mediante proyectiles.
 - Escopeta con múltiples proyectiles.
 - Precisión por arma: se pierde al disparar seguido y se recupera al parar.
@@ -87,7 +88,8 @@ NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas to
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
-- Focus al herir y matar enemigos.
+- Focus al herir y matar enemigos, salvo a los invocados.
+- Bloques destruibles que a veces aparecen en las salas y sueltan munición.
 - Tiempo, bajas y sala actual en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
@@ -101,7 +103,7 @@ NOTA: Se puede avanzar de sala en sala, pero la progresión y las recompensas to
 - Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, las activas de Xeno y Levee, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, las activas de Xeno y Levee, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -116,7 +118,6 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 
 ### Pendiente de implementar o completar
 
-- Recarga u obtención de munición.
 - Selección de clase (ahora se asigna en el Inspector).
 - Tipos de sala: descanso, maletín, pacto y jefe.
 - Recompensas y obtención de XP/oro.
@@ -132,7 +133,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Doble daño a la estabilidad en el golpe posterior a un parry.
 - Mejoras de pasiva y activa de cada clase.
 
-Las tareas en curso están en TASKS.md. El orden de fases está propuesto en DESIGN.md, sección 9 (sin aprobar).
+Las tareas en curso están en TASKS.md. El orden de fases está aprobado en DESIGN.md, sección 9.
 
 ## 4. Convenciones de desarrollo
 
@@ -183,6 +184,6 @@ Antes de proponer modificaciones:
 6. Señalar posibles errores de compilación o incompatibilidades.
 7. No inventar funcionalidades que todavía no existen.
 8. Consultar DESIGN.md para el comportamiento esperado. Si contradice al código, preguntar antes de corregir.
-9. Respetar el alcance aprobado en DESIGN.md, sección 8. No tratar como decididas las secciones 9 y 10.
+9. Respetar el alcance aprobado en DESIGN.md, sección 8. No tratar como decidida la sección 10.
 
 Prioridad: estabilidad del código, coherencia entre sistemas y desarrollo incremental.

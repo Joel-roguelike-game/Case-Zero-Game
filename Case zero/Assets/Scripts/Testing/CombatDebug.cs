@@ -19,6 +19,7 @@ using Object = UnityEngine.Object;
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
+ * - Que el melee golpea a todos, y los bloques con munición.
  * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
@@ -185,6 +186,31 @@ public static partial class CombatDebug
 #endif
     }
 
+    // RoomCombat, BreakableBlock y AmmoPickup avisan de los bloques y su munición
+    [Conditional("UNITY_EDITOR")]
+    public static void BlocksSpawned(RoomCombat room, List<Vector2> positions)
+    {
+#if UNITY_EDITOR
+        CheckBlocksSpawned(room, positions);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void BlockBroken(AttackType type, int amount, int max)
+    {
+#if UNITY_EDITOR
+        CheckBlockBroken(type, amount, max);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void AmmoPicked(PlayerStats owner, int before, int amount)
+    {
+#if UNITY_EDITOR
+        CheckAmmoPicked(owner, before, amount);
+#endif
+    }
+
     // EnemyCombat avisa tras dar el focus de cada golpe
     [Conditional("UNITY_EDITOR")]
     public static void FocusGained(EnemyCombat enemy, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
@@ -271,18 +297,26 @@ public static partial class CombatDebug
     private const string CaseSurvivalGroups = "supervivencia: grupo cada 8 o 10 s";
     private const string CaseSurvivalEnd = "supervivencia: al acabar mueren todos";
 
+    private const string CaseNoReward = "morir por tiempo no da nada";
     private const string CaseBullets = "las balas no atraviesan enemigos";
     private const string CaseWall = "los disparos enemigos paran en la pared";
     private const string CaseXeno = "Xeno sin focus no bloquea la activa";
     private const string CaseLevee = "Levee marca al enemigo del cursor";
     private const string CaseFocusHit = "focus al quitar un 25 % de vida";
     private const string CaseFocusKill = "focus al matar";
+    private const string CaseFocusSummon = "un enemigo invocado no da focus";
+    private const string CaseMeleeAll = "el melee golpea a todos a la vez";
+    private const string CaseCaela = "el bonus de Caela vale para todos";
+    private const string CaseBlocks = "bloques en la sala";
+    private const string CaseBlockShot = "romper un bloque de un disparo";
+    private const string CaseBlockMelee = "romper un bloque de un golpe";
+    private const string CaseAmmoPicked = "recoger munición";
 
     private const string CaseDoors = "puertas con el tipo de sala";
     private const string CaseNextRoom = "pasar a la sala elegida";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
-    private const float ExpectedWarning = 0.8f;
+    private const float ExpectedWarning = 1.3f;
     private const float ExpectedSpawnDistance = 7f;
 
     private const float ExpectedWindup = 0.6f;
@@ -298,7 +332,8 @@ public static partial class CombatDebug
         CasePause, CaseResume, CaseQuitRun,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
         CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
-        CaseWaveFirst, CaseWaveNext, CaseWavesDone, CaseSurvivalGroups, CaseSurvivalEnd,
+        CaseFocusSummon, CaseMeleeAll, CaseCaela, CaseBlocks, CaseBlockShot, CaseBlockMelee, CaseAmmoPicked,
+        CaseWaveFirst, CaseWaveNext, CaseWavesDone, CaseSurvivalGroups, CaseSurvivalEnd, CaseNoReward,
         CaseDoors, CaseNextRoom, CaseRunInfo
     };
 
@@ -352,6 +387,7 @@ public static partial class CombatDebug
     private static float survivalStart;
     private static float lastGroupTime;
     private static int survivalGroups;
+    private static bool blocksSpawned;
 
     // Focus que debe dar cada enemigo al morir
     private static readonly Dictionary<string, float> expectedKillFocus = new()
@@ -661,6 +697,9 @@ public static partial class CombatDebug
         int quarters = CountQuarters(stats.currentHealth, stats.baseHealth) - CountQuarters(healthBefore, stats.baseHealth);
         float expected = quarters;
 
+        // RoomCombat quita "(Clone)" del nombre a los suyos: si lo tiene, es un invocado
+        bool summoned = enemy.name.EndsWith("(Clone)");
+
         if (killed)
         {
             if (!expectedKillFocus.TryGetValue(enemyName, out float killFocus))
@@ -669,6 +708,9 @@ public static partial class CombatDebug
             expected += killFocus;
         }
 
+        if (summoned)
+            expected = 0f;
+
         // Con el focus casi lleno solo cabe una parte
         float expectedFocus = Mathf.Min(focusBefore + expected, owner.maxFocus.Current);
         string detail = $"{enemyName} pasa de {healthBefore:F0} a {Mathf.Max(0f, stats.currentHealth):F0} de {stats.baseHealth:F0}: " +
@@ -676,12 +718,57 @@ public static partial class CombatDebug
 
         if (Mathf.Abs(owner.currentFocus - expectedFocus) > 0.01f)
             Fail($"Focus: {detail} y debería ser {expectedFocus:F0}");
+        else if (summoned && killed && focusBefore < owner.maxFocus.Current)
+            PassCase(CaseFocusSummon, detail);
         else if (owner.currentFocus <= focusBefore)
             return;
         else if (killed)
             PassCase(CaseFocusKill, detail);
         else
             PassCase(CaseFocusHit, detail);
+    }
+
+    // =========================
+    // BLOQUES Y MUNICIÓN
+    // =========================
+
+    private static void CheckBlocksSpawned(RoomCombat room, List<Vector2> positions)
+    {
+        blocksSpawned = true;
+        Bounds bounds = room.area.bounds;
+        string error = null;
+
+        if (positions.Count < 1 || positions.Count > 3)
+            error = $"hay {positions.Count}";
+
+        foreach (Vector2 position in positions)
+            if (!bounds.Contains(new Vector3(position.x, position.y, bounds.center.z)))
+                error = $"uno está fuera de la sala, en {position}";
+
+        if (error != null)
+            Fail($"Bloques: {error}");
+        else
+            PassCase(CaseBlocks, $"{positions.Count}");
+    }
+
+    private static void CheckBlockBroken(AttackType type, int amount, int max)
+    {
+        // Medio punto de margen por el redondeo
+        if (amount < (max * 0.05f) - 0.51f || amount > (max * 0.2f) + 0.51f)
+            Fail($"Bloque: suelta {amount} y el máximo del arma es {max}");
+        else
+            PassCase(type == AttackType.Melee ? CaseBlockMelee : CaseBlockShot, $"suelta {amount} de {max}");
+    }
+
+    private static void CheckAmmoPicked(PlayerStats owner, int before, int amount)
+    {
+        int max = owner.weaponRanged.maxAmmo;
+        int expected = Mathf.Min(before + amount, max);
+
+        if (owner.currentAmmo != expected)
+            Fail($"Munición: {before} + {amount} da {owner.currentAmmo} y debería ser {expected}");
+        else
+            PassCase(CaseAmmoPicked, $"{before} -> {owner.currentAmmo}, máximo {max}");
     }
 
     private static int CountQuarters(float health, float max)

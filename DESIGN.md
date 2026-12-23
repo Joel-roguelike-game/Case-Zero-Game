@@ -7,8 +7,8 @@ Fuentes: "GDD LIMPIO" y "Copia de Balance de stats" (Drive), leídos el 22-12-20
 Cómo leerlo:
 - Las secciones 1 a 6 recogen el diseño original.
 - La sección 7 compara ese diseño con el código.
-- La sección 8 es el alcance aprobado de la primera versión.
-- Las secciones 9 y 10 son **propuestas y preguntas sin aprobar**. No implementarlas como si fueran decisiones.
+- Las secciones 8 y 9 son el alcance de la primera versión y el orden de trabajo, ya aprobados.
+- La sección 10 son **propuestas y preguntas sin aprobar**. No implementarlas como si fueran decisiones.
 
 ---
 
@@ -60,6 +60,7 @@ En el código, la energía se llama `stamina`.
 
 ### Golpes cuerpo a cuerpo
 
+- Un golpe del jugador daña a todos los enemigos que toca, una vez a cada uno.
 - Al golpear se muestra brevemente la hitbox, tanto la del jugador como la de los enemigos.
 - Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,6 s que cubre un ángulo de 90 grados y sigue al jugador. Solo se evita alejándose, con dash o con parry. Los que embisten, como Squishy, siguen igual.
 - El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
@@ -85,6 +86,7 @@ En el código, la energía se llama `stamina`.
 - Cada clase tiene un focus máximo.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
   - Quitar a un enemigo un 25 % de su vida máxima da 1. Cada enemigo puede dar 4.
+  - Los enemigos invocados no dan focus.
   - Matarlo da de 2 a 10, según el tipo. Joel fijó los extremos y el 10 de Abomination; el resto son propuestas de Claude:
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
@@ -123,7 +125,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Caela: parry y cargas**
 - Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
-- Activa: 3 s de bloqueo con la velocidad **fija** al 50 %. Cada golpe bloqueado cuenta como parry. El siguiente golpe suma 50 % del daño melee o 40 % a distancia por carga.
+- Activa: 3 s de bloqueo con la velocidad **fija** al 50 %. Cada golpe bloqueado cuenta como parry. El siguiente golpe suma 50 % del daño melee o 40 % a distancia por carga, a todos los enemigos que alcance.
 
 **Zhex: daño en el tiempo (DoT)**
 - DoT: el 33 % del porcentaje de daño del arma a distancia, por segundo, durante 8 s. Puede ser crítico. Máximo, 3 acumulaciones por enemigo, con duración independiente.
@@ -214,8 +216,9 @@ Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tien
 - 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
+- Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
 - **Combate:** varias oleadas; hay que eliminarlas todas.
-- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe. Valores propuestos por Claude:
+- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
 
 | Duración | Un grupo cada | Enemigos por grupo |
 |---|---|---|
@@ -224,6 +227,7 @@ Idea de Joel del 23-12-2026, para tenerla en cuenta al desarrollar. Aún no tien
 | 60 s | 10 s | 2 |
 
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
+- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. De momento sueltan entre un 5 % y un 20 % de la munición máxima del arma, que se recoge al tocarla. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos
@@ -256,7 +260,6 @@ Todos los jefes comparten fases:
 | Levee, daño a distancia | 15 | 10 |
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
 | Levee, velocidad máxima | +40 % | Cada acumulación se calcula sobre la velocidad ya aumentada |
-| Munición de Levee y Xeno | 100 y 30 | 1000 en ambas |
 | Blade, explosión | Daño fijo y rotura instantánea | Escala con las armas y solo resta estabilidad |
 | Zhex, contador melee | Golpes acertados | Ataques lanzados |
 | Zhex, DoT | 33 % y máximo 3 | Falta dividir entre 100 y no hay máximo |

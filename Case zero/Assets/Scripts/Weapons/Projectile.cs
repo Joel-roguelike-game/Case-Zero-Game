@@ -16,6 +16,9 @@ public class Projectile : MonoBehaviour
     public PlayerStats owner;
     public bool isEchoProjectile = false;
 
+    // Lo comparten los perdigones de un mismo disparo
+    public SharedDamage sharedDamage;
+
     // Grosor de la bala: la mitad de su lado
     private const float HitRadius = 0.15f;
 
@@ -34,11 +37,9 @@ public class Projectile : MonoBehaviour
     private void Update()
     {
         float distance = speed * Time.deltaTime;
-        EnemyCombat enemy = FindEnemyInPath(distance);
 
-        if (enemy != null)
+        if (HitFirstInPath(distance))
         {
-            HitEnemy(enemy);
             Destroy(gameObject);
             return;
         }
@@ -50,24 +51,34 @@ public class Projectile : MonoBehaviour
     }
 
     /*
-     * Primer enemigo vivo en el tramo que va a recorrer la bala. CircleCastAll arrastra
-     * un círculo por ese tramo y devuelve todo lo que toca, de más cerca a más lejos.
+     * Golpea al primer enemigo vivo o bloque del tramo que va a recorrer la bala.
+     * CircleCastAll arrastra un círculo por ese tramo y devuelve todo lo que toca, de
+     * más cerca a más lejos. Devuelve true si ha golpeado algo.
      */
-    private EnemyCombat FindEnemyInPath(float distance)
+    private bool HitFirstInPath(float distance)
     {
         foreach (RaycastHit2D hit in Physics2D.CircleCastAll(transform.position, HitRadius, direction, distance))
         {
+            if (hit.collider.TryGetComponent(out BreakableBlock block) && !block.IsBroken)
+            {
+                block.Break(owner, AttackType.Ranged);
+                return true;
+            }
+
             EnemyCombat enemy = hit.collider.GetComponentInParent<EnemyCombat>();
 
             if (enemy != null && !enemy.health.isDead)
-                return enemy;
+            {
+                HitEnemy(enemy);
+                return true;
+            }
         }
 
-        return null;
+        return false;
     }
 
     protected virtual void HitEnemy(EnemyCombat enemy)
     {
-        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
+        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f, sharedDamage);
     }
 }

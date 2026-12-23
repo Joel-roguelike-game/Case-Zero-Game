@@ -25,6 +25,6 @@ MonoBehaviour:
       count: 1
   startDelay: 1.5
   timeBetweenWaves: 2
-  warningTime: 0.8
+  warningTime: 1.3
   minPlayerDistance: 7
   maxPlayerDistance: 14

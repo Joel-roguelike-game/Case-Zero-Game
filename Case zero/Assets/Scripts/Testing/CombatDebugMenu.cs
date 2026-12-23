@@ -32,9 +32,9 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 52f;
+    private const float RowHeight = 46f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 11;
+    private const int TestsPerColumn = 15;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -46,6 +46,22 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
+        new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
+            help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." },
+        new MenuTest { name = CaseMeleeAll, prepare = PrepareMeleeAll,
+            help = "Automática: un golpe melee contra 3 enemigos quietos." },
+        new MenuTest { name = CaseCaela, prepare = PrepareCaela,
+            help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
+        new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
+            help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
+        new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
+            help = "Mira la sala: debe tener de 1 a 3 cajas con una bala." },
+        new MenuTest { name = CaseBlockShot, prepare = PrepareBlocks,
+            help = "Rompe una caja de un disparo." },
+        new MenuTest { name = CaseBlockMelee, prepare = PrepareBlocks,
+            help = "Rompe una caja de un golpe melee." },
+        new MenuTest { name = CaseAmmoPicked, prepare = PrepareBlocks,
+            help = "Rompe una caja y pasa por encima de la munición." },
         new MenuTest { name = CaseBullets, prepare = PrepareBullets,
             help = "Automática: 20 balas contra un Squishy quieto. Espera unos segundos." },
         new MenuTest { name = CaseWall, prepare = PrepareWall,
@@ -261,6 +277,54 @@ public static partial class CombatDebug
         player.currentFocus = 0f;
     }
 
+    private static void PrepareMeleeAll()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestMeleeAll());
+    }
+
+    private static void PrepareNoReward()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        SpawnStillEnemy("Bruiser");
+        runner.StartCoroutine(TestNoReward());
+    }
+
+    private static void PrepareCaela()
+    {
+        PrepareRoom();
+        UseClass("Class_Caela");
+        runner.StartCoroutine(TestCaela());
+    }
+
+    private static void PrepareSummon()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestSummon());
+    }
+
+    // Con media munición, para que quepa la que se recoja
+    private static void PrepareBlocks()
+    {
+        PrepareRoom();
+        player.currentAmmo = player.weaponRanged.maxAmmo / 2;
+        RunManager.Instance.Combat.SpawnBlocks(3);
+    }
+
+    // No todas las salas tienen bloques: se empieza hasta que salga una con ellos
+    private static void PrepareRandomBlocks()
+    {
+        PrepareRoom();
+        blocksSpawned = false;
+
+        for (int i = 0; i < 50 && !blocksSpawned; i++)
+            StartRoom("Room_Start");
+
+        if (!blocksSpawned)
+            Fail("Bloques: 50 salas seguidas sin ninguno");
+    }
+
     private static void PrepareBullets()
     {
         PrepareRoom();
@@ -362,6 +426,8 @@ public static partial class CombatDebug
         foreach (EnemyProjectile projectile in Object.FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
             Object.Destroy(projectile.gameObject);
 
+        RoomCombat.ClearBlocks();
+
         foreach (ToxicPuddle puddle in Object.FindObjectsByType<ToxicPuddle>(FindObjectsSortMode.None))
             Object.Destroy(puddle.gameObject);
     }
@@ -406,16 +472,213 @@ public static partial class CombatDebug
         GameObject enemy = SpawnEnemy(enemyName);
 
         if (enemy != null)
-            foreach (MonoBehaviour script in enemy.GetComponents<MonoBehaviour>())
-                if (script is not (EnemyStats or EnemyHealth or EnemyCombat))
-                    script.enabled = false;
+            StopActing(enemy);
 
         return enemy;
+    }
+
+    private static void StopActing(GameObject enemy)
+    {
+        foreach (MonoBehaviour script in enemy.GetComponents<MonoBehaviour>())
+            if (script is not (EnemyStats or EnemyHealth or EnemyCombat))
+            {
+                script.StopAllCoroutines();
+                script.enabled = false;
+            }
     }
 
     // =========================
     // PRUEBAS AUTOMÁTICAS
     // =========================
+
+    /*
+     * Tres enemigos quietos dentro del alcance del melee, a la derecha del jugador. No
+     * mueren ni se les rompe la estabilidad, que cambiaría el daño.
+     */
+    private static void SpawnMeleeTargets()
+    {
+        for (int i = -1; i <= 1; i++)
+        {
+            GameObject enemy = SpawnStillEnemy("Squishy");
+
+            if (enemy == null)
+                return;
+
+            enemy.transform.position = player.transform.position + new Vector3(2f, i * 0.6f, 0f);
+            EnemyStats stats = enemy.GetComponent<EnemyStats>();
+            stats.baseHealth = 100000f;
+            stats.currentHealth = stats.baseHealth;
+            stats.baseStability = 100000f;
+            stats.currentStability = stats.baseStability;
+        }
+    }
+
+    /*
+     * Da un golpe melee hacia la derecha y apunta quién lo recibe y cuánto daño.
+     */
+    private static IEnumerator Slash(List<DamageContext> hits)
+    {
+        void OnHit(PlayerStats source, DamageContext ctx)
+        {
+            hits.Add(ctx);
+        }
+
+        MeleeSlash slash = Object.Instantiate(player.weaponMelee.weaponPrefab, player.transform.position, Quaternion.identity).GetComponent<MeleeSlash>();
+        slash.owner = player;
+        slash.direction = Vector2.right;
+        CombatEvents.OnPlayerHit += OnHit;
+
+        // Con tiempo límite, para no dejar OnHit suscrito si algo falla
+        float end = Time.time + 2f;
+
+        while (slash != null && Time.time < end)
+            yield return null;
+
+        CombatEvents.OnPlayerHit -= OnHit;
+    }
+
+    // Cada uno de los 3 enemigos debe recibir exactamente un golpe
+    private static bool HitsAllOnce(List<DamageContext> hits)
+    {
+        HashSet<EnemyCombat> targets = new();
+
+        foreach (DamageContext hit in hits)
+            targets.Add(hit.target);
+
+        return hits.Count == 3 && targets.Count == 3;
+    }
+
+    private static IEnumerator TestMeleeAll()
+    {
+        List<DamageContext> hits = new();
+        SpawnMeleeTargets();
+
+        // La física tarda un paso en conocer a los enemigos nuevos
+        yield return new WaitForSeconds(0.5f);
+        yield return Slash(hits);
+
+        if (HitsAllOnce(hits))
+            PassCase(CaseMeleeAll, "los 3 enemigos reciben 1 golpe");
+        else
+            Fail($"Melee: {hits.Count} golpes y debería ser 1 a cada uno de los 3 enemigos");
+    }
+
+    /*
+     * Peor caso: con la activa de Levee en marcha, que recompensa la muerte de su marca.
+     */
+    private static IEnumerator TestNoReward()
+    {
+        yield return new WaitForSeconds(0.3f);
+
+        // La activa busca cerca del cursor: aquí vale en cualquier sitio. El valor es de
+        // un asset, así que se restaura en el mismo frame
+        LeveeActive active = (LeveeActive)player.classActive;
+        float radius = active.cursorRadius;
+        active.cursorRadius = 1000f;
+        player.TryActivate();
+        active.cursorRadius = radius;
+
+        if (!active.IsRunning(player))
+        {
+            Fail("Sin recompensa: la activa de Levee no marca al enemigo");
+            yield break;
+        }
+
+        yield return null;
+        float focus = player.currentFocus;
+        float crit = player.critChance.Current;
+        int kills = RunManager.Instance.Kills;
+        int ammo = player.currentAmmo;
+        float xp = player.xP;
+
+        RunManager.Instance.Combat.KillAll();
+        yield return new WaitForSeconds(0.3f);
+
+        if (player.currentFocus != focus || player.critChance.Current != crit || RunManager.Instance.Kills != kills || player.currentAmmo != ammo || player.xP != xp)
+            Fail($"Sin recompensa: focus {focus:F0} -> {player.currentFocus:F0}, crítico {crit:F0} -> {player.critChance.Current:F0}, bajas {kills} -> {RunManager.Instance.Kills}, munición {ammo} -> {player.currentAmmo}, experiencia {xp:F0} -> {player.xP:F0}");
+        else
+            PassCase(CaseNoReward, "focus, crítico, bajas, munición y experiencia iguales");
+    }
+
+    /*
+     * Usa la activa de verdad: una carga de parry, 3 s de bloqueo y dos golpes. El
+     * primero lleva el bonus en los 3 enemigos; el segundo ya no.
+     */
+    private static IEnumerator TestCaela()
+    {
+        List<DamageContext> first = new();
+        List<DamageContext> second = new();
+        SpawnMeleeTargets();
+        yield return new WaitForSeconds(0.5f);
+
+        // Sin críticos, para poder comparar el daño
+        object noCrit = new();
+        player.critChance.SetFixed(noCrit, 0f);
+
+        CombatEvents.OnParrySuccess?.Invoke(player);
+        player.TryActivate();
+        yield return new WaitForSeconds(3.3f);
+        yield return Slash(first);
+        yield return Slash(second);
+        player.critChance.RemoveModifiers(noCrit);
+
+        if (!HitsAllOnce(first) || !HitsAllOnce(second))
+        {
+            Fail($"Caela: {first.Count} y {second.Count} golpes, y deberían ser 3 y 3");
+            yield break;
+        }
+
+        bool same = first.TrueForAll(hit => Mathf.Abs(hit.damage - first[0].damage) < 0.01f);
+        string detail = $"{string.Join(" / ", first.ConvertAll(hit => hit.damage.ToString("F1")))} y sin bonus {second[0].damage:F1}";
+
+        if (!same)
+            Fail($"Caela: el bonus no llega a todos: {detail}");
+        else if (first[0].damage <= second[0].damage + 0.01f)
+            Fail($"Caela: el bonus no se aplica o no se gasta: {detail}");
+        else
+            PassCase(CaseCaela, detail);
+    }
+
+    /*
+     * Deja que un Necromancer invoque, quita al Necromancer y mata a un invocado.
+     * CheckFocusGained comprueba el focus.
+     */
+    private static IEnumerator TestSummon()
+    {
+        GameObject necromancer = SpawnEnemy("Necromancer");
+
+        if (necromancer == null)
+            yield break;
+
+        necromancer.GetComponent<EnemyNecromancerAI>().summonTime = 0.5f;
+        EnemyCombat summoned = null;
+        float end = Time.time + 5f;
+
+        while (summoned == null && Time.time < end)
+        {
+            yield return null;
+
+            foreach (EnemyCombat enemy in EnemyCombat.Alive)
+                if (enemy.name.EndsWith("(Clone)"))
+                    summoned = enemy;
+        }
+
+        if (summoned == null)
+        {
+            Fail("Invocados: el Necromancer no invoca en 5 s");
+            yield break;
+        }
+
+        Object.Destroy(necromancer);
+        StopActing(summoned.gameObject);
+        player.currentFocus = 0f;
+
+        while (summoned != null && !summoned.health.isDead)
+        {
+            PlayerAttack.HitWithWeapon(player, summoned, AttackType.Ranged);
+            yield return new WaitForSeconds(0.1f);
+        }
+    }
 
     /*
      * Dispara desde distancias distintas: una bala que avanza a saltos fallaría solo
@@ -596,6 +859,11 @@ public static partial class CombatDebug
             CloseTestMenu();
         });
         AddAction(screen, "Parar la sala", ref y, StopRoom);
+        AddAction(screen, "Crear 3 cajas de munición", ref y, () =>
+        {
+            RunManager.Instance.Combat.SpawnBlocks(3);
+            CloseTestMenu();
+        });
         AddAction(screen, "Completar la sala y abrir las puertas", ref y, () =>
         {
             CompleteRoom();
@@ -622,7 +890,7 @@ public static partial class CombatDebug
     private static Button AddMenuButton(RectTransform screen, string text, float x, float y, UnityEngine.Events.UnityAction onClick)
     {
         RectTransform rect = CreateRect("Button", screen);
-        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(ColumnWidth, 46f));
+        Place(rect, MenuCenter, new Vector2(x, y), new Vector2(ColumnWidth, 42f));
         return AddButton(rect, text, 20f, MenuButtonColor, onClick);
     }
 }

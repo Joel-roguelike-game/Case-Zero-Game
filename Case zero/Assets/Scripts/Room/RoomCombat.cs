@@ -12,6 +12,7 @@ using Random = UnityEngine.Random;
  * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
+ * - Colocar a veces bloques con munición al empezar.
  * - Mostrar el estado de la sala arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
@@ -99,7 +100,39 @@ public class RoomCombat : MonoBehaviour
     public void StartRoom()
     {
         StopRoom();
+        ClearBlocks();
+
+        if (Random.value < room.blockChance)
+            SpawnBlocks(Random.Range(1, room.maxBlocks + 1));
+
         StartCoroutine(RoomRoutine());
+    }
+
+    /*
+     * Usa las mismas posiciones que los enemigos: dentro de la sala, separadas entre sí
+     * y lejos del jugador.
+     */
+    public void SpawnBlocks(int count)
+    {
+        List<Vector2> positions = new();
+
+        for (int i = 0; i < count; i++)
+        {
+            positions.Add(FindPosition(positions));
+            BreakableBlock.Create(positions[i]);
+        }
+
+        CombatDebug.BlocksSpawned(this, positions);
+    }
+
+    // Bloques y munición sin recoger
+    public static void ClearBlocks()
+    {
+        foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
+            Destroy(block.gameObject);
+
+        foreach (AmmoPickup pickup in FindObjectsByType<AmmoPickup>(FindObjectsSortMode.None))
+            Destroy(pickup.gameObject);
     }
 
     public void StopRoom()

@@ -21,9 +21,15 @@ public abstract class SORoom : ScriptableObject
     [Tooltip("Espera desde que se entra en la sala hasta los primeros enemigos.")]
     public float startDelay = 1.5f;
     [Tooltip("Lo que dura la marca del suelo antes de que aparezca el enemigo.")]
-    public float warningTime = 0.8f;
+    public float warningTime = 1.3f;
     public float minPlayerDistance = 7f;
     public float maxPlayerDistance = 14f;
+
+    [Header("Bloques con munición")]
+    [Tooltip("Probabilidad de que la sala tenga bloques, de 0 a 1.")]
+    [Range(0f, 1f)] public float blockChance = 0.5f;
+    [Tooltip("Si los tiene, salen de 1 a este número.")]
+    public int maxBlocks = 3;
 
     /*
      * La sala de principio a fin. Al terminar esta rutina se abren las puertas.

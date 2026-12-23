@@ -11,6 +11,7 @@ Versión de Unity: **6000.2.15f1**. El proyecto de Unity está en `Case zero/` y
 | [CONTEXT.md](CONTEXT.md) | Estado del juego y normas de trabajo | Antes de modificar código |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Cómo funciona el código y su deuda técnica | Antes de tocar un sistema |
 | [DESIGN.md](DESIGN.md) | Qué debe ser el juego y alcance aprobado | Antes de crear o corregir una mecánica |
+| [ESTUDIO.md](ESTUDIO.md) | Guía de aprendizaje de los últimos cambios | Cuando Joel quiera repasar cómo se hizo algo |
 
 Cada dato vive en un solo documento. En los demás se enlaza, no se copia.
 
