@@ -33,10 +33,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 39f;
-    private const float ButtonHeight = 36f;
+    private const float RowHeight = 35f;
+    private const float ButtonHeight = 32f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 18;
+    private const int TestsPerColumn = 20;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -49,11 +49,17 @@ public static partial class CombatDebug
     private static readonly List<MenuTest> menuTests = new()
     {
         new MenuTest { name = CaseGold, prepare = PrepareGold,
-            help = "Automática: mata a un enemigo normal y a uno invocado. Mira el oro arriba a la izquierda." },
+            help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
+        new MenuTest { name = CaseBlockContent, prepare = PrepareBlockContent,
+            help = "Automática: sortea 1000 cajas y cuenta lo que llevan." },
+        new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
+            help = "Automática: golpea a un enemigo, gana oro y gasta una parte." },
+        new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
+            help = "Rompe una caja y pasa por encima del oro. Míralo arriba a la izquierda." },
         new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
             help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
-        new MenuTest { name = CaseRunSaved, prepare = PrepareDoors,
-            help = "La sala está completada: +1. Pulsa Escape y Salir, o F11 para morir, y mira tu archivo." },
+        new MenuTest { name = CaseRunSaved, prepare = PrepareRoom,
+            help = "Pulsa Escape y Terminar run, o F11 para morir. Mira las estadísticas y tu archivo." },
         new MenuTest { name = CaseMaxAmmo, prepare = PrepareMaxAmmo,
             help = "Automática: compara el máximo de las 5 armas a distancia." },
         new MenuTest { name = CaseParryWindow, prepare = PrepareParryWindow,
@@ -70,11 +76,11 @@ public static partial class CombatDebug
             help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
         new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
             help = "Mira las esquinas: debe haber de 1 a 3 cajas, y el HUD no debe taparlas." },
-        new MenuTest { name = CaseBlockShot, prepare = PrepareBlocks,
-            help = "Rompe una caja de un disparo." },
-        new MenuTest { name = CaseBlockMelee, prepare = PrepareBlocks,
-            help = "Rompe una caja de un golpe melee." },
-        new MenuTest { name = CaseAmmoPicked, prepare = PrepareBlocks,
+        new MenuTest { name = CaseBlockShot, prepare = () => PrepareBlocks(BlockContent.Both),
+            help = "Rompe una caja de un disparo: suelta munición y oro." },
+        new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
+            help = "Rompe una caja de un golpe melee: suelta munición y oro." },
+        new MenuTest { name = CaseAmmoPicked, prepare = () => PrepareBlocks(BlockContent.Ammo),
             help = "Rompe una caja y pasa por encima de la munición." },
         new MenuTest { name = CaseBullets, prepare = PrepareBullets,
             help = "Automática: 20 balas contra un Squishy quieto. Espera unos segundos." },
@@ -311,6 +317,18 @@ public static partial class CombatDebug
         runner.StartCoroutine(TestGold());
     }
 
+    private static void PrepareBlockContent()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestBlockContent());
+    }
+
+    private static void PrepareRunStats()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestRunStats());
+    }
+
     private static void PrepareSaveFile()
     {
         PrepareRoom();
@@ -351,11 +369,11 @@ public static partial class CombatDebug
     }
 
     // Con media munición, para que quepa la que se recoja
-    private static void PrepareBlocks()
+    private static void PrepareBlocks(BlockContent content)
     {
         PrepareRoom();
         player.currentAmmo = player.weaponRanged.maxAmmo / 2;
-        RunManager.Instance.Combat.SpawnBlocks(3);
+        RunManager.Instance.Combat.SpawnBlocks(3, content);
     }
 
     // No todas las salas tienen bloques: se empieza hasta que salga una con ellos
@@ -653,21 +671,33 @@ public static partial class CombatDebug
         player.GetComponent<PlayerInputController>().SetInputActive(active);
     }
 
+    /*
+     * Un enemigo que siempre suelta oro, otro que nunca y un invocado que lo soltaría.
+     * Matar no da oro directamente: solo lo deja en el suelo.
+     */
     private static IEnumerator TestGold()
     {
         int start = player.gold;
-        yield return KillStillEnemy(true);
-        int normal = player.gold - start;
-        yield return KillStillEnemy(false);
-        int summoned = player.gold - start - normal;
+        List<int> always = new();
+        List<int> never = new();
+        List<int> summoned = new();
 
-        if (normal != RunManager.Instance.goldPerKill || summoned != 0)
-            Fail($"Oro: un enemigo da {normal} (se espera {RunManager.Instance.goldPerKill}) y un invocado, {summoned} (se espera 0)");
+        yield return KillForGold(true, 1f, always);
+        yield return KillForGold(true, 0f, never);
+        yield return KillForGold(false, 1f, summoned);
+
+        if (always.Count != 1 || always[0] < 5 || always[0] > 15)
+            Fail($"Oro: debería haber un montón de 5 a 15 y hay {always.Count}: {string.Join(", ", always)}");
+        else if (never.Count > 0 || summoned.Count > 0)
+            Fail($"Oro: lo sueltan un enemigo sin oro ({never.Count}) o un invocado ({summoned.Count})");
+        else if (player.gold != start)
+            Fail($"Oro: matar lo da sin recogerlo: {start} -> {player.gold}");
         else
-            PassCase(CaseGold, $"un enemigo da {normal} y un invocado, {summoned}");
+            PassCase(CaseGold, $"suelta {always[0]}; los otros dos, nada");
     }
 
-    private static IEnumerator KillStillEnemy(bool givesRewards)
+    // Mata a un enemigo quieto, apunta el oro que deja y lo quita
+    private static IEnumerator KillForGold(bool givesRewards, float chance, List<int> dropped)
     {
         GameObject obj = SpawnStillEnemy("Squishy");
 
@@ -676,9 +706,76 @@ public static partial class CombatDebug
 
         yield return new WaitForSeconds(0.3f);
         EnemyCombat enemy = obj.GetComponent<EnemyCombat>();
+        EnemyStats stats = obj.GetComponent<EnemyStats>();
         enemy.givesRewards = givesRewards;
-        obj.GetComponent<EnemyStats>().currentHealth = 1f;
+        stats.currentHealth = 1f;
+        stats.goldDropChance = chance;
         PlayerAttack.HitWithWeapon(player, enemy, AttackType.Ranged);
+
+        foreach (GoldPickup pickup in Object.FindObjectsByType<GoldPickup>(FindObjectsSortMode.None))
+        {
+            dropped.Add(pickup.Amount);
+            Object.Destroy(pickup.gameObject);
+        }
+
+        yield return null;
+    }
+
+    private static IEnumerator TestBlockContent()
+    {
+        yield return null;
+        Dictionary<BlockContent, int> counts = new();
+
+        foreach (BlockContent content in Enum.GetValues(typeof(BlockContent)))
+            counts[content] = 0;
+
+        for (int i = 0; i < 1000; i++)
+            counts[BreakableBlock.RollContent()]++;
+
+        string detail = $"vacías {counts[BlockContent.Empty]}, munición {counts[BlockContent.Ammo]}, oro {counts[BlockContent.Gold]}, las dos {counts[BlockContent.Both]}";
+
+        // Lo esperado es 250, 300, 300 y 150. Con 1000 cajas, el azar no llega a 80 de diferencia
+        if (Mathf.Abs(counts[BlockContent.Empty] - 250) > 80 || Mathf.Abs(counts[BlockContent.Ammo] - 300) > 80 ||
+            Mathf.Abs(counts[BlockContent.Gold] - 300) > 80 || Mathf.Abs(counts[BlockContent.Both] - 150) > 80)
+            Fail($"Cajas: {detail}");
+        else
+            PassCase(CaseBlockContent, detail);
+    }
+
+    private static IEnumerator TestRunStats()
+    {
+        RunManager run = RunManager.Instance;
+        GameObject obj = SpawnStillEnemy("Bruiser");
+
+        if (obj == null)
+            yield break;
+
+        yield return new WaitForSeconds(0.3f);
+        EnemyStats stats = obj.GetComponent<EnemyStats>();
+        stats.baseHealth = 10000f;
+        stats.currentHealth = stats.baseHealth;
+
+        float damageBefore = run.DamageDealt;
+        PlayerAttack.HitWithWeapon(player, obj.GetComponent<EnemyCombat>(), AttackType.Ranged);
+        float counted = run.DamageDealt - damageBefore;
+        float lost = stats.baseHealth - stats.currentHealth;
+
+        // Se deshace al terminar, para no regalar conocimiento a tu archivo
+        int gold = player.gold;
+        int earned = player.goldEarned;
+        player.goldEarned = 0;
+        player.GainGold(250);
+        player.gold -= 200;
+        int knowledge = run.Knowledge;
+        player.gold = gold;
+        player.goldEarned = earned;
+
+        if (lost <= 0f || Mathf.Abs(counted - lost) > 0.1f)
+            Fail($"Estadísticas: el enemigo pierde {lost:F1} de vida y se cuentan {counted:F1} de daño");
+        else if (knowledge != 2)
+            Fail($"Estadísticas: 250 de oro conseguido y 200 gastado dan {knowledge} de conocimiento, y deberían ser 2");
+        else
+            PassCase(CaseRunStats, $"daño {counted:F1}; 250 de oro, aunque se gaste, dan {knowledge} de conocimiento");
     }
 
     /*
@@ -1101,7 +1198,7 @@ public static partial class CombatDebug
             CloseTestMenu();
         });
         AddAction(screen, "Parar la sala", ref y, StopRoom);
-        AddAction(screen, "Crear 3 cajas de munición", ref y, () =>
+        AddAction(screen, "Crear 3 cajas", ref y, () =>
         {
             // Las esquinas pueden estar ocupadas
             RoomCombat.ClearBlocks();

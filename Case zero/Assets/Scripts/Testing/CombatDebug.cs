@@ -20,7 +20,8 @@ using Object = UnityEngine.Object;
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
  * - Que el melee golpea a todos, y los bloques con munición de las esquinas.
- * - El oro, y que la run se guarda en su archivo al terminar.
+ * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
+ * - Que la run se guarda en su archivo al terminar.
  * - Los máximos de munición, la ventana del parry y la invulnerabilidad de Blade.
  * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
@@ -207,10 +208,21 @@ public static partial class CombatDebug
     }
 
     [Conditional("UNITY_EDITOR")]
-    public static void BlockBroken(AttackType type, int amount, int max)
+    public static void BlockBroken(AttackType type, BlockContent content, int ammo, int maxAmmo, int gold)
     {
 #if UNITY_EDITOR
-        CheckBlockBroken(type, amount, max);
+        CheckBlockBroken(type, content, ammo, maxAmmo, gold);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void GoldPicked(PlayerStats owner, int before, int amount)
+    {
+#if UNITY_EDITOR
+        if (owner.gold != before + amount)
+            Fail($"Oro: {before} + {amount} da {owner.gold}");
+        else
+            PassCase(CaseGoldPicked, $"{before} -> {owner.gold}");
 #endif
     }
 
@@ -291,7 +303,7 @@ public static partial class CombatDebug
     private const string CaseClassSelect = "elegir personaje";
     private const string CasePause = "pausar (Escape)";
     private const string CaseResume = "continuar tras la pausa";
-    private const string CaseQuitRun = "salir al menú desde la pausa";
+    private const string CaseQuitRun = "terminar la run desde la pausa";
 
     private const string CaseSpread = "perder precisión poco a poco";
     private const string CaseSpreadBack = "recuperar la precisión";
@@ -320,15 +332,19 @@ public static partial class CombatDebug
     private const string CaseMeleeAll = "el melee golpea a todos a la vez";
     private const string CaseCaela = "el bonus de Caela vale para todos";
     private const string CaseBlocks = "bloques en las esquinas";
-    private const string CaseGold = "oro al matar, salvo invocados";
+    private const string CaseGold = "algunos enemigos sueltan oro";
+    private const string CaseGoldPicked = "recoger oro de una caja";
+    private const string CaseBlockContent = "contenido de las cajas";
+    private const string CaseRunStats = "daño y conocimiento de la run";
+    private const string CaseRunEnd = "estadísticas al terminar";
     private const string CaseSaveFile = "guardar, leer y detectar daños";
-    private const string CaseRunSaved = "la run se guarda al terminar";
+    private const string CaseRunSaved = "guardar la run al terminarla";
     private const string CaseMaxAmmo = "máximos de munición";
     private const string CaseParryWindow = "el parry protege 0,35 s";
     private const string CaseBladeInvul = "Blade invulnerable 0,5 s al volver al eco";
-    private const string CaseBlockShot = "romper un bloque de un disparo";
-    private const string CaseBlockMelee = "romper un bloque de un golpe";
-    private const string CaseAmmoPicked = "recoger munición";
+    private const string CaseBlockShot = "romper una caja de un disparo";
+    private const string CaseBlockMelee = "romper una caja de un golpe";
+    private const string CaseAmmoPicked = "recoger munición de una caja";
 
     private const string CaseDoors = "puertas con el tipo de sala";
     private const string CaseNextRoom = "pasar a la sala elegida";
@@ -349,7 +365,7 @@ public static partial class CombatDebug
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
-        CaseGold, CaseSaveFile, CaseRunSaved,
+        CaseGold, CaseGoldPicked, CaseBlockContent, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved,
         CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
         CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
@@ -800,13 +816,46 @@ public static partial class CombatDebug
             PassCase(CaseBlocks, $"{positions.Count}");
     }
 
-    private static void CheckBlockBroken(AttackType type, int amount, int max)
+    private static void CheckBlockBroken(AttackType type, BlockContent content, int ammo, int maxAmmo, int gold)
     {
+        bool hasAmmo = content is BlockContent.Ammo or BlockContent.Both;
+        bool hasGold = content is BlockContent.Gold or BlockContent.Both;
+
         // Medio punto de margen por el redondeo
-        if (amount < (max * 0.05f) - 0.51f || amount > (max * 0.2f) + 0.51f)
-            Fail($"Bloque: suelta {amount} y el máximo del arma es {max}");
+        bool ammoRight = hasAmmo ? ammo >= (maxAmmo * 0.05f) - 0.51f && ammo <= (maxAmmo * 0.2f) + 0.51f : ammo == 0;
+        bool goldRight = hasGold ? gold >= BreakableBlock.MinGold && gold <= BreakableBlock.MaxGold : gold == 0;
+        string detail = $"{content}: {ammo} de munición (máximo {maxAmmo}) y {gold} de oro";
+
+        if (!ammoRight || !goldRight)
+            Fail("Caja: " + detail);
         else
-            PassCase(type == AttackType.Melee ? CaseBlockMelee : CaseBlockShot, $"suelta {amount} de {max}");
+            PassCase(type == AttackType.Melee ? CaseBlockMelee : CaseBlockShot, detail);
+    }
+
+    /*
+     * Lo que se lee en la pantalla final. El conocimiento sale del oro conseguido.
+     */
+    private static void CheckRunEnd(GameMenu menu)
+    {
+        RunManager run = RunManager.Instance;
+        string text = menu.RunEndText;
+        string error = null;
+
+        if (run == null)
+            error = "no existe RunManager";
+        else if (!text.Contains($"Daño total: {run.DamageDealt:F0}\n"))
+            error = $"el daño no es {run.DamageDealt:F0}";
+        else if (!text.Contains($"Enemigos asesinados: {killsCounted}\n"))
+            error = $"las bajas no son {killsCounted}";
+        else if (!text.Contains($"{SaveSystem.KnowledgeName}: +{player.goldEarned / 100}"))
+            error = $"con {player.goldEarned} de oro el conocimiento no es {player.goldEarned / 100}";
+
+        string shown = text.Replace("\n", ", ");
+
+        if (error != null)
+            Fail($"Final de la run: {error}. Se lee: {shown}");
+        else
+            PassCase(CaseRunEnd, shown);
     }
 
     private static void CheckAmmoPicked(PlayerStats owner, int before, int amount)
@@ -1142,11 +1191,22 @@ public static partial class CombatDebug
                     PassCase(CasePause, "1 s sin que cambie nada y con los controles bloqueados");
                 break;
 
+            case GameMenu.MenuScreen.RunEnd:
+                if (changed)
+                    CheckRunEnd(menu);
+
+                if (Time.timeScale != 0f)
+                    error = "el juego no está en pausa";
+                else if (IsInputActive())
+                    error = "los controles del jugador siguen activos";
+                break;
+
             case GameMenu.MenuScreen.Death:
                 if (changed)
                 {
                     deathPosition = player.transform.position;
                     classAtDeath = player.pClass;
+                    CheckRunEnd(menu);
                 }
 
                 if (player.currentHp != 0f)
@@ -1186,7 +1246,7 @@ public static partial class CombatDebug
         if (screenBeforeMain == GameMenu.MenuScreen.Death)
             return CaseBackToMenu;
 
-        return screenBeforeMain == GameMenu.MenuScreen.Pause ? CaseQuitRun : CaseMenu;
+        return screenBeforeMain == GameMenu.MenuScreen.RunEnd ? CaseQuitRun : CaseMenu;
     }
 
     private static string GetPlayerValues()
@@ -1265,7 +1325,7 @@ public static partial class CombatDebug
         Delegate[] events =
         {
             CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry,
-            CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
+            CombatEvents.OnDamageDealt, CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
         };
         int count = 0;
 

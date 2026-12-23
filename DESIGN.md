@@ -202,9 +202,19 @@ Idea de Joel del 23-12-2026, para más adelante: pociones curativas como las de 
 
 Decidido por Joel el 23-12-2026:
 - **Oro:** solo vale en la run y se pierde al terminarla. Se gasta en las salas de descanso, con vendedores, y en otros lugares.
-- **Conocimiento:** permanente, indica el progreso de la cuenta. Se guarda al terminar la run y se gasta en el lobby, antes de la siguiente. Joel también la ha llamado "ephrineda": falta confirmar el nombre.
+- **Conocimiento:** permanente, indica el progreso de la cuenta. Se gasta en el lobby, antes de una run. Al terminar una run se gana el oro conseguido en ella / 100, aunque se haya gastado. También lo darán los desafíos.
 
-Propuesta de Claude, provisional: 5 de oro por baja (los invocados no dan) y 1 de conocimiento por sala completada. Salir desde la pausa o cerrar el juego también termina la run y conserva el conocimiento ganado.
+El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variable. Matar no lo da directamente. Valores provisionales de Claude, que Joel ajustará:
+
+| Fuente | Probabilidad | Cantidad |
+|---|---|---|
+| Caja vacía | 25 % | Nada |
+| Caja con munición | 30 % | 5-20 % del máximo del arma |
+| Caja con oro | 30 % | 20-50 |
+| Caja con las dos cosas | 15 % | Las dos anteriores |
+| Enemigo al morir | 30 %, igual en todos los tipos | 5-15 |
+
+Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redondea hacia abajo.
 
 ### Progresión entre runs y guardado
 
@@ -214,6 +224,24 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 - Progresión sencilla: jugar runs y cumplir desafíos y requisitos desbloquea objetos.
 - Cada desbloqueo es una clave. El archivo guarda las claves conseguidas, el tiempo total de juego, las runs hechas y otros datos generales.
 - Estas claves de desbloqueo no tienen relación con las pistas clave.
+
+### Desafíos
+
+Idea de Joel del 23-12-2026. No está implementada. Los desafíos desbloquean personajes y objetos y dan conocimiento. Ejemplos de Joel:
+- Derrotar 3 veces al jefe Selmon con Levee desbloquea a Selmon.
+- Matar a un jefe con un personaje.
+- Completar 3 rutas con un personaje en las que al menos la mitad de las salas sean de una facción.
+- Infligir una cantidad de daño con un personaje, sumando todas las partidas.
+
+**Propuesta de Claude, sin aprobar.** Tres piezas:
+1. **Resumen de la run:** personaje, daño, bajas, jefes derrotados, salas por facción y si se completó. Se rellena con los eventos del juego y se consulta al terminar.
+2. **Desafío:** un ScriptableObject con un identificador fijo, un objetivo y una recompensa. Al terminar la run mira el resumen y dice cuánto avanza: 1 por derrotar al jefe, 1 por una ruta válida, o el daño hecho.
+3. **Archivo de guardado:** el progreso de cada desafío, los desbloqueos conseguidos y las estadísticas totales de cada personaje.
+
+Reglas:
+- El identificador de un desafío publicado no cambia nunca, aunque cambie su texto.
+- Un desbloqueo conseguido no se retira, aunque después cambie el desafío.
+- Las estadísticas totales permiten que un desafío añadido más tarde cuente lo ya jugado, si solo depende de ellas. Lo que no se haya guardado no se puede recuperar.
 
 ---
 
@@ -235,7 +263,7 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 | 60 s | 10 s | 2 |
 
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
-- **Bloques destruibles:** en algunas salas aparecen cajas, siempre en las esquinas, que se rompen con un disparo o un golpe melee. De momento sueltan entre un 5 % y un 20 % de la munición máxima del arma, que se recoge al tocarla. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
+- **Bloques destruibles:** en algunas salas aparecen cajas, siempre en las esquinas, que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos

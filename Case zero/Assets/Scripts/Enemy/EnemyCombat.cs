@@ -93,7 +93,7 @@ public class EnemyCombat : MonoBehaviour
     }
     /*
      * Recibe un golpe del jugador.
-     * Cuando el daño ya está aplicado lanza OnPlayerHit y, si muere, OnEnemyKilled.
+     * Cuando el daño ya está aplicado lanza OnDamageDealt, OnPlayerHit y, si muere, OnEnemyKilled.
      */
     public void ReceiveHit(
         DamageContext ctx,
@@ -133,6 +133,8 @@ public class EnemyCombat : MonoBehaviour
             return;
 
         GiveFocus(finalCtx.source, killed, healthBefore);
+
+        CombatEvents.OnDamageDealt?.Invoke(finalCtx.source, finalCtx);
 
         if (finalCtx.triggersOnHit)
             CombatEvents.OnPlayerHit?.Invoke(finalCtx.source, finalCtx);

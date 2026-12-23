@@ -12,7 +12,7 @@ using Random = UnityEngine.Random;
  * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
- * - Colocar a veces bloques con munición en las esquinas al empezar.
+ * - Colocar a veces bloques con munición u oro en las esquinas al empezar.
  * - Mostrar el estado de la sala arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
@@ -113,9 +113,9 @@ public class RoomCombat : MonoBehaviour
 
     /*
      * Cada bloque va a una esquina de la sala, elegida al azar entre las libres. Por eso
-     * caben 4 como mucho.
+     * caben 4 como mucho. Sin content, cada uno lleva algo al azar.
      */
-    public void SpawnBlocks(int count)
+    public void SpawnBlocks(int count, BlockContent? content = null)
     {
         Bounds bounds = area.bounds;
         Vector2 min = (Vector2)bounds.min + Vector2.one * BlockMargin;
@@ -127,7 +127,7 @@ public class RoomCombat : MonoBehaviour
         {
             int index = Random.Range(0, corners.Count);
             positions.Add(corners[index]);
-            BreakableBlock.Create(corners[index]);
+            BreakableBlock.Create(corners[index], content ?? BreakableBlock.RollContent());
 
             // Esquina ocupada: no puede volver a salir
             corners.RemoveAt(index);
@@ -136,13 +136,13 @@ public class RoomCombat : MonoBehaviour
         CombatDebug.BlocksSpawned(this, positions);
     }
 
-    // Bloques y munición sin recoger
+    // Bloques, munición y oro sin recoger
     public static void ClearBlocks()
     {
         foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
             Destroy(block.gameObject);
 
-        foreach (AmmoPickup pickup in FindObjectsByType<AmmoPickup>(FindObjectsSortMode.None))
+        foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
             Destroy(pickup.gameObject);
     }
 

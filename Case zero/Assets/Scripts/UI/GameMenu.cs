@@ -17,15 +17,16 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de cada run nueva.
  * - Configuración.
- * - Pausa (Escape): continuar o salir al menú principal. Muestra los datos de la run.
- * - Muerte: reiniciar o volver al menú principal.
+ * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
+ * - Final de la run, por muerte o desde la pausa: estadísticas, reiniciar o volver al
+ *   menú principal. Las dos usan la misma pantalla con otro título.
  *
  * Se muestran sobre la escena de juego, en pausa. El menú se crea solo al abrir el
  * juego y se conserva al recargar la escena, que es como se reinicia la run.
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd }
 
     public static GameMenu Instance { get; private set; }
 
@@ -65,6 +66,7 @@ public class GameMenu : MonoBehaviour
     private RectTransform deathScreen;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
+    private TextMeshProUGUI deathTitle;
     private TextMeshProUGUI deathInfo;
     private readonly Button[] saveButtons = new Button[SaveSystem.SlotCount];
     private CanvasGroup deathGroup;
@@ -119,7 +121,7 @@ public class GameMenu : MonoBehaviour
 
         if (playerInput != null && playerInput.inputActions.Ui.InGameMenu.WasPressedThisFrame())
             OnMenuKey();
-        else if (Current == MenuScreen.Death && DeathReady &&
+        else if ((Current == MenuScreen.RunEnd || (Current == MenuScreen.Death && DeathReady)) &&
                  Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
             Restart();
     }
@@ -149,6 +151,7 @@ public class GameMenu : MonoBehaviour
 
     // Lo que se está viendo en la pausa, para el comprobador
     public string RunInfoText => runInfo.text;
+    public string RunEndText => deathInfo.text;
 
     // =========================
     // PASO ENTRE PANTALLAS
@@ -241,11 +244,21 @@ public class GameMenu : MonoBehaviour
 
     private void ReturnToMainMenu()
     {
-        // Salir desde la pausa abandona la run. Tras morir ya está guardada
-        EndRun();
         classAfterLoad = null;
         openMenuAfterLoad = true;
         ReloadScene();
+    }
+
+    /*
+     * Termina la run desde la pausa. El juego ya está parado: aparece sin fundido.
+     */
+    private void FinishRun()
+    {
+        EndRun();
+        deathGroup.alpha = 1f;
+        deathGroup.interactable = true;
+        Show(MenuScreen.RunEnd);
+        SelectFirstButton(deathScreen);
     }
 
     private static void EndRun()
@@ -328,7 +341,7 @@ public class GameMenu : MonoBehaviour
         classScreen.gameObject.SetActive(screen == MenuScreen.ClassSelect);
         settingsScreen.gameObject.SetActive(screen == MenuScreen.Settings);
         pauseScreen.gameObject.SetActive(screen == MenuScreen.Pause);
-        deathScreen.gameObject.SetActive(screen == MenuScreen.Death);
+        deathScreen.gameObject.SetActive(screen is MenuScreen.Death or MenuScreen.RunEnd);
 
         if (screen == MenuScreen.Main)
         {
@@ -342,8 +355,11 @@ public class GameMenu : MonoBehaviour
             RefreshSaves();
             SelectFirstButton(saveScreen);
         }
-        else if (screen == MenuScreen.Death)
-            deathInfo.text = GetDeathText();
+        else if (screen is MenuScreen.Death or MenuScreen.RunEnd)
+        {
+            deathTitle.text = screen == MenuScreen.Death ? "Has muerto" : "Fin de la run";
+            deathInfo.text = RunManager.Instance != null ? RunManager.Instance.GetStatistics() : "";
+        }
         else if (screen == MenuScreen.ClassSelect)
             SelectFirstButton(classScreen);
         else if (screen == MenuScreen.Pause)
@@ -400,15 +416,6 @@ public class GameMenu : MonoBehaviour
         return $"Tiempo: {RunManager.FormatTime(data.playTime)}{separator}{SaveSystem.KnowledgeName}: {data.knowledge}";
     }
 
-    private static string GetDeathText()
-    {
-        if (RunManager.Instance == null)
-            return "";
-
-        string total = SaveSystem.HasSlot ? $" (total: {SaveSystem.Current.knowledge})" : "";
-        return $"{SaveSystem.KnowledgeName}: +{RunManager.Instance.Knowledge}{total}";
-    }
-
     // =========================
     // CONFIGURACIÓN
     // =========================
@@ -463,7 +470,7 @@ public class GameMenu : MonoBehaviour
 
         pauseScreen = CreateScreen("Pause", "Pausa", pauseBackground);
         CreateButton(pauseScreen, "Resume", "Continuar", 20f, Resume);
-        CreateButton(pauseScreen, "MainMenu", "Salir", -70f, ReturnToMainMenu);
+        CreateButton(pauseScreen, "Finish", "Terminar run", -70f, FinishRun);
 
         RectTransform info = CreateRect("RunInfo", pauseScreen);
         Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
@@ -471,9 +478,11 @@ public class GameMenu : MonoBehaviour
 
         deathScreen = CreateScreen("Death", "Has muerto", deathBackground);
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
+        deathTitle = deathScreen.Find("Title").GetComponent<TextMeshProUGUI>();
         deathInfo = CreateInfo(deathScreen);
-        CreateButton(deathScreen, "Restart", "Reiniciar (R)", 20f, Restart);
-        CreateButton(deathScreen, "MainMenu", "Menú principal", -70f, ReturnToMainMenu);
+        Place(deathInfo.rectTransform, Center, new Vector2(0f, 50f), new Vector2(1000f, 200f));
+        CreateButton(deathScreen, "Restart", "Reiniciar (R)", -110f, Restart);
+        CreateButton(deathScreen, "MainMenu", "Menú principal", -200f, ReturnToMainMenu);
     }
 
     private void BuildSaveScreen()

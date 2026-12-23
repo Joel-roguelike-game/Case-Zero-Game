@@ -89,8 +89,9 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
 - Focus al herir y matar enemigos, salvo a los invocados.
-- Bloques destruibles que a veces aparecen en las esquinas de las salas y sueltan munición.
-- Oro de la run: lo dan las bajas y se pierde al terminar. Aún no se puede gastar.
+- Bloques destruibles que a veces aparecen en las esquinas de las salas y pueden soltar munición, oro, las dos cosas o nada.
+- Oro de la run: sale de cajas y de algunos enemigos, y se pierde al terminar. Aún no se puede gastar.
+- Estadísticas al terminar la run, por muerte o desde la pausa. El oro conseguido se convierte en conocimiento.
 - 3 archivos de guardado, con el tiempo jugado y la moneda permanente. Aún no se puede gastar.
 - Tiempo, bajas, sala actual y moneda ganada en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
@@ -128,7 +129,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Evolución funcional de armas.
 - Resto de la interfaz de usuario.
 - Sonido y efectos visuales.
-- Desbloqueos entre runs (diseño en DESIGN.md, sección 5).
+- Desafíos y desbloqueos entre runs (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
 - Jefes y encuentros especiales.
 - Señales visuales antes de los ataques enemigos (las tienen el AOE de Abomination y los golpes canalizados).

@@ -17,15 +17,15 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-### 1. Oro de la run (pendiente de probar)
-- **Qué:** cada baja da oro, se ve en el HUD y se pierde al terminar la run.
+### 1. Oro en cajas y enemigos (pendiente de probar)
+- **Qué:** las cajas llevan nada, munición, oro o las dos cosas. Algunos enemigos sueltan una cantidad variable de oro. Matar ya no da oro directamente.
 - **Depende de:** nada. Pedido por Joel el 23-12-2026.
 - **Cómo probarla:** con F2.
 
-### 2. Archivos de guardado y moneda permanente (pendiente de probar)
-- **Qué:** 3 archivos con el tiempo jugado y el conocimiento, que se suman al terminar la run.
+### 2. Estadísticas al terminar la run (pendiente de probar)
+- **Qué:** al morir o terminar la run desde la pausa se ven el daño, los enemigos asesinados, el oro y el conocimiento, que es el oro conseguido / 100.
 - **Depende de:** nada. Pedido por Joel el 23-12-2026.
-- **Cómo probarla:** con F2 y a mano: terminar una run, cerrar el juego, abrirlo y mirar el archivo.
+- **Cómo probarla:** con F2 y a mano.
 
 ## 3. Siguiente
 
@@ -56,7 +56,8 @@ Sala básica de descanso, con la que empieza la fase 3.
 
 **Sin fase asignada**
 - Lobby antes de la run, donde se gasta la moneda permanente (DESIGN.md, sección 5).
-- Desbloqueos entre runs (DESIGN.md, sección 5).
+- Desafíos, que dan conocimiento y desbloquean personajes y objetos (DESIGN.md, sección 5).
+- Fijar el nombre de la compañía en Unity antes de repartir el juego: ahora es `DefaultCompany` y forma parte de la ruta de los guardados. Cambiarlo después dejaría de encontrarlos.
 - Borrar un archivo de guardado desde el menú.
 - Señales visuales en el resto de ataques enemigos (disparos, embestidas e invocaciones).
 - Doble daño a la estabilidad tras un parry.
@@ -74,8 +75,9 @@ Sala básica de descanso, con la que empieza la fase 3.
 | Decisión | Qué bloquea | Detalle |
 |---|---|---|
 | Qué hacer con `CombatDebug` | Nada. Mientras tanto se conserva | Es temporal y solo funciona en el editor |
-| Nombre de la moneda permanente: conocimiento o ephrineda | Nada. Se cambia en `SaveSystem.KnowledgeName` | DESIGN.md, sección 5 |
-| Cuánto oro y conocimiento se gana | Precios de vendedores y lobby | Provisional: 5 por baja y 1 por sala (`RunManager`) |
+| Balance de la economía | Precios de vendedores y lobby | Joel lo ajustará. Valores provisionales en DESIGN.md, sección 5 |
+| Si se aprueba la forma de guardar los desafíos | Desafíos y desbloqueos | Propuesta en DESIGN.md, sección 5 |
+| Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
 | Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Si se retiran los cooldowns de las activas | Ajuste de las activas | DESIGN.md, sección 10, punto 5 |
 | Cooldown del parry | Ajustar ese valor | DESIGN.md, sección 10, punto 2 |
@@ -88,10 +90,10 @@ Sala básica de descanso, con la que empieza la fase 3.
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-23
-- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado.
-- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida, las muertes y el HUD, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0. Muerte, reinicio, menú y pausa: todos los casos, sin `MAL`. Precisión y golpes, primera versión: sin `MAL`, pero el golpe era fácil de evitar y la precisión caía demasiado. Tras el ajuste, sin `MAL`; Joel lo dio por bueno sin probar el caso del dash ni el aviso ampliado a 0,6 s. Oleadas: 3 casos, sin `MAL`. Puertas y datos de la run: 64 `BIEN`, 0 `MAL`. Fallos corregidos, salas y focus: todos los casos, sin `MAL`. Bloques, melee, Caela, invocados y muertes por tiempo: todos los casos; Caela dio 2 `MAL` antes de salir bien porque el jugador se movió durante la prueba, ya corregida. Elección de personaje, esquinas, máximos e invulnerabilidades: 134 `BIEN`, 0 `MAL`, todos los casos. Oro y guardado: sin probar.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara), `c03301a` (robo de vida y muertes), `bfbab60` (primer HUD) y `00ef358` (nueva distribución) `58165a5` (muerte, menú y pausa) y `d5eefc7` (menú de pruebas y golpes), `dc51a0b` (oleadas) y `9193b85` (puertas) y `e78918b` (salas, focus y fallos) `e756d37` (bloques y melee) y `ef6b32f` (personaje, esquinas y ajustes). `Joel` subida y fusionada en `develop`.
-- **Siguiente paso:** que Joel pruebe el oro y el guardado; después, la sala de descanso.
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado. Oro en cajas y enemigos, y estadísticas finales.
+- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida, las muertes y el HUD, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0. Muerte, reinicio, menú y pausa: todos los casos, sin `MAL`. Precisión y golpes, primera versión: sin `MAL`, pero el golpe era fácil de evitar y la precisión caía demasiado. Tras el ajuste, sin `MAL`; Joel lo dio por bueno sin probar el caso del dash ni el aviso ampliado a 0,6 s. Oleadas: 3 casos, sin `MAL`. Puertas y datos de la run: 64 `BIEN`, 0 `MAL`. Fallos corregidos, salas y focus: todos los casos, sin `MAL`. Bloques, melee, Caela, invocados y muertes por tiempo: todos los casos; Caela dio 2 `MAL` antes de salir bien porque el jugador se movió durante la prueba, ya corregida. Elección de personaje, esquinas, máximos e invulnerabilidades: 134 `BIEN`, 0 `MAL`, todos los casos. Oro y guardado: todos los casos, sin `MAL`. Oro en cajas y estadísticas finales: sin probar.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara), `c03301a` (robo de vida y muertes), `bfbab60` (primer HUD) y `00ef358` (nueva distribución) `58165a5` (muerte, menú y pausa) y `d5eefc7` (menú de pruebas y golpes), `dc51a0b` (oleadas) y `9193b85` (puertas) y `e78918b` (salas, focus y fallos) `e756d37` (bloques y melee) y `ef6b32f` (personaje, esquinas y ajustes). `9e0b9c2` (oro y guardado), sin subir. `Joel` subida y fusionada en `develop`.
+- **Siguiente paso:** que Joel pruebe las dos tareas de "Ahora"; después, la sala de descanso.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

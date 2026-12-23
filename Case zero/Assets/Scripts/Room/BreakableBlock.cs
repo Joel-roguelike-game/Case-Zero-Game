@@ -1,25 +1,43 @@
 using UnityEngine;
 
+public enum BlockContent { Empty, Ammo, Gold, Both }
+
 /*
  * BreakableBlock
  *
- * Bloque que se rompe con un disparo o un golpe melee del jugador y suelta munición.
- * No estorba: ni el jugador ni los enemigos chocan con él. Lo crea RoomCombat.
+ * Caja que se rompe con un disparo o un golpe melee del jugador. Puede contener munición,
+ * oro, las dos cosas o nada. No estorba: ni el jugador ni los enemigos chocan con ella.
+ * La crea RoomCombat.
  */
 public class BreakableBlock : MonoBehaviour
 {
+    // Probabilidad de cada contenido. Lo que falta hasta 1 es Both. Provisional
+    private const float EmptyChance = 0.25f;
+    private const float AmmoChance = 0.30f;
+    private const float GoldChance = 0.30f;
+
     // Parte de la munición máxima del arma que suelta
     private const float MinAmmo = 0.05f;
     private const float MaxAmmo = 0.20f;
 
+    // Provisional
+    public const int MinGold = 20;
+    public const int MaxGold = 50;
+
     private const float Size = 1.6f;
 
-    // Destroy espera al final del frame: evita que dos balas lo rompan a la vez
+    // Separación entre las dos recompensas, para que no caigan una encima de otra
+    private const float BothOffset = 0.8f;
+
+    // Destroy espera al final del frame: evita que dos balas la rompan a la vez
     public bool IsBroken { get; private set; }
 
-    public static BreakableBlock Create(Vector2 position)
+    private BlockContent content;
+
+    public static BreakableBlock Create(Vector2 position, BlockContent content)
     {
         BreakableBlock block = new GameObject("BreakableBlock").AddComponent<BreakableBlock>();
+        block.content = content;
         block.transform.position = position;
         block.transform.localScale = new Vector3(Size, Size, 1f);
 
@@ -31,6 +49,22 @@ public class BreakableBlock : MonoBehaviour
         return block;
     }
 
+    /*
+     * Un solo número al azar para todo: cada contenido ocupa un tramo entre 0 y 1.
+     */
+    public static BlockContent RollContent()
+    {
+        float roll = Random.value;
+
+        if (roll < EmptyChance)
+            return BlockContent.Empty;
+
+        if (roll < EmptyChance + AmmoChance)
+            return BlockContent.Ammo;
+
+        return roll < EmptyChance + AmmoChance + GoldChance ? BlockContent.Gold : BlockContent.Both;
+    }
+
     public void Break(PlayerStats player, AttackType type)
     {
         if (IsBroken)
@@ -38,10 +72,25 @@ public class BreakableBlock : MonoBehaviour
 
         IsBroken = true;
 
-        int max = player.weaponRanged.maxAmmo;
-        int amount = Mathf.Max(1, Mathf.RoundToInt(max * Random.Range(MinAmmo, MaxAmmo)));
-        AmmoPickup.Create(transform.position, player, amount);
-        CombatDebug.BlockBroken(type, amount, max);
+        int maxAmmo = player.weaponRanged.maxAmmo;
+        int ammo = 0;
+        int gold = 0;
+        Vector2 offset = content == BlockContent.Both ? Vector2.right * BothOffset : Vector2.zero;
+
+        if (content is BlockContent.Ammo or BlockContent.Both)
+        {
+            ammo = Mathf.Max(1, Mathf.RoundToInt(maxAmmo * Random.Range(MinAmmo, MaxAmmo)));
+            AmmoPickup.Create((Vector2)transform.position - offset, player, ammo);
+        }
+
+        if (content is BlockContent.Gold or BlockContent.Both)
+        {
+            // Con enteros, Random.Range no incluye el máximo
+            gold = Random.Range(MinGold, MaxGold + 1);
+            GoldPickup.Create((Vector2)transform.position + offset, player, gold);
+        }
+
+        CombatDebug.BlockBroken(type, content, ammo, maxAmmo, gold);
         Destroy(gameObject);
     }
 }

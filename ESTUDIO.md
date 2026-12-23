@@ -96,26 +96,23 @@ La prueba dio `MAL` dos veces y después `BIEN`. La pista estaba en la consola: 
 
 ## 6. Dos monedas, dos sitios donde vivir
 
-**Dónde:** `RunManager` y `PlayerStats.GainGold`.
+**Dónde:** `PlayerStats.GainGold` y `RunManager`.
 
 La pregunta que decide dónde guardar un dato es **cuánto debe durar**:
 
 | Dato | Dónde vive | Cuándo desaparece |
 |---|---|---|
-| Oro | `PlayerStats`, en la escena | Al recargar la escena, es decir, en cada run |
-| Conocimiento ganado en esta run | `RunManager`, en la escena | Igual, pero antes se suma al archivo |
+| Oro que tienes (`gold`) | `PlayerStats`, en la escena | Al recargar la escena, es decir, en cada run |
+| Oro conseguido (`goldEarned`) | `PlayerStats`, en la escena | Igual, pero antes se convierte en conocimiento |
 | Conocimiento total | Archivo en el disco | Nunca |
 
 Por eso no hay código para "borrar el oro al morir": desaparece con la escena.
 
-**Guardar una sola vez.** La run puede terminar de tres formas: morir, salir desde la pausa o cerrar el juego. Todas llaman a `EndRun()`, y a veces dos seguidas (morir y luego cerrar). La variable `saved` evita sumar dos veces:
+**Dos variables para el oro.** Hoy valen lo mismo, porque no se puede gastar. Cuando haya vendedores, comprar bajará `gold` y no `goldEarned`. Con una sola variable, gastar te quitaría conocimiento.
 
-```csharp
-if (saved || RunTime <= 0f || !SaveSystem.HasSlot)
-    return;
+**División entre enteros.** `250 / 100` da 2, no 2,5: al dividir dos `int`, C# quita los decimales. Aquí es justo lo que queremos.
 
-saved = true;
-```
+**Guardar una sola vez.** La run puede terminar de tres formas: morir, terminarla desde la pausa o cerrar el juego. Todas llaman a `EndRun()`, y a veces dos seguidas (morir y luego cerrar). La variable `saved` evita sumar dos veces.
 
 ## 7. Archivos de guardado
 
@@ -153,3 +150,83 @@ En todo momento hay un archivo completo: el viejo o el nuevo.
 **Vacío no es lo mismo que dañado.** Si los dos se trataran como "empezar de cero", un archivo dañado se borraría al guardar la siguiente run. `TryRead` los distingue, y el dañado no se puede elegir.
 
 **Probar sin romper nada.** La prueba automática usa el archivo 0, que el menú no ofrece. Así no toca tus partidas.
+
+## 8. El guardado, paso a paso
+
+**1. Al abrir el juego** no se lee nada. `SaveSystem.CurrentSlot` vale 0: ningún archivo en uso.
+
+**2. En "Elige archivo"**, el menú llama a `TryRead` con cada hueco para enseñar sus datos. `TryRead` lee el texto del disco y lo convierte en un `SaveData`.
+
+**3. Al elegir uno**, `Select` deja ese `SaveData` en `SaveSystem.Current`. Desde aquí se trabaja con la copia que está en memoria.
+
+**4. Durante la run** no se toca el disco. `RunManager` lleva sus cuentas aparte.
+
+**5. Al terminar**, `EndRun` llama a `AddRun`: suma la run a `Current` y lo escribe entero en el disco.
+
+Es decir: **leer una vez, trabajar en memoria y escribir en un momento concreto**. Escribir en cada frame sería lento, y escribir en muchos sitios haría difícil saber quién estropeó un dato.
+
+**Dónde está.** En Windows, `Application.persistentDataPath` es:
+
+```
+C:\Users\<usuario>\AppData\LocalLow\<compañía>\<juego>\save_1.json
+```
+
+La compañía y el nombre del juego salen de Project Settings > Player. Ahora son `DefaultCompany` y `Case zero`. Si cambian, la carpeta es otra y el juego no encuentra los guardados antiguos.
+
+**¿Se puede hacer trampa?** Sí: es texto. Basta con abrirlo y cambiar `"knowledge": 3` por `9999`. Las defensas posibles:
+
+| Defensa | Qué frena | Límite |
+|---|---|---|
+| Ninguna (ahora) | Nada | Fácil de leer y de arreglar mientras desarrollas |
+| Firma: guardar también un código calculado con los datos y una clave secreta | A quien edita el texto a mano | La clave va dentro del juego: quien lo desmonte la encuentra |
+| Guardar en un servidor | Casi todo | Exige conexión y mantener un servidor |
+
+En un juego de un jugador, quien edita su archivo solo se afecta a sí mismo. Importaría con clasificaciones en línea.
+
+## 9. Cómo crecerá el guardado: desafíos
+
+Todavía no está hecho. La propuesta completa está en DESIGN.md, sección 5.
+
+**La idea.** El archivo no guarda "las reglas", solo **números y nombres**. Las reglas ("3 veces, con Levee") están en el juego:
+
+```json
+{
+    "challenges": [ { "id": "defeat_selmon_with_levee", "progress": 2 } ],
+    "unlocked": [ "character_xeno" ]
+}
+```
+
+Al terminar una run, cada desafío mira el resumen de esa run y dice cuánto avanza:
+
+```csharp
+// Derrotar a un jefe con un personaje
+return run.playerClass == wantedClass && run.bosses.Contains(boss) ? 1 : 0;
+
+// Daño total con un personaje
+return run.playerClass == wantedClass ? run.damage : 0;
+```
+
+El de las 3 rutas funciona igual: 1 si la run se completó, era ese personaje y al menos la mitad de las salas eran de la facción. Aunque la condición sea complicada, en el archivo solo queda un número.
+
+**Dos detalles técnicos.**
+- `JsonUtility` no sabe guardar un `Dictionary`. Por eso se usa una lista de parejas.
+- El daño acumulado irá en un `long` o un `double`. Un `float` tiene unas 7 cifras exactas: a partir de 16 millones, sumar 1 ya no cambia nada.
+
+**Lo que no se guarda, se pierde.** Si hoy no se apunta el daño con cada personaje, un desafío futuro no podrá contar lo ya jugado.
+
+## 10. Herencia: lo común se escribe una vez
+
+**Dónde:** `Pickup`, `AmmoPickup` y `GoldPickup`.
+
+El oro en el suelo hace casi lo mismo que la munición: esperar, mirar si el jugador lo toca y desaparecer. En lugar de copiar ese código, está en `Pickup`, y cada tipo solo escribe lo suyo:
+
+```csharp
+protected abstract bool Collect();
+```
+
+- `abstract` significa "todas las hijas deben escribirlo": sin él no compila.
+- Devuelve `false` si no se puede coger, como la munición cuando está llena. Entonces se queda en el suelo.
+
+Para limpiar la sala basta con buscar `Pickup`, y salen los dos tipos. Uno nuevo, como una poción, se limpiaría sin tocar nada.
+
+**Sortear entre varias opciones.** `BreakableBlock.RollContent` tira **un solo** número entre 0 y 1, y cada contenido ocupa un tramo: hasta 0,25 vacía, hasta 0,55 munición, hasta 0,85 oro y el resto, las dos cosas. Con una tirada por opción, las probabilidades se mezclarían.

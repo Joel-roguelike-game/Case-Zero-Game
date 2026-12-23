@@ -56,6 +56,9 @@ public class PlayerStats : MonoBehaviour
     public float xP;
     public int gold;
 
+    // Todo el oro conseguido en la run: gastarlo no lo baja
+    public int goldEarned;
+
     // Provisional: la curva de experiencia se decide en la fase 4
     public float XpToNextLevel => 100f * level;
 
@@ -165,6 +168,7 @@ public class PlayerStats : MonoBehaviour
         level = data.level;
         xP = data.xP;
         gold = data.gold;
+        goldEarned = 0;
         
 
         // Vida / stamina inicial
@@ -235,6 +239,7 @@ public class PlayerStats : MonoBehaviour
     public void GainGold(int amount)
     {
         gold += amount;
+        goldEarned += amount;
     }
 
     /*

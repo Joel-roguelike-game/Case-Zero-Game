@@ -1,11 +1,13 @@
+using System;
 using UnityEngine;
 
 /*
  * AmmoVisuals
  *
- * Dibujos provisionales de la munición, creados por código:
+ * Dibujos provisionales de las cajas y lo que sueltan, creados por código:
  * - Bloque: una caja con una bala dentro.
  * - Bala: la munición en el suelo.
+ * - Moneda: el oro en el suelo.
  */
 public static class AmmoVisuals
 {
@@ -21,11 +23,12 @@ public static class AmmoVisuals
 
     private static Sprite blockSprite;
     private static Sprite bulletSprite;
+    private static Sprite coinSprite;
 
     public static SpriteRenderer CreateBlock(Transform parent)
     {
         if (blockSprite == null)
-            blockSprite = CreateSprite(true);
+            blockSprite = CreateSprite((x, y) => GetPixel(x, y, true));
 
         return AttackVisuals.Create("Visual", parent, blockSprite, Order);
     }
@@ -33,15 +36,23 @@ public static class AmmoVisuals
     public static SpriteRenderer CreateBullet(Transform parent)
     {
         if (bulletSprite == null)
-            bulletSprite = CreateSprite(false);
+            bulletSprite = CreateSprite((x, y) => GetPixel(x, y, false));
 
         return AttackVisuals.Create("Visual", parent, bulletSprite, Order);
     }
 
+    public static SpriteRenderer CreateCoin(Transform parent)
+    {
+        if (coinSprite == null)
+            coinSprite = CreateSprite(GetCoinPixel);
+
+        return AttackVisuals.Create("Visual", parent, coinSprite, Order);
+    }
+
     /*
-     * Pinta píxel a píxel un cuadrado de 1 x 1 unidades, con o sin caja.
+     * Pinta un cuadrado de 1 x 1 unidades. getPixel da el color de cada píxel.
      */
-    private static Sprite CreateSprite(bool withBlock)
+    private static Sprite CreateSprite(Func<int, int, Color32> getPixel)
     {
         Texture2D texture = new Texture2D(Pixels, Pixels, TextureFormat.RGBA32, false);
         texture.filterMode = FilterMode.Point;
@@ -49,10 +60,22 @@ public static class AmmoVisuals
 
         for (int y = 0; y < Pixels; y++)
             for (int x = 0; x < Pixels; x++)
-                texture.SetPixel(x, y, GetPixel(x, y, withBlock));
+                texture.SetPixel(x, y, getPixel(x, y));
 
         texture.Apply();
         return Sprite.Create(texture, new Rect(0f, 0f, Pixels, Pixels), new Vector2(0.5f, 0.5f), Pixels);
+    }
+
+    // Círculo con el borde más oscuro
+    private static Color32 GetCoinPixel(int x, int y)
+    {
+        float half = Pixels / 2f;
+        float distance = new Vector2(x + 0.5f - half, y + 0.5f - half).magnitude;
+
+        if (distance > 11f)
+            return Clear;
+
+        return distance > 8.5f ? Tip : Case;
     }
 
     private static Color32 GetPixel(int x, int y, bool withBlock)

@@ -11,9 +11,10 @@ using static UIBuilder;
  * Lleva la run de sala en sala y sus datos:
  * - Al completar una sala abre varias puertas en la pared superior.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
- * - Cuenta el tiempo, las bajas y el número de sala, que se ven en la pausa.
- * - Da oro por cada baja y conocimiento por cada sala completada.
- * - Al terminar la run guarda su tiempo y su conocimiento. El oro se pierde.
+ * - Cuenta el tiempo, las bajas, el daño y el número de sala.
+ * - Algunos enemigos sueltan oro al morir.
+ * - Al terminar la run convierte el oro conseguido en conocimiento y lo guarda junto
+ *   al tiempo. El oro se pierde.
  *
  * Todas las salas usan la misma escena. Se crea solo al cargarla: reiniciar la run la
  * recarga y deja los datos a cero. Las salas son los SORoom de Resources/Rooms.
@@ -32,14 +33,17 @@ public class RunManager : MonoBehaviour
     public int minDoors = 2;
     public int maxDoors = 3;
 
-    [Header("Monedas (valores provisionales)")]
-    public int goldPerKill = 5;
-    public int knowledgePerRoom = 1;
+    [Header("Monedas")]
+    [Tooltip("Oro conseguido en la run por cada punto de conocimiento.")]
+    public int goldPerKnowledge = 100;
 
     public int RoomNumber { get; private set; } = 1;
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
-    public int Knowledge { get; private set; }
+    public float DamageDealt { get; private set; }
+
+    // División entre enteros: 250 de oro son 2, y lo que sobra se pierde
+    public int Knowledge => stats.goldEarned / goldPerKnowledge;
     public RoomCombat Combat { get; private set; }
     public bool IsChangingRoom { get; private set; }
 
@@ -47,6 +51,7 @@ public class RunManager : MonoBehaviour
     private bool saved;
 
     private PlayerHealth player;
+    private PlayerStats stats;
     private BoxCollider2D room;
     private Image fade;
 
@@ -87,12 +92,13 @@ public class RunManager : MonoBehaviour
 
         RunManager run = new GameObject("RunManager").AddComponent<RunManager>();
         run.player = movement.GetComponent<PlayerHealth>();
+        run.stats = movement.GetComponent<PlayerStats>();
         run.room = movement.roomCollider;
 
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
         run.Combat.room = first;
         run.Combat.area = run.room;
-        run.Combat.Cleared += run.OnRoomCleared;
+        run.Combat.Cleared += run.OpenDoors;
 
         // La sala inicial solo es la primera
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
@@ -109,12 +115,14 @@ public class RunManager : MonoBehaviour
     private void OnEnable()
     {
         CombatEvents.OnEnemyKilled += OnEnemyKilled;
+        CombatEvents.OnDamageDealt += OnDamageDealt;
     }
 
     // CombatEvents es estático: sin esto seguiría llamando a este objeto tras recargar
     private void OnDisable()
     {
         CombatEvents.OnEnemyKilled -= OnEnemyKilled;
+        CombatEvents.OnDamageDealt -= OnDamageDealt;
     }
 
     private void OnEnemyKilled(PlayerStats source, EnemyCombat enemy)
@@ -122,14 +130,19 @@ public class RunManager : MonoBehaviour
         Kills++;
 
         // Los invocados no dan nada: si no, un Necromancer sería oro infinito
-        if (enemy.givesRewards)
-            source.GainGold(goldPerKill);
+        if (!enemy.givesRewards)
+            return;
+
+        EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
+
+        if (Random.value < enemyStats.goldDropChance)
+            GoldPickup.Create(enemy.transform.position, source, Random.Range(enemyStats.minGold, enemyStats.maxGold + 1));
     }
 
-    private void OnRoomCleared()
+    // El mismo daño que muestran los números, aunque al enemigo le quedara menos vida
+    private void OnDamageDealt(PlayerStats source, DamageContext ctx)
     {
-        Knowledge += knowledgePerRoom;
-        OpenDoors();
+        DamageDealt += ctx.damage;
     }
 
     /*
@@ -169,6 +182,16 @@ public class RunManager : MonoBehaviour
     public string GetSummary()
     {
         return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
+    }
+
+    /*
+     * Resultado de la run, para la pantalla final.
+     */
+    public string GetStatistics()
+    {
+        string total = SaveSystem.HasSlot ? $" (total: {SaveSystem.Current.knowledge})" : "";
+        return $"Daño total: {DamageDealt:F0}\nEnemigos asesinados: {Kills}\nOro conseguido: {stats.goldEarned}\n" +
+               $"{SaveSystem.KnowledgeName}: +{Knowledge}{total}";
     }
 
     public static string FormatTime(float seconds)

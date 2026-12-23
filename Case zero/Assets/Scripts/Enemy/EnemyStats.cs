@@ -24,6 +24,10 @@ public class EnemyStats : MonoBehaviour
     [Header("Reward")]
     [Tooltip("Focus que recibe el jugador al matarlo.")]
     public float focusOnKill = 2f;
+    [Tooltip("Probabilidad de soltar oro al morir. 0: nunca. 1: siempre.")]
+    [Range(0f, 1f)] public float goldDropChance = 0.3f;
+    public int minGold = 5;
+    public int maxGold = 15;
 
     [Header("Runtime")]
     public float currentHealth;
