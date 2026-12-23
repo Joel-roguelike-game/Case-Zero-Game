@@ -22,6 +22,7 @@ using Object = UnityEngine.Object;
  * - Que el melee golpea a todos, y los bloques con munición de las esquinas.
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
+ * - Que caja, bala, moneda y aviso de enemigo se dibujan distintos en la pantalla.
  * - Los máximos de munición, la ventana del parry y la invulnerabilidad de Blade.
  * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
@@ -331,14 +332,15 @@ public static partial class CombatDebug
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
     private const string CaseMeleeAll = "el melee golpea a todos a la vez";
     private const string CaseCaela = "el bonus de Caela vale para todos";
-    private const string CaseBlocks = "bloques en las esquinas";
+    private const string CaseBlocks = "cajas en las esquinas";
     private const string CaseGold = "algunos enemigos sueltan oro";
-    private const string CaseGoldPicked = "recoger oro de una caja";
+    private const string CaseGoldPicked = "recoger oro";
     private const string CaseBlockContent = "contenido de las cajas";
     private const string CaseRunStats = "daño y conocimiento de la run";
     private const string CaseRunEnd = "estadísticas al terminar";
     private const string CaseSaveFile = "guardar, leer y detectar daños";
     private const string CaseRunSaved = "guardar la run al terminarla";
+    private const string CaseSprites = "cada dibujo es distinto";
     private const string CaseMaxAmmo = "máximos de munición";
     private const string CaseParryWindow = "el parry protege 0,35 s";
     private const string CaseBladeInvul = "Blade invulnerable 0,5 s al volver al eco";
@@ -365,7 +367,7 @@ public static partial class CombatDebug
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
-        CaseGold, CaseGoldPicked, CaseBlockContent, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved,
+        CaseSprites, CaseGold, CaseGoldPicked, CaseBlockContent, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved,
         CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
         CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
         CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,

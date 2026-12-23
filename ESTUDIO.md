@@ -230,3 +230,32 @@ protected abstract bool Collect();
 Para limpiar la sala basta con buscar `Pickup`, y salen los dos tipos. Uno nuevo, como una poción, se limpiaría sin tocar nada.
 
 **Sortear entre varias opciones.** `BreakableBlock.RollContent` tira **un solo** número entre 0 y 1, y cada contenido ocupa un tramo: hasta 0,25 vacía, hasta 0,55 munición, hasta 0,85 oro y el resto, las dos cosas. Con una tirada por opción, las probabilidades se mezclarían.
+
+## 11. Sprites distintos que se veían iguales
+
+**Dónde:** `AttackVisuals.GetMaterial`.
+
+**Problema.** Las cajas, las balas, el oro y el aviso de los enemigos se veían con el mismo dibujo. El código asignaba a cada uno su sprite correcto: el fallo estaba al dibujarlos.
+
+**Cómo dibuja Unity un sprite.** Hacen falta tres cosas:
+
+| Pieza | Qué es |
+|---|---|
+| Textura | La imagen, píxel a píxel |
+| Shader | El programa de la tarjeta gráfica que la pinta |
+| Material | Un shader con sus valores, como la textura o el color |
+
+Para ir más rápido, URP agrupa los objetos que comparten shader (**SRP Batcher**). El shader antiguo `Sprites/Default` no está preparado para eso. Unity tiene registrado un fallo con el mismo síntoma: todos los sprites salen con la misma imagen.
+
+**Solución.** Dos cambios:
+1. El shader de sprites propio de URP, que sí es compatible.
+2. Un material para cada textura, guardado en un diccionario para crearlo una sola vez:
+
+```csharp
+if (materials.TryGetValue(texture, out Material material) && material != null)
+    return material;
+```
+
+**Un síntoma puede esconder otro.** Parecían dos fallos: "las cajas no salen" y "los dibujos son iguales". El registro decía que había 3 cajas y que se habían roto dos. Estaban, pero no parecían cajas.
+
+**Probar lo que se ve.** Comprobar `sprite` habría dado `BIEN` con el fallo delante. La prueba nueva hace una captura de la pantalla y compara los colores.

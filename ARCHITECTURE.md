@@ -630,7 +630,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 - BreakableBlock: caja con un collider trigger, que no estorba. RollContent() sortea su contenido (BlockContent: nada, munición, oro o las dos cosas). Break() la llaman MeleeArea y Projectile; la munición es entre el 5 % y el 20 % de weaponRanged.maxAmmo, y el oro, entre MinGold y MaxGold. Los disparos enemigos no la rompen.
 - Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como RoomDoor. Cada tipo escribe Collect().
 - AmmoPickup: munición. Con la munición llena no se gasta. GoldPickup: oro.
-- AmmoVisuals: genera por código los tres dibujos, provisionales.
+- AmmoVisuals: genera por código los tres dibujos, provisionales. Usan AttackVisuals.GetMaterial(), que da un material por textura con el shader Sprite-Unlit-Default de URP. No usar Sprites/Default con varias texturas: el SRP Batcher puede dibujarlas todas iguales.
 - Duran hasta cambiar de sala: RoomCombat.ClearBlocks().
 
 ### Run: RunManager y RoomDoor

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -22,7 +23,8 @@ public static class AttackVisuals
     private static Sprite starSprite;
     private static Sprite sectorSprite;
     private static float sectorSpriteAngle;
-    private static Material material;
+    // Un material por textura: ver GetMaterial
+    private static readonly Dictionary<Texture, Material> materials = new();
 
     public static SpriteRenderer CreateBox(Transform parent)
     {
@@ -90,18 +92,31 @@ public static class AttackVisuals
 
     public static SpriteRenderer Create(string visualName, Transform parent, Sprite sprite, int order)
     {
-        // Sin iluminación: la luz de la sala no lo oscurece
-        if (material == null)
-            material = new Material(Shader.Find("Sprites/Default"));
-
         GameObject obj = new GameObject(visualName);
         obj.transform.SetParent(parent, false);
 
         SpriteRenderer visual = obj.AddComponent<SpriteRenderer>();
         visual.sprite = sprite;
-        visual.sharedMaterial = material;
+        visual.sharedMaterial = GetMaterial(sprite.texture);
         visual.sortingOrder = order;
         return visual;
+    }
+
+    /*
+     * Material sin iluminación: la luz de la sala no oscurece el dibujo.
+     *
+     * Usa el shader de URP y no el antiguo Sprites/Default. Con ese, y un material para
+     * todos, Unity puede dibujar sprites distintos con la misma textura.
+     */
+    public static Material GetMaterial(Texture texture)
+    {
+        if (materials.TryGetValue(texture, out Material material) && material != null)
+            return material;
+
+        material = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+        material.mainTexture = texture;
+        materials[texture] = material;
+        return material;
     }
 
     /*

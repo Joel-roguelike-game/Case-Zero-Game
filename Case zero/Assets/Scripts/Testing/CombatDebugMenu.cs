@@ -48,6 +48,8 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
+        new MenuTest { name = CaseSprites, prepare = PrepareSprites,
+            help = "Automática. Abajo debe verse, de izquierda a derecha: caja, bala, moneda y cuadrado morado." },
         new MenuTest { name = CaseGold, prepare = PrepareGold,
             help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
         new MenuTest { name = CaseBlockContent, prepare = PrepareBlockContent,
@@ -129,6 +131,7 @@ public static partial class CombatDebug
     };
 
     private static GameObject testMenu;
+    private static GameObject spriteSamples;
     private static TextMeshProUGUI testText;
     private static MenuTest currentTest;
 
@@ -311,6 +314,12 @@ public static partial class CombatDebug
         runner.StartCoroutine(TestNoReward());
     }
 
+    private static void PrepareSprites()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestSprites());
+    }
+
     private static void PrepareGold()
     {
         PrepareRoom();
@@ -464,6 +473,7 @@ public static partial class CombatDebug
     private static void PrepareRoom()
     {
         runner.StopAllCoroutines();
+        Object.Destroy(spriteSamples);
         StopRoom();
         RemoveEnemies();
         RefillPlayer();
@@ -669,6 +679,90 @@ public static partial class CombatDebug
     private static void SetPlayerControls(bool active)
     {
         player.GetComponent<PlayerInputController>().SetInputActive(active);
+    }
+
+    /*
+     * Dibuja los cuatro juntos, hace una captura y compara el color de varios puntos de
+     * cada uno. Mirar qué sprite tiene asignado no basta: el fallo estaba al dibujarlo.
+     */
+    private static IEnumerator TestSprites()
+    {
+        spriteSamples = new GameObject("SpriteSamples");
+        spriteSamples.transform.position = player.transform.position + (Vector3.down * 4f);
+        SpriteRenderer mark = AttackVisuals.CreateBox(spriteSamples.transform);
+        mark.color = RunManager.Instance.Combat.markColor;
+
+        SpriteRenderer[] visuals =
+        {
+            AmmoVisuals.CreateBlock(spriteSamples.transform), AmmoVisuals.CreateBullet(spriteSamples.transform),
+            AmmoVisuals.CreateCoin(spriteSamples.transform), mark
+        };
+
+        for (int i = 0; i < visuals.Length; i++)
+        {
+            visuals[i].transform.localPosition = new Vector3((i * 3f) - 4.5f, 0f, 0f);
+            visuals[i].transform.localScale = Vector3.one * 1.6f;
+        }
+
+        // La cámara tiene que llegar al jugador, y la captura necesita el frame terminado
+        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForEndOfFrame();
+        Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
+        List<Color[]> colors = new();
+
+        foreach (SpriteRenderer visual in visuals)
+            colors.Add(ReadColors(screen, visual.transform));
+
+        Object.Destroy(screen);
+        string[] names = { "la caja", "la bala", "la moneda", "el aviso" };
+        string error = null;
+
+        for (int i = 0; i < colors.Count; i++)
+            for (int j = i + 1; j < colors.Count; j++)
+                if (GetDifference(colors[i], colors[j]) < 0.1f)
+                    error = $"{names[i]} y {names[j]} se ven iguales";
+
+        // El aviso es de un solo color: con la textura de otro tendría varios
+        Color[] markColors = colors[3];
+
+        foreach (Color color in markColors)
+            if (GetDifference(new[] { color }, new[] { markColors[0] }) > 0.05f)
+                error = "el aviso no es un cuadrado liso";
+
+        if (error != null)
+            Fail($"Dibujos: {error}");
+        else
+            PassCase(CaseSprites, "caja, bala, moneda y aviso se ven diferentes");
+
+        // Un rato en pantalla, para poder mirarlos
+        yield return new WaitForSeconds(6f);
+        Object.Destroy(spriteSamples);
+    }
+
+    // Puntos del dibujo, desde el centro hasta la esquina
+    private static Color[] ReadColors(Texture2D screen, Transform visual)
+    {
+        Vector2[] points = { new(0f, -0.1f), new(0.2f, 0f), new(0.4f, 0.35f), new(0.46f, 0.46f) };
+        Color[] colors = new Color[points.Length];
+
+        for (int i = 0; i < points.Length; i++)
+        {
+            Vector3 position = Camera.main.WorldToViewportPoint(visual.TransformPoint(points[i]));
+            colors[i] = screen.GetPixel((int)(position.x * screen.width), (int)(position.y * screen.height));
+        }
+
+        return colors;
+    }
+
+    // La mayor diferencia de color entre los mismos puntos de dos dibujos
+    private static float GetDifference(Color[] a, Color[] b)
+    {
+        float difference = 0f;
+
+        for (int i = 0; i < a.Length; i++)
+            difference = Mathf.Max(difference, Mathf.Abs(a[i].r - b[i].r), Mathf.Abs(a[i].g - b[i].g), Mathf.Abs(a[i].b - b[i].b));
+
+        return difference;
     }
 
     /*

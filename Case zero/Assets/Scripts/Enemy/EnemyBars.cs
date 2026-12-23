@@ -40,7 +40,6 @@ public class EnemyBars : MonoBehaviour
     private const int SortingOrder = 90;
 
     private static Sprite barSprite;
-    private static Material barMaterial;
 
     private EnemyStats stats;
     private EnemyHealth health;
@@ -173,7 +172,7 @@ public class EnemyBars : MonoBehaviour
 
         SpriteRenderer bar = obj.AddComponent<SpriteRenderer>();
         bar.sprite = GetBarSprite();
-        bar.sharedMaterial = GetBarMaterial();
+        bar.sharedMaterial = AttackVisuals.GetMaterial(bar.sprite.texture);
         bar.sortingOrder = order;
         bar.enabled = false;
         return bar;
@@ -192,16 +191,5 @@ public class EnemyBars : MonoBehaviour
         }
 
         return barSprite;
-    }
-
-    /*
-     * Material sin iluminación: la luz de la sala no oscurece las barras.
-     */
-    private static Material GetBarMaterial()
-    {
-        if (barMaterial == null)
-            barMaterial = new Material(Shader.Find("Sprites/Default"));
-
-        return barMaterial;
     }
 }

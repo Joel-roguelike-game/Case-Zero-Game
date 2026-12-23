@@ -236,12 +236,15 @@ Idea de Joel del 23-12-2026. No está implementada. Los desafíos desbloquean pe
 **Propuesta de Claude, sin aprobar.** Tres piezas:
 1. **Resumen de la run:** personaje, daño, bajas, jefes derrotados, salas por facción y si se completó. Se rellena con los eventos del juego y se consulta al terminar.
 2. **Desafío:** un ScriptableObject con un identificador fijo, un objetivo y una recompensa. Al terminar la run mira el resumen y dice cuánto avanza: 1 por derrotar al jefe, 1 por una ruta válida, o el daño hecho.
-3. **Archivo de guardado:** el progreso de cada desafío, los desbloqueos conseguidos y las estadísticas totales de cada personaje.
+3. **Archivo de guardado:** el progreso de cada desafío y los desbloqueos conseguidos.
 
 Reglas:
 - El identificador de un desafío publicado no cambia nunca, aunque cambie su texto.
 - Un desbloqueo conseguido no se retira, aunque después cambie el desafío.
-- Las estadísticas totales permiten que un desafío añadido más tarde cuente lo ya jugado, si solo depende de ellas. Lo que no se haya guardado no se puede recuperar.
+
+### Estadísticas por personaje
+
+Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerla antes. El archivo guardaría las runs, las bajas y el daño total de cada personaje. Un desafío añadido más tarde podría contar así lo ya jugado, pero solo desde que se empiecen a guardar.
 
 ---
 
