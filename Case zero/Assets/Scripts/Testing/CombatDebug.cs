@@ -227,6 +227,20 @@ public static partial class CombatDebug
 #endif
     }
 
+    // El vendedor avisa después de cobrar o de negarse
+    [Conditional("UNITY_EDITOR")]
+    public static void GoldSpent(PlayerStats owner, int before, int cost, bool paid)
+    {
+#if UNITY_EDITOR
+        int expected = before >= cost ? before - cost : before;
+
+        if (owner.gold != expected || paid != before >= cost)
+            Fail($"Vendedor: con {before} de oro cobra {cost} y quedan {owner.gold}. Deberían quedar {expected}");
+        else
+            PassCase(paid ? CaseVendor : CaseVendorPoor, $"{before} -> {owner.gold}");
+#endif
+    }
+
     [Conditional("UNITY_EDITOR")]
     public static void AmmoPicked(PlayerStats owner, int before, int amount)
     {
@@ -257,6 +271,7 @@ public static partial class CombatDebug
     {
 #if UNITY_EDITOR
         lastPlayerDamage[enemy] = Time.time;
+        CheckDamageSource(enemy);
 #endif
     }
 
@@ -297,9 +312,11 @@ public static partial class CombatDebug
 
     private const string CaseMenu = "menú principal en pausa";
     private const string CaseSettings = "cambiar la configuración";
-    private const string CaseStart = "empezar run";
+    private const string CaseStart = "entrar en el lobby";
     private const string CaseDeath = "muerte del jugador (F11)";
-    private const string CaseRestart = "reiniciar tras morir";
+    private const string CaseRestart = "volver al lobby al terminar la run";
+    private const string CaseChangeClass = "cambiar de personaje en el lobby";
+    private const string CaseBeginRun = "comenzar la run desde el lobby";
     private const string CaseBackToMenu = "volver al menú tras morir";
     private const string CaseClassSelect = "elegir personaje";
     private const string CasePause = "pausar (Escape)";
@@ -350,6 +367,9 @@ public static partial class CombatDebug
 
     private const string CaseDoors = "puertas con el tipo de sala";
     private const string CaseNextRoom = "pasar a la sala elegida";
+    private const string CaseDoorTouch = "tocar una puerta no la abre";
+    private const string CaseVendor = "gastar 50 de oro en el vendedor";
+    private const string CaseVendorPoor = "vendedor sin oro suficiente";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
     private const float ExpectedParryWindow = 0.35f;
@@ -366,6 +386,7 @@ public static partial class CombatDebug
         CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
+        CaseChangeClass, CaseBeginRun, CaseDoorTouch, CaseVendor, CaseVendorPoor,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
         CaseSprites, CaseGold, CaseGoldPicked, CaseBlockContent, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved,
         CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
@@ -399,7 +420,6 @@ public static partial class CombatDebug
     private static Vector3 pausedPosition;
     private static string pausedValues;
     private static Vector3 deathPosition;
-    private static SOPlayerClass classAtDeath;
     private static string settingsBefore;
 
     private static SOWeapon lastShotWeapon;
@@ -476,8 +496,6 @@ public static partial class CombatDebug
     private static float hpBeforeLifesteal;
     private static float lastHealTime;
 
-    private static float previousHp;
-
     [DefaultExecutionOrder(1000)]
     private class Runner : MonoBehaviour
     {
@@ -535,6 +553,7 @@ public static partial class CombatDebug
     {
         player = null;
         classAfterReload = null;
+        keepTestOnLoad = false;
         lastHealTime = -999f;
         watches.Clear();
         classes.Clear();
@@ -586,6 +605,13 @@ public static partial class CombatDebug
         lastShotWeapon = null;
 
         ResetRunCounts();
+
+        // Las pruebas del lobby recargan la escena para volver a él
+        if (keepTestOnLoad)
+        {
+            keepTestOnLoad = false;
+            return;
+        }
 
         // La sala preparada para la prueba ya no existe
         currentTest = null;
@@ -883,21 +909,31 @@ public static partial class CombatDebug
     private static void ResetRunCounts()
     {
         killsCounted = 0;
-        roomsCounted = 1;
+        roomsCounted = 0;
         timeCounted = 0f;
     }
 
     private static void CountRunTime()
     {
-        if (Time.timeScale > 0f && player.currentHp > 0f)
+        if (InRun && Time.timeScale > 0f && player.currentHp > 0f)
             timeCounted += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
     }
+
+    private static bool InRun => RunManager.Instance != null && RunManager.Instance.RunStarted;
 
     private static void CheckDoors(RunManager run, List<RoomDoor> doors)
     {
         Bounds bounds = run.Combat.area.bounds;
         HashSet<SORoom> options = new();
         string error = null;
+
+        if (!run.RunStarted)
+        {
+            if (doors.Count != 1 || doors[0].Room.roomName != "Inicial")
+                Fail($"Lobby: hay {doors.Count} puertas y debería haber una, a la sala inicial");
+
+            return;
+        }
 
         if (doors.Count < 2)
             error = $"hay {doors.Count} y debería haber varias";
@@ -910,7 +946,7 @@ public static partial class CombatDebug
                 error = $"{door.Room.roomName} está repetida";
             else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
-            else if (door.Room.roomName != "Combate" && door.Room.roomName != "Supervivencia")
+            else if (door.Room.roomName is not ("Combate" or "Supervivencia" or "Descanso"))
                 error = $"{door.Room.roomName} no es un tipo de sala";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
@@ -925,6 +961,9 @@ public static partial class CombatDebug
     private static void CheckRoomEntered(RunManager run)
     {
         roomsCounted++;
+
+        // Desde el lobby el jugador empieza de cero, no conserva lo que tenía
+        bool begins = roomLeft == 0;
         float entrance = run.Combat.area.bounds.min.y;
         string error = null;
 
@@ -938,11 +977,17 @@ public static partial class CombatDebug
             error = "el jugador no está en la entrada";
         else if (!IsInputActive() || Time.timeScale != 1f)
             error = "los controles o el tiempo siguen detenidos";
-        else if (player.pClass != classLeft || player.currentAmmo != ammoLeft || player.currentHp < hpLeft - 0.01f)
+        else if (player.pClass != classLeft)
+            error = $"la clase cambia de {classLeft.name} a {player.pClass.name}";
+        else if (begins && (!run.RunStarted || run.Combat.room.roomName != "Inicial" || run.RunTime > 0f))
+            error = $"la run no empieza en la sala inicial y a cero: {run.Combat.room.roomName}, {run.RunTime:F1} s";
+        else if (!begins && (player.currentAmmo != ammoLeft || player.currentHp < hpLeft - 0.01f))
             error = $"el jugador no conserva lo suyo: vida {hpLeft:F0} -> {player.currentHp:F0}, munición {ammoLeft} -> {player.currentAmmo}";
 
         if (error != null)
             Fail($"Cambio de sala: {error}");
+        else if (begins)
+            CheckInitialValues(CaseBeginRun);
         else
             PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.roomName}. {GetPlayerValues()}");
     }
@@ -955,6 +1000,10 @@ public static partial class CombatDebug
         RunManager run = RunManager.Instance;
         string text = GameMenu.Instance.RunInfoText;
         string error = null;
+
+        // En el lobby todavía no hay datos de la run
+        if (run != null && !run.RunStarted)
+            return;
 
         if (run == null)
             error = "no existe RunManager";
@@ -1142,15 +1191,13 @@ public static partial class CombatDebug
         switch (screen)
         {
             case GameMenu.MenuScreen.None:
-                // Tras F5 en pausa el jugador es otro: es una run nueva
+                // Tras F5 en pausa el jugador es otro: no es la misma partida
                 if (changed && previous == GameMenu.MenuScreen.Pause && player == pausedPlayer)
                     CheckResume();
-                else if (changed)
+                else if (changed && previous == GameMenu.MenuScreen.ClassSelect && menu.ClassWasChosen)
                 {
-                    CheckRunStart(previous == GameMenu.MenuScreen.Death);
-
-                    if (previous == GameMenu.MenuScreen.ClassSelect)
-                        CheckClassChosen(menu);
+                    CheckInitialValues(GetLobbyCase());
+                    CheckClassChosen(menu);
                 }
                 return;
 
@@ -1207,7 +1254,6 @@ public static partial class CombatDebug
                 if (changed)
                 {
                     deathPosition = player.transform.position;
-                    classAtDeath = player.pClass;
                     CheckRunEnd(menu);
                 }
 
@@ -1251,6 +1297,15 @@ public static partial class CombatDebug
         return screenBeforeMain == GameMenu.MenuScreen.RunEnd ? CaseQuitRun : CaseMenu;
     }
 
+    // Según desde dónde se haya abierto la elección de personaje
+    private static string GetLobbyCase()
+    {
+        if (screenBeforeMain == GameMenu.MenuScreen.None)
+            return CaseChangeClass;
+
+        return screenBeforeMain is GameMenu.MenuScreen.Death or GameMenu.MenuScreen.RunEnd ? CaseRestart : CaseStart;
+    }
+
     private static string GetPlayerValues()
     {
         return $"vida {player.currentHp:F1}, stamina {player.currentStamina:F1}, focus {player.currentFocus:F1}, munición {player.currentAmmo}";
@@ -1267,9 +1322,10 @@ public static partial class CombatDebug
     }
 
     /*
-     * Al empezar una run todo está como dice la clase, y no quedan restos de la anterior.
+     * Al entrar en el lobby y al comenzar la run todo está como dice la clase, y no
+     * quedan restos de la partida anterior.
      */
-    private static void CheckRunStart(bool afterDeath)
+    private static void CheckInitialValues(string scenario)
     {
         SOPlayerClass c = player.pClass;
         int listeners = CountListeners();
@@ -1289,17 +1345,15 @@ public static partial class CombatDebug
             error = $"nivel {player.level}, experiencia {player.xP:F0}";
         else if (player.gold != c.gold)
             error = $"quedan {player.gold} de oro";
-        else if (afterDeath && c != classAtDeath)
-            error = $"la clase ha cambiado de {classAtDeath.name} a {c.name}";
         else if (listenersAtStart.TryGetValue(c, out int before) && before != listeners)
             error = $"CombatEvents tiene {listeners} suscriptores y antes tenía {before}";
 
         listenersAtStart.TryAdd(c, listeners);
 
         if (error != null)
-            Fail((afterDeath ? "Reinicio: " : "Inicio de run: ") + error);
+            Fail($"{scenario}: {error}");
         else
-            PassCase(afterDeath ? CaseRestart : CaseStart, $"{c.name} con todo a su valor inicial");
+            PassCase(scenario, $"{c.name} con todo a su valor inicial");
     }
 
     private static void CheckSettings()
@@ -1382,7 +1436,7 @@ public static partial class CombatDebug
             CheckBar(hud, "Stamina", player.currentStamina, player.maxStamina.Current, ref error);
             CheckBar(hud, "Experience", player.xP, player.XpToNextLevel, ref error);
             CheckText(hud, "Level", $"{player.level}", ref error);
-            CheckText(hud, "Gold", $"{player.gold}", ref error);
+            CheckText(hud, "Gold", $"{(InRun ? player.gold : SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}", ref error);
             CheckText(hud, "Ammo", $"{player.currentAmmo}", ref error);
             CheckText(hud, "Health/Text", $"{Mathf.Ceil(player.currentHp)}/{Mathf.Ceil(player.maxHP.Current)}", ref error);
             CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);
@@ -1694,38 +1748,39 @@ public static partial class CombatDebug
         watches.Add(w);
     }
 
+    /*
+     * Un muerto no puede golpear, pero sus balas y charcos siguen en la sala. Shooter y
+     * Trapper son los únicos que los dejan.
+     */
+    private static void CheckDamageSource(EnemyCombat enemy)
+    {
+        if (!enemy.health.isDead)
+            return;
+
+        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null)
+            Info($"Te ha dado una bala o un charco de {enemy.name}, que ya había muerto");
+        else
+            Fail($"{enemy.name} hace daño al jugador después de morir");
+    }
+
     private static void CheckDeaths()
     {
         if (watches.Count > 0)
         {
             EnemyCombat[] enemies = Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None);
             bool livingNecromancer = false;
-            bool anyLiving = false;
 
             foreach (EnemyCombat e in enemies)
-            {
-                if (e.health.isDead)
-                    continue;
-
-                anyLiving = true;
-                livingNecromancer |= e.GetComponent<EnemyNecromancerAI>() != null;
-            }
-
-            // Si no queda nada vivo ni ataques sueltos, solo un muerto puede haber hecho daño
-            bool nothingElse = !anyLiving &&
-                Object.FindFirstObjectByType<EnemyProjectile>() == null &&
-                Object.FindFirstObjectByType<ToxicPuddle>() == null;
+                livingNecromancer |= !e.health.isDead && e.GetComponent<EnemyNecromancerAI>() != null;
 
             foreach (DeathWatch w in watches)
-                CheckDeath(w, enemies, livingNecromancer, nothingElse);
+                CheckDeath(w, enemies, livingNecromancer);
 
             watches.RemoveAll(w => w.enemy == null || w.failed);
         }
-
-        previousHp = player.currentHp;
     }
 
-    private static void CheckDeath(DeathWatch w, EnemyCombat[] enemies, bool livingNecromancer, bool nothingElse)
+    private static void CheckDeath(DeathWatch w, EnemyCombat[] enemies, bool livingNecromancer)
     {
         if (w.enemy == null)
         {
@@ -1747,9 +1802,6 @@ public static partial class CombatDebug
         }
         else if (w.positionSaved && Vector3.Distance(w.position, w.enemy.transform.position) > 0.05f)
             error = "se mueve";
-
-        if (nothingElse && player.currentHp < previousHp - 0.01f)
-            error = "hace daño al jugador";
 
         if (!livingNecromancer)
             foreach (EnemyCombat e in enemies)
@@ -1781,7 +1833,6 @@ public static partial class CombatDebug
 
             classAfterReload = null;
             lastHealTime = -999f;
-            previousHp = player.currentHp;
             lastHud = default;
         }
 

@@ -1,0 +1,106 @@
+using TMPro;
+using UnityEngine;
+
+/*
+ * Interactable
+ *
+ * Algo de la sala con lo que el jugador interactúa pulsando Espacio cuando está cerca:
+ * puertas, vendedor, cambio de personaje... Aquí está lo común: el dibujo provisional,
+ * el texto y detectar al jugador. Cada tipo hereda de esta clase y dice en Interact qué
+ * hace.
+ */
+public abstract class Interactable : MonoBehaviour
+{
+    private const float AppearTime = 0.4f;
+    private const float MessageTime = 1.5f;
+    private const int LabelOrder = 86;
+
+    // Distancia desde el borde a la que ya se puede usar, sin tener que tocarlo
+    private const float Reach = 1f;
+
+    protected PlayerStats player;
+
+    private PlayerInputController input;
+    private Collider2D playerCollider;
+    private SpriteRenderer visual;
+    private TextMeshPro label;
+    private Vector2 size;
+    private string farText;
+    private string nearText;
+    private string message;
+    private float messageUntil = -1f;
+    private float age;
+
+    protected abstract void Interact();
+
+    protected static T Create<T>(Vector2 position, Vector2 size, Color color, string text) where T : Interactable
+    {
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        T item = new GameObject(typeof(T).Name).AddComponent<T>();
+        item.transform.position = position;
+        item.player = playerObject.GetComponent<PlayerStats>();
+        item.input = playerObject.GetComponent<PlayerInputController>();
+        item.playerCollider = playerObject.GetComponent<Collider2D>();
+        item.size = size;
+        item.farText = text;
+        item.nearText = text + "\n<size=70%>[Espacio]</size>";
+        item.Build(color);
+        return item;
+    }
+
+    private void Build(Color color)
+    {
+        visual = AttackVisuals.CreateBox(transform);
+        AttackVisuals.Place(visual, transform.position, size, 0f);
+        visual.color = color;
+
+        GameObject labelObject = new GameObject("Label");
+        labelObject.transform.SetParent(transform, false);
+
+        // TextMeshPro cambia el Transform por un RectTransform: la posición, después
+        label = labelObject.AddComponent<TextMeshPro>();
+        label.rectTransform.sizeDelta = new Vector2(10f, 2f);
+        label.rectTransform.localPosition = Vector3.down * ((size.y / 2f) + 1.2f);
+        label.alignment = TextAlignmentOptions.Top;
+        label.fontSize = 6f;
+        label.sortingOrder = LabelOrder;
+        label.text = farText;
+
+        SetAlpha(0f);
+    }
+
+    /*
+     * Compara rectángulos en lugar de usar un collider: un collider más en la sala
+     * podría interferir con los proyectiles o con apuntar a un enemigo.
+     */
+    private void Update()
+    {
+        age += Time.deltaTime;
+        SetAlpha(Mathf.Clamp01(age / AppearTime));
+
+        Bounds area = new Bounds(transform.position, new Vector3(size.x + (Reach * 2f), size.y + (Reach * 2f), 100f));
+        bool near = playerCollider.enabled && area.Intersects(playerCollider.bounds);
+
+        if (Time.time < messageUntil)
+            label.text = message;
+        else
+            label.text = near ? nearText : farText;
+
+        // La tecla no responde con los controles bloqueados, como en los menús
+        if (near && input.InteractPressed)
+            Interact();
+    }
+
+    // Cambia el texto un momento, para responder al jugador
+    protected void ShowMessage(string text)
+    {
+        message = text;
+        messageUntil = Time.time + MessageTime;
+    }
+
+    private void SetAlpha(float alpha)
+    {
+        AttackVisuals.SetAlpha(visual, alpha);
+        label.alpha = alpha;
+    }
+}

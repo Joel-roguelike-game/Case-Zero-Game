@@ -17,6 +17,9 @@ public class PlayerInputController : MonoBehaviour
     public bool MeleePressed { get; private set; }
     public bool RangedPressed { get; private set; }
 
+    // Solo en el frame en que se pulsa: mantenerla no repite la acción
+    public bool InteractPressed => inputActions.Gameplay.Interact.WasPressedThisFrame();
+
     /*
      * Inicializa el sistema de input.
      */

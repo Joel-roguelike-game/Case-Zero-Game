@@ -61,7 +61,7 @@ public class RoomCombat : MonoBehaviour
 
     private void Update()
     {
-        string current = IsCleared ? "Sala completada\nElige una puerta" : status;
+        string current = IsCleared ? room.ClearedText : status;
 
         // Cambiar un texto obliga a redibujarlo: solo cuando hace falta
         if (current == shownText)
@@ -104,6 +104,7 @@ public class RoomCombat : MonoBehaviour
     {
         StopRoom();
         ClearBlocks();
+        ClearInteractables();
 
         if (Random.value < room.blockChance)
             SpawnBlocks(Random.Range(1, room.maxBlocks + 1));
@@ -144,6 +145,14 @@ public class RoomCombat : MonoBehaviour
 
         foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
             Destroy(pickup.gameObject);
+    }
+
+    // Vendedor y demás. Las puertas no: las quita RunManager
+    public static void ClearInteractables()
+    {
+        foreach (Interactable item in FindObjectsByType<Interactable>(FindObjectsSortMode.None))
+            if (item is not RoomDoor)
+                Destroy(item.gameObject);
     }
 
     public void StopRoom()

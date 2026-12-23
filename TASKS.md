@@ -13,20 +13,20 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | 3. Core | Comprobar que evolucionar un arma es divertido | Pendiente | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | Pendiente | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
 | 5. Run completa | Una partida de principio a fin | Pendiente | Se completan 3 pisos con herrero, objetos y un jefe |
-| 6. Contenido | Ampliar lo que ya funciona | Pendiente | Zhex, el resto de evoluciones previstas y la segunda facción son jugables |
+| 6. Contenido | Ampliar lo que ya funciona | Pendiente | El resto de evoluciones previstas y la segunda facción son jugables |
 
 ## 2. Ahora
 
-En curso: lobby, sala inicial y sala de descanso.
+1. Zhex: corregir sus fallos (ARCHITECTURE.md, sección 13, punto 10) y crear sus assets y prefabs. Joel decidió el 24-12-2026 hacerlo antes que las evoluciones. Antes, decidir los cambios propuestos (sección 5).
+2. Definir las evoluciones: el diseño solo tiene sus nombres (sección 5).
 
 ## 3. Siguiente
 
-Sala básica de descanso, con la que empieza la fase 3.
+Sistema de evolución de armas, con el que empieza la fase 3.
 
 ## 4. Más adelante
 
 **Fase 3**
-- Sala básica de descanso (la inicial, la de combate y la de supervivencia ya existen).
 - Sistema de evolución de armas (`SOWeapon` solo tiene los campos).
 - Una evolución melee y otra a distancia.
 
@@ -35,23 +35,24 @@ Sala básica de descanso, con la que empieza la fase 3.
 - Subida de nivel y elección de pistas.
 
 **Fase 5**
-- Sala de descanso con herrero.
+- Herrero y vendedor con objetos en la sala de descanso: el vendedor actual solo cobra.
+- Decidir cada cuánto sale la sala de descanso. Hoy es una opción más, al azar.
 - Pociones que se recargan en las salas de descanso (DESIGN.md, sección 5).
 - Sala de maletín y objetos.
 - Tres pisos con salas en orden aleatorio.
 - Un jefe con 2 fases.
 
 **Fase 6**
-- Zhex: corregir sus fallos y crear assets y prefabs (ARCHITECTURE.md, sección 13, punto 10).
 - Más evoluciones.
 - Segunda facción.
 - Estadísticas por personaje en el archivo de guardado (DESIGN.md, sección 5). Idea para una fase muy avanzada: no hacerla antes.
 
 **Sin fase asignada**
-- Lobby antes de la run, donde se gasta la moneda permanente (DESIGN.md, sección 5).
+- Árbol de ventajas permanentes en el lobby, donde se gasta el conocimiento (DESIGN.md, sección 5).
 - Desafíos, que dan conocimiento y desbloquean personajes y objetos (DESIGN.md, sección 5).
 - Fijar el nombre de la compañía en Unity antes de repartir el juego: ahora es `DefaultCompany` y forma parte de la ruta de los guardados. Cambiarlo después dejaría de encontrarlos.
 - Borrar un archivo de guardado desde el menú.
+- Balas y charcos que quedan en la sala siguen haciendo daño después de morir todos los enemigos. Propuesta de Claude: quitarlos al completar la sala.
 - Señales visuales en el resto de ataques enemigos (disparos, embestidas e invocaciones).
 - Doble daño a la estabilidad tras un parry.
 - Explosión de Blade: rotura instantánea y daño fijo.
@@ -71,6 +72,8 @@ Sala básica de descanso, con la que empieza la fase 3.
 | Balance de la economía | Precios de vendedores y lobby | Joel lo ajustará. Valores provisionales en DESIGN.md, sección 5 |
 | Si se aprueba la forma de guardar los desafíos (sin estadísticas por personaje) | Desafíos y desbloqueos | Propuesta en DESIGN.md, sección 5 |
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
+| Qué hace cada evolución | Fase 3 | Los documentos solo dan los nombres y de qué armas sale cada una |
+| Ajustes de Zhex | Tarea 1 de "Ahora" | Qué gana al detonar los DoT y cuánta munición tiene |
 | Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Si se retiran los cooldowns de las activas | Ajuste de las activas | DESIGN.md, sección 10, punto 5 |
 | Cooldown del parry | Ajustar ese valor | DESIGN.md, sección 10, punto 2 |
@@ -83,10 +86,10 @@ Sala básica de descanso, con la que empieza la fase 3.
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-23
-- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado. Oro en cajas y enemigos, y estadísticas finales.
-- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida, las muertes y el HUD, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0. Muerte, reinicio, menú y pausa: todos los casos, sin `MAL`. Precisión y golpes, primera versión: sin `MAL`, pero el golpe era fácil de evitar y la precisión caía demasiado. Tras el ajuste, sin `MAL`; Joel lo dio por bueno sin probar el caso del dash ni el aviso ampliado a 0,6 s. Oleadas: 3 casos, sin `MAL`. Puertas y datos de la run: 64 `BIEN`, 0 `MAL`. Fallos corregidos, salas y focus: todos los casos, sin `MAL`. Bloques, melee, Caela, invocados y muertes por tiempo: todos los casos; Caela dio 2 `MAL` antes de salir bien porque el jugador se movió durante la prueba, ya corregida. Elección de personaje, esquinas, máximos e invulnerabilidades: 134 `BIEN`, 0 `MAL`, todos los casos. Oro y guardado: todos los casos, sin `MAL`. Oro en cajas y estadísticas finales: todos los casos; 1 `MAL` de un Squishy al cerrar el juego, que Joel pidió ignorar. Corrección de los dibujos: probada.
-- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara), `c03301a` (robo de vida y muertes), `bfbab60` (primer HUD) y `00ef358` (nueva distribución) `58165a5` (muerte, menú y pausa) y `d5eefc7` (menú de pruebas y golpes), `dc51a0b` (oleadas) y `9193b85` (puertas) y `e78918b` (salas, focus y fallos) `e756d37` (bloques y melee) y `ef6b32f` (personaje, esquinas y ajustes). `9e0b9c2` (oro y guardado) , `0bb5a47` (cajas con oro y estadísticas) y "fix: sprites creados por código con su propio material". `Joel` subida y fusionada en `develop`.
-- **Siguiente paso:** lobby, sala inicial y sala de descanso.
+- **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado. Oro en cajas y enemigos, y estadísticas finales. Lobby, sala inicial, sala de descanso e interacción con Espacio.
+- **Probado:** Joel probó todo en Unity, salvo el último ajuste de tamaño de las barras (solo valores). Los cuatro primeros cambios, las barras, la cámara (9 formas de ventana), el robo de vida, las muertes y el HUD, sin `MAL`; los modificadores y la limpieza, con las 4 clases. No se probó el ataque continuo del Necromancer: en la escena tiene `meleeRange` 0. Muerte, reinicio, menú y pausa: todos los casos, sin `MAL`. Precisión y golpes, primera versión: sin `MAL`, pero el golpe era fácil de evitar y la precisión caía demasiado. Tras el ajuste, sin `MAL`; Joel lo dio por bueno sin probar el caso del dash ni el aviso ampliado a 0,6 s. Oleadas: 3 casos, sin `MAL`. Puertas y datos de la run: 64 `BIEN`, 0 `MAL`. Fallos corregidos, salas y focus: todos los casos, sin `MAL`. Bloques, melee, Caela, invocados y muertes por tiempo: todos los casos; Caela dio 2 `MAL` antes de salir bien porque el jugador se movió durante la prueba, ya corregida. Elección de personaje, esquinas, máximos e invulnerabilidades: 134 `BIEN`, 0 `MAL`, todos los casos. Oro y guardado: todos los casos, sin `MAL`. Oro en cajas y estadísticas finales: todos los casos; 1 `MAL` de un Squishy al cerrar el juego, que Joel pidió ignorar. Corrección de los dibujos: probada. Lobby, salas nuevas y Espacio: todos los casos; 1 `MAL` por un golpe tras morir un Bruiser, por error del comprobador, que deducía el culpable. Corregido, sin probar.
+- **Commits:** `c76366a` (TASKS y CLAUDE), `2ec4442` (invulnerabilidades), `491b225` (modificadores) `76b8370` (limpieza), `f3be82f` (cálculo de daño), `a86a0df` (barras), "feature: barras de vida/stamina de enemigos" (relleno, colores y reborde), `8689f22` (cámara), `c03301a` (robo de vida y muertes), `bfbab60` (primer HUD) y `00ef358` (nueva distribución) `58165a5` (muerte, menú y pausa) y `d5eefc7` (menú de pruebas y golpes), `dc51a0b` (oleadas) y `9193b85` (puertas) y `e78918b` (salas, focus y fallos) `e756d37` (bloques y melee) y `ef6b32f` (personaje, esquinas y ajustes). `9e0b9c2` (oro y guardado) , `0bb5a47` (cajas con oro y estadísticas) y `6686b27` (dibujos). "feature: lobby, sala inicial, sala de descanso e interacción con Espacio" (sin subir). `Joel` subida y fusionada en `develop`.
+- **Siguiente paso:** decidir los ajustes de Zhex y hacerlo.
 
 ### 2026-12-22
 - **Hecho:** auditoría, los tres documentos al día, alcance aprobado, `OnPlayerHit` y `OnEnemyKilled` corregidos, `CombatDebug`, `TASKS.md` y `CLAUDE.md`.

@@ -13,12 +13,12 @@ using static UIBuilder;
  * GameMenu
  *
  * Pantallas del juego y paso de una a otra:
- * - Menú principal: empezar la run, abrir la configuración o cerrar el juego.
+ * - Menú principal: jugar, abrir la configuración o cerrar el juego.
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
- * - Elección de personaje, antes de cada run nueva.
+ * - Elección de personaje, antes de entrar en el lobby y dentro de él.
  * - Configuración.
  * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
- * - Final de la run, por muerte o desde la pausa: estadísticas, reiniciar o volver al
+ * - Final de la run, por muerte o desde la pausa: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
  *
  * Se muestran sobre la escena de juego, en pausa. El menú se crea solo al abrir el
@@ -35,6 +35,9 @@ public class GameMenu : MonoBehaviour
     // Personajes que se pueden elegir y el último elegido
     public List<SOPlayerClass> Classes { get; private set; }
     public SOPlayerClass ChosenClass { get; private set; }
+
+    // false si la pantalla de personajes se cierra sin elegir
+    public bool ClassWasChosen { get; private set; }
 
     // La pantalla de muerte solo responde cuando ha terminado de aparecer
     public bool DeathReady { get; private set; }
@@ -71,6 +74,7 @@ public class GameMenu : MonoBehaviour
     private readonly Button[] saveButtons = new Button[SaveSystem.SlotCount];
     private CanvasGroup deathGroup;
 
+    private Button finishButton;
     private Button fullscreenButton;
     private Button vSyncButton;
     private Button frameLimitButton;
@@ -81,9 +85,11 @@ public class GameMenu : MonoBehaviour
     // Evita una segunda recarga si se pulsa otro botón mientras tanto
     private bool reloading;
 
-    // Qué hacer cuando termine de recargarse la escena
-    private bool openMenuAfterLoad;
-    private SOPlayerClass classAfterLoad;
+    // Pantalla que se abre cuando termine de recargarse la escena
+    private MenuScreen screenAfterLoad = MenuScreen.None;
+
+    // La elección de personaje se ha abierto desde el lobby y no desde el menú
+    private bool changingClass;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -123,7 +129,7 @@ public class GameMenu : MonoBehaviour
             OnMenuKey();
         else if ((Current == MenuScreen.RunEnd || (Current == MenuScreen.Death && DeathReady)) &&
                  Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-            Restart();
+            ReturnToLobby();
     }
 
     /*
@@ -141,8 +147,11 @@ public class GameMenu : MonoBehaviour
                 Resume();
                 break;
 
-            case MenuScreen.SaveSelect:
             case MenuScreen.ClassSelect:
+                CloseClassScreen();
+                break;
+
+            case MenuScreen.SaveSelect:
             case MenuScreen.Settings:
                 Show(MenuScreen.Main);
                 break;
@@ -159,27 +168,46 @@ public class GameMenu : MonoBehaviour
 
     private void OpenMainMenu()
     {
-        Time.timeScale = 0f;
-        SetPlayerInput(false);
+        StopGame();
         Show(MenuScreen.Main);
     }
 
     /*
      * El archivo se elige una vez por sesión: después se pasa directamente al personaje.
      */
-    private void PrepareRun()
+    private void Play()
     {
+        changingClass = false;
         Show(SaveSystem.HasSlot ? MenuScreen.ClassSelect : MenuScreen.SaveSelect);
     }
 
     private void ChooseSave(int slot)
     {
         if (SaveSystem.Select(slot))
-            Show(MenuScreen.ClassSelect);
+            Play();
     }
 
     /*
-     * Carga la clase aunque sea la que ya tiene la escena: así todo empieza de cero.
+     * Abre la elección de personaje desde el lobby. Cerrarla sin elegir vuelve a él.
+     */
+    public void OpenClassChange()
+    {
+        changingClass = true;
+        StopGame();
+        Show(MenuScreen.ClassSelect);
+    }
+
+    private void CloseClassScreen()
+    {
+        if (changingClass)
+            Resume();
+        else
+            Show(MenuScreen.Main);
+    }
+
+    /*
+     * Entra en el lobby con ese personaje. Carga la clase aunque sea la que ya tiene la
+     * escena: así todo empieza de cero.
      */
     private void ChooseClass(SOPlayerClass playerClass)
     {
@@ -189,18 +217,18 @@ public class GameMenu : MonoBehaviour
             return;
 
         ChosenClass = playerClass;
+        ClassWasChosen = true;
         player.LoadClass(playerClass);
-        StartRun();
-    }
-
-    private void StartRun()
-    {
-        Time.timeScale = 1f;
-        SetPlayerInput(true);
-        Show(MenuScreen.None);
+        Resume();
     }
 
     private void Pause()
+    {
+        StopGame();
+        Show(MenuScreen.Pause);
+    }
+
+    private void StopGame()
     {
         // La cámara lenta usa tiempo real: al terminar quitaría la pausa
         if (SlowMotionController.Instance != null)
@@ -208,7 +236,6 @@ public class GameMenu : MonoBehaviour
 
         Time.timeScale = 0f;
         SetPlayerInput(false);
-        Show(MenuScreen.Pause);
     }
 
     /*
@@ -232,28 +259,30 @@ public class GameMenu : MonoBehaviour
     }
 
     /*
-     * Nueva run con la misma clase. Recargar la escena deja todo lo demás a cero.
+     * Recargar la escena deja todo a cero: siempre empieza en el lobby.
      */
-    private void Restart()
+    private void ReturnToLobby()
     {
-        PlayerStats player = FindFirstObjectByType<PlayerStats>();
-        classAfterLoad = player != null ? player.pClass : null;
-        openMenuAfterLoad = false;
-        ReloadScene();
+        ReloadScene(MenuScreen.ClassSelect);
     }
 
     private void ReturnToMainMenu()
     {
-        classAfterLoad = null;
-        openMenuAfterLoad = true;
-        ReloadScene();
+        ReloadScene(MenuScreen.Main);
     }
 
     /*
-     * Termina la run desde la pausa. El juego ya está parado: aparece sin fundido.
+     * Termina la run desde la pausa. El juego ya está parado: aparece sin fundido. En el
+     * lobby no hay run que terminar: sale directamente al menú principal.
      */
     private void FinishRun()
     {
+        if (!InRun)
+        {
+            ReturnToMainMenu();
+            return;
+        }
+
         EndRun();
         deathGroup.alpha = 1f;
         deathGroup.interactable = true;
@@ -261,18 +290,21 @@ public class GameMenu : MonoBehaviour
         SelectFirstButton(deathScreen);
     }
 
+    private static bool InRun => RunManager.Instance != null && RunManager.Instance.RunStarted;
+
     private static void EndRun()
     {
         if (RunManager.Instance != null)
             RunManager.Instance.EndRun();
     }
 
-    private void ReloadScene()
+    private void ReloadScene(MenuScreen screen)
     {
         if (reloading)
             return;
 
         reloading = true;
+        screenAfterLoad = screen;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
@@ -287,19 +319,18 @@ public class GameMenu : MonoBehaviour
         reloading = false;
         playerInput = FindFirstObjectByType<PlayerInputController>();
 
-        PlayerStats player = FindFirstObjectByType<PlayerStats>();
-
-        if (player != null && classAfterLoad != null && player.pClass != classAfterLoad)
-            player.LoadClass(classAfterLoad);
-
-        classAfterLoad = null;
-
-        if (openMenuAfterLoad)
-            OpenMainMenu();
+        // Una recarga que no ha pedido el menú, como la de F5, entra en el lobby
+        if (screenAfterLoad == MenuScreen.None)
+            Resume();
         else
-            StartRun();
+        {
+            OpenMainMenu();
 
-        openMenuAfterLoad = false;
+            if (screenAfterLoad == MenuScreen.ClassSelect)
+                Play();
+        }
+
+        screenAfterLoad = MenuScreen.None;
     }
 
     private void OnPlayerDeath(PlayerStats player)
@@ -361,11 +392,15 @@ public class GameMenu : MonoBehaviour
             deathInfo.text = RunManager.Instance != null ? RunManager.Instance.GetStatistics() : "";
         }
         else if (screen == MenuScreen.ClassSelect)
+        {
+            ClassWasChosen = false;
             SelectFirstButton(classScreen);
+        }
         else if (screen == MenuScreen.Pause)
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
             runInfo.text = RunManager.Instance != null ? RunManager.Instance.GetSummary() : "";
+            SetButtonText(finishButton, InRun ? "Terminar run" : "Menú principal");
             SelectFirstButton(pauseScreen);
         }
         else if (screen == MenuScreen.Settings)
@@ -441,7 +476,7 @@ public class GameMenu : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
 
         mainScreen = CreateScreen("Main", "Case Zero", menuBackground);
-        CreateButton(mainScreen, "Start", "Empezar run", 20f, PrepareRun);
+        CreateButton(mainScreen, "Start", "Jugar", 20f, Play);
         CreateButton(mainScreen, "Saves", "Archivos de guardado", -70f, () => Show(MenuScreen.SaveSelect));
         CreateButton(mainScreen, "Settings", "Configuración", -160f, () => Show(MenuScreen.Settings));
         CreateButton(mainScreen, "Quit", "Salir del juego", -250f, QuitGame);
@@ -470,7 +505,7 @@ public class GameMenu : MonoBehaviour
 
         pauseScreen = CreateScreen("Pause", "Pausa", pauseBackground);
         CreateButton(pauseScreen, "Resume", "Continuar", 20f, Resume);
-        CreateButton(pauseScreen, "Finish", "Terminar run", -70f, FinishRun);
+        finishButton = CreateButton(pauseScreen, "Finish", "Terminar run", -70f, FinishRun);
 
         RectTransform info = CreateRect("RunInfo", pauseScreen);
         Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
@@ -481,7 +516,7 @@ public class GameMenu : MonoBehaviour
         deathTitle = deathScreen.Find("Title").GetComponent<TextMeshProUGUI>();
         deathInfo = CreateInfo(deathScreen);
         Place(deathInfo.rectTransform, Center, new Vector2(0f, 50f), new Vector2(1000f, 200f));
-        CreateButton(deathScreen, "Restart", "Reiniciar (R)", -110f, Restart);
+        CreateButton(deathScreen, "Lobby", "Volver al lobby (R)", -110f, ReturnToLobby);
         CreateButton(deathScreen, "MainMenu", "Menú principal", -200f, ReturnToMainMenu);
     }
 
@@ -532,7 +567,7 @@ public class GameMenu : MonoBehaviour
             AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ChooseClass(playerClass));
         }
 
-        CreateButton(classScreen, "Back", "Volver", -340f, () => Show(MenuScreen.Main));
+        CreateButton(classScreen, "Back", "Volver", -340f, CloseClassScreen);
     }
 
     // Los datos salen del asset: si cambian, la tarjeta también

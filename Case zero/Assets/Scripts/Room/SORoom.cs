@@ -5,7 +5,8 @@ using UnityEngine;
  * SORoom
  *
  * Datos comunes a todos los tipos de sala. Cada tipo hereda de esta clase y escribe en
- * Run cómo se juega: SORoomWaves (combate) y SORoomSurvival (supervivencia).
+ * Run cómo se juega: SORoomWaves (combate), SORoomSurvival (supervivencia) y SORoomSafe
+ * (sin enemigos: inicial, lobby y descanso).
  *
  * Un ScriptableObject no guarda nada de la partida: lo que cambia (enemigos, texto,
  * marcas) está en RoomCombat, que ejecuta la sala.
@@ -30,6 +31,9 @@ public abstract class SORoom : ScriptableObject
     [Range(0f, 1f)] public float blockChance = 0.5f;
     [Tooltip("Si los tiene, salen de 1 a este número.")]
     public int maxBlocks = 3;
+
+    // Lo que se lee arriba a la derecha con las puertas abiertas
+    public virtual string ClearedText => "Sala completada\nElige una puerta";
 
     /*
      * La sala de principio a fin. Al terminar esta rutina se abren las puertas.

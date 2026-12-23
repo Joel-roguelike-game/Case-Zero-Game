@@ -38,6 +38,7 @@ public class PlayerHUD : MonoBehaviour
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.7f);
     [Tooltip("Parte vacía de la barra de experiencia: deja ver el mapa.")]
     public Color goldColor = new Color(0.95f, 0.75f, 0.2f);
+    public Color knowledgeColor = new Color(0.35f, 0.35f, 0.4f);
     public Color experienceBackground = new Color(0f, 0f, 0f, 0.25f);
 
     // Medidas para una pantalla de 1920 x 1080; el Canvas las adapta al resto
@@ -82,6 +83,7 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI levelText;
     private TextMeshProUGUI ammoText;
 
+    private Image coin;
     private TextMeshProUGUI goldText;
 
     private int shownAmmo = -1;
@@ -120,8 +122,20 @@ public class PlayerHUD : MonoBehaviour
         healthText.SetText("{0} / {1}", Mathf.Ceil(stats.currentHp), Mathf.Ceil(stats.maxHP.Current));
         staminaText.SetText("{0}", Mathf.Floor(stats.currentStamina));
         levelText.SetText("{0}", stats.level);
-        goldText.SetText("{0}", stats.gold);
+        UpdateCoin();
         UpdateAmmo();
+    }
+
+    /*
+     * En el lobby se ve la moneda permanente y durante la run, el oro.
+     */
+    private void UpdateCoin()
+    {
+        bool inRun = RunManager.Instance != null && RunManager.Instance.RunStarted;
+        int knowledge = SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0;
+
+        coin.color = inRun ? goldColor : knowledgeColor;
+        goldText.SetText("{0}", inRun ? stats.gold : knowledge);
     }
 
     /*
@@ -266,9 +280,10 @@ public class PlayerHUD : MonoBehaviour
     {
         float top = -Margin - (DiamondSide * Mathf.Sqrt(2f)) - Spacing;
 
-        RectTransform coin = CreateRect("Coin", transform);
-        Place(coin, TopLeft, new Vector2(Margin, top), new Vector2(GoldSize.y, GoldSize.y));
-        AddImage(coin, goldColor).sprite = GetCircleSprite();
+        RectTransform icon = CreateRect("Coin", transform);
+        Place(icon, TopLeft, new Vector2(Margin, top), new Vector2(GoldSize.y, GoldSize.y));
+        coin = AddImage(icon, goldColor);
+        coin.sprite = GetCircleSprite();
 
         RectTransform label = CreateRect("Gold", transform);
         Place(label, TopLeft, new Vector2(Margin + GoldSize.y + TextMargin, top), GoldSize);

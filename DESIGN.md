@@ -39,6 +39,7 @@ Bucle de una run:
 | Esquivar | Shift | Energía |
 | Parry | Ctrl | Mucha energía |
 | Habilidad activa | E | Focus |
+| Interactuar (puertas, vendedor, objetos del lobby) | Espacio | - |
 | Pausa | Escape | - |
 
 En el código, la energía se llama `stamina`.
@@ -218,12 +219,20 @@ Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redon
 
 ### Progresión entre runs y guardado
 
-Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el conocimiento. El lobby y los desbloqueos aún no tienen fase.
+Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el conocimiento. Los desbloqueos aún no tienen fase.
 
 - 3 archivos de guardado independientes.
 - Progresión sencilla: jugar runs y cumplir desafíos y requisitos desbloquea objetos.
 - Cada desbloqueo es una clave. El archivo guarda las claves conseguidas, el tiempo total de juego, las runs hechas y otros datos generales.
 - Estas claves de desbloqueo no tienen relación con las pistas clave.
+
+### Lobby
+
+Decidido por Joel el 23-12-2026:
+- Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
+- Tiene una sola puerta, "Comenzar run", que lleva a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
+- Allí se puede cambiar de personaje.
+- Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
 
@@ -255,6 +264,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
+- **Inicial:** vacía. Es la primera de la run.
+- **Descanso:** sin enemigos. Tendrá un herrero y un vendedor, y Joel pensará qué más. Hoy sale al azar como cualquier otra sala, de forma provisional.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
 - **Combate:** varias oleadas; hay que eliminarlas todas.
 - **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
@@ -313,7 +324,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
-| Clases | Las 4 actuales; Zhex después | Las otras 7 |
+| Clases | Las 4 actuales y Zhex, antes de las evoluciones (Joel, 24-12-2026) | Las otras 7 |
 | Pisos | 3, con 5 o 6 salas | 8 |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), maletín, descanso y jefe | Pacto |
@@ -323,7 +334,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Pistas | De nivel, 3 rarezas | Clave y pacto |
 | Objetos | Unos 10, solo estadísticas | 74 y efectos especiales |
 
-Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, lobby interactivo, misiones, salas secretas y objetos entre runs.
+Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, misiones, salas secretas y objetos entre runs.
 
 ---
 
@@ -334,7 +345,7 @@ Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, lo
 3. **Core:** una evolución melee y otra a distancia, activables con una tecla de prueba.
 4. **Progresión:** experiencia, niveles, pistas y munición.
 5. **Run completa:** herrero, objetos, 3 pisos y un jefe.
-6. **Contenido:** Zhex, más evoluciones y la segunda facción.
+6. **Contenido:** más evoluciones y la segunda facción.
 
 Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de verdad cómo se juega? Si no, conviene rediseñar el core antes de añadir contenido.
 

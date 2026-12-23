@@ -163,6 +163,7 @@ Centraliza:
 - MeleeAttack
 - RangedAttack
 - Ability: llama a PlayerStats.TryActivate()
+- Interact (Espacio): InteractPressed es true solo en el frame en que se pulsa. La lee Interactable
 - InGameMenu (Escape): la lee GameMenu para la pausa
 
 SetInputActive() activa o bloquea solo el mapa Gameplay. El mapa Ui queda activo, para que Escape responda también en los menús.
@@ -505,7 +506,7 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 
 ### AttackVisuals
 
-Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso. RoomCombat y RoomDoor usan sus rectángulos.
+Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso. RoomCombat e Interactable usan sus rectángulos.
 
 ### EnemyBars
 
@@ -609,6 +610,9 @@ Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
 - **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente.
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll().
+- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor.
+
+ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos.
@@ -628,24 +632,33 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 ### Bloques y lo que sueltan: BreakableBlock, Pickup y AmmoVisuals
 
 - BreakableBlock: caja con un collider trigger, que no estorba. RollContent() sortea su contenido (BlockContent: nada, munición, oro o las dos cosas). Break() la llaman MeleeArea y Projectile; la munición es entre el 5 % y el 20 % de weaponRanged.maxAmmo, y el oro, entre MinGold y MaxGold. Los disparos enemigos no la rompen.
-- Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como RoomDoor. Cada tipo escribe Collect().
+- Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como Interactable. Cada tipo escribe Collect().
 - AmmoPickup: munición. Con la munición llena no se gasta. GoldPickup: oro.
 - AmmoVisuals: genera por código los tres dibujos, provisionales. Usan AttackVisuals.GetMaterial(), que da un material por textura con el shader Sprite-Unlit-Default de URP. No usar Sprites/Default con varias texturas: el SRP Batcher puede dibujarlas todas iguales.
 - Duran hasta cambiar de sala: RoomCombat.ClearBlocks().
 
+### Objetos con los que se interactúa: Interactable
+
+Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor y ClassChanger. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade "[Espacio]" al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
+- Vendor: cobra 50 de oro con PlayerStats.SpendGold(), que no quita nada si no llega. No reduce goldEarned.
+- ClassChanger: abre GameMenu.OpenClassChange().
+- RoomCombat.ClearInteractables() los quita al cambiar de sala, salvo las puertas, que son de RunManager.
+
+Para añadir otro, como el herrero, basta con heredar de Interactable y crearlo en CreateContent() de su sala.
+
 ### Run: RunManager y RoomDoor
 
-RunManager lleva la run de sala en sala dentro de la misma escena. Se crea solo al cargarla: reiniciar la recarga y deja los datos a cero.
-- La primera sala es Resources/Rooms/Room_Start. Las demás son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
+RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena. Se crea solo al cargarla: volver al lobby la recarga y deja los datos a cero.
+- Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
+- El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
+- Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
-- Al tocar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques y munición), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
+- Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards).
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
 - DamageDealt suma todo el daño del jugador con OnDamageDealt. Es el daño de los números en pantalla: cuenta también lo que sobra al matar.
 - EndRun() guarda la run en SaveSystem, una sola vez. La llama GameMenu al morir el jugador y al terminarla desde la pausa, y RunManager al cerrar el juego.
 - Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
-
-RoomDoor comprueba el contacto comparando rectángulos, sin collider. Si aparece encima del jugador, no se activa hasta que sale.
 
 ### Guardado: SaveSystem y SaveData
 
@@ -666,7 +679,7 @@ La configuración va aparte, en PlayerPrefs (GameSettings): es común a los 3 ar
 
 Interfaz fija en la pantalla:
 - Abajo a la izquierda: vida (de verde a rojo, pasando por amarillo y naranja) y stamina debajo.
-- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia. Debajo, el oro.
+- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia. Debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
 - Abajo a la derecha: círculo de focus, con el texto focus actual / coste, y a su izquierda la munición con un icono de bala provisional.
 
 El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
@@ -681,13 +694,14 @@ Funcionamiento:
 
 Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
-- SaveSelect muestra los 3 archivos de guardado. "Empezar run" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Empezar run" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y empieza la run.
-- Reiniciar recarga la escena con la misma clase, sin preguntar. Volver al menú la recarga con la clase asignada en ella, que solo dura hasta elegir otra. OnSceneLoaded decide qué pantalla toca.
+- SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
+- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
+- "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de archivo y de personaje. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
-- La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary().
-- Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), reiniciar y volver al menú. RunEnd sale al terminar la run desde la pausa.
+- La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary(). En el lobby no hay run que terminar: el botón lleva al menú principal.
+- Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
 GameSettings guarda en PlayerPrefs pantalla completa, VSync y límite de FPS. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD.

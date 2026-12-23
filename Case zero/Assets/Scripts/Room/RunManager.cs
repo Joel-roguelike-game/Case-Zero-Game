@@ -8,7 +8,9 @@ using static UIBuilder;
 /*
  * RunManager
  *
- * Lleva la run de sala en sala y sus datos:
+ * Lleva al jugador del lobby a la run, y de sala en sala, con sus datos:
+ * - En el lobby hay una sola puerta. Al cruzarla empieza la run: hasta entonces no
+ *   cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
@@ -17,11 +19,12 @@ using static UIBuilder;
  *   al tiempo. El oro se pierde.
  *
  * Todas las salas usan la misma escena. Se crea solo al cargarla: reiniciar la run la
- * recarga y deja los datos a cero. Las salas son los SORoom de Resources/Rooms.
+ * recarga, vuelve al lobby y deja los datos a cero. Las salas son los SORoom de Resources/Rooms.
  */
 public class RunManager : MonoBehaviour
 {
     private const string RoomsFolder = "Rooms";
+    private const string LobbyRoom = "Room_Lobby";
     private const string FirstRoom = "Room_Start";
 
     // Por encima del texto de la sala y por debajo de los menús
@@ -37,7 +40,11 @@ public class RunManager : MonoBehaviour
     [Tooltip("Oro conseguido en la run por cada punto de conocimiento.")]
     public int goldPerKnowledge = 100;
 
-    public int RoomNumber { get; private set; } = 1;
+    // false en el lobby
+    public bool RunStarted { get; private set; }
+
+    // 0 en el lobby
+    public int RoomNumber { get; private set; }
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
     public float DamageDealt { get; private set; }
@@ -53,6 +60,7 @@ public class RunManager : MonoBehaviour
     private PlayerHealth player;
     private PlayerStats stats;
     private BoxCollider2D room;
+    private SORoom firstRoom;
     private Image fade;
 
     private readonly List<SORoom> rooms = new();
@@ -82,11 +90,12 @@ public class RunManager : MonoBehaviour
         if (Instance != null || movement == null || movement.roomCollider == null)
             return;
 
+        SORoom lobby = Resources.Load<SORoom>($"{RoomsFolder}/{LobbyRoom}");
         SORoom first = Resources.Load<SORoom>($"{RoomsFolder}/{FirstRoom}");
 
-        if (first == null)
+        if (lobby == null || first == null)
         {
-            Debug.LogError($"[RunManager] Falta la sala {FirstRoom}");
+            Debug.LogError($"[RunManager] Falta la sala {LobbyRoom} o {FirstRoom}");
             return;
         }
 
@@ -94,15 +103,16 @@ public class RunManager : MonoBehaviour
         run.player = movement.GetComponent<PlayerHealth>();
         run.stats = movement.GetComponent<PlayerStats>();
         run.room = movement.roomCollider;
+        run.firstRoom = first;
 
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
-        run.Combat.room = first;
+        run.Combat.room = lobby;
         run.Combat.area = run.room;
         run.Combat.Cleared += run.OpenDoors;
 
-        // La sala inicial solo es la primera
+        // El lobby y la sala inicial no salen en las puertas de la run
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
-            if (option != first)
+            if (option != lobby && option != first)
                 run.rooms.Add(option);
     }
 
@@ -146,8 +156,18 @@ public class RunManager : MonoBehaviour
     }
 
     /*
+     * Sale del lobby. Volver a cargar la clase deshace lo gastado allí, como la munición.
+     */
+    public void BeginRun()
+    {
+        RunStarted = true;
+        RoomNumber = 1;
+        stats.LoadClass(stats.pClass);
+    }
+
+    /*
      * Termina la run: al morir, al salir desde la pausa o al cerrar el juego. Sin tiempo
-     * jugado no hay run que guardar, como al cerrar desde el menú principal.
+     * jugado no hay run que guardar, como al cerrar desde el menú o desde el lobby.
      */
     public void EndRun()
     {
@@ -172,7 +192,7 @@ public class RunManager : MonoBehaviour
      */
     private void Update()
     {
-        if (Time.timeScale > 0f && !player.IsDead)
+        if (RunStarted && Time.timeScale > 0f && !player.IsDead)
             RunTime += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
     }
 
@@ -181,6 +201,9 @@ public class RunManager : MonoBehaviour
      */
     public string GetSummary()
     {
+        if (!RunStarted)
+            return $"{Combat.room.roomName}\n{SaveSystem.KnowledgeName}: {(SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}";
+
         return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
     }
 
@@ -209,26 +232,36 @@ public class RunManager : MonoBehaviour
     {
         CloseDoors();
 
+        if (!RunStarted)
+        {
+            AddDoor(firstRoom, "Comenzar run", 0.5f);
+            CombatDebug.DoorsOpened(this, doors);
+            return;
+        }
+
         // Se saca cada opción de la lista para no repetir sala
         List<SORoom> options = new(rooms);
         options.Remove(Combat.room);
 
         int count = Mathf.Min(Random.Range(minDoors, maxDoors + 1), options.Count);
-        Bounds bounds = room.bounds;
-        float spacing = bounds.size.x / (count + 1);
 
         for (int i = 0; i < count; i++)
         {
             int index = Random.Range(0, options.Count);
             SORoom option = options[index];
             options.RemoveAt(index);
-
-            // Está en la pared, y asoma lo justo para poder tocarla desde la sala
-            Vector2 position = new Vector2(bounds.min.x + (spacing * (i + 1)), bounds.max.y + 0.9f);
-            doors.Add(RoomDoor.Create(option, position, player.GetComponent<Collider2D>(), EnterDoor));
+            AddDoor(option, option.roomName, (i + 1f) / (count + 1f));
         }
 
         CombatDebug.DoorsOpened(this, doors);
+    }
+
+    // side va de 0, el extremo izquierdo de la pared superior, a 1, el derecho
+    private void AddDoor(SORoom next, string text, float side)
+    {
+        Bounds bounds = room.bounds;
+        Vector2 position = new Vector2(Mathf.Lerp(bounds.min.x, bounds.max.x, side), bounds.max.y + 0.9f);
+        doors.Add(RoomDoor.Create(next, text, position, EnterDoor));
     }
 
     public void CloseDoors()
@@ -262,7 +295,11 @@ public class RunManager : MonoBehaviour
 
         yield return Fade(0f, 1f);
 
-        RoomNumber++;
+        if (RunStarted)
+            RoomNumber++;
+        else
+            BeginRun();
+
         PlacePlayerAtEntrance();
         Combat.room = next;
         Combat.StartRoom();
@@ -275,11 +312,12 @@ public class RunManager : MonoBehaviour
 
     /*
      * Quita lo que quede de la sala anterior: enemigos muertos, proyectiles, charcos,
-     * bloques y munición.
+     * bloques, munición y objetos como el vendedor.
      */
     private static void ClearRoom()
     {
         RoomCombat.ClearBlocks();
+        RoomCombat.ClearInteractables();
 
         foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
             Destroy(enemy.gameObject);

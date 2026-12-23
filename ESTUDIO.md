@@ -259,3 +259,70 @@ if (materials.TryGetValue(texture, out Material material) && material != null)
 **Un síntoma puede esconder otro.** Parecían dos fallos: "las cajas no salen" y "los dibujos son iguales". El registro decía que había 3 cajas y que se habían roto dos. Estaban, pero no parecían cajas.
 
 **Probar lo que se ve.** Comprobar `sprite` habría dado `BIEN` con el fallo delante. La prueba nueva hace una captura de la pantalla y compara los colores.
+
+## 12. Interactuar con Espacio: una base y tres objetos
+
+**Dónde:** `Interactable`, `RoomDoor`, `Vendor` y `ClassChanger`.
+
+Una puerta, un vendedor y el cubo del lobby hacen casi lo mismo: se dibujan, tienen un texto, miran si estás cerca y esperan la tecla. Es la misma idea del apartado 10: eso va en `Interactable`, y cada hija solo escribe qué pasa al usarla:
+
+```csharp
+protected override void Interact()
+{
+    GameMenu.Instance.OpenClassChange();
+}
+```
+
+**Estar cerca.** Se agranda el rectángulo del objeto 1 unidad por cada lado y se mira si toca el del jugador (`Bounds.Intersects`). Así no hace falta pegarse a él.
+
+**Pulsar no es mantener.** `WasPressedThisFrame()` solo es cierto en el frame en que baja la tecla. Con `IsPressed()`, mantener Espacio medio segundo a 60 FPS cobraría unas 30 veces.
+
+**Crear cualquier tipo con un solo método.** `Create<T>` es un método **genérico**: `T` es un hueco que se rellena al llamarlo.
+
+```csharp
+protected static T Create<T>(...) where T : Interactable
+```
+
+`Create<Vendor>(...)` devuelve un `Vendor`, y `Create<RoomDoor>(...)`, un `RoomDoor`. El `where` prohíbe usarlo con algo que no sea un `Interactable`.
+
+**Añadir la tecla.** La acción `Interact` está en `PlayerInput.inputactions`, dentro del mapa `Gameplay`. Los menús bloquean ese mapa entero, así que Espacio deja de responder en ellos sin escribir nada más.
+
+## 13. Lobby y run: un dato que lo decide todo
+
+**Dónde:** `RunManager.RunStarted` y `BeginRun`.
+
+El lobby no es otra escena: es una sala más. Lo que cambia es `RunStarted`, y cada sistema lo consulta:
+
+| Sistema | En el lobby (`false`) | En la run (`true`) |
+|---|---|---|
+| Tiempo | No cuenta | Cuenta |
+| HUD | Conocimiento, moneda gris | Oro, moneda dorada |
+| Puertas | Una, "Comenzar run" | 2 o 3 al azar |
+| Pausa | "Menú principal" | "Terminar run" |
+| Guardado | Nada que guardar | Guarda al terminar |
+
+**Una sola variable, no cinco.** Si el HUD, el menú y las puertas llevaran cada uno la suya, tarde o temprano una se quedaría sin actualizar.
+
+**Empezar de cero.** En el lobby puedes disparar y gastar munición. `BeginRun` vuelve a cargar la clase, y eso deja vida, munición y focus como al principio.
+
+**Salas sin enemigos.** Una sala abre sus puertas cuando termina su corrutina `Run`. La de `SORoomSafe` coloca los objetos y acaba con `yield break`, así que se abren al entrar. No hubo que cambiar cómo funcionan las puertas.
+
+**Volver al lobby.** Se recarga la escena, que borra todo lo de la run. Pero el menú sobrevive a la recarga, y necesita saber qué enseñar después. Lo apunta antes en `screenAfterLoad`: la elección de personaje o el menú principal.
+
+## 14. Gastar sin romper otras cuentas
+
+**Dónde:** `PlayerStats.SpendGold` y `Vendor`.
+
+```csharp
+if (gold < amount)
+    return false;
+
+gold -= amount;
+return true;
+```
+
+- Primero comprueba y después resta. Al revés, el oro podría quedar en negativo.
+- Devuelve si se ha podido pagar. El vendedor lo usa para el mensaje y, en el futuro, para decidir si entrega el objeto.
+- Solo baja `gold`, no `goldEarned`. Por eso gastar no te quita conocimiento al terminar (apartado 6).
+
+**Para practicar.** Crea un cofre que dé 20 de oro una sola vez. Hereda de `Interactable`, llama a `player.GainGold(20)` en `Interact` y destruye el objeto. Colócalo en `CreateContent` de `SORoomRest`.

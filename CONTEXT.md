@@ -87,10 +87,13 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
+- Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
+- Sala de descanso, con un vendedor provisional que cobra 50 de oro y no da nada.
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
+- Interacción con Espacio para puertas, vendedor y cambio de personaje.
 - Focus al herir y matar enemigos, salvo a los invocados.
 - Bloques destruibles que a veces aparecen en las esquinas de las salas y pueden soltar munición, oro, las dos cosas o nada.
-- Oro de la run: sale de cajas y de algunos enemigos, y se pierde al terminar. Aún no se puede gastar.
+- Oro de la run: sale de cajas y de algunos enemigos, y se pierde al terminar. Solo lo cobra el vendedor provisional.
 - Estadísticas al terminar la run, por muerte o desde la pausa. El oro conseguido se convierte en conocimiento.
 - 3 archivos de guardado, con el tiempo jugado y la moneda permanente. Aún no se puede gastar.
 - Tiempo, bajas, sala actual y moneda ganada en el menú de pausa.
@@ -101,12 +104,12 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
-- HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro y munición.
-- Muerte del jugador y reinicio de la run.
+- HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro (en el lobby, conocimiento) y munición.
+- Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, los máximos de munición, el oro, el guardado, la ventana del parry, las activas de Xeno, Levee y Blade, el focus, las salas, las puertas, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, los máximos de munición, el oro, el guardado, la ventana del parry, las activas de Xeno, Levee y Blade, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -121,9 +124,10 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 
 ### Pendiente de implementar o completar
 
-- Tipos de sala: descanso, maletín, pacto y jefe.
+- Tipos de sala: maletín, pacto y jefe.
+- Herrero y objetos del vendedor en la sala de descanso.
 - Recompensas, obtención de XP y uso del oro.
-- Lobby y uso de la moneda permanente.
+- Uso de la moneda permanente en el lobby.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.
 - Evolución funcional de armas.

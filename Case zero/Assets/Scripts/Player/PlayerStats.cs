@@ -243,6 +243,18 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
+     * Gasta oro si hay suficiente. Devuelve false si no llega, y no quita nada.
+     */
+    public bool SpendGold(int amount)
+    {
+        if (gold < amount)
+            return false;
+
+        gold -= amount;
+        return true;
+    }
+
+    /*
      * Controla la regeneración de stamina.
      */
     public void RegenerateStamina(bool canRegen)

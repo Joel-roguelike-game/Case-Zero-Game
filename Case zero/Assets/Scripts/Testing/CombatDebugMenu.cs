@@ -6,6 +6,7 @@ using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static UIBuilder;
 using Object = UnityEngine.Object;
@@ -33,10 +34,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 35f;
-    private const float ButtonHeight = 32f;
+    private const float RowHeight = 30f;
+    private const float ButtonHeight = 28f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 20;
+    private const int TestsPerColumn = 23;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -48,6 +49,16 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
+        new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
+            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
+        new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
+            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
+        new MenuTest { name = CaseDoorTouch, prepare = PrepareDoorTouch,
+            help = "Automática: te pone en una puerta. No pulses nada durante un segundo." },
+        new MenuTest { name = CaseVendor, prepare = () => PrepareVendor(120),
+            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." },
+        new MenuTest { name = CaseVendorPoor, prepare = () => PrepareVendor(30),
+            help = "Tienes 30 de oro. Pulsa Espacio junto al vendedor: no debe quitarte nada." },
         new MenuTest { name = CaseSprites, prepare = PrepareSprites,
             help = "Automática. Abajo debe verse, de izquierda a derecha: caja, bala, moneda y cuadrado morado." },
         new MenuTest { name = CaseGold, prepare = PrepareGold,
@@ -123,9 +134,9 @@ public static partial class CombatDebug
         new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
             help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
         new MenuTest { name = CaseDoors, prepare = PrepareDoors,
-            help = "Mira la pared superior: las puertas deben decir Combate o Supervivencia." },
+            help = "Mira la pared superior: las puertas deben decir Combate, Supervivencia o Descanso." },
         new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
-            help = "Sube y toca una de las puertas." },
+            help = "Acércate a una de las puertas y pulsa Espacio." },
         new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
             help = "Elimina al menos a un enemigo y pulsa Escape." }
     };
@@ -134,6 +145,9 @@ public static partial class CombatDebug
     private static GameObject spriteSamples;
     private static TextMeshProUGUI testText;
     private static MenuTest currentTest;
+
+    // Al recargar para volver al lobby no se olvida la prueba en marcha
+    private static bool keepTestOnLoad;
 
     private static bool IsTestMenuOpen => testMenu != null && testMenu.activeSelf;
 
@@ -392,7 +406,7 @@ public static partial class CombatDebug
         blocksSpawned = false;
 
         for (int i = 0; i < 50 && !blocksSpawned; i++)
-            StartRoom("Room_Start");
+            StartRoom("Room_Basic");
 
         if (!blocksSpawned)
             Fail("Bloques: 50 salas seguidas sin ninguno");
@@ -432,7 +446,34 @@ public static partial class CombatDebug
     private static void PrepareWaves()
     {
         PrepareRoom();
-        StartRoom("Room_Start");
+        StartRoom("Room_Basic");
+    }
+
+    /*
+     * De la run solo se vuelve al lobby recargando la escena, como hace el menú.
+     */
+    private static void PrepareLobby()
+    {
+        if (!InRun)
+            return;
+
+        keepTestOnLoad = true;
+        classAfterReload = player.pClass;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private static void PrepareVendor(int gold)
+    {
+        PrepareRoom();
+        player.gold = gold;
+        StartRoom("Room_Rest");
+    }
+
+    private static void PrepareDoorTouch()
+    {
+        PrepareRoom();
+        CompleteRoom();
+        runner.StartCoroutine(TestDoorTouch());
     }
 
     private static void PrepareDoors()
@@ -474,7 +515,17 @@ public static partial class CombatDebug
     {
         runner.StopAllCoroutines();
         Object.Destroy(spriteSamples);
+
+        // Desde el lobby la run empieza aquí, sin pasar por la puerta
+        if (!InRun)
+        {
+            RunManager.Instance.BeginRun();
+            roomsCounted = 1;
+        }
+
+        RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
         StopRoom();
+        RoomCombat.ClearInteractables();
         RemoveEnemies();
         RefillPlayer();
 
@@ -679,6 +730,28 @@ public static partial class CombatDebug
     private static void SetPlayerControls(bool active)
     {
         player.GetComponent<PlayerInputController>().SetInputActive(active);
+    }
+
+    /*
+     * Deja al jugador en una puerta. Debe ofrecerle usarla, pero no abrirse sola.
+     */
+    private static IEnumerator TestDoorTouch()
+    {
+        // Las puertas de antes desaparecen al final del frame
+        yield return null;
+
+        RoomDoor door = Object.FindFirstObjectByType<RoomDoor>();
+        float top = RunManager.Instance.Combat.area.bounds.max.y;
+        player.transform.position = new Vector3(door.transform.position.x, top - 1f, player.transform.position.z);
+
+        yield return new WaitForSeconds(1f);
+
+        if (door == null || RunManager.Instance.IsChangingRoom)
+            Fail("Puerta: se abre sin pulsar Espacio");
+        else if (!door.GetComponentInChildren<TextMeshPro>().text.Contains("[Espacio]"))
+            Fail("Puerta: con el jugador al lado no sale [Espacio]");
+        else
+            PassCase(CaseDoorTouch, "1 s en la puerta y sigue cerrada");
     }
 
     /*
