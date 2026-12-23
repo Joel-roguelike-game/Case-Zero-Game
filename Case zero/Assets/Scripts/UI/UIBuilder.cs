@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 /*
@@ -62,6 +63,31 @@ public static class UIBuilder
         image.color = color;
         image.raycastTarget = false;
         return image;
+    }
+
+    public static Button AddButton(RectTransform rect, string text, float fontSize, Color color, UnityAction onClick)
+    {
+        // El color de la imagen se multiplica por el del estado del botón
+        Image image = AddImage(rect, Color.white);
+        image.raycastTarget = true;
+
+        Button button = rect.gameObject.AddComponent<Button>();
+        button.targetGraphic = image;
+        button.onClick.AddListener(onClick);
+
+        ColorBlock colors = button.colors;
+        colors.normalColor = color;
+        colors.highlightedColor = color * 1.6f;
+        colors.selectedColor = color * 1.6f;
+        colors.pressedColor = color * 0.7f;
+        colors.disabledColor = color * 0.5f;
+        button.colors = colors;
+
+        RectTransform label = CreateRect("Text", rect);
+        Stretch(label);
+        AddText(label, fontSize, TextAlignmentOptions.Center).text = text;
+
+        return button;
     }
 
     public static TextMeshProUGUI AddText(RectTransform rect, float fontSize, TextAlignmentOptions alignment)

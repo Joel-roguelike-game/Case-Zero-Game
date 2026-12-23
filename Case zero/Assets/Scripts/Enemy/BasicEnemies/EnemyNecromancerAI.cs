@@ -11,46 +11,37 @@ using System.Collections;
 public class EnemyNecromancerAI : MonoBehaviour
 {
     public float summonTime = 3f;
-    public float meleeRange = 2f;
     public GameObject bruiserPrefab;
 
-    private Transform player;
+    private EnemyMeleeAttack melee;
     private EnemyStats stats;
     private bool summoning;
 
     /*
      * Inicializa referencias básicas:
-     * - Transform del jugador.
+     * - Golpe cuerpo a cuerpo, que ataca por su cuenta cuando el jugador está cerca.
      * - Estadísticas propias del enemigo.
      */
     private void Awake()
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        melee = GetComponent<EnemyMeleeAttack>();
         stats = GetComponent<EnemyStats>();
     }
 
     /*
      * Decide el comportamiento según la distancia al jugador:
      * - Si está lejos, intenta invocar enemigos.
-     * - Si está cerca, cancela invocaciones y ataca en melee.
+     * - Si está cerca, cancela invocaciones y deja actuar a EnemyMeleeAttack.
      */
     private void Update()
     {
-        if (player == null) return;
-
-        float dist = Vector2.Distance(transform.position, player.position);
-
-        if (dist > meleeRange)
-        {
-            if (!summoning)
-                StartCoroutine(SummonRoutine());
-        }
-        else
+        if (melee.PlayerInRange || melee.IsAttacking)
         {
             StopAllCoroutines();
             summoning = false;
-            MeleeAttack();
         }
+        else if (!summoning)
+            StartCoroutine(SummonRoutine());
     }
 
     /*
@@ -76,25 +67,5 @@ public class EnemyNecromancerAI : MonoBehaviour
         }
 
         summoning = false;
-    }
-
-    /*
-     * Ataque cuerpo a cuerpo en área:
-     * - Detecta al jugador dentro del rango.
-     * - Aplica daño usando el sistema de combate del enemigo.
-     */
-    private void MeleeAttack()
-    {
-        EnemyCombat combat = GetComponent<EnemyCombat>();
-
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, meleeRange);
-        foreach (var hit in hits)
-        {
-            if (hit.CompareTag("Player"))
-            {
-                hit.GetComponent<PlayerHealth>()?
-                    .TakeDamage(stats.baseDamage, combat);
-            }
-        }
     }
 }

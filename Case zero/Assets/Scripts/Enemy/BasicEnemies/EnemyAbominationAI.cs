@@ -66,7 +66,7 @@ public class EnemyAbominationAI : MonoBehaviour
         {
             MoveTowardsPlayer();
         }
-        else
+        else if (source.CanAttack)
         {
             StartCoroutine(RandomAttack());
         }

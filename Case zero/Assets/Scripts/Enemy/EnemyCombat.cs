@@ -34,6 +34,14 @@ public class EnemyCombat : MonoBehaviour
     public float contactDamageCooldown = 1f;
     private bool canDealContactDamage = true;
 
+    [Header("Attack Pause")]
+    [Tooltip("Tiempo sin lanzar ataques después de hacer daño al jugador.")]
+    public float attackPauseAfterDamage = 1.5f;
+    private float attackPausedUntil = -1f;
+
+    // Lo consultan las IA antes de lanzar un ataque
+    public bool CanAttack => Time.time >= attackPausedUntil;
+
     private void Awake()
     {
         stats = GetComponent<EnemyStats>();
@@ -155,7 +163,7 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Daño por contacto
+     * Daño por contacto. No depende de CanAttack: tocar al enemigo siempre daña
      */
     private void OnTriggerStay2D(Collider2D other)
     {
@@ -171,6 +179,15 @@ public class EnemyCombat : MonoBehaviour
 
         playerHealth.TakeDamage(stats.baseDamage, this);
         StartCoroutine(ContactDamageCooldown());
+    }
+
+    /*
+     * PlayerHealth avisa cuando un ataque o un contacto de este enemigo ha hecho daño.
+     */
+    public void OnPlayerDamaged()
+    {
+        attackPausedUntil = Time.time + attackPauseAfterDamage;
+        CombatDebug.PlayerDamaged(this);
     }
 
     private IEnumerator ContactDamageCooldown()

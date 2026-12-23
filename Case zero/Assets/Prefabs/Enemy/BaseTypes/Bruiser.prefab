@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 2203016053358963719}
   - component: {fileID: 8379234685451276641}
   - component: {fileID: 2888702597263571748}
+  - component: {fileID: 6120475938271640511}
   m_Layer: 0
   m_Name: Bruiser
   m_TagString: Enemy
@@ -227,3 +228,28 @@ MonoBehaviour:
   currentHealth: 0
   currentStability: 0
   stabilityBroken: 0
+--- !u!114 &6120475938271640511
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7483944699652285861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1a5126c720559c674ee986c1dbd1eac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMeleeAttack
+  stopGap: 0.6
+  startGap: 1
+  behindMargin: 0.5
+  rangeMultiplier: 1.4
+  windupTime: 0.6
+  windupSpeed: 0.25
+  recoveryTime: 0.5
+  attackAngle: 90
+  hitboxColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  starColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  starTime: 0.3
+  starSize: 1.6
+  strikeFlashTime: 0.1

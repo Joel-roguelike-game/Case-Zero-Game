@@ -41,7 +41,7 @@ public class PlayerHealth : MonoBehaviour
     private readonly Dictionary<Object, float> parriedAttacks = new();
 
     private bool IsDamageInvulnerable => Time.time < damageInvulUntil;
-    private bool IsDashInvulnerable => Time.time < dashInvulUntil;
+    public bool IsDashInvulnerable => Time.time < dashInvulUntil;
     private bool IsParrying => Time.time < parryInvulUntil;
     private bool IsInvulnerable => IsDamageInvulnerable || IsDashInvulnerable || IsParrying;
 
@@ -108,7 +108,12 @@ public class PlayerHealth : MonoBehaviour
         if (IsParrying)
             TryCountParry(source, attackKey);
         else if (!IsInvulnerable)
+        {
             ApplyDamage(dmg);
+
+            if (source != null)
+                source.OnPlayerDamaged();
+        }
     }
 
     private void ApplyDamage(float dmg)

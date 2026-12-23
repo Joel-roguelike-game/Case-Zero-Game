@@ -22,6 +22,19 @@ public class SOWeapon : ScriptableObject
     public float attackSpeed = 1f;
     public int maxAmmo = 0;
 
+    // Ningún arma puede abrirse más, tampoco desde el Inspector
+    public const float SpreadLimit = 25f;
+
+    [Header("Precisión (armas a distancia)")]
+    [Tooltip("Apertura en grados del primer disparo.")]
+    [Range(0f, SpreadLimit)] public float minSpread = 0f;
+    [Tooltip("Apertura en grados tras disparar seguido.")]
+    [Range(0f, SpreadLimit)] public float maxSpread = 0f;
+    [Tooltip("Disparos seguidos hasta llegar a la apertura máxima.")]
+    public int shotsToMaxSpread = 15;
+    [Tooltip("Segundos sin disparar para recuperar toda la precisión.")]
+    public float spreadRecoveryTime = 0.8f;
+
     [Header("Prefab del arma")]
     public GameObject weaponPrefab;
 

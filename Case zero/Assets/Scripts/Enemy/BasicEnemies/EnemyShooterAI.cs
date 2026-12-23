@@ -61,7 +61,7 @@ public class EnemyShooterAI : MonoBehaviour
      */
     private void TryShoot()
     {
-        if (Time.time < nextShootTime) return;
+        if (Time.time < nextShootTime || !source.CanAttack) return;
 
         Vector2 dir = (player.position - transform.position).normalized;
 

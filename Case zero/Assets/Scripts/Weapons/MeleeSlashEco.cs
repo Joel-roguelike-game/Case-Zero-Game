@@ -17,6 +17,9 @@ public class MeleeSlashEco : MonoBehaviour
     private float timer;
     private bool hasHit;
 
+    private static readonly Color HitboxColor = new Color(0.6f, 0.8f, 1f, 0.25f);
+    private SpriteRenderer hitbox;
+
     /// <summary>
     /// Inicializa el melee del eco
     /// </summary>
@@ -28,6 +31,7 @@ public class MeleeSlashEco : MonoBehaviour
         damageMultiplier = dmgMult;
 
         SetupTransform();
+        hitbox = AttackVisuals.ShowCollider(GetComponent<BoxCollider2D>(), HitboxColor);
     }
 
     private void SetupTransform()
@@ -66,6 +70,10 @@ public class MeleeSlashEco : MonoBehaviour
     private void Update()
     {
         timer += Time.deltaTime;
+
+        if (hitbox != null)
+            AttackVisuals.SetAlpha(hitbox, HitboxColor.a * Mathf.Clamp01(1f - (timer / duration)));
+
         if (timer >= duration)
             Destroy(gameObject);
     }

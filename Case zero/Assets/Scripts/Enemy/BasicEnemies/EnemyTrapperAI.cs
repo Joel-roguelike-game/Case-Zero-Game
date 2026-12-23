@@ -4,7 +4,7 @@ using UnityEngine;
  * EnemyTrapperAI
  *
  * Enemigo que persigue al jugador dejando charcos dañinos
- * de forma periódica mientras se mueve.
+ * de forma periódica. De cerca golpea con EnemyMeleeAttack.
  */
 public class EnemyTrapperAI : MonoBehaviour
 {
@@ -12,16 +12,16 @@ public class EnemyTrapperAI : MonoBehaviour
     public float puddleInterval = 1f;
 
     private EnemyStats stats;
-    private Transform player;
+    private EnemyMeleeAttack melee;
     private float nextPuddleTime;
 
     /*
-     * Inicializa referencias al jugador y a las estadísticas del enemigo.
+     * Inicializa referencias al golpe y a las estadísticas del enemigo.
      */
     private void Awake()
     {
         stats = GetComponent<EnemyStats>();
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        melee = GetComponent<EnemyMeleeAttack>();
     }
 
     /*
@@ -30,10 +30,7 @@ public class EnemyTrapperAI : MonoBehaviour
      */
     private void Update()
     {
-        if (player == null) return;
-
-        Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.moveSpeed * Time.deltaTime);
+        melee.Chase(Time.deltaTime);
 
         if (Time.time >= nextPuddleTime)
         {

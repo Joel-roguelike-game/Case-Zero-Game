@@ -9,7 +9,10 @@ public class MeleeSlash : MonoBehaviour
     public float duration = 1f;
     private float timer;
     private bool hasHit;
-    
+
+    [Header("Hitbox visible")]
+    public Color hitboxColor = new Color(1f, 1f, 1f, 0.4f);
+    private SpriteRenderer hitbox;
 
     private void Start()
     {
@@ -29,6 +32,8 @@ public class MeleeSlash : MonoBehaviour
             transform.position = edge + direction * extent;
         }
 
+        hitbox = AttackVisuals.ShowCollider(GetComponent<BoxCollider2D>(), hitboxColor);
+
         // ⚠️ Solo disparar el evento si es un ataque de jugador
         /*if (owner != null && !this.CompareTag("EchoMelee"))
         {
@@ -41,6 +46,8 @@ public class MeleeSlash : MonoBehaviour
     private void Update()
     {
         timer += Time.deltaTime;
+        AttackVisuals.SetAlpha(hitbox, hitboxColor.a * Mathf.Clamp01(1f - (timer / duration)));
+
         if (timer >= duration)
             Destroy(gameObject);
     }

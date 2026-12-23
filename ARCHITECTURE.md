@@ -254,7 +254,7 @@ Responsabilidades:
 - Gestionar cadencia.
 - Ejecutar ataques melee y ranged.
 - Gestionar munición.
-- Aplicar spread.
+- Aplicar spread y gestionar la precisión.
 - Instanciar prefabs.
 - Lanzar OnPlayerAttack en melee (en ranged lo lanza Projectile).
 
@@ -267,6 +267,12 @@ Melee:
 
 Ranged:
 1 / (weaponRanged.attackSpeed * atkSpeedDist.Current)
+
+Precisión (accuracyLoss, de 0 a 1):
+- La apertura del disparo es Lerp(minSpread, maxSpread, accuracyLoss).
+- Cada disparo suma 1 / shotsToMaxSpread.
+- Empieza a recuperarse 0,15 s después de que el arma pueda volver a disparar, y tarda spreadRecoveryTime en recuperarse del todo.
+- Cambiar de arma a distancia la reinicia.
 
 ### SOWeapon
 
@@ -281,6 +287,7 @@ Contiene:
 - stabilityBreak
 - attackSpeed
 - maxAmmo
+- minSpread, maxSpread, shotsToMaxSpread y spreadRecoveryTime (armas a distancia)
 - weaponPrefab
 - evolveOptionA
 - evolveOptionB
@@ -302,7 +309,7 @@ Responsabilidades:
 - Posicionarse desde el borde del collider del jugador.
 - Detectar un enemigo y golpearlo mediante PlayerAttack.
 
-Solo puede golpear una vez por instancia.
+Solo puede golpear una vez por instancia. Muestra su collider con AttackVisuals.ShowCollider() y lo desvanece mientras dura.
 
 ### MeleeSlashEco
 
@@ -323,16 +330,19 @@ Responsabilidades:
 
 Escopeta:
 - Dispara cinco proyectiles.
-- Aplica spread de 25 grados.
 - Consume una sola unidad de munición.
 
-Ballesta y rifle:
-- Spread de 0 grados.
+Apertura en grados de cada arma (en su asset SOWeapon):
 
-Otras armas:
-- Spread de 10 grados.
+| Arma | Mínima | Máxima | Disparos hasta la máxima |
+|---|---|---|---|
+| Ballesta | 0 | 0 | - |
+| Rifle | 0 | 8 | 8 |
+| Pistola | 2 | 12 | 15 |
+| Subfusil | 4 | 20 | 35 |
+| Escopeta | 18 | 25 | 6 |
 
-El spread está fijado en WeaponHandler según weaponName, no en SOWeapon.
+Ninguna puede pasar de 25 (SOWeapon.SpreadLimit).
 
 ---
 
@@ -432,6 +442,7 @@ Centraliza:
 - Rotura de estabilidad.
 - Daño por contacto.
 - Cooldown de contacto.
+- Pausa de ataque tras hacer daño: CanAttack.
 - Estado de parry.
 - Textos de daño.
 - Barras de vida y estabilidad (EnemyBars).
@@ -460,6 +471,26 @@ Daño de contacto:
 - OnTriggerStay2D.
 - Aplica baseDamage al jugador.
 - Tiene cooldown configurable.
+- No depende de CanAttack.
+
+Pausa de ataque:
+- PlayerHealth llama a OnPlayerDamaged() cuando un contacto o ataque de ese enemigo quita vida. Un golpe parado o ignorado por invulnerabilidad no cuenta.
+- CanAttack es false durante attackPauseAfterDamage (1,5 s). La IA de cada enemigo lo consulta antes de lanzar un ataque.
+
+### EnemyMeleeAttack
+
+Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA solo llama a Chase() para moverse.
+- GetGap() mide la separación entre los bordes del enemigo y del jugador, no entre centros.
+- Chase() acerca al enemigo hasta stopGap (0,6).
+- A startGap (1) empieza a canalizar durante windupTime (0,6 s) a windupSpeed (25 %) de su velocidad. La hitbox apunta al jugador en todo momento, también al golpear.
+- La hitbox es un sector de attackAngle (90 grados) con la punta en el centro del enemigo. Su alcance (Range) cubre stopGap, el tamaño del jugador y behindMargin, multiplicado por rangeMultiplier (1,4).
+- Al terminar, daña al jugador si alguna parte de él está dentro: se comprueban su centro, sus esquinas y su punto más cercano.
+- Si hace daño por contacto mientras canaliza, pierde el golpe.
+- Entre dos golpes espera al menos recoveryTime (0,5 s), aunque falle.
+
+### AttackVisuals
+
+Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso.
 
 ### EnemyBars
 
@@ -493,8 +524,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemyMovement — Bruiser
 
-- Persigue constantemente al jugador.
-- Utiliza moveSpeed.
+- Persigue al jugador y golpea con EnemyMeleeAttack.
 - El daño de contacto lo gestiona EnemyCombat.
 
 ### EnemyShooterAI — Shooter
@@ -521,7 +551,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemyTrapperAI — Trapper
 
-- Persigue constantemente al jugador.
+- Persigue al jugador y golpea con EnemyMeleeAttack.
 - Genera charcos tóxicos periódicamente.
 - Transfiere baseDamage al charco.
 
@@ -537,7 +567,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Si el jugador está lejos, canaliza una invocación.
 - Invoca dos Bruisers.
 - Hereda el nivel del Necromancer.
-- Si el jugador se acerca, cancela coroutines y ejecuta ataque melee.
+- Si el jugador se acerca, cancela la invocación y golpea con EnemyMeleeAttack.
 
 ### EnemyAbominationAI — Abomination
 
@@ -694,7 +724,7 @@ Durante un parry exitoso:
 | OnEnemyKilled | EnemyCombat.ReceiveHit | Nadie |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
-CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos.
+CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs.
 
 ### DoT
 
@@ -732,10 +762,8 @@ C. **Estado y limpieza de habilidades** (corregido)
    - Random.Range(0f, 100f) <= critChance puede producir una pequeña desviación en la probabilidad.
    - Conviene definir explícitamente el comportamiento para 0 % y 100 %.
 
-3. **EnemyNecromancerAI**
-   - MeleeAttack se ejecuta en cada Update mientras el jugador está en rango.
-   - Puede aplicar daño excesivamente rápido.
-   - La invulnerabilidad de 1 s tras cada golpe lo limita, pero necesita un cooldown propio.
+3. **EnemyNecromancerAI** (corregido)
+   - Golpeaba en cada Update. Ahora usa EnemyMeleeAttack.
 
 4. **ToxicPuddle**
    - OnTriggerStay2D intenta aplicar daño en cada paso de física; solo lo limita la invulnerabilidad del jugador.

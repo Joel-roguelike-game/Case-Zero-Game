@@ -52,7 +52,7 @@ public class EnemySquishyAI : MonoBehaviour
         {
             MoveTowardsPlayer();
         }
-        else
+        else if (source.CanAttack)
         {
             StartCoroutine(DashAttack());
         }
@@ -90,7 +90,8 @@ public class EnemySquishyAI : MonoBehaviour
 
         yield return new WaitForSeconds(chargeTime);
 
-        if (player == null)
+        // Puede haber hecho daño por contacto mientras cargaba
+        if (player == null || !source.CanAttack)
         {
             attacking = false;
             yield break;

@@ -368,27 +368,7 @@ public class GameMenu : MonoBehaviour
         RectTransform rect = CreateRect(buttonName, screen);
         Place(rect, Center, new Vector2(0f, y), ButtonSize);
 
-        // El color de la imagen se multiplica por el del estado del botón
-        Image image = AddImage(rect, Color.white);
-        image.raycastTarget = true;
-
-        Button button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = image;
-        button.onClick.AddListener(onClick);
-
-        ColorBlock colors = button.colors;
-        colors.normalColor = buttonColor;
-        colors.highlightedColor = buttonColor * 1.6f;
-        colors.selectedColor = buttonColor * 1.6f;
-        colors.pressedColor = buttonColor * 0.7f;
-        colors.disabledColor = buttonColor * 0.5f;
-        button.colors = colors;
-
-        RectTransform label = CreateRect("Text", rect);
-        Stretch(label);
-        AddText(label, 32f, TextAlignmentOptions.Center).text = text;
-
-        return button;
+        return AddButton(rect, text, 32f, buttonColor, onClick);
     }
 
     private static void SetButtonText(Button button, string text)

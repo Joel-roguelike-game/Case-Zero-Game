@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
  * - Input
  * - Cadencia real
  * - Spawneo de ataques
+ * - Precisión: se pierde al disparar seguido y se recupera al parar
  *
  * NO calcula daño.
  */
@@ -21,6 +22,16 @@ public class WeaponHandler : MonoBehaviour
     private float nextAttackTime = 0f;
     public bool isAttacking;
 
+    private const int ShotgunPellets = 5;
+
+    // Margen tras la cadencia del arma antes de empezar a recuperar precisión
+    private const float SpreadRecoveryDelay = 0.15f;
+
+    // 0 = precisión máxima, 1 = apertura máxima
+    private float accuracyLoss;
+    private float recoverAccuracyAt;
+    private SOWeapon lastRangedWeapon;
+
     private void Awake()
     {
         stats = GetComponent<PlayerStats>();
@@ -32,6 +43,7 @@ public class WeaponHandler : MonoBehaviour
     private void Update()
     {
         isAttacking = false;
+        RecoverAccuracy();
 
         if (Time.time < nextAttackTime)
             return;
@@ -131,42 +143,53 @@ public class WeaponHandler : MonoBehaviour
 
         Vector2 baseDir = GetMouseDirection();
 
-        if (stats.weaponRanged.weaponName == "Escopeta")
-        {
-            ShootShotgun(baseDir);
-        }
-        else
-        {
-            Vector2 dir =
-                ApplySpread(baseDir, GetSpread(stats.weaponRanged));
+        SOWeapon weapon = stats.weaponRanged;
+        float spread = Mathf.Lerp(weapon.minSpread, weapon.maxSpread, accuracyLoss);
+        int pellets = weapon.weaponName == "Escopeta" ? ShotgunPellets : 1;
+        float widestAngle = 0f;
 
+        for (int i = 0; i < pellets; i++)
+        {
+            Vector2 dir = ApplySpread(baseDir, spread);
+            widestAngle = Mathf.Max(widestAngle, Vector2.Angle(baseDir, dir));
             ShootProjectile(dir);
         }
 
+        CombatDebug.PlayerShot(weapon, spread, widestAngle, GetRangedCooldown());
+        LoseAccuracy(weapon);
         stats.currentAmmo--;
     }
 
-    private float GetSpread(SOWeapon weapon)
+    /*
+     * Cada disparo abre un poco el siguiente. La recuperación espera a que el arma
+     * pudiera haber disparado otra vez: así las lentas también pierden precisión.
+     */
+    private void LoseAccuracy(SOWeapon weapon)
     {
-        if (weapon.weaponName == "Ballesta" || weapon.weaponName == "Rifle")
-            return 0f;
+        accuracyLoss = Mathf.Min(1f, accuracyLoss + (1f / Mathf.Max(weapon.shotsToMaxSpread, 1)));
+        recoverAccuracyAt = Time.time + GetRangedCooldown() + SpreadRecoveryDelay;
+    }
 
-        return weapon.weaponName == "Escopeta" ? 25f : 10f;
+    private void RecoverAccuracy()
+    {
+        SOWeapon weapon = stats.weaponRanged;
+
+        if (weapon != lastRangedWeapon)
+        {
+            lastRangedWeapon = weapon;
+            accuracyLoss = 0f;
+        }
+
+        if (weapon == null || Time.time < recoverAccuracyAt)
+            return;
+
+        accuracyLoss = Mathf.MoveTowards(accuracyLoss, 0f, Time.deltaTime / Mathf.Max(weapon.spreadRecoveryTime, 0.01f));
     }
 
     private Vector2 ApplySpread(Vector2 dir, float spread)
     {
         float angle = Random.Range(-spread * 0.5f, spread * 0.5f);
         return Quaternion.Euler(0, 0, angle) * dir;
-    }
-
-    private void ShootShotgun(Vector2 baseDir)
-    {
-        for (int i = 0; i < 5; i++)
-        {
-            Vector2 dir = ApplySpread(baseDir, 25f);
-            ShootProjectile(dir);
-        }
     }
 
     private void ShootProjectile(Vector2 direction)

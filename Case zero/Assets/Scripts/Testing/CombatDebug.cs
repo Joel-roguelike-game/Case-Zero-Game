@@ -15,10 +15,13 @@ using Object = UnityEngine.Object;
  *
  * Comprueba en consola, durante la partida normal:
  * - El menú, la pausa (Escape), la muerte del jugador y que al reiniciar todo vuelve a cero.
+ * - La precisión de las armas a distancia.
+ * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
  *
+ * - F1: menú de pruebas. F2: prepara la siguiente prueba (CombatDebugMenu.cs).
  * - F5: recarga la escena con la misma clase. F6: cambia de clase.
  * - F7: da 25 de experiencia, para probar la barra. Matar aún no la da (fase 4).
  * - F8: quita un tercio de la vida; si queda 1, la rellena.
@@ -30,7 +33,7 @@ using Object = UnityEngine.Object;
  * Solo funciona en el editor. Para ver solo estos mensajes, escribir [PRUEBA]
  * en el buscador de la consola.
  */
-public static class CombatDebug
+public static partial class CombatDebug
 {
     /*
      * PlayerAttack avisa antes y después de intentar el robo de vida de cada golpe.
@@ -48,6 +51,41 @@ public static class CombatDebug
     {
 #if UNITY_EDITOR
         CheckLifesteal(owner);
+#endif
+    }
+
+    /*
+     * WeaponHandler avisa de cada disparo; EnemyMeleeAttack y EnemyCombat, de los golpes enemigos.
+     */
+    [Conditional("UNITY_EDITOR")]
+    public static void PlayerShot(SOWeapon weapon, float spread, float widestAngle, float cooldown)
+    {
+#if UNITY_EDITOR
+        CheckShot(weapon, spread, widestAngle, cooldown);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void EnemyWindup(EnemyMeleeAttack attack)
+    {
+#if UNITY_EDITOR
+        CheckWindup(attack);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void EnemyStrike(EnemyMeleeAttack attack, bool playerInside)
+    {
+#if UNITY_EDITOR
+        CheckStrike(attack, playerInside);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void PlayerDamaged(EnemyCombat enemy)
+    {
+#if UNITY_EDITOR
+        lastPlayerDamage[enemy] = Time.time;
 #endif
     }
 
@@ -95,12 +133,28 @@ public static class CombatDebug
     private const string CaseResume = "continuar tras la pausa";
     private const string CaseQuitRun = "salir al menú desde la pausa";
 
+    private const string CaseSpread = "perder precisión poco a poco";
+    private const string CaseSpreadBack = "recuperar la precisión";
+    private const string CaseEnemyGap = "el enemigo se para antes de tocarte";
+    private const string CaseWindup = "el golpe enemigo te sigue";
+    private const string CaseStrikeHit = "recibir un golpe en ángulo";
+    private const string CaseStrikeMiss = "evitar un golpe alejándote";
+    private const string CaseStrikeDash = "evitar un golpe con dash";
+    private const string CaseStrikeParry = "parry a un golpe en ángulo";
+    private const string CaseAttackPause = "1,5 s sin atacar tras hacerte daño";
+
+    private const float ExpectedWindup = 0.6f;
+    private const float ExpectedAngle = 90f;
+    private const float ExpectedSpreadLimit = 25f;
+    private const float ExpectedAttackPause = 1.5f;
+
     private static readonly string[] allCases =
     {
         CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
         CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
-        CasePause, CaseResume, CaseQuitRun
+        CasePause, CaseResume, CaseQuitRun,
+        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeDash, CaseStrikeParry, CaseAttackPause
     };
 
     // Valores del jugador en el frame anterior
@@ -128,6 +182,26 @@ public static class CombatDebug
     private static Vector3 deathPosition;
     private static SOPlayerClass classAtDeath;
     private static string settingsBefore;
+
+    private static SOWeapon lastShotWeapon;
+    private static float lastShotTime;
+    private static float lastShotSpread;
+    private static float lastShotCooldown;
+    private static bool reachedMaxSpread;
+
+    private class MeleeWatch
+    {
+        public float time;
+        public Vector3 start;
+        public bool marked;
+        public Vector3 lastPosition;
+        public float stillTime;
+        public bool failed;
+    }
+
+    private static readonly Dictionary<EnemyMeleeAttack, MeleeWatch> melees = new();
+    private static readonly Dictionary<EnemyCombat, float> lastPlayerDamage = new();
+    private static Vector3 lastPlayerPosition;
 
     // Suscriptores de CombatEvents al empezar una run con cada clase
     private static readonly Dictionary<SOPlayerClass, int> listenersAtStart = new();
@@ -177,13 +251,14 @@ public static class CombatDebug
             else if (GameMenu.Instance != null && GameMenu.Instance.Current != GameMenu.MenuScreen.None)
             {
                 // Con un menú abierto solo funciona F5
+                UpdateTestMenu();
             }
-            else if (Keyboard.current.f6Key.wasPressedThisFrame && classes.Count > 0)
+            else if (UpdateTestMenu())
             {
-                int next = (classes.IndexOf(player.pClass) + 1) % classes.Count;
-                player.LoadClass(classes[next]);
-                Info($"Clase {player.pClass.name}");
+                // El menú de pruebas se maneja con el ratón, F1 y F2
             }
+            else if (Keyboard.current.f6Key.wasPressedThisFrame)
+                NextClass();
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
                 GiveXp(25f);
             else if (Keyboard.current.f8Key.wasPressedThisFrame)
@@ -233,6 +308,10 @@ public static class CombatDebug
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
 
+        lastShotWeapon = null;
+        melees.Clear();
+        lastPlayerDamage.Clear();
+
         testedNow.Clear();
         tested.Clear();
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
@@ -249,14 +328,187 @@ public static class CombatDebug
         GameObject runner = new GameObject("CombatDebug (temporal)");
         Object.DontDestroyOnLoad(runner);
         runner.AddComponent<Runner>();
+        BuildTestMenu(runner.transform);
 
-        Info("Comprobador activo. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
+        Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
     }
 
     // Los enemigos vigilados desaparecen con la escena, no por terminar su muerte
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         watches.Clear();
+        melees.Clear();
+        lastPlayerDamage.Clear();
+        lastShotWeapon = null;
+
+        // La sala preparada para la prueba ya no existe
+        currentTest = null;
+        ClearTestText();
+    }
+
+    // =========================
+    // PRECISIÓN
+    // =========================
+
+    private static void CheckShot(SOWeapon weapon, float spread, float widestAngle, float cooldown)
+    {
+        bool sameWeapon = weapon == lastShotWeapon;
+        float elapsed = Time.time - lastShotTime;
+        float step = (weapon.maxSpread - weapon.minSpread) / weapon.shotsToMaxSpread;
+        bool variable = weapon.maxSpread > weapon.minSpread;
+        string error = null;
+
+        if (!sameWeapon)
+            reachedMaxSpread = false;
+
+        if (widestAngle > (spread / 2f) + 0.05f)
+            error = $"un proyectil se desvía {widestAngle:F1} grados y el límite es {spread / 2f:F1}";
+        else if (spread > ExpectedSpreadLimit)
+            error = $"apertura de {spread:F1} grados y el límite es {ExpectedSpreadLimit:F0}";
+        else if (spread < weapon.minSpread - 0.01f || spread > weapon.maxSpread + 0.01f)
+            error = $"apertura {spread:F1}, fuera de {weapon.minSpread:F0}-{weapon.maxSpread:F0}";
+        else if (sameWeapon && elapsed < lastShotCooldown + 0.1f && spread < Mathf.Min(weapon.maxSpread, lastShotSpread + step) - 0.05f)
+            error = $"no pierde precisión al disparar seguido ({lastShotSpread:F1} -> {spread:F1})";
+        else if (sameWeapon && elapsed > lastShotCooldown + 2f && spread > weapon.minSpread + 0.05f)
+            error = $"no recupera la precisión tras {elapsed:F1} s ({spread:F1})";
+
+        if (error != null)
+            Fail($"{weapon.weaponName}: {error}");
+        else if (variable && spread >= weapon.maxSpread - 0.01f)
+        {
+            reachedMaxSpread = true;
+            PassCase(CaseSpread, $"{weapon.weaponName}: de {weapon.minSpread:F0} a {spread:F0} grados");
+        }
+        else if (variable && reachedMaxSpread && spread <= weapon.minSpread + 0.01f)
+            PassCase(CaseSpreadBack, $"{weapon.weaponName}: vuelve a {spread:F0} grados");
+
+        lastShotWeapon = weapon;
+        lastShotTime = Time.time;
+        lastShotSpread = spread;
+        lastShotCooldown = cooldown;
+    }
+
+    // =========================
+    // GOLPES ENEMIGOS
+    // =========================
+
+    private static MeleeWatch GetMeleeWatch(EnemyMeleeAttack attack)
+    {
+        if (!melees.TryGetValue(attack, out MeleeWatch w))
+        {
+            w = new MeleeWatch { lastPosition = attack.transform.position };
+            melees[attack] = w;
+        }
+
+        return w;
+    }
+
+    private static void CheckWindup(EnemyMeleeAttack attack)
+    {
+        EnemyCombat enemy = attack.GetComponent<EnemyCombat>();
+        MeleeWatch w = GetMeleeWatch(attack);
+        w.time = Time.time;
+        w.start = attack.transform.position;
+        w.marked = enemy.IsParryAffected;
+
+        if (!lastPlayerDamage.TryGetValue(enemy, out float damageTime))
+            return;
+
+        float elapsed = Time.time - damageTime;
+
+        if (elapsed < ExpectedAttackPause - 0.01f)
+            Fail($"{attack.name} vuelve a atacar {elapsed:F2} s después de hacerte daño");
+        else
+            PassCase(CaseAttackPause, $"{attack.name} espera {elapsed:F2} s");
+    }
+
+    private static void CheckStrike(EnemyMeleeAttack attack, bool playerInside)
+    {
+        EnemyCombat enemy = attack.GetComponent<EnemyCombat>();
+        MeleeWatch w = GetMeleeWatch(attack);
+        float elapsed = Time.time - w.time;
+        float moved = Vector3.Distance(attack.transform.position, w.start);
+        float speed = attack.GetComponent<EnemyStats>().moveSpeed;
+
+        // Se acepta un frame de más: el golpe no puede caer entre dos frames
+        if (elapsed < ExpectedWindup - 0.01f || elapsed > ExpectedWindup + Time.deltaTime + 0.02f)
+            Fail($"{attack.name} golpea a los {elapsed:F2} s");
+        else if (moved > speed * 0.3f * elapsed + 0.1f)
+            Fail($"{attack.name} no se ralentiza: avanza {moved:F2} en {elapsed:F2} s");
+        else if (IsWrongArea(attack, playerInside, out string areaError))
+            Fail($"{attack.name}: {areaError}");
+        else
+            PassCase(CaseWindup, $"{attack.name} golpea a los {elapsed:F2} s con alcance {attack.Range:F1} y avanza {moved:F2}");
+
+        bool damaged = lastPlayerDamage.TryGetValue(enemy, out float damageTime) && damageTime == Time.time;
+
+        if (!playerInside)
+            PassCase(CaseStrikeMiss, attack.name);
+        else if (damaged)
+            PassCase(CaseStrikeHit, $"{attack.name}, vida {player.currentHp:F0}");
+        else if (enemy.IsParryAffected && !w.marked)
+            PassCase(CaseStrikeParry, attack.name);
+        else if (player.GetComponent<PlayerHealth>().IsDashInvulnerable)
+            PassCase(CaseStrikeDash, attack.name);
+    }
+
+    /*
+     * Compara el resultado del golpe con la posición del centro del jugador. En los
+     * bordes no se decide: ahí depende de cuánto cuerpo queda dentro.
+     */
+    private static bool IsWrongArea(EnemyMeleeAttack attack, bool playerInside, out string error)
+    {
+        Vector2 offset = player.transform.position - attack.transform.position;
+        float angle = Vector2.Angle(attack.AttackDirection, offset);
+        bool clearlyInside = offset.magnitude < attack.Range && angle < ExpectedAngle / 2f;
+        bool clearlyOutside = offset.magnitude > attack.Range + 1f;
+        error = null;
+
+        if (offset.magnitude > 0.1f && angle > 1f)
+            error = $"no apunta al jugador: se desvía {angle:F0} grados";
+        else if (clearlyInside && !playerInside)
+            error = $"falla con el jugador dentro, a {offset.magnitude:F1} y {angle:F0} grados";
+        else if (clearlyOutside && playerInside)
+            error = $"acierta con el jugador fuera, a {offset.magnitude:F1} y {angle:F0} grados";
+
+        return error != null;
+    }
+
+    /*
+     * Con el jugador quieto, un enemigo que persigue no puede acercarse más de stopGap.
+     * El jugador sí puede echarse encima de él.
+     */
+    private static void CheckEnemyGap()
+    {
+        bool playerStill = Vector3.Distance(player.transform.position, lastPlayerPosition) < 0.001f;
+        lastPlayerPosition = player.transform.position;
+
+        if (Time.timeScale == 0f || player.currentHp <= 0f)
+            return;
+
+        foreach (EnemyMeleeAttack attack in Object.FindObjectsByType<EnemyMeleeAttack>(FindObjectsSortMode.None))
+        {
+            // El Necromancer no se mueve
+            if (!attack.enabled || attack.GetComponent<EnemyNecromancerAI>() != null)
+                continue;
+
+            MeleeWatch w = GetMeleeWatch(attack);
+            bool moved = Vector3.Distance(attack.transform.position, w.lastPosition) > 0.001f;
+            float gap = attack.GetGap();
+            w.lastPosition = attack.transform.position;
+
+            if (playerStill && moved && gap < attack.stopGap - 0.05f && !w.failed)
+            {
+                w.failed = true;
+                Fail($"{attack.name} se acerca a {gap:F2} y debería parar a {attack.stopGap:F2}");
+            }
+
+            bool waiting = playerStill && !moved && Mathf.Abs(gap - attack.stopGap) < 0.05f;
+            w.stillTime = waiting ? w.stillTime + Time.deltaTime : 0f;
+
+            if (w.stillTime > 0.3f)
+                PassCase(CaseEnemyGap, $"{attack.name} se queda a {gap:F2}");
+        }
     }
 
     // =========================
@@ -728,12 +980,18 @@ public static class CombatDebug
             return;
 
         Pass($"{scenario}: {message}");
+        OnCasePassed(scenario);
 
         if (!tested.Add(scenario))
             return;
 
-        UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
+        SaveTested();
         Info("Sin probar: " + MissingText());
+    }
+
+    private static void SaveTested()
+    {
+        UnityEditor.EditorPrefs.SetString(SaveKey, string.Join("|", tested));
     }
 
     private static string MissingText()
@@ -906,6 +1164,7 @@ public static class CombatDebug
 
         CheckMenu();
         CheckHud();
+        CheckEnemyGap();
         CheckDeaths();
     }
 

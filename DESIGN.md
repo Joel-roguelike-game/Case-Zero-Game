@@ -55,14 +55,17 @@ En el código, la energía se llama `stamina`.
 ### Precisión de las armas a distancia
 
 - Se pierde poco a poco al disparar de forma continuada y se recupera mientras no se dispara.
-- Falta definir los valores de cada arma y si la escopeta y las armas sin dispersión (Ballesta y Rifle) también la usan.
+- La pérdida es lenta y la apertura nunca pasa de 25 grados.
+- Cada arma tiene sus valores (ARCHITECTURE.md, sección 6). La Ballesta no pierde precisión: propuesta de Claude, por confirmar.
 
 ### Golpes cuerpo a cuerpo
 
 - Al golpear se muestra brevemente la hitbox, tanto la del jugador como la de los enemigos.
-- Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,5 s. Los que embisten, como Squishy, siguen igual.
+- Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,6 s que cubre un ángulo de 90 grados y sigue al jugador. Solo se evita alejándose, con dash o con parry. Los que embisten, como Squishy, siguen igual.
 - El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
-- El daño por contacto se mantiene (por confirmar: sección 10, punto 7).
+- Se quedan a una distancia desde la que el golpe llega al jugador y sobresale un poco por detrás. No se meten dentro de él.
+- El daño por contacto se mantiene.
+- Un enemigo que ha hecho daño, por contacto o con un ataque, no lanza otro ataque durante 1,5 s.
 
 ### Defensa
 
@@ -228,9 +231,7 @@ Todos los jefes comparten fases:
 | Cooldown de parry | 4 s | 2,85 s |
 | Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
 | Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
-| Señal de ataque enemigo | En todos | Solo en el AOE de Abomination |
-| Precisión | Baja al disparar seguido y se recupera | Dispersión fija por arma |
-| Golpe de enemigos sin embestida | Canalizado, con hitbox visible | Solo daño por contacto |
+| Señal de ataque enemigo | En todos | Falta en disparos, embestidas e invocaciones |
 | Regeneración de focus | x1 | No existe |
 | Levee, daño a distancia | 15 | 10 |
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
@@ -286,4 +287,3 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
 5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.
 6. **Nombres definitivos** de las tres evoluciones contradictorias.
-7. **Daño por contacto:** si se mantiene en los enemigos que pasen a tener golpe canalizado. Propuesta: sí, como indicó Joel al final de su idea.

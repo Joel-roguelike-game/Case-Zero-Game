@@ -66,7 +66,8 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Ataques melee orientados hacia el ratón.
 - Ataques ranged mediante proyectiles.
 - Escopeta con múltiples proyectiles.
-- Spread configurable según arma.
+- Precisión por arma: se pierde al disparar seguido y se recupera al parar.
+- Hitbox visible en los golpes cuerpo a cuerpo.
 - Sistema de cadencia de ataque.
 - Munición para armas a distancia.
 - Daño plano y porcentual.
@@ -75,11 +76,12 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Eventos de combate (CombatEvents) que conectan ataques, parry y dash con las habilidades.
 
 **Enemigos**
-- Bruiser: persecución y daño por contacto.
+- Bruiser: persecución y golpe canalizado.
 - Shooter: persecución y disparos.
 - Squishy: persecución y embestida.
-- Trapper: persecución y creación de charcos tóxicos.
-- Necromancer: invocación de enemigos y ataque melee.
+- Trapper: persecución, charcos tóxicos y golpe canalizado.
+- Necromancer: invocación de enemigos y golpe canalizado.
+- Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
 
 **Sistemas generales**
@@ -95,7 +97,7 @@ NOTA: El bucle completo de progresión, recompensas y avance entre salas todaví
 - Menú principal, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, el HUD, el robo de vida y que los enemigos muertos no actúen. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la pausa, la muerte del jugador, la precisión, los golpes enemigos, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -121,13 +123,11 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Selección y aplicación de mejoras.
 - Evolución funcional de armas.
 - Resto de la interfaz de usuario.
-- Precisión variable de las armas a distancia.
-- Hitbox visible en los golpes cuerpo a cuerpo y ataque canalizado de los enemigos.
 - Sonido y efectos visuales.
 - Guardado y persistencia de progreso (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
 - Jefes y encuentros especiales.
-- Señales visuales antes de los ataques enemigos (solo las tiene el AOE de Abomination).
+- Señales visuales antes de los ataques enemigos (las tienen el AOE de Abomination y los golpes canalizados).
 - Doble daño a la estabilidad en el golpe posterior a un parry.
 - Mejoras de pasiva y activa de cada clase.
 

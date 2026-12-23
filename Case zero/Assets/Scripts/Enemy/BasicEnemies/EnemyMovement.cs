@@ -4,23 +4,15 @@ using UnityEngine;
  * EnemyMovement
  *
  * Comportamiento básico de movimiento para enemigos tipo Bruiser.
- * El enemigo persigue constantemente al jugador sin ataques especiales,
- * moviéndose directamente hacia su posición.
+ * Persigue al jugador. EnemyMeleeAttack decide a qué distancia se para y cuándo golpea.
  */
 public class EnemyMovement : MonoBehaviour
 {
-    private EnemyStats stats;
-    private Transform player;
+    private EnemyMeleeAttack melee;
 
-    /*
-     * Obtiene las referencias necesarias:
-     * - Estadísticas del enemigo (velocidad de movimiento).
-     * - Transform del jugador.
-     */
     private void Awake()
     {
-        stats = GetComponent<EnemyStats>();
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        melee = GetComponent<EnemyMeleeAttack>();
     }
 
     /*
@@ -29,10 +21,6 @@ public class EnemyMovement : MonoBehaviour
      */
     private void FixedUpdate()
     {
-        if (player == null)
-            return;
-
-        Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.moveSpeed * Time.fixedDeltaTime);
+        melee.Chase(Time.fixedDeltaTime);
     }
 }
