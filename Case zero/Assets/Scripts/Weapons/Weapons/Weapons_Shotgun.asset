@@ -20,13 +20,14 @@ MonoBehaviour:
   stabilityBreak: 8
   attackSpeed: 0.5
   maxAmmo: 80
+  pellets: 5
   minSpread: 18
   maxSpread: 25
   shotsToMaxSpread: 6
   spreadRecoveryTime: 0.8
   weaponPrefab: {fileID: 1996405498597514002, guid: 550abfb4b56a37042ba097989d4699ec, type: 3}
-  evolveOptionA: {fileID: 0}
-  evolveOptionB: {fileID: 0}
+  evolveOptionA: {fileID: 11400000, guid: dfc04a4a08844eac12b65c98f6a9c28d, type: 2}
+  evolveOptionB: {fileID: 11400000, guid: 1bcf7dcdaa739417c291eb3edb05c3c0, type: 2}
   componentA: {fileID: 0}
   componentB: {fileID: 0}
   evolutionPassivePrefab: {fileID: 0}

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fa5ccaf009eaec4b950255429287cc8, type: 3}
+  m_Name: Weapons_Halberd
+  m_EditorClassIdentifier: Assembly-CSharp::SOWeapon
+  weaponName: Alabarda
+  category: 0
+  isEvolution: 1
+  damagePercent: 225
+  flatDamage: 6.7
+  stabilityBreak: 17.1
+  attackSpeed: 1.25
+  maxAmmo: 0
+  pellets: 1
+  meleeShape: 0
+  meleeAngle: 110
+  meleeWidth: 1
+  meleeReach: 3.3
+  minSpread: 0
+  maxSpread: 0
+  shotsToMaxSpread: 15
+  spreadRecoveryTime: 0.8
+  weaponPrefab: {fileID: 8649060943599828770, guid: e9869f12ed74d47429efbee761d66288, type: 3}
+  evolveOptionA: {fileID: 0}
+  evolveOptionB: {fileID: 0}
+  componentA: {fileID: 11400000, guid: df75735747e3fc44baf93de6102a640a, type: 2}
+  componentB: {fileID: 11400000, guid: ede016a7a52c72448a57bb2c40705e6c, type: 2}
+  evolutionPassivePrefab: {fileID: 772823130626, guid: a18f45e6f628b992acc5be5289e096c6, type: 3}

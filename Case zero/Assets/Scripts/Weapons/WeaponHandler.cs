@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
  * - Cadencia real
  * - Spawneo de ataques
  * - Precisión: se pierde al disparar seguido y se recupera al parar
+ * - Pasivas de las evoluciones: las crea y las destruye al cambiar de arma
  *
  * NO calcula daño.
  */
@@ -22,7 +23,7 @@ public class WeaponHandler : MonoBehaviour
     private float nextAttackTime = 0f;
     public bool isAttacking;
 
-    private const int ShotgunPellets = 5;
+    private const float MeleeStaminaCost = 10f;
 
     // Margen tras la cadencia del arma antes de empezar a recuperar precisión
     private const float SpreadRecoveryDelay = 0.15f;
@@ -30,7 +31,16 @@ public class WeaponHandler : MonoBehaviour
     // 0 = precisión máxima, 1 = apertura máxima
     private float accuracyLoss;
     private float recoverAccuracyAt;
-    private SOWeapon lastRangedWeapon;
+
+    private SOWeapon equippedMelee;
+    private SOWeapon equippedRanged;
+    private WeaponPassive meleePassive;
+    private WeaponPassive rangedPassive;
+
+    public bool MeleeHeld => inputController.inputActions.Gameplay.MeleeAttack.ReadValue<float>() > 0.1f;
+    private bool RangedHeld => inputController.inputActions.Gameplay.RangedAttack.ReadValue<float>() > 0.1f;
+
+    public Vector2 AimDirection => GetMouseDirection();
 
     private void Awake()
     {
@@ -43,35 +53,78 @@ public class WeaponHandler : MonoBehaviour
     private void Update()
     {
         isAttacking = false;
+        RefreshPassives();
         RecoverAccuracy();
 
-        if (Time.time < nextAttackTime)
-            return;
+        if (MeleeHeld)
+            TryMelee(AimDirection);
+        else if (RangedHeld)
+            TryShoot(AimDirection);
+    }
 
-        bool meleeHeld =
-            inputController.inputActions.Gameplay.MeleeAttack.ReadValue<float>() > 0.1f;
+    // Al morir se desactiva este script: las pasivas no deben seguir actuando
+    private void OnDisable()
+    {
+        RemovePassive(ref equippedMelee, ref meleePassive);
+        RemovePassive(ref equippedRanged, ref rangedPassive);
+    }
 
-        bool rangedHeld =
-            inputController.inputActions.Gameplay.RangedAttack.ReadValue<float>() > 0.1f;
+    private bool CanAttack =>
+        Time.time >= nextAttackTime &&
+        (meleePassive == null || !meleePassive.BlocksAttacks) &&
+        (rangedPassive == null || !rangedPassive.BlocksAttacks);
 
-        if (meleeHeld && stats.weaponMelee != null)
+    // =========================
+    // PASIVAS DE LAS EVOLUCIONES
+    // =========================
+
+    /*
+     * Si ha cambiado un arma, destruye la pasiva anterior y crea la nueva.
+     */
+    public void RefreshPassives()
+    {
+        if (stats.weaponMelee != equippedMelee)
         {
-            if (!stats.ConsumeStamina(10f))
-                return;
-
-            UseMelee();
-            nextAttackTime = Time.time + GetMeleeCooldown();
-            isAttacking = true;
-            return;
+            RemovePassive(ref equippedMelee, ref meleePassive);
+            equippedMelee = stats.weaponMelee;
+            meleePassive = CreatePassive(equippedMelee);
         }
 
-        if (rangedHeld && stats.weaponRanged != null)
+        if (stats.weaponRanged != equippedRanged)
         {
-            UseRanged();
-            nextAttackTime = Time.time + GetRangedCooldown();
-            isAttacking = true;
+            RemovePassive(ref equippedRanged, ref rangedPassive);
+            equippedRanged = stats.weaponRanged;
+            rangedPassive = CreatePassive(equippedRanged);
+            accuracyLoss = 0f;
         }
     }
+
+    private WeaponPassive CreatePassive(SOWeapon weapon)
+    {
+        if (weapon == null || weapon.evolutionPassivePrefab == null)
+            return null;
+
+        WeaponPassive passive = Instantiate(weapon.evolutionPassivePrefab, transform).GetComponent<WeaponPassive>();
+        passive.Init(stats, weapon, this);
+        return passive;
+    }
+
+    private static void RemovePassive(ref SOWeapon weapon, ref WeaponPassive passive)
+    {
+        if (passive != null)
+        {
+            // Destroy espera al final del frame: así deja de actuar ya
+            passive.gameObject.SetActive(false);
+            Destroy(passive.gameObject);
+        }
+
+        weapon = null;
+        passive = null;
+    }
+
+    // =========================
+    // CADENCIA Y PUNTERÍA
+    // =========================
 
     private float GetMeleeCooldown()
     {
@@ -80,7 +133,14 @@ public class WeaponHandler : MonoBehaviour
 
     private float GetRangedCooldown()
     {
-        return 1f / (stats.weaponRanged.attackSpeed * stats.atkSpeedDist.Current);
+        float attackSpeed = rangedPassive != null ? rangedPassive.AttackSpeed : stats.weaponRanged.attackSpeed;
+        return 1f / (attackSpeed * stats.atkSpeedDist.Current);
+    }
+
+    // La Claymore la vuelve a empezar al soltar el golpe
+    public void StartMeleeCooldown()
+    {
+        nextAttackTime = Time.time + GetMeleeCooldown();
     }
 
     private Vector2 GetMouseDirection()
@@ -97,56 +157,90 @@ public class WeaponHandler : MonoBehaviour
     }
 
     /*
-     * Ataque cuerpo a cuerpo
+     * Ataque cuerpo a cuerpo. Devuelve false si todavía no se puede atacar o falta stamina.
      */
-    private void UseMelee()
+    public bool TryMelee(Vector2 direction)
     {
-        Vector2 dir = GetMouseDirection();
-        AttackContext ctx = new AttackContext(
-            dir,
-            AttackType.Melee,
-            stats,
-            AttackSource.Player
-        );
-        CombatEvents.OnPlayerAttack?.Invoke(stats, ctx);
-        
-        GameObject slashObj = Instantiate(
-            stats.weaponMelee.weaponPrefab,
-            transform.position,
-            Quaternion.identity
-        );
+        if (stats.weaponMelee == null || !CanAttack || !stats.ConsumeStamina(MeleeStaminaCost))
+            return false;
 
-        MeleeSlash slash = slashObj.GetComponent<MeleeSlash>();
-        slash.owner = stats;
-        slash.direction = dir;
+        isAttacking = true;
+        StartMeleeCooldown();
 
-        //Debug.Log("[WeaponHandler] Melee attack spawned");
+        if (meleePassive == null || !meleePassive.StartAttack(direction))
+            Strike(direction, CreateMeleeHit());
+
+        return true;
+    }
+
+    // Los valores del arma, con los cambios de su pasiva
+    public MeleeHit CreateMeleeHit()
+    {
+        MeleeHit hit = new MeleeHit(stats);
+
+        if (meleePassive != null)
+            meleePassive.PrepareHit(hit);
+
+        return hit;
     }
 
     /*
-     * Ataque a distancia
+     * Da el golpe, sin mirar cadencia ni stamina.
      */
-    private void UseRanged()
+    public MeleeSlash Strike(Vector2 direction, MeleeHit hit)
     {
-        if (stats.currentAmmo <= 0)
-            return;
+        AttackContext ctx = new AttackContext(direction, AttackType.Melee, stats, AttackSource.Player);
+        CombatEvents.OnPlayerAttack?.Invoke(stats, ctx);
 
-        Vector2 baseDir = GetMouseDirection();
+        GameObject slashObj = Instantiate(stats.weaponMelee.weaponPrefab, transform.position, Quaternion.identity);
+        MeleeSlash slash = slashObj.GetComponent<MeleeSlash>();
+        slash.Init(stats, hit, direction, OnMeleeHit);
+        return slash;
+    }
 
+    private void OnMeleeHit(EnemyCombat enemy)
+    {
+        if (meleePassive != null)
+            meleePassive.OnMeleeHit(enemy);
+    }
+
+    /*
+     * Ataque a distancia. Devuelve false si todavía no se puede disparar o no hay munición.
+     */
+    public bool TryShoot(Vector2 baseDir)
+    {
+        if (stats.weaponRanged == null || stats.currentAmmo <= 0 || !CanAttack)
+            return false;
+
+        if (rangedPassive != null && !rangedPassive.CanShoot)
+            return false;
+
+        isAttacking = true;
+        Shoot(baseDir);
+
+        // Después de disparar: el disparo puede subir la cadencia del Fusil automático
+        nextAttackTime = Time.time + GetRangedCooldown();
+        return true;
+    }
+
+    private void Shoot(Vector2 baseDir)
+    {
         SOWeapon weapon = stats.weaponRanged;
         float spread = Mathf.Lerp(weapon.minSpread, weapon.maxSpread, accuracyLoss);
-        int pellets = weapon.weaponName == "Escopeta" ? ShotgunPellets : 1;
         float widestAngle = 0f;
-        SharedDamage damage = new();
+        Shot shot = new Shot(weapon, spread, rangedPassive);
 
-        for (int i = 0; i < pellets; i++)
+        if (rangedPassive != null)
+            rangedPassive.PrepareShot(shot);
+
+        for (int i = 0; i < weapon.pellets; i++)
         {
-            Vector2 dir = ApplySpread(baseDir, spread);
+            Vector2 dir = ApplySpread(baseDir, shot.spread);
             widestAngle = Mathf.Max(widestAngle, Vector2.Angle(baseDir, dir));
-            ShootProjectile(dir, damage);
+            ShootProjectile(dir, shot);
         }
 
-        CombatDebug.PlayerShot(weapon, spread, widestAngle, GetRangedCooldown());
+        CombatDebug.PlayerShot(weapon, shot.spread, widestAngle, GetRangedCooldown());
         LoseAccuracy(weapon);
         stats.currentAmmo--;
     }
@@ -165,12 +259,6 @@ public class WeaponHandler : MonoBehaviour
     {
         SOWeapon weapon = stats.weaponRanged;
 
-        if (weapon != lastRangedWeapon)
-        {
-            lastRangedWeapon = weapon;
-            accuracyLoss = 0f;
-        }
-
         if (weapon == null || Time.time < recoverAccuracyAt)
             return;
 
@@ -183,7 +271,7 @@ public class WeaponHandler : MonoBehaviour
         return Quaternion.Euler(0, 0, angle) * dir;
     }
 
-    private void ShootProjectile(Vector2 direction, SharedDamage damage)
+    private void ShootProjectile(Vector2 direction, Shot shot)
     {
         Vector2 firePoint = GetDynamicFirePoint(direction);
 
@@ -196,7 +284,7 @@ public class WeaponHandler : MonoBehaviour
         Projectile p = projObj.GetComponent<Projectile>();
         p.direction = direction;
         p.owner = stats;
-        p.sharedDamage = damage;
+        p.shot = shot;
 
         //Debug.Log("[WeaponHandler] Projectile spawned");
     }

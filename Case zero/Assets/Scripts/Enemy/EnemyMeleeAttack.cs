@@ -98,7 +98,7 @@ public class EnemyMeleeAttack : MonoBehaviour
         if (remaining <= 0f)
             return;
 
-        float speed = stats.moveSpeed * (IsAttacking ? windupSpeed : 1f);
+        float speed = stats.CurrentSpeed * (IsAttacking ? windupSpeed : 1f);
         float step = Mathf.Min(speed * deltaTime, remaining);
         transform.position += (Vector3)(GetPlayerDirection() * step);
     }

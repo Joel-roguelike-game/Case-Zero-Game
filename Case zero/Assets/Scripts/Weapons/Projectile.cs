@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -16,8 +17,10 @@ public class Projectile : MonoBehaviour
     public PlayerStats owner;
     public bool isEchoProjectile = false;
 
-    // Lo comparten los perdigones de un mismo disparo
-    public SharedDamage sharedDamage;
+    // Lo comparten los perdigones de un mismo disparo. Los ecos no lo tienen: copian el
+    // disparo normal del arma, sin la pasiva de su evolución
+    public Shot shot;
+    private readonly HashSet<EnemyCombat> alreadyHit = new();
 
     // Grosor de la bala: la mitad de su lado
     private const float HitRadius = 0.15f;
@@ -32,13 +35,16 @@ public class Projectile : MonoBehaviour
             AttackContext ctx = new AttackContext(direction, AttackType.Ranged, owner, AttackSource.Player);
             CombatEvents.OnPlayerAttack?.Invoke(owner, ctx);
         }
+
+        if (shot != null && shot.color.HasValue)
+            GetComponent<SpriteRenderer>().color = shot.color.Value;
     }
 
     private void Update()
     {
         float distance = speed * Time.deltaTime;
 
-        if (HitFirstInPath(distance))
+        if (HitPath(distance))
         {
             Destroy(gameObject);
             return;
@@ -53,9 +59,10 @@ public class Projectile : MonoBehaviour
     /*
      * Golpea al primer enemigo vivo o bloque del tramo que va a recorrer la bala.
      * CircleCastAll arrastra un círculo por ese tramo y devuelve todo lo que toca, de
-     * más cerca a más lejos. Devuelve true si ha golpeado algo.
+     * más cerca a más lejos. Una bala que atraviesa sigue hasta el final del tramo.
+     * Devuelve true si la bala debe desaparecer.
      */
-    private bool HitFirstInPath(float distance)
+    private bool HitPath(float distance)
     {
         foreach (RaycastHit2D hit in Physics2D.CircleCastAll(transform.position, HitRadius, direction, distance))
         {
@@ -67,11 +74,13 @@ public class Projectile : MonoBehaviour
 
             EnemyCombat enemy = hit.collider.GetComponentInParent<EnemyCombat>();
 
-            if (enemy != null && !enemy.health.isDead)
-            {
-                HitEnemy(enemy);
+            if (enemy == null || enemy.health.isDead || !alreadyHit.Add(enemy))
+                continue;
+
+            HitEnemy(enemy);
+
+            if (shot == null || !shot.pierces)
                 return true;
-            }
         }
 
         return false;
@@ -79,6 +88,14 @@ public class Projectile : MonoBehaviour
 
     protected virtual void HitEnemy(EnemyCombat enemy)
     {
-        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f, sharedDamage);
+        if (shot == null)
+        {
+            PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
+            return;
+        }
+
+        float percent = alreadyHit.Count > 1 ? shot.pierceDamagePercent : shot.damagePercent;
+        PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, 1f, shot.damage, percent, shot.forceCrit, shot.extraCritDamage);
+        shot.CountHit(enemy);
     }
 }

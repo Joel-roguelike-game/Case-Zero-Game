@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fa5ccaf009eaec4b950255429287cc8, type: 3}
+  m_Name: Weapons_Shredder
+  m_EditorClassIdentifier: Assembly-CSharp::SOWeapon
+  weaponName: Destrozadora
+  category: 1
+  isEvolution: 1
+  damagePercent: 180
+  flatDamage: 6.7
+  stabilityBreak: 12.7
+  attackSpeed: 1.5
+  maxAmmo: 120
+  pellets: 1
+  meleeShape: 0
+  meleeAngle: 120
+  meleeWidth: 1
+  meleeReach: 3.3
+  minSpread: 0
+  maxSpread: 0
+  shotsToMaxSpread: 15
+  spreadRecoveryTime: 0.8
+  weaponPrefab: {fileID: 1996405498597514002, guid: 550abfb4b56a37042ba097989d4699ec, type: 3}
+  evolveOptionA: {fileID: 0}
+  evolveOptionB: {fileID: 0}
+  componentA: {fileID: 11400000, guid: d8367c6c61185bf4db9e3c8ad0b6385a, type: 2}
+  componentB: {fileID: 11400000, guid: 56d4d6bbb49fcd44599fe5310565c847, type: 2}
+  evolutionPassivePrefab: {fileID: 571776384018, guid: 2b284b63025e88b0d5509dca97d516d9, type: 3}

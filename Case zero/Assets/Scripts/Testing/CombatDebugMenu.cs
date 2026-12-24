@@ -37,7 +37,7 @@ public static partial class CombatDebug
     private const float RowHeight = 40f;
     private const float ButtonHeight = 36f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 12;
+    private const int TestsPerColumn = 17;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -47,10 +47,9 @@ public static partial class CombatDebug
     private static readonly string[] enemyNames =
         { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
 
-    private static readonly List<MenuTest> menuTests = new()
+    // Las de las armas van delante: están en CombatDebugWeapons.cs
+    private static readonly List<MenuTest> menuTests = new(CreateWeaponTests())
     {
-        new MenuTest { name = CaseMeleeCone, prepare = PrepareMeleeCone,
-            help = "Automática: un golpe con 3 enemigos dentro del cono y 3 fuera. Solo daña a los de dentro." },
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
@@ -271,12 +270,6 @@ public static partial class CombatDebug
         player.currentFocus = 0f;
     }
 
-    private static void PrepareMeleeCone()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestMeleeCone());
-    }
-
     private static void PrepareNoReward()
     {
         PrepareRoom();
@@ -413,6 +406,7 @@ public static partial class CombatDebug
     private static void PrepareRoom()
     {
         runner.StopAllCoroutines();
+        StopRecording();
 
         // Desde el lobby la run empieza aquí, sin pasar por la puerta
         if (!InRun)
@@ -425,6 +419,7 @@ public static partial class CombatDebug
         StopRoom();
         RoomCombat.ClearInteractables();
         RemoveEnemies();
+        ResetWeapons();
         RefillPlayer();
 
         BoxCollider2D room = player.GetComponent<PlayerMovement>().roomCollider;
@@ -453,6 +448,13 @@ public static partial class CombatDebug
 
         foreach (ToxicPuddle puddle in Object.FindObjectsByType<ToxicPuddle>(FindObjectsSortMode.None))
             Object.Destroy(puddle.gameObject);
+    }
+
+    // Otra prueba o F3 y F4 pueden haber dejado una evolución
+    private static void ResetWeapons()
+    {
+        player.EquipWeapon(player.pClass.weaponMelee);
+        player.EquipWeapon(player.pClass.weaponRanged);
     }
 
     private static void RefillPlayer()
@@ -551,9 +553,8 @@ public static partial class CombatDebug
             hits.Add(ctx);
         }
 
-        MeleeSlash slash = Object.Instantiate(player.weaponMelee.weaponPrefab, player.transform.position, Quaternion.identity).GetComponent<MeleeSlash>();
-        slash.owner = player;
-        slash.direction = Vector2.right;
+        WeaponHandler handler = Handler;
+        MeleeSlash slash = handler.Strike(Vector2.right, handler.CreateMeleeHit());
         CombatEvents.OnPlayerHit += OnHit;
 
         // Con tiempo límite, para no dejar OnHit suscrito si algo falla
@@ -574,30 +575,6 @@ public static partial class CombatDebug
             targets.Add(hit.target);
 
         return hits.Count == 3 && targets.Count == 3;
-    }
-
-    /*
-     * Golpe hacia la derecha: el cono llega a 60 grados por encima y por debajo, y a 3,3 de
-     * distancia. Los de fuera están a un lado, detrás y demasiado lejos.
-     */
-    private static IEnumerator TestMeleeCone()
-    {
-        List<DamageContext> hits = new();
-        SetPlayerControls(false);
-        List<EnemyCombat> inside = SpawnMeleeTargets(new Vector2(2.4f, 0f), new Vector2(1.4f, 1.7f), new Vector2(1.4f, -1.7f));
-        SpawnMeleeTargets(new Vector2(-0.6f, 2.2f), new Vector2(-2f, 0f), new Vector2(4.5f, 0f));
-
-        // La física tarda un paso en conocer a los enemigos nuevos
-        yield return new WaitForSeconds(0.5f);
-        yield return Slash(hits);
-        SetPlayerControls(true);
-
-        int right = inside.FindAll(enemy => hits.FindAll(hit => hit.target == enemy).Count == 1).Count;
-
-        if (right == 3 && hits.Count == 3)
-            PassCase(CaseMeleeCone, "1 golpe a los 3 de dentro y ninguno a los 3 de fuera");
-        else
-            Fail($"Melee: acierta a {right} de los 3 de dentro y da {hits.Count} golpes en total. Deberían ser 3 y 3");
     }
 
     /*
@@ -908,6 +885,8 @@ public static partial class CombatDebug
         AddAction(screen, "Quitar enemigos", ref y, RemoveEnemies);
         AddAction(screen, "Rellenar vida, stamina, focus y munición", ref y, RefillPlayer);
         AddAction(screen, "Cambiar de clase (F6)", ref y, NextClass);
+        AddAction(screen, "Siguiente arma melee (F3)", ref y, () => NextWeapon(WeaponCategory.Melee));
+        AddAction(screen, "Siguiente arma a distancia (F4)", ref y, () => NextWeapon(WeaponCategory.Ranged));
         AddAction(screen, "Empezar la sala de nuevo", ref y, () =>
         {
             RemoveEnemies();

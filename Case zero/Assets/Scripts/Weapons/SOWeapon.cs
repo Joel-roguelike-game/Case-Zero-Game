@@ -21,14 +21,20 @@ public class SOWeapon : ScriptableObject
     public float stabilityBreak = 10f;
     public float attackSpeed = 1f;
     public int maxAmmo = 0;
+    [Tooltip("Proyectiles por disparo (armas a distancia).")]
+    public int pellets = 1;
 
     [Header("Golpe (armas melee)")]
-    [Tooltip("Ángulo del cono, en grados.")]
+    public MeleeShape meleeShape = MeleeShape.Cone;
+    [Tooltip("Ángulo en grados. Solo para el cono.")]
     [Range(10f, 360f)] public float meleeAngle = 120f;
+    [Tooltip("Ancho. Solo para la estocada.")]
+    public float meleeWidth = 1f;
     [Tooltip("Alcance desde el centro del jugador. Se multiplica por caCRange.")]
     public float meleeReach = 3.3f;
 
-    // Ningún arma puede abrirse más, tampoco desde el Inspector
+    // Ningún arma puede abrirse más, tampoco desde el Inspector. La única excepción es la
+    // Escopeta automática, que pone la suya en AutoShotgunPassive
     public const float SpreadLimit = 25f;
 
     [Header("Precisión (armas a distancia)")]
@@ -51,5 +57,6 @@ public class SOWeapon : ScriptableObject
     [Header("Datos de evolución")]
     public SOWeapon componentA;
     public SOWeapon componentB;
+    [Tooltip("Prefab con el WeaponPassive de esta evolución.")]
     public GameObject evolutionPassivePrefab;
 }

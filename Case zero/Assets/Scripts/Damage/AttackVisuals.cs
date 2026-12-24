@@ -22,8 +22,8 @@ public static class AttackVisuals
     private static Sprite boxSprite;
     private static Sprite starSprite;
 
-    // Uno por ángulo: los golpes del jugador y de los enemigos se alternan
-    private static readonly Dictionary<float, Sprite> sectorSprites = new();
+    // Uno por ángulo y borde: los golpes del jugador y de los enemigos se alternan
+    private static readonly Dictionary<(float angle, float innerRadius), Sprite> sectorSprites = new();
 
     // Un material por textura: ver GetMaterial
     private static readonly Dictionary<Texture, Material> materials = new();
@@ -42,14 +42,15 @@ public static class AttackVisuals
 
     /*
      * Porción de círculo de 1 de diámetro que apunta a la derecha. Su centro es la
-     * punta: al girarlo o escalarlo, la punta no se mueve.
+     * punta: al girarlo o escalarlo, la punta no se mueve. Con innerRadius, solo dibuja el
+     * borde: 0,75 es el último cuarto.
      */
-    public static SpriteRenderer CreateSector(Transform parent, float angle)
+    public static SpriteRenderer CreateSector(Transform parent, float angle, float innerRadius = 0f)
     {
-        if (!sectorSprites.TryGetValue(angle, out Sprite sprite) || sprite == null)
+        if (!sectorSprites.TryGetValue((angle, innerRadius), out Sprite sprite) || sprite == null)
         {
-            sprite = CreateSectorSprite(angle);
-            sectorSprites[angle] = sprite;
+            sprite = CreateSectorSprite(angle, innerRadius);
+            sectorSprites[(angle, innerRadius)] = sprite;
         }
 
         return Create("Hitbox", parent, sprite, BoxOrder);
@@ -110,9 +111,9 @@ public static class AttackVisuals
     }
 
     /*
-     * Pinta los píxeles que están a menos de 1 del centro y dentro del ángulo.
+     * Pinta los píxeles que están entre innerRadius y 1 del centro y dentro del ángulo.
      */
-    private static Sprite CreateSectorSprite(float angle)
+    private static Sprite CreateSectorSprite(float angle, float innerRadius)
     {
         Texture2D texture = new Texture2D(SectorPixels, SectorPixels, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
@@ -122,7 +123,7 @@ public static class AttackVisuals
             for (int px = 0; px < SectorPixels; px++)
             {
                 Vector2 point = new Vector2(px + 0.5f, py + 0.5f) / SectorPixels * 2f - Vector2.one;
-                bool inside = point.magnitude <= 1f && Vector2.Angle(Vector2.right, point) <= angle / 2f;
+                bool inside = point.magnitude <= 1f && point.magnitude >= innerRadius && Vector2.Angle(Vector2.right, point) <= angle / 2f;
                 texture.SetPixel(px, py, new Color(1f, 1f, 1f, inside ? 1f : 0f));
             }
         }

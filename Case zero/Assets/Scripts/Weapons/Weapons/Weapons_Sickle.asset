@@ -15,14 +15,19 @@ MonoBehaviour:
   weaponName: Hoz
   category: 0
   isEvolution: 0
-  damagePercent: 105
-  flatDamage: 6.5
+  damagePercent: 115.5
+  flatDamage: 7.15
   stabilityBreak: 13
   attackSpeed: 1.5
   maxAmmo: 0
+  pellets: 1
+  meleeShape: 0
+  meleeAngle: 110
+  meleeWidth: 1
+  meleeReach: 2.97
   weaponPrefab: {fileID: 8649060943599828770, guid: e9869f12ed74d47429efbee761d66288, type: 3}
-  evolveOptionA: {fileID: 0}
-  evolveOptionB: {fileID: 0}
+  evolveOptionA: {fileID: 11400000, guid: e45b4c063bd3a364565c9e979d316f73, type: 2}
+  evolveOptionB: {fileID: 11400000, guid: a90e2324f9d9584214129b48f043ff8d, type: 2}
   componentA: {fileID: 0}
   componentB: {fileID: 0}
   evolutionPassivePrefab: {fileID: 0}

@@ -191,6 +191,23 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
+     * Cambia el arma de su categoría, por ejemplo al evolucionarla. La munición que no
+     * quepa en la nueva se pierde.
+     */
+    public void EquipWeapon(SOWeapon weapon)
+    {
+        if (weapon.category == WeaponCategory.Melee)
+            weaponMelee = weapon;
+        else
+        {
+            weaponRanged = weapon;
+            currentAmmo = Mathf.Min(currentAmmo, weapon.maxAmmo);
+        }
+
+        GetComponent<WeaponHandler>().RefreshPassives();
+    }
+
+    /*
      * Consume stamina si hay suficiente.
      */
     public bool ConsumeStamina(float amount)

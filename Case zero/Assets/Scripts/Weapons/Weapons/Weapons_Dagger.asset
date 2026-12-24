@@ -15,14 +15,19 @@ MonoBehaviour:
   weaponName: Daga
   category: 0
   isEvolution: 0
-  damagePercent: 60
-  flatDamage: 2.5
+  damagePercent: 72
+  flatDamage: 3
   stabilityBreak: 5
   attackSpeed: 2.5
   maxAmmo: 0
+  pellets: 1
+  meleeShape: 1
+  meleeAngle: 110
+  meleeWidth: 1
+  meleeReach: 2.805
   weaponPrefab: {fileID: 8649060943599828770, guid: e9869f12ed74d47429efbee761d66288, type: 3}
-  evolveOptionA: {fileID: 0}
-  evolveOptionB: {fileID: 0}
+  evolveOptionA: {fileID: 11400000, guid: f3a896a0146bde7e74e459855e26a0b3, type: 2}
+  evolveOptionB: {fileID: 11400000, guid: a90e2324f9d9584214129b48f043ff8d, type: 2}
   componentA: {fileID: 0}
   componentB: {fileID: 0}
   evolutionPassivePrefab: {fileID: 0}

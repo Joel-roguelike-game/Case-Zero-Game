@@ -118,7 +118,12 @@ public class EnemyCombat : MonoBehaviour
         // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
         bool killed = health.isDead;
 
-        SpawnDamageText(finalDamage, ctx.isCrit);
+        // A un lado, para no tapar el número de los golpes
+        if (ctx.textColor.HasValue)
+            DamageTextSpawner.Instance.Spawn(transform.position + new Vector3(0.8f, 0.3f), Mathf.FloorToInt(finalDamage), ctx.textColor.Value);
+        else
+            SpawnDamageText(finalDamage, ctx.isCrit);
+
         ShowBars();
 
         if (killed)

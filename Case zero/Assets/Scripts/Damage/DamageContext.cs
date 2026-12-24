@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class DamageContext
 {
     public float damage;
@@ -11,6 +13,9 @@ public class DamageContext
 
     // false en el daño generado por una pasiva que no debe activar OnPlayerHit
     public bool triggersOnHit = true;
+
+    // Daño con el tiempo: su número sale aparte, con este color
+    public Color? textColor;
 
     /*
      * Copia del golpe con el daño final y el enemigo que lo recibe.

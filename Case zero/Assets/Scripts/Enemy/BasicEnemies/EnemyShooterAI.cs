@@ -51,7 +51,7 @@ public class EnemyShooterAI : MonoBehaviour
     private void MoveTowardsPlayer()
     {
         Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.moveSpeed * Time.deltaTime);
+        transform.position += (Vector3)(dir * stats.CurrentSpeed * Time.deltaTime);
     }
 
     /*

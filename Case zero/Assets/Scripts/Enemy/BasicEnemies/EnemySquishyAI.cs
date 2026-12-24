@@ -64,7 +64,7 @@ public class EnemySquishyAI : MonoBehaviour
     private void MoveTowardsPlayer()
     {
         Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.moveSpeed * Time.deltaTime);
+        transform.position += (Vector3)(dir * stats.CurrentSpeed * Time.deltaTime);
     }
 
     /*
@@ -74,7 +74,7 @@ public class EnemySquishyAI : MonoBehaviour
     {
         if (isDashing)
         {
-            rb.linearVelocity = dashDirection * stats.moveSpeed * dashSpeedMultiplier;
+            rb.linearVelocity = dashDirection * stats.CurrentSpeed * dashSpeedMultiplier;
         }
     }
 

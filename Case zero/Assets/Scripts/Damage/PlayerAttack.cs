@@ -16,13 +16,18 @@ public static class PlayerAttack
      * Golpe con el arma melee o a distancia equipada.
      * damageMultiplier: por ejemplo, 1.25 en los ecos de Blade.
      * shared: si el ataque puede dar varios impactos, el daño que comparten.
+     * damagePercent: si no se indica, el del arma. Lo cambian las evoluciones.
+     * forceCrit y extraCritDamage: para el disparo dorado de la Magnum.
      */
     public static void HitWithWeapon(
         PlayerStats owner,
         EnemyCombat enemy,
         AttackType type,
         float damageMultiplier = 1f,
-        SharedDamage shared = null
+        SharedDamage shared = null,
+        float? damagePercent = null,
+        bool forceCrit = false,
+        float extraCritDamage = 0f
     )
     {
         bool isMelee = type == AttackType.Melee;
@@ -36,10 +41,12 @@ public static class PlayerAttack
             owner,
             enemy,
             weapon.flatDamage,
-            weapon.damagePercent,
+            damagePercent ?? weapon.damagePercent,
             playerDamage,
             weapon.stabilityBreak,
-            damageMultiplier
+            damageMultiplier,
+            forceCrit,
+            extraCritDamage
         );
     }
 
@@ -53,7 +60,9 @@ public static class PlayerAttack
         float percent,
         float playerDamage,
         float stabilityBreak,
-        float damageMultiplier = 1f
+        float damageMultiplier = 1f,
+        bool forceCrit = false,
+        float extraCritDamage = 0f
     )
     {
         bool isParry = enemy.ConsumeParryAffected();
@@ -63,8 +72,8 @@ public static class PlayerAttack
             flat,
             percent,
             playerDamage,
-            owner.critChance.Current,
-            owner.critDamage.Current,
+            forceCrit ? 100f : owner.critChance.Current,
+            owner.critDamage.Current + extraCritDamage,
             isParry,
             owner.parryMultiplier.Current,
             enemy.GetComponent<EnemyStats>().stabilityBroken,

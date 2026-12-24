@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
@@ -19,7 +20,7 @@ using Object = UnityEngine.Object;
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
- * - Que el melee golpea en cono, y los bloques con munición de las esquinas.
+ * - Las armas base melee y las 10 evoluciones (CombatDebugWeapons.cs), y los bloques con munición de las esquinas.
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
@@ -28,6 +29,7 @@ using Object = UnityEngine.Object;
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
  *
  * - F1: menú de pruebas. F2: prepara la siguiente prueba (CombatDebugMenu.cs).
+ * - F3 y F4: siguiente arma melee y a distancia.
  * - F5: recarga la escena con la misma clase. F6: cambia de clase.
  * - F7: da 25 de experiencia, para probar la barra. Matar aún no la da (fase 4).
  * - F8: quita un tercio de la vida; si queda 1, la rellena.
@@ -318,7 +320,6 @@ public static partial class CombatDebug
     private const string CaseFocusHit = "focus al quitar un 25 % de vida";
     private const string CaseFocusKill = "focus al matar";
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
-    private const string CaseMeleeCone = "el melee golpea en un cono de 120 grados";
     private const string CaseCaela = "el bonus de Caela vale para todos";
     private const string CaseBlocks = "cajas en las esquinas";
     private const string CaseGold = "algunos enemigos sueltan oro";
@@ -345,7 +346,7 @@ public static partial class CombatDebug
     {
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun, CaseChangeClass, CaseBeginRun,
-        CaseMeleeCone, CaseCaela, CaseLevee, CaseFocusHit, CaseFocusKill, CaseFocusSummon,
+        CaseCaela, CaseLevee, CaseFocusHit, CaseFocusKill, CaseFocusSummon,
         CaseSpread, CaseStrikeMiss, CaseStrikeParry,
         CaseBlocks, CaseBlockMelee, CaseGoldPicked, CaseGold, CaseNoReward,
         CaseWavesDone, CaseSurvivalEnd, CaseNextRoom, CaseVendor,
@@ -458,6 +459,10 @@ public static partial class CombatDebug
             {
                 // El menú de pruebas se maneja con el ratón, F1 y F2
             }
+            else if (Keyboard.current.f3Key.wasPressedThisFrame)
+                NextWeapon(WeaponCategory.Melee);
+            else if (Keyboard.current.f4Key.wasPressedThisFrame)
+                NextWeapon(WeaponCategory.Ranged);
             else if (Keyboard.current.f6Key.wasPressedThisFrame)
                 NextClass();
             else if (Keyboard.current.f7Key.wasPressedThisFrame)
@@ -532,13 +537,14 @@ public static partial class CombatDebug
         Object.DontDestroyOnLoad(runner.gameObject);
         BuildTestMenu(runner.transform);
 
-        Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
+        Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F3 y F4: cambiar de arma. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
     }
 
     // Los enemigos vigilados desaparecen con la escena, no por terminar su muerte
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         runner.StopAllCoroutines();
+        StopRecording();
         watches.Clear();
         melees.Clear();
         lastPlayerDamage.Clear();
@@ -564,6 +570,10 @@ public static partial class CombatDebug
 
     private static void CheckShot(SOWeapon weapon, float spread, float widestAngle, float cooldown)
     {
+        // Las evoluciones cambian su precisión con otras reglas, y tienen su propia prueba
+        if (weapon.isEvolution)
+            return;
+
         bool sameWeapon = weapon == lastShotWeapon;
         float elapsed = Time.time - lastShotTime;
         float step = (weapon.maxSpread - weapon.minSpread) / weapon.shotsToMaxSpread;
@@ -1514,6 +1524,10 @@ public static partial class CombatDebug
     private static string MissingText()
     {
         List<string> missing = new();
+
+        foreach (MenuTest test in menuTests)
+            if (!tested.Contains(test.name) && !allCases.Contains(test.name))
+                missing.Add(test.name);
 
         foreach (string c in allCases)
             if (!tested.Contains(c))

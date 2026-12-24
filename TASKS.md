@@ -10,31 +10,31 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 |---|---|---|---|
 | 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | Terminada el 23-12-2026 | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
 | 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | En curso. Hechos el HUD, las barras de los enemigos, la muerte, el reinicio, el menú, la pausa, la precisión, los golpes canalizados, las salas de combate y supervivencia, las puertas, el focus, los bloques con munición y la elección de personaje | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, al morir se puede reiniciar, y funcionan la precisión variable y los golpes canalizados |
-| 3. Core | Comprobar que evolucionar un arma es divertido | Pendiente | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
+| 3. Core | Comprobar que evolucionar un arma es divertido | En curso. Hechas las 10 evoluciones, que se equipan con F3 y F4. Pendientes de probar | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | Pendiente | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
 | 5. Run completa | Una partida de principio a fin | Pendiente | Se completan 3 pisos con herrero, objetos y un jefe |
 | 6. Contenido | Ampliar lo que ya funciona | Pendiente | El resto de evoluciones previstas y la segunda facción son jugables |
 
 ## 2. Ahora
 
-1. Zhex: corregir sus fallos (ARCHITECTURE.md, sección 13, punto 10) y crear sus assets y prefabs. Joel decidió el 24-12-2026 hacerlo antes que las evoluciones. Antes, decidir los cambios propuestos (sección 5).
-2. Golpe melee en cono de 120 grados y menú de pruebas reducido. Pendiente de probar.
+1. Formas de las 5 armas melee base y las 10 evoluciones. Pendiente de probar: 11 pruebas al principio del menú (F1), y a mano con F3 y F4.
+2. Zhex: corregir sus fallos (ARCHITECTURE.md, sección 13, punto 10) y crear sus assets y prefabs. Antes, decidir los cambios propuestos (sección 5). Sus números de DoT serán negros. Al detonar, no debe contar también el sangrado de la Guadaña, que puede llevar.
 
 ## 3. Siguiente
 
-Sistema de evolución de armas, con el que empieza la fase 3. Joel ya definió las 10 (DESIGN.md, sección 4); antes hay que decidir los ajustes.
+Decidir el equilibrio de las evoluciones y el coste de energía (DESIGN.md, sección 4).
 
 ## 4. Más adelante
 
 **Fase 3**
-- Sistema de evolución de armas (`SOWeapon` solo tiene los campos).
-- Una evolución melee y otra a distancia.
+- Decidir si el core convence, jugando con las evoluciones.
 
 **Fase 4**
 - Experiencia al matar, a partir de `OnEnemyKilled`.
 - Subida de nivel y elección de pistas.
 
 **Fase 5**
+- Evolucionar en el herrero: requisitos y elección entre las dos de cada arma. `PlayerStats.EquipWeapon` ya cambia el arma.
 - Herrero y vendedor con objetos en la sala de descanso: el vendedor actual solo cobra.
 - Decidir cada cuánto sale la sala de descanso. Hoy es una opción más, al azar.
 - Pociones que se recargan en las salas de descanso (DESIGN.md, sección 5).
@@ -43,7 +43,6 @@ Sistema de evolución de armas, con el que empieza la fase 3. Joel ya definió l
 - Un jefe con 2 fases.
 
 **Fase 6**
-- Más evoluciones.
 - Segunda facción.
 - Estadísticas por personaje en el archivo de guardado (DESIGN.md, sección 5). Idea para una fase muy avanzada: no hacerla antes.
 
@@ -72,14 +71,13 @@ Sistema de evolución de armas, con el que empieza la fase 3. Joel ya definió l
 | Balance de la economía | Precios de vendedores y lobby | Joel lo ajustará. Valores provisionales en DESIGN.md, sección 5 |
 | Si se aprueba la forma de guardar los desafíos (sin estadísticas por personaje) | Desafíos y desbloqueos | Propuesta en DESIGN.md, sección 5 |
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
-| Ajustes de las evoluciones y valores que faltan | Fase 3 | DESIGN.md, sección 4 |
+| Equilibrio de las evoluciones y valores que puso Claude | Fase 3 | DESIGN.md, sección 4 |
 | Si el coste de energía de un golpe depende de la cadencia del arma | Equilibrio de todas las armas melee | DESIGN.md, sección 4 |
-| Ajustes de Zhex | Tarea 1 de "Ahora" | Qué gana al detonar los DoT y cuánta munición tiene |
+| Ajustes de Zhex | Tarea 2 de "Ahora" | Qué gana al detonar los DoT y cuánta munición tiene |
 | Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Si se retiran los cooldowns de las activas | Ajuste de las activas | DESIGN.md, sección 10, punto 5 |
 | Cooldown del parry | Ajustar ese valor | DESIGN.md, sección 10, punto 2 |
 | Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
-| Qué evoluciones se hacen primero | Fase 3 | DESIGN.md, secciones 4 y 8 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
 
 ## 6. Registro de sesiones
@@ -87,10 +85,10 @@ Sistema de evolución de armas, con el que empieza la fase 3. Joel ya definió l
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-24
-- **Hecho:** golpe melee en cono de 120 grados, para el jugador y los ecos de Blade. Menú de pruebas reducido de 45 a 24. Las 10 evoluciones de Joel, en DESIGN.md con ajustes propuestos.
-- **Probado:** compila. Pendiente de probar en Unity, igual que la corrección del aviso falso del Bruiser.
-- **Commits:** ninguno todavía.
-- **Siguiente paso:** probar el cono, decidir los ajustes de Zhex y hacerlo.
+- **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma.
+- **Probado:** el cono, sin confirmar por Joel. Las armas compilan, pero no se han ejecutado en Unity.
+- **Commits:** `7712d82` (cono y pruebas). Las armas, sin commit.
+- **Siguiente paso:** probar las armas, decidir su equilibrio y hacer Zhex.
 
 ### 2026-12-23
 - **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado. Oro en cajas y enemigos, y estadísticas finales. Lobby, sala inicial, sala de descanso e interacción con Espacio.

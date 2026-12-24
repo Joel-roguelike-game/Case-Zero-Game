@@ -37,6 +37,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 maxBounds;
     private bool canDash = true;
     public bool isDashing = false;
+
+    // Dash de la Katana
+    public bool IsLunging { get; private set; }
     private Vector2 dashDirection;
 
     private WeaponHandler weaponHandler;
@@ -162,6 +165,33 @@ public class PlayerMovement : MonoBehaviour
         yield return new WaitForSeconds(effectiveCooldown);
         canDash = true;
 
+    }
+
+    /*
+     * Desplazamiento corto de un ataque. No gasta la esquiva ni lanza OnDash.
+     */
+    public void Lunge(Vector2 direction, float distance, float duration)
+    {
+        StartCoroutine(LungeRoutine(direction, distance, duration));
+    }
+
+    private IEnumerator LungeRoutine(Vector2 direction, float distance, float duration)
+    {
+        isDashing = true;
+        IsLunging = true;
+
+        int steps = Mathf.Max(1, Mathf.RoundToInt(duration / Time.fixedDeltaTime));
+        float speed = distance / (steps * Time.fixedDeltaTime);
+
+        for (int i = 0; i < steps; i++)
+        {
+            rb.linearVelocity = direction * speed;
+            yield return new WaitForFixedUpdate();
+        }
+
+        rb.linearVelocity = Vector2.zero;
+        isDashing = false;
+        IsLunging = false;
     }
 
     /*

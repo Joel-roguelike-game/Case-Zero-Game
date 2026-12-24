@@ -33,6 +33,10 @@ public class EnemyStats : MonoBehaviour
     public float currentHealth;
     public float currentStability;
 
+    // Ralentizaciones. moveSpeed no cambia
+    [HideInInspector] public float speedMultiplier = 1f;
+    public float CurrentSpeed => moveSpeed * speedMultiplier;
+
     [Header("Stability State")]
     public bool stabilityBroken;
 

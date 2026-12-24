@@ -61,7 +61,7 @@ En el código, la energía se llama `stamina`.
 
 ### Golpes cuerpo a cuerpo
 
-- El golpe del jugador es un cono de 120 grados que sale de él hacia el ratón (Joel, 24-12-2026). Daña a todos los enemigos que toca, una vez a cada uno.
+- El golpe del jugador sale de él hacia el ratón. Es un cono o una estocada en línea recta, según el arma (sección 4). Daña a todos los enemigos que toca, una vez a cada uno.
 - Al golpear se muestra brevemente la hitbox, tanto la del jugador como la de los enemigos.
 - Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,6 s que cubre un ángulo de 90 grados y sigue al jugador. Solo se evita alejándose, con dash o con parry. Los que embisten, como Squishy, siguen igual.
 - El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
@@ -167,37 +167,61 @@ Cada arma base puede evolucionar de dos formas, y cada evolución une dos armas 
 - Ejemplo de requisitos: piso 3 y nivel 10 para la primera; piso 6 y nivel 20 para la segunda.
 - Una evolución cambia las estadísticas y añade una pasiva única.
 
+### Armas melee base (Joel, 24-12-2026)
+
+El alcance de referencia es el de la Espada: 3,3 desde el centro del jugador.
+
+| Arma | Forma | Alcance | Daño respecto al anterior |
+|---|---|---|---|
+| Espada | Cono de 110 grados | El de referencia | Igual (75 %) |
+| Daga | Estocada | 15 % menos | 20 % más (72 %) |
+| Maza | Cono de 180 grados | 10 % más | 10 % menos (189 %) |
+| Hoz | Cono de 110 grados | 10 % menos | 10 % más (115,5 %) |
+| Lanza | Estocada | 20 % más | 15 % menos (108,4 %) |
+
 ### Qué hace cada evolución (Joel, 24-12-2026)
 
 El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La cadencia son ataques por segundo.
 
-| Evolución | Daño | Cadencia | Pasiva | Clases |
-|---|---|---|---|---|
-| Katana | 90 % | 3 | El ataque hace un dash corto hacia el cursor que daña a todos un 270 %, con invulnerabilidad y sin poder atacar mientras dura. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
-| Claymore | 400 % | 0,5 | Se mantiene para cargar hasta 3 s, con un 40 % menos de velocidad. Cada 0,1 s suma 3,3 % de alcance (máximo 100 %) y 15 % de daño (máximo 850 %). Golpea al soltar y recupera la velocidad | Levee, Selmon, Nyx, Xeno, Morph |
-| Guadaña | 330 % | 1 | Atravesar enemigos con el dash les aplica un DoT de 6 s del 50 % del ataque. Uno por enemigo: repetirlo renueva la duración | Caela, Archivista, Zhex, Astra |
-| Alabarda | 225 % | 1,25 | 75 % más de alcance. Con el borde exterior hace un 325 %, que tiene prioridad | Xeno, Morph, Caela, Archivista |
-| Chakrams | 175 % | 2 | Golpea a un solo enemigo. Al acertar, un proyectil rebota entre enemigos a menos de 5 m, hasta 3 veces | Blade, Kurai, Zhex, Astra |
-| Fusil automático | 45 % | 4,5 | Precisión del 85 %. Mejora al disparar seguido: 1 s, 50 % / 4,8 / 90 %; 2 s, 55 % / 5,1 / 95 %; 3 s, 60 % / 5,5 / 100 %. Se pierde tras 0,5 s sin disparar | Levee, Kurai, Morph, Blade, Nyx |
-| Escopeta automática | 10 % por perdigón | 2 | 12 perdigones en 60 grados. Si aciertan 6 o más a un enemigo, lo empujan 0,5 m | Blade, Nyx, Xeno, Archivista, Morph |
-| Francotirador | 275 % | 0,8 | Atraviesa enemigos. Los que van detrás del primero reciben un 50 % más | Zhex, Virex, Caela, Astra |
-| Destrozadora | 180 % | 1,5 | Clava virotes, 3 como máximo por enemigo, que reducen su velocidad hasta un 30 % y aumentan el daño que sufre hasta un 15 % | Caela, Astra, Xeno, Archivista, Morph |
-| Magnum | 150 % | 1,5 | Tras la sexta bala no dispara durante 1 s y reinicia la cuenta. Disparo dorado, con la mitad de la probabilidad de crítico: 250 %, crítico asegurado y 100 % más de daño crítico. La sexta siempre es dorada | Levee, Kurai, Morph, Zhex |
+| Evolución | Forma y alcance | Daño | Cadencia | Pasiva | Clases |
+|---|---|---|---|---|---|
+| Katana | Como la Espada | 90 % | 3 | El ataque es un dash corto hacia el cursor que daña a todos un 270 %, con invulnerabilidad y sin poder atacar mientras dura. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
+| Claymore | Como la Maza. Cargada, estocada | 400 % | 0,5 | Se mantiene para cargar, de 0,5 a 3 s, con un 40 % menos de velocidad. Cada 0,1 s suma 3,3 % de alcance (máximo 100 %) y 15 % de daño (máximo 850 %). Golpea al soltar | Levee, Selmon, Nyx, Xeno, Morph |
+| Guadaña | Como la Maza | 330 % con un 10 % menos: 297 % | 1 | Atravesar enemigos con el dash los hace sangrar 3 s: 50 % del ataque cuerpo a cuerpo cada segundo. Uno por enemigo: repetirlo renueva la duración | Caela, Archivista, Zhex, Astra |
+| Alabarda | Como la Espada | 225 % | 1,25 | 50 % más de alcance. Con el borde exterior hace un 325 %, que tiene prioridad | Xeno, Morph, Caela, Archivista |
+| Chakrams | Como la Daga | 175 % con un 20 % más: 210 % | 2 | Golpea a un solo enemigo. Al acertar, un proyectil rebota entre enemigos a menos de 5 m, hasta 3 veces | Blade, Kurai, Zhex, Astra |
+| Fusil automático | - | 45 % | 4,5 | Precisión del 85 %. Mejora al disparar seguido: 1 s, 50 % / 4,8 / 90 %; 2 s, 55 % / 5,1 / 95 %; 3 s, 60 % / 5,5 / 100 %. Se pierde tras 0,5 s sin disparar | Levee, Kurai, Morph, Blade, Nyx |
+| Escopeta automática | - | 10 % por perdigón | 2 | 12 perdigones en 60 grados. Si aciertan 6 o más a un enemigo, lo queman 3 s: 50 % del ataque cuerpo a cuerpo cada segundo | Blade, Nyx, Xeno, Archivista, Morph |
+| Francotirador | - | 275 % | 0,8 | Atraviesa enemigos. Los que van detrás del primero reciben un 400 % | Zhex, Virex, Caela, Astra |
+| Destrozadora | - | 180 % | 1,5 | Clava virotes de 6 s, 3 como máximo por enemigo. Reducen su velocidad hasta un 30 % y aumentan el daño que sufre hasta un 15 % | Caela, Astra, Xeno, Archivista, Morph |
+| Magnum | - | 150 % | 1,5 | Tras la sexta bala no dispara durante 3 s y reinicia la cuenta. Disparo dorado, con un tercio de la probabilidad de crítico: 200 %, crítico asegurado y 30 % más de daño crítico. La sexta siempre es dorada | Levee, Kurai, Morph, Zhex |
 
-### Ajustes propuestos por Claude, sin decidir
+Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro (se hará con Zhex).
 
-Las armas base hacen unos 150-159 % por segundo cuerpo a cuerpo y 110-140 % a distancia (daño por cadencia). La propuesta es que una evolución haga cerca del doble.
+### Valores que puso Claude, por confirmar
 
-- **Energía, afecta a todas:** cada golpe cuesta 10 y se recuperan 10 por segundo. Sin energía, cualquier arma da un golpe por segundo: la Katana queda en 90 % por segundo y la Guadaña, en 330 %. Propuesta: que el coste sea 15 dividido entre la cadencia.
-- **Claymore:** cargar 3 s y esperar 2 s da 170 % por segundo; sin cargar, 200 %. Propuesta: tras un golpe cargado, esperar solo 0,5 s.
-- **Guadaña:** 270 % en vez de 330 %. Falta saber si el 50 % del DoT es por segundo o en total.
-- **Alabarda:** 200 % y 300 % en vez de 225 % y 325 %. Falta el ancho del borde exterior.
-- **Chakrams:** 140 % en vez de 175 %. Falta el daño del rebote: propuesta, la mitad y sin repetir enemigo.
-- **Escopeta automática:** 60 grados superan el máximo de 25 de la sección 2; necesita una excepción. El daño plano se suma por perdigón y debe ser casi 0.
-- **Francotirador:** que el 50 % no se acumule en cada enemigo.
-- **Destrozadora:** 150 % en vez de 180 %. Falta la duración de los virotes: propuesta, 6 s, y cada uno 10 % de lentitud y 5 % de daño.
-- **Magnum:** disparo dorado al 200 % en vez de 250 %.
-- **Faltan en todas:** daño plano, rotura de estabilidad y munición máxima. Propuesta: la media de sus dos armas base.
+Joel no los había definido. Se cambian en el asset del arma o en el prefab de su pasiva.
+
+- **Katana:** el dash avanza 3 unidades en 0,14 s. El golpe normal es de 110 grados; el documento de Joel dice 110 y también 120.
+- **Guadaña y Chakrams:** el documento da un daño y además un cambio (-10 % y +20 %). Se han aplicado los dos.
+- **Alabarda:** el borde exterior es el último cuarto del alcance.
+- **Chakrams:** cada rebote hace la mitad y no repite enemigo.
+- **Fusil automático:** cada 1 % de precisión que falta son 0,6 grados. Con el 85 % se abre 9 grados.
+- **Destrozadora:** cada virote, 10 % de lentitud y 5 % de daño. El cuarto sustituye al más antiguo.
+- **Estocadas:** 1 unidad de ancho; la de la Claymore, 1,5.
+- **Daño plano y rotura de estabilidad:** la media por segundo de sus dos armas base, repartida entre los golpes de cada segundo.
+- **Munición máxima:** la media de sus dos armas base.
+- **Ecos de Blade:** copian el golpe y el disparo normales, sin dash, rebotes, quemadura ni mejora del Fusil.
+
+### Equilibrio, sin decidir
+
+Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
+
+- **Energía, afecta a todas las melee:** cada golpe cuesta 10 y se recuperan 10 por segundo. Sin energía, cualquier arma da un golpe por segundo: la Katana queda en 90, por debajo de la Maza (142). Propuesta: que el coste sea 15 dividido entre la cadencia.
+- **Chakrams:** 420 a un objetivo, más los rebotes. Es la más alta. Propuesta: 140 % en total, que da 280.
+- **Alabarda:** 406 con la punta. Propuesta: 200 % y 300 %.
+- **Claymore:** cargar 3 s y esperar 2 s da 170; sin cargar, 200. Propuesta: tras un golpe cargado, esperar solo 0,5 s.
+- **Magnum:** unos 229 con los críticos de Levee, frente a 396 del Fusil al máximo. Propuesta: recargar en 2 s.
 
 ---
 
@@ -350,11 +374,11 @@ Algunas diferencias pueden ser cambios hechos al probar el juego. Confirmarlas a
 
 ## 8. Alcance de la primera versión (aprobado el 22-12-2026)
 
-El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evoluciones y 74 objetos. Es demasiado para validar si el juego funciona. Además, **el core (evolucionar armas) aún no existe**, mientras que ya hay cuatro clases jugables.
+El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evoluciones y 74 objetos. Es demasiado para validar si el juego funciona. Además, **el core (evolucionar armas) aún no estaba hecho**, mientras que ya hay cuatro clases jugables.
 
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
-| Clases | Las 4 actuales y Zhex, antes de las evoluciones (Joel, 24-12-2026) | Las otras 7 |
+| Clases | Las 4 actuales y Zhex | Las otras 7 |
 | Pisos | 3, con 5 o 6 salas | 8 |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), maletín, descanso y jefe | Pacto |

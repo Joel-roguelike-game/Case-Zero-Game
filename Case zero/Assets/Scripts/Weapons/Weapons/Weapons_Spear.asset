@@ -15,14 +15,19 @@ MonoBehaviour:
   weaponName: Lanza
   category: 0
   isEvolution: 0
-  damagePercent: 127.5
-  flatDamage: 7.5
+  damagePercent: 108.375
+  flatDamage: 6.375
   stabilityBreak: 15
   attackSpeed: 1.25
   maxAmmo: 0
+  pellets: 1
+  meleeShape: 1
+  meleeAngle: 110
+  meleeWidth: 1
+  meleeReach: 3.96
   weaponPrefab: {fileID: 8649060943599828770, guid: e9869f12ed74d47429efbee761d66288, type: 3}
-  evolveOptionA: {fileID: 0}
-  evolveOptionB: {fileID: 0}
+  evolveOptionA: {fileID: 11400000, guid: e45b4c063bd3a364565c9e979d316f73, type: 2}
+  evolveOptionB: {fileID: 11400000, guid: d59e0866fc4d1695675c39d23d3691a8, type: 2}
   componentA: {fileID: 0}
   componentB: {fileID: 0}
   evolutionPassivePrefab: {fileID: 0}

@@ -22,4 +22,9 @@ public class DamageTextSpawner : MonoBehaviour
         dt.Initialize(damage, isCrit, config);
         return dt;
     }
+
+    public void Spawn(Vector3 worldPos, int damage, Color color)
+    {
+        Instantiate(prefab, worldPos, Quaternion.identity).Initialize(damage, color, config);
+    }
 }

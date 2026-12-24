@@ -28,6 +28,13 @@ public class DamageText : MonoBehaviour
         UpdateText();
     }
     
+    /*Texto de un solo color, para el daño con el tiempo. */
+    public void Initialize(int damage, Color color, SODamageTextConfig config)
+    {
+        Initialize(damage, false, config);
+        text.color = color;
+    }
+
     /*Acumula daño en el texto */
     public void AddDamage(
         int damage,

@@ -349,6 +349,79 @@ Vector2.Angle(direction, offset) <= angle / 2f
 
 **El dibujo y el daño usan los mismos números.** `MeleeArea` guarda un solo ángulo y un solo alcance, y con ellos dibuja y golpea. Así, lo que ves es lo que daña.
 
-**Un detalle del dibujo.** `AttackVisuals` guardaba un único sprite de sector. Con enemigos de 90 grados y tú de 120, lo habría creado de nuevo en cada cambio. Ahora usa un `Dictionary<float, Sprite>`: uno por ángulo, creado una sola vez.
+**Un detalle del dibujo.** `AttackVisuals` guardaba un único sprite de sector. Con enemigos de 90 grados y tú de 120, lo habría creado de nuevo en cada cambio. Ahora usa un diccionario: un sprite por ángulo, creado una sola vez.
 
 **Para practicar.** Cambia `meleeAngle` y `meleeReach` en el asset de un arma melee y pruébala. Con más alcance y menos ángulo se parece a una lanza.
+
+## 16. Diez armas distintas sin diez `if`
+
+**Dónde:** `WeaponPassive`, `WeaponHandler` y la carpeta `Weapons/Passives`.
+
+La forma rápida sería escribir en `WeaponHandler` "si es la Katana, haz esto; si es la Magnum, esto otro". Con 10 armas serían decenas de `if` mezclados, y tocar una podría romper otra.
+
+En su lugar, `WeaponHandler` no sabe qué arma llevas. En ciertos momentos pregunta a la pasiva:
+
+```csharp
+if (meleePassive == null || !meleePassive.StartAttack(direction))
+    Strike(direction, CreateMeleeHit());
+```
+
+Se lee así: "si no hay pasiva, o la pasiva no quiere hacer el ataque a su manera, doy el golpe normal".
+
+`WeaponPassive` tiene todos esos métodos vacíos con `virtual`. Cada arma escribe con `override` solo los que necesita. El Francotirador entero son 3 líneas:
+
+```csharp
+public override void PrepareShot(Shot shot)
+{
+    shot.pierces = true;
+    shot.pierceDamagePercent = pierceDamagePercent;
+}
+```
+
+**`abstract` y `virtual`.** `abstract` en la clase impide usar `WeaponPassive` sola: siempre será una de las diez. `virtual` en un método da un comportamiento por defecto que se puede cambiar.
+
+**Por qué un prefab y no un ScriptableObject.** Las pasivas necesitan memoria: cuántas balas llevas, cuánto has cargado. Un ScriptableObject es un archivo compartido, y esa cuenta seguiría ahí en la siguiente run. Un prefab se copia al equipar el arma y se destruye al quitarla: cada copia empieza de cero.
+
+## 17. Cambiar un golpe sin cambiar el arma
+
+**Dónde:** `MeleeHit` y `Shot`.
+
+La Alabarda tiene un 50 % más de alcance. Si la pasiva escribiera en el asset (`weapon.meleeReach *= 1.5f`), cada golpe lo multiplicaría otra vez, y además quedaría guardado en el proyecto al salir del juego.
+
+Por eso cada golpe crea su propia copia de los datos:
+
+1. `new MeleeHit(stats)` copia los valores del arma.
+2. `PrepareHit(hit)` deja que la pasiva los cambie.
+3. `MeleeArea` golpea con el resultado, y la copia se olvida.
+
+`Shot` hace lo mismo con los disparos, y tiene un uso más: lo comparten todos los perdigones. Así la Escopeta automática puede contar cuántos han dado al mismo enemigo.
+
+## 18. Cómo funciona cada evolución
+
+| Arma | La idea |
+|---|---|
+| Katana | Guarda cuándo atacaste por última vez. Si hace 2 s o más, mueve al jugador con `Lunge` y da una estocada que cubre todo el recorrido de una vez |
+| Claymore | `StartAttack` solo apunta la hora. En `Update` espera a que sueltes, y `Mathf.Lerp` calcula el daño entre 400 y 850 según el tiempo |
+| Guadaña | En cada frame del dash arrastra un círculo desde la posición anterior a la actual. Mirar solo la posición actual se saltaría enemigos |
+| Alabarda | Mide hasta la parte más lejana del enemigo. Si llega al último cuarto, cuenta como la punta |
+| Chakrams | El proyectil guarda a quién ha tocado y busca al más cercano de los demás |
+| Fusil | Los segundos que llevas disparando, redondeados hacia abajo, son la posición en la lista de niveles |
+| Escopeta | Al sexto perdigón en el mismo enemigo, lo quema. Compara con `==` para hacerlo una vez y no siete |
+| Francotirador | La bala no se destruye al acertar. Recuerda a quién ha golpeado para no repetir en el frame siguiente |
+| Destrozadora | Cada virote guarda su hora de caducar. La lentitud se calcula según cuántos quedan |
+| Magnum | Cuenta balas y, a la sexta, apunta cuándo podrá volver a disparar |
+
+**Guardar la hora en vez de contar tiempo.** Casi todas apuntan un momento (`readyAt = Time.time + 3`) y después lo comparan con `Time.time`. Es más simple que restar en cada frame, y se detiene solo con la pausa.
+
+## 19. Quemadura y sangrado
+
+**Dónde:** `StatusDot`, `EnemyDotController` y `EnemyCombat.ReceiveHit`.
+
+- Los dos son la misma clase con un `DotType` distinto. Solo cambian el color y quién los aplica.
+- `EnemyDotController.Apply` busca si el enemigo ya tiene uno de ese tipo. Si lo tiene, renueva la duración; si no, lo crea. Por eso no se acumulan.
+- El controlador se añade con `AddComponent` la primera vez: no hizo falta tocar los prefabs de los enemigos.
+- `triggersOnHit = false` indica que no es un golpe. Sin eso, el sangrado gastaría el bonus de Caela.
+
+**Un fallo que el compilador no ve.** `CombatDebug` está repartida en tres archivos (`partial`). Si una lista estática de uno usa otra lista de otro, C# no garantiza cuál se crea primero, y la segunda podría no existir aún. Por eso `CreateWeaponTests()` es un método: se ejecuta cuando se le llama.
+
+**Para practicar.** Abre `Prefabs/WeaponPassives/MagnumPassive` y cambia `cylinder` a 3. Después crea una pasiva nueva que herede de `WeaponPassive` y cure 1 de vida por cada golpe, con `OnMeleeHit`.

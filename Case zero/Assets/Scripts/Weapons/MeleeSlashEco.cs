@@ -3,8 +3,8 @@ using UnityEngine;
 /*
  * MeleeSlashEco
  *
- * Golpe cuerpo a cuerpo de los ecos de Blade: el mismo cono que el del jugador, pero
- * desde el eco. No lanza OnPlayerAttack: si lo hiciera, los ecos se imitarían a sí mismos.
+ * Golpe cuerpo a cuerpo de los ecos de Blade: el mismo que el del jugador, pero
+ * desde el eco y sin los efectos de la pasiva al acertar. No lanza OnPlayerAttack: si lo hiciera, los ecos se imitarían a sí mismos.
  */
 public class MeleeSlashEco : MonoBehaviour
 {
@@ -16,7 +16,8 @@ public class MeleeSlashEco : MonoBehaviour
 
     public void Init(PlayerStats player, Transform echo, Vector2 direction, float damageMultiplier)
     {
-        area = new MeleeArea(player, echo.position, direction, transform, HitboxColor, damageMultiplier);
+        MeleeHit hit = player.GetComponent<WeaponHandler>().CreateMeleeHit();
+        area = new MeleeArea(player, hit, echo.position, direction, transform, HitboxColor, damageMultiplier);
     }
 
     private void Update()

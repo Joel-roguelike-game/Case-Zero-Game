@@ -20,9 +20,14 @@ MonoBehaviour:
   stabilityBreak: 10
   attackSpeed: 2
   maxAmmo: 0
+  pellets: 1
+  meleeShape: 0
+  meleeAngle: 110
+  meleeWidth: 1
+  meleeReach: 3.3
   weaponPrefab: {fileID: 8649060943599828770, guid: e9869f12ed74d47429efbee761d66288, type: 3}
-  evolveOptionA: {fileID: 0}
-  evolveOptionB: {fileID: 0}
+  evolveOptionA: {fileID: 11400000, guid: f3a896a0146bde7e74e459855e26a0b3, type: 2}
+  evolveOptionB: {fileID: 11400000, guid: 4f15773fbdb1543f5ccd44d293f5e9e4, type: 2}
   componentA: {fileID: 0}
   componentB: {fileID: 0}
   evolutionPassivePrefab: {fileID: 0}

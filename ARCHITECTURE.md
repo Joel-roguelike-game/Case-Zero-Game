@@ -260,8 +260,11 @@ Responsabilidades:
 - Ejecutar ataques melee y ranged.
 - Gestionar munición.
 - Aplicar spread y gestionar la precisión.
+- Crear y destruir la pasiva de cada arma evolucionada (RefreshPassives).
 - Instanciar prefabs.
 - Lanzar OnPlayerAttack en melee (en ranged lo lanza Projectile).
+
+TryMelee() y TryShoot() comprueban cadencia, stamina o munición y atacan; devuelven false si no pueden. Strike() da un golpe sin comprobar nada: lo usan las pasivas.
 
 Cada ataque melee consume 10 de stamina. La munición inicial viene de SOPlayerClass.actualAmmo. SOWeapon.maxAmmo es el máximo al recogerla.
 
@@ -272,6 +275,8 @@ Melee:
 
 Ranged:
 1 / (weaponRanged.attackSpeed * atkSpeedDist.Current)
+
+La pasiva puede cambiar attackSpeed en las armas a distancia (Fusil automático).
 
 Precisión (accuracyLoss, de 0 a 1):
 - La apertura del disparo es Lerp(minSpread, maxSpread, accuracyLoss).
@@ -292,34 +297,58 @@ Contiene:
 - stabilityBreak
 - attackSpeed
 - maxAmmo
-- meleeAngle y meleeReach (armas melee): cono de 120 grados y 3,3 de alcance por defecto
+- pellets: proyectiles por disparo
+- meleeShape (Cone o Thrust), meleeAngle, meleeWidth y meleeReach (armas melee)
 - minSpread, maxSpread, shotsToMaxSpread y spreadRecoveryTime (armas a distancia)
 - weaponPrefab
 - evolveOptionA
 - evolveOptionB
 - componentA
 - componentB
-- evolutionPassivePrefab
+- evolutionPassivePrefab: prefab con el WeaponPassive de la evolución
 
 Categorías:
 - Melee
 - Ranged
 
+### WeaponPassive
+
+Base abstracta de las pasivas de las evoluciones (carpeta Weapons/Passives). Cada una está en un prefab de Prefabs/WeaponPassives, donde se ajustan sus números. WeaponHandler crea una copia como hija del jugador al cambiar el arma, y la destruye al quitarla o al morir.
+
+| Método | Cuándo se llama | Quién lo usa |
+|---|---|---|
+| BlocksAttacks | Antes de cada ataque | Katana, Claymore |
+| StartAttack() | Al atacar cuerpo a cuerpo. Con true, sustituye al golpe normal | Katana, Claymore |
+| PrepareHit(MeleeHit) | Antes de cada golpe, también de los ecos | Alabarda, Chakrams |
+| OnMeleeHit() | Por cada enemigo golpeado | Chakrams |
+| CanShoot, AttackSpeed | Antes y después de cada disparo | Magnum; Fusil |
+| PrepareShot(Shot) | Una vez por disparo | Todas las de distancia menos la Destrozadora |
+| OnShotHit() | Por cada proyectil que acierta | Escopeta automática, Destrozadora |
+
+La Guadaña (ScythePassive) no usa ninguno: en Update revisa el recorrido de cada dash. La Destrozadora es ShredderPassive.
+
+MeleeHit y Shot son los datos de un golpe y de un disparo. Empiezan con los valores del arma y la pasiva los cambia: el asset nunca se modifica. Shot lo comparten todos los perdigones de un disparo.
+
+ChakramBounce es el proyectil que rebota. PlayerMovement.Lunge() mueve al jugador en el dash de la Katana: activa isDashing, pero no gasta la esquiva ni lanza OnDash.
+
+PlayerStats.EquipWeapon() cambia el arma de su categoría y recorta la munición al nuevo máximo.
+
 ### MeleeSlash
 
-Golpe cuerpo a cuerpo del jugador. Crea una MeleeArea en su posición, orientada hacia el ratón, y la usa en cada frame hasta que se destruye. No tiene collider.
+Golpe cuerpo a cuerpo del jugador. WeaponHandler.Strike() lo crea y le pasa el MeleeHit. Usa una MeleeArea en cada frame hasta que se destruye. No tiene collider, y se queda donde nace.
 
 ### MeleeArea
 
-Golpe compartido por MeleeSlash y MeleeSlashEco: un cono con el vértice en el centro de quien ataca.
-- El ángulo es SOWeapon.meleeAngle, y el alcance, meleeReach por caCRange. El cono no se mueve después de lanzarse.
-- Hit() busca con OverlapCircleAll y descarta lo que queda fuera del ángulo. Basta con que el cono toque una parte del cuerpo. Usa los bounds: es exacto con colliders rectangulares sin girar, como los actuales.
-- Rompe los bloques y golpea a los enemigos vivos con PlayerAttack, cada uno una sola vez por ataque (HashSet).
-- Dibuja la zona con AttackVisuals.CreateSector() y la desvanece con Fade().
+Golpe compartido por MeleeSlash y MeleeSlashEco, con las medidas de un MeleeHit.
+- Cono: OverlapCircleAll, y descarta lo que queda fuera del ángulo. Basta con que toque una parte del cuerpo. Usa los bounds: es exacto con colliders rectangulares sin girar, como los actuales.
+- Estocada: OverlapBoxAll con un rectángulo que sale del jugador.
+- Rompe los bloques y golpea a los enemigos vivos con PlayerAttack, cada uno una sola vez por ataque (HashSet). Con singleTarget, solo al más cercano.
+- Con outerStart menor que 1, quien llegue al borde exterior recibe outerDamagePercent.
+- Dibuja la zona con AttackVisuals y la desvanece con Fade().
 
 ### MeleeSlashEco
 
-Versión de MeleeSlash usada por los ecos de Blade: el mismo cono, desde el eco. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+Versión de MeleeSlash usada por los ecos de Blade: el mismo golpe, desde el eco, sin los efectos de la pasiva al acertar. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
 
 ### Projectile
 
@@ -329,14 +358,15 @@ Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
 - Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. ZhexBloodOrbProjectile amplía HitEnemy().
-- Se detiene en lo primero que golpea: un enemigo o un bloque.
+- Se detiene en lo primero que golpea: un enemigo o un bloque. Con Shot.pierces atraviesa enemigos, pero no bloques.
+- Los proyectiles de los ecos no tienen Shot: hacen el daño normal del arma.
 - Destrucción tras impacto.
 - Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
 ### Armas especiales
 
 Escopeta:
-- Dispara cinco proyectiles.
+- Dispara cinco proyectiles (SOWeapon.pellets).
 - Consume una sola unidad de munición.
 
 Apertura en grados de cada arma (en su asset SOWeapon):
@@ -349,7 +379,7 @@ Apertura en grados de cada arma (en su asset SOWeapon):
 | Subfusil | 4 | 20 | 35 |
 | Escopeta | 18 | 25 | 6 |
 
-Ninguna puede pasar de 25 (SOWeapon.SpreadLimit).
+Ninguna puede pasar de 25 (SOWeapon.SpreadLimit), salvo la Escopeta automática: AutoShotgunPassive pone 60.
 
 ---
 
@@ -814,8 +844,10 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 ### DoT
 
 - BaseDotInstance: clase base con duración, Tick() y Explode().
-- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene.
-- ZhexBloodDot: única implementación.
+- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene: Apply() lo añade con la primera quemadura o sangrado.
+- StatusDot: quemadura o sangrado (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
+- EnemyBolts: virotes de la Destrozadora. Cambia EnemyStats.speedMultiplier y el daño que recibe el enemigo. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
+- ZhexBloodDot: el de Zhex, todavía sin usar.
 
 ---
 

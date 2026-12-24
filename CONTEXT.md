@@ -2,7 +2,7 @@
 
 ## 1. Visión del juego
 
-Roguelike de acción top-down 2D desarrollado en Unity con C#. Su core previsto es la evolución de armas a mitad de run, todavía sin implementar.
+Roguelike de acción top-down 2D desarrollado en Unity con C#. Su core es la evolución de armas a mitad de run: las evoluciones existen, pero aún no se consiguen jugando.
 
 Documentos del proyecto:
 - DESIGN.md: qué debe ser el juego, diferencias con el código, propuestas y decisiones pendientes.
@@ -64,7 +64,9 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Cooldowns de habilidades gestionados desde PlayerStats.
 
 **Combate**
-- Ataques melee en un cono de 120 grados hacia el ratón, que golpean a todos los enemigos que tocan.
+- Ataques melee hacia el ratón, en cono o en estocada según el arma, que golpean a todos los enemigos que tocan.
+- 10 evoluciones de armas, cada una con su pasiva. Todavía solo se equipan con las teclas de prueba.
+- Quemadura y sangrado: un daño por segundo, con números de su color.
 - Ataques ranged mediante proyectiles.
 - Escopeta con múltiples proyectiles.
 - Precisión por arma: se pierde al disparar seguido y se recupera al parar.
@@ -109,14 +111,12 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, el cono melee, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
 - Zhex: solo existe el código, sin assets ni prefabs, y con fallos conocidos (ver ARCHITECTURE.md, sección 13).
-- Daño en el tiempo (DoT): solo código. Ningún enemigo tiene EnemyDotController.
-- Estructura de evoluciones de armas.
-- Componentes A/B para evoluciones.
+- Daño en el tiempo de Zhex: solo código.
 - Estadísticas de XP y nivel.
 - Sistema de progresión y builds.
 
@@ -130,7 +130,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Uso de la moneda permanente en el lobby.
 - Sistema de subida de nivel.
 - Selección y aplicación de mejoras.
-- Evolución funcional de armas.
+- Evolucionar armas durante la run, en el herrero.
 - Resto de la interfaz de usuario.
 - Sonido y efectos visuales.
 - Desafíos y desbloqueos entre runs (diseño en DESIGN.md, sección 5).
