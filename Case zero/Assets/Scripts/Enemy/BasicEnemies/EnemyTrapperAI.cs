@@ -6,7 +6,7 @@ using UnityEngine;
  * Enemigo que persigue al jugador dejando charcos dañinos
  * de forma periódica. De cerca golpea con EnemyMeleeAttack.
  */
-public class EnemyTrapperAI : MonoBehaviour
+public class EnemyTrapperAI : MonoBehaviour, IEnemyBehaviour
 {
     public GameObject puddlePrefab;
     public float puddleInterval = 1f;

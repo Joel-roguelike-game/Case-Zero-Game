@@ -6,7 +6,7 @@ using UnityEngine;
  * Comportamiento básico de movimiento para enemigos tipo Bruiser.
  * Persigue al jugador. EnemyMeleeAttack decide a qué distancia se para y cuándo golpea.
  */
-public class EnemyMovement : MonoBehaviour
+public class EnemyMovement : MonoBehaviour, IEnemyBehaviour
 {
     private EnemyMeleeAttack melee;
 

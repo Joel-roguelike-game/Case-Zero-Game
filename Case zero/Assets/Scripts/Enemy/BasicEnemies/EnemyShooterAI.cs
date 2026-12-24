@@ -7,7 +7,7 @@ using UnityEngine;
  * Se acerca al jugador hasta una distancia mínima
  * y dispara proyectiles de forma periódica usando cooldown.
  */
-public class EnemyShooterAI : MonoBehaviour
+public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
 {
     public float stopDistance = 5f;
     public float shootCooldown = 1f;

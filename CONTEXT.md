@@ -94,7 +94,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
 - Interacción con Espacio para puertas, vendedor y cambio de personaje.
 - Focus al herir y matar enemigos, salvo a los invocados.
-- Bloques destruibles que a veces aparecen en las esquinas de las salas y pueden soltar munición, oro, las dos cosas o nada.
+- Bloques destruibles que a veces aparecen junto a las paredes de las salas y pueden soltar munición, oro, las dos cosas o nada.
 - Oro de la run: sale de cajas y de algunos enemigos, y se pierde al terminar. Solo lo cobra el vendedor provisional.
 - Estadísticas al terminar la run, por muerte o desde la pausa. El oro conseguido se convierte en conocimiento.
 - 3 archivos de guardado, con el tiempo jugado y la moneda permanente. Aún no se puede gastar.
@@ -115,8 +115,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 
 ### Parcialmente implementado / preparado
 
-- Zhex: solo existe el código, sin assets ni prefabs, y con fallos conocidos (ver ARCHITECTURE.md, sección 13).
-- Daño en el tiempo de Zhex: solo código.
+- Zhex: pasiva y activa, con daño en el tiempo. Las mejoras de pistas no están hechas.
 - Estadísticas de XP y nivel.
 - Sistema de progresión y builds.
 

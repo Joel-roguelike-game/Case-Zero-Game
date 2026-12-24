@@ -66,6 +66,8 @@ corners.RemoveAt(index);
 
 La alternativa, tirar al azar y repetir si ya estaba ocupada, da vueltas de más y puede no acabar nunca si se piden más cajas que esquinas. Aquí el bucle también termina cuando la bolsa está vacía.
 
+**Ampliado a 6 cajas.** Cuando se vacía la bolsa de las esquinas, se rellena una sola vez con los dos sitios de las paredes. Y para repartir probabilidades distintas (`RollBlockCount`) basta un número de 0 a 100 y mirar en qué tramo cae: de 0 a 30, ninguna; de 30 a 65, 1 o 2; y así hasta 100.
+
 Las cajas quedan a 3 unidades de cada pared, no pegadas: más cerca, el HUD las taparía.
 
 ## 4. Invulnerabilidad de Blade: por qué no reutilizar la del dash
@@ -450,3 +452,37 @@ Antes todos los golpes costaban 10, y las armas rápidas se quedaban sin energí
 **Una prueba que no podía fallar.** La quemadura de la escopeta pasó de usar el daño cuerpo a cuerpo al daño a distancia. La prueba usaba a Xeno, que tiene 5 en los dos: habría salido `BIEN` con el código antiguo y con el nuevo. Ahora usa a Blade (13 y 11). Una prueba solo sirve si puede dar mal.
 
 **Para practicar.** Haz que el giro de la Guadaña caduque a los 5 s. Pista: guarda la hora, como en el apartado 18.
+
+## 21. Zhex: tres reglas que comparten un dato
+
+**Dónde:** `ZhexPassive`, `StatusDot` y `EnemyDotController`.
+
+Plaga, devorar y ritual parecen tres sistemas, pero los tres hacen la misma pregunta: ¿cuántas semillas tiene este enemigo y cuánto daño les queda? Por eso las semillas las guarda el enemigo, y no Zhex.
+
+**Una semilla es otro sangrado.** `StatusDot` ya hacía daño cada segundo con números de color. Solo se añadió `Stacks`: el daño de cada segundo es `damagePerTick * Stacks`. Como "plantar otra renueva la duración de todas", basta un contador y una sola duración, sin tres relojes.
+
+**Los eventos hacen de aviso:**
+
+| Evento | Qué hace Zhex |
+|---|---|
+| `OnPlayerShot` | Cuenta. El sexto disparo lo tiñe de rojo y le añade `onFirstHit`: "cuando aciertes, planta" |
+| `OnMeleeHit` | Si el enemigo tiene 2 o más, devora |
+| `OnEnemyKilled` | Si tenía semillas, busca al más cercano y planta una |
+
+`shot.onFirstHit = enemy => Plant(stats, enemy, 1)` guarda una función dentro del disparo. La bala no sabe qué es una semilla: al acertar, ejecuta lo que lleve.
+
+**El orden importa.** `Devour` quita las semillas antes de hacer daño. Al revés, si el golpe matara, el enemigo moriría con semillas y saltaría la plaga además de haberlas devorado.
+
+## 22. Paralizar sin tocar cada IA por dentro
+
+**Dónde:** `EnemyCombat.Paralyze` e `IEnemyBehaviour`.
+
+La forma directa sería escribir `if (paralizado) return;` en cada IA. Pero sus ataques son corrutinas con `WaitForSeconds`, que seguirían contando: el enemigo atacaría en mitad de la parálisis.
+
+En su lugar se apagan los scripts y se detienen sus corrutinas.
+
+- **Qué scripts.** `IEnemyBehaviour` es una interfaz vacía: solo sirve de etiqueta. `GetComponents<IEnemyBehaviour>()` devuelve los que la llevan, y deja fuera la vida y el daño con el tiempo, que deben seguir.
+- **Volver a empezar bien.** Si el Squishy estaba cargando, su variable `attacking` se quedaría en `true` y no atacaría nunca más. Por eso cada IA la reinicia en `OnDisable`.
+- **Encender solo lo apagado.** Se guarda una lista. Si se encendieran todos, volvería a activarse alguno que ya estaba apagado por otro motivo.
+
+**Para practicar.** Cambia `seeds` y `radius` en `Zhex Active`. Después intenta la mejora "las semillas duran 10 s": ¿basta con cambiar un número del asset?

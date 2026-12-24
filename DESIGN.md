@@ -108,7 +108,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Xeno | 150 | 50 | 5 / 5 | 8 | 30 | 85 / 85 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 20 / 40 | Daga, subfusil |
 | Caela | 80 | 60 | 15 / 15 | 10 | 40 | 45 / 45 | Lanza, ballesta |
-| Zhex | 80 | 40 | 8 / 10 | 10 | 20 | 60 / 100 | Hoz, rifle |
+| Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 60 / 80 | Hoz, rifle |
 
 Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
 
@@ -128,12 +128,25 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 - Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
 - Activa: 3 s de bloqueo con la velocidad **fija** al 50 %. Cada golpe bloqueado cuenta como parry. El siguiente golpe suma 50 % del daño melee o 40 % a distancia por carga, a todos los enemigos que alcance.
 
-**Zhex: daño en el tiempo (DoT)**
-- DoT: el 33 % del porcentaje de daño del arma a distancia, por segundo, durante 8 s. Puede ser crítico. Máximo, 3 acumulaciones por enemigo, con duración independiente.
-- Pasiva a distancia: el 6.º disparo **realizado (disparado)** es un orbe que aplica el DoT. actua como un proyectil normal y obviamente puede no darle a nada
-- Pasiva melee: el 8.º golpe **acertado** detona todos los DoT del enemigo golpeado y cura un 1 % por segundo restante, hasta 5 por DoT.
-- Cada efecto ocurre como máximo una vez cada 3 s.
-- Activa: zona de 6 s. Al entrar, el enemigo recibe un DoT. Al salir, los suyos estallan al 50 % y se reaplican en la misma cantidad. Al terminar, todos los enemigos de la sala reciben un DoT.
+**Zhex: daño en el tiempo (DoT)** (versión de Joel del 24-12-2026)
+- Bala de sangre: cada 5 disparos, el siguiente planta 1 semilla además de su daño. Cuentan todos los disparos.
+- Semilla: por segundo, un 33 % del daño de un disparo del arma, durante 8 s. Máximo 3 por enemigo. Plantar otra renueva la duración de todas.
+- Plaga: si un enemigo muere con semillas, el más cercano a 5 unidades o menos recibe una sola, con la duración renovada.
+- Devorar: un golpe melee a un enemigo con 2 semillas o más las elimina, hace de golpe el 125 % del daño que les quedaba y cura un 2 % de la vida máxima. No puede ser crítico.
+- Activa, Ritual: zona redonda de 3 s en el cursor. Los enemigos que la tocan reciben 3 semillas y quedan paralizados sin atacar, salvo los jefes. Al acabar, devora a todos los que la han tocado.
+
+Valores y reglas que puso Claude para Zhex, por confirmar:
+- El radio del ritual es de 3 unidades.
+- La bala de sangre no cuenta para la siguiente: son los disparos 6, 12, 18...
+- El daño de las semillas no es crítico. La versión anterior decía que sí y la nueva no lo menciona.
+- Un disparo de escopeta son todos sus perdigones. No cuentan los cambios de la pasiva de una evolución.
+- Devorar cura un 2 % por cada enemigo, también en el ritual. El ritual devora aunque quede una sola semilla.
+- Un enemigo paralizado tampoco hace daño por contacto, y pierde el ataque que tuviera a medias.
+- Los rebotes de los Chakrams no devoran: solo el golpe directo.
+
+Mejoras de pistas de Zhex, sin hacer (son de la fase 4):
+- Pasiva: devorar con un golpe planta una semilla a todos los golpeados / las semillas duran 10 s / la bala de sangre atraviesa, y con el Francotirador planta 2 / devorar estalla también los DoT de otras fuentes.
+- Activa: el ritual dura 1 s y cuesta 40 / 25 % más de DoT durante 10 s al lanzarlo / al terminar, cada enemigo tocado lanza una bala de sangre a los que no / al terminar, planta 3 semillas después de devorar.
 
 Cada clase tiene 4 mejoras de pasiva y 4 de activa, que se obtienen con pistas clave. Ninguna está implementada.
 
@@ -200,7 +213,7 @@ El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La c
 
 **Munición máxima (Joel, 24-12-2026):** Fusil automático 350, Escopeta automática 160, Francotirador 80, Destrozadora 120 y Magnum 150.
 
-Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro (se hará con Zhex).
+Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro, con un borde blanco para que se lea sobre el fondo.
 
 ### Valores que puso Claude, por confirmar
 
@@ -336,7 +349,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 | 60 s | 10 s | 2 |
 
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
-- **Bloques destruibles:** en algunas salas aparecen cajas, siempre en las esquinas, que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Propuesta de Claude: salen en la mitad de las salas, de 1 a 3, y no estorban el paso.
+- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Las 4 primeras van a las esquinas; la quinta y la sexta, a la mitad de las paredes laterales (propuesta de Claude: solo hay 4 esquinas).
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos
@@ -369,9 +382,6 @@ Todos los jefes comparten fases:
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
 | Levee, velocidad máxima | +40 % | Cada acumulación se calcula sobre la velocidad ya aumentada |
 | Blade, explosión | Daño fijo y rotura instantánea | Escala con las armas y solo resta estabilidad |
-| Zhex, contador melee | Golpes acertados | Ataques lanzados |
-| Zhex, DoT | 33 % y máximo 3 | Falta dividir entre 100 y no hay máximo |
-| Zhex, salida de la zona | Reaplica la misma cantidad | Reaplica solo uno |
 
 Algunas diferencias pueden ser cambios hechos al probar el juego. Confirmarlas antes de corregirlas.
 

@@ -7,6 +7,10 @@ public static class CombatEvents
     public static Action<PlayerStats, DamageContext> OnPlayerHit;
     // Todo el daño del jugador, también el de pasivas que no lanzan OnPlayerHit
     public static Action<PlayerStats, DamageContext> OnDamageDealt;
+    // Cada enemigo alcanzado por un golpe melee, después de recibir su daño
+    public static Action<PlayerStats, EnemyCombat> OnMeleeHit;
+    // Una vez por disparo, antes de crear sus proyectiles: quien escucha puede cambiarlo
+    public static Action<PlayerStats, Shot> OnPlayerShot;
     public static Action<PlayerStats> OnParrySuccess;
     public static Action<PlayerStats> OnDash;
     public static Action<PlayerStats> OnParry;

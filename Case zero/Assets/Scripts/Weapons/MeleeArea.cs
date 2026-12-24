@@ -125,6 +125,7 @@ public class MeleeArea
         float percent = ReachesOuter(body) ? hit.outerDamagePercent : hit.damagePercent;
         PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Melee, damageMultiplier, damage, percent);
         onHit?.Invoke(enemy);
+        CombatEvents.OnMeleeHit?.Invoke(owner, enemy);
     }
 
     private float GetDistance(Bounds body)

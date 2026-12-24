@@ -12,7 +12,7 @@ using Random = UnityEngine.Random;
  * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
- * - Colocar a veces bloques con munición u oro en las esquinas al empezar.
+ * - Colocar a veces bloques con munición u oro junto a las paredes al empezar.
  * - Mostrar el estado de la sala arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
@@ -106,32 +106,62 @@ public class RoomCombat : MonoBehaviour
         ClearBlocks();
         ClearInteractables();
 
-        if (Random.value < room.blockChance)
-            SpawnBlocks(Random.Range(1, room.maxBlocks + 1));
+        int blocks = room.hasBlocks ? RollBlockCount() : 0;
+
+        if (blocks > 0)
+            SpawnBlocks(blocks);
 
         StartCoroutine(RoomRoutine());
     }
 
     /*
-     * Cada bloque va a una esquina de la sala, elegida al azar entre las libres. Por eso
-     * caben 4 como mucho. Sin content, cada uno lleva algo al azar.
+     * Probabilidades de Joel: nada, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %.
+     * Dentro de cada pareja, las dos cantidades salen igual.
+     */
+    public static int RollBlockCount()
+    {
+        float roll = Random.Range(0f, 100f);
+
+        if (roll < 30f)
+            return 0;
+
+        if (roll < 65f)
+            return Random.Range(1, 3);
+
+        if (roll < 85f)
+            return 3;
+
+        return roll < 95f ? Random.Range(4, 6) : 6;
+    }
+
+    /*
+     * Cada bloque va a una esquina libre, elegida al azar. Con las 4 ocupadas, los demás
+     * van a la mitad de las paredes izquierda y derecha: caben 6. Sin content, cada uno
+     * lleva algo al azar.
      */
     public void SpawnBlocks(int count, BlockContent? content = null)
     {
         Bounds bounds = area.bounds;
         Vector2 min = (Vector2)bounds.min + Vector2.one * BlockMargin;
         Vector2 max = (Vector2)bounds.max - Vector2.one * BlockMargin;
-        List<Vector2> corners = new() { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) };
+        List<Vector2> free = new() { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) };
+        List<Vector2> sides = new() { new Vector2(min.x, bounds.center.y), new Vector2(max.x, bounds.center.y) };
         List<Vector2> positions = new();
 
-        while (positions.Count < count && corners.Count > 0)
+        while (positions.Count < count && free.Count > 0)
         {
-            int index = Random.Range(0, corners.Count);
-            positions.Add(corners[index]);
-            BreakableBlock.Create(corners[index], content ?? BreakableBlock.RollContent());
+            int index = Random.Range(0, free.Count);
+            positions.Add(free[index]);
+            BreakableBlock.Create(free[index], content ?? BreakableBlock.RollContent());
 
-            // Esquina ocupada: no puede volver a salir
-            corners.RemoveAt(index);
+            // Sitio ocupado: no puede volver a salir
+            free.RemoveAt(index);
+
+            if (free.Count == 0)
+            {
+                free.AddRange(sides);
+                sides.Clear();
+            }
         }
 
         CombatDebug.BlocksSpawned(this, positions);

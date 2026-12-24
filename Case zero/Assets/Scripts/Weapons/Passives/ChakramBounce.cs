@@ -40,7 +40,7 @@ public class ChakramBounce : MonoBehaviour
     {
         // El objetivo puede morir con el chakram en camino: entonces busca otro
         if (target == null || target.health.isDead)
-            target = bouncesLeft > 0 ? FindNearest() : null;
+            target = bouncesLeft > 0 ? EnemyCombat.FindNearest(transform.position, range, alreadyHit) : null;
 
         if (target == null || owner == null)
         {
@@ -60,24 +60,5 @@ public class ChakramBounce : MonoBehaviour
         alreadyHit.Add(target);
         PlayerAttack.HitWithWeapon(owner, target, AttackType.Melee, damageMultiplier);
         target = null;
-    }
-
-    private EnemyCombat FindNearest()
-    {
-        EnemyCombat nearest = null;
-        float nearestDistance = range;
-
-        foreach (EnemyCombat enemy in EnemyCombat.Alive)
-        {
-            float distance = Vector2.Distance(transform.position, enemy.transform.position);
-
-            if (alreadyHit.Contains(enemy) || distance > nearestDistance)
-                continue;
-
-            nearest = enemy;
-            nearestDistance = distance;
-        }
-
-        return nearest;
     }
 }

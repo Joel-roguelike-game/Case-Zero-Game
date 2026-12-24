@@ -27,10 +27,8 @@ public abstract class SORoom : ScriptableObject
     public float maxPlayerDistance = 14f;
 
     [Header("Bloques con munición")]
-    [Tooltip("Probabilidad de que la sala tenga bloques, de 0 a 1.")]
-    [Range(0f, 1f)] public float blockChance = 0.5f;
-    [Tooltip("Si los tiene, salen de 1 a este número.")]
-    public int maxBlocks = 3;
+    [Tooltip("Si puede tener bloques. Cuántos salen lo sortea RoomCombat.")]
+    public bool hasBlocks = true;
 
     // Lo que se lee arriba a la derecha con las puertas abiertas
     public virtual string ClearedText => "Sala completada\nElige una puerta";

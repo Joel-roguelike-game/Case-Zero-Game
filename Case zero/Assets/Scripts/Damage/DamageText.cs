@@ -4,6 +4,9 @@ using TMPro;
 public class DamageText : MonoBehaviour
 {
     [SerializeField] private TextMeshPro text;
+
+    // Uno para todos los números oscuros
+    private static Material outlinedMaterial;
     private float timer;
     private float lifetime;
     private int accumulatedDamage;
@@ -33,6 +36,23 @@ public class DamageText : MonoBehaviour
     {
         Initialize(damage, false, config);
         text.color = color;
+
+        // El negro de Zhex no se leería sobre el fondo de la sala
+        if (color == Color.black)
+            text.fontSharedMaterial = GetOutlinedMaterial(text.fontSharedMaterial);
+    }
+
+    private static Material GetOutlinedMaterial(Material original)
+    {
+        if (outlinedMaterial == null)
+        {
+            outlinedMaterial = new Material(original);
+            outlinedMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            outlinedMaterial.SetColor(ShaderUtilities.ID_OutlineColor, Color.white);
+            outlinedMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.2f);
+        }
+
+        return outlinedMaterial;
     }
 
     /*Acumula daño en el texto */

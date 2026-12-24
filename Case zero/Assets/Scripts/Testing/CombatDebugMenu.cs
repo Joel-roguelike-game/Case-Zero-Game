@@ -37,7 +37,7 @@ public static partial class CombatDebug
     private const float RowHeight = 40f;
     private const float ButtonHeight = 36f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 18;
+    private const int TestsPerColumn = 20;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -47,8 +47,8 @@ public static partial class CombatDebug
     private static readonly string[] enemyNames =
         { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
 
-    // Las de las armas van delante: están en CombatDebugWeapons.cs
-    private static readonly List<MenuTest> menuTests = new(CreateWeaponTests())
+    // Las de Zhex y las armas van delante: están en CombatDebugZhex.cs y CombatDebugWeapons.cs
+    private static readonly List<MenuTest> menuTests = new(System.Linq.Enumerable.Concat(CreateZhexTests(), CreateWeaponTests()))
     {
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
@@ -66,8 +66,8 @@ public static partial class CombatDebug
             help = "Cuando salga la estrella, corre en dirección contraria." },
         new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
             help = "Pulsa Ctrl justo antes de que caiga el golpe." },
-        new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
-            help = "Mira las esquinas: debe haber de 1 a 3 cajas, y el HUD no debe taparlas." },
+        new MenuTest { name = CaseBlocks, prepare = PrepareSixBlocks,
+            help = "Mira las 4 esquinas y las 2 paredes laterales: el HUD no debe tapar ninguna caja." },
         new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
             help = "Rompe una caja de un golpe melee: suelta munición y oro." },
         new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
@@ -317,17 +317,30 @@ public static partial class CombatDebug
         RunManager.Instance.Combat.SpawnBlocks(3, content);
     }
 
-    // No todas las salas tienen bloques: se empieza hasta que salga una con ellos
-    private static void PrepareRandomBlocks()
+    /*
+     * Coloca 6 cajas y sortea 20.000 salas: cada grupo debe salir lo pedido, con un margen
+     * del 2 % por el azar.
+     */
+    private static void PrepareSixBlocks()
     {
+        const int rolls = 20000;
+
         PrepareRoom();
-        blocksSpawned = false;
+        RunManager.Instance.Combat.SpawnBlocks(6);
 
-        for (int i = 0; i < 50 && !blocksSpawned; i++)
-            StartRoom("Room_Basic");
+        float[] expected = { 30f, 17.5f, 17.5f, 20f, 5f, 5f, 5f };
+        float[] real = new float[expected.Length];
 
-        if (!blocksSpawned)
-            Fail("Bloques: 50 salas seguidas sin ninguno");
+        for (int i = 0; i < rolls; i++)
+            real[RoomCombat.RollBlockCount()] += 100f / rolls;
+
+        string error = blocksFailed ? "mal colocadas" : null;
+
+        for (int i = 0; i < expected.Length; i++)
+            if (Mathf.Abs(real[i] - expected[i]) > 2f)
+                error = $"salen {i} en el {real[i]:F1} % de las salas, y debería ser el {expected[i]} %";
+
+        Report(CaseBlocks, error, $"probabilidad de 0 a 6: {ToText(real)}");
     }
 
     private static void PrepareSurvival()

@@ -12,7 +12,7 @@ using Random = UnityEngine.Random;
  * 
  * Alterna entre ambos ataques cuando el jugador está a distancia de combate.
  */
-public class EnemyAbominationAI : MonoBehaviour
+public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 {
 
     public float engageDistance = 6f;
@@ -30,6 +30,8 @@ public class EnemyAbominationAI : MonoBehaviour
     private GameObject aoeIndicator;
     private EnemyHealth health;
     EnemyCombat source;
+    private SpriteRenderer sr;
+    private Color baseColor;
 
     /*
      * Inicializa referencias necesarias:
@@ -44,6 +46,8 @@ public class EnemyAbominationAI : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<EnemyHealth>();
         source = GetComponent<EnemyCombat>();
+        sr = GetComponent<SpriteRenderer>();
+        baseColor = sr.color;
     }
 
     /*
@@ -140,8 +144,6 @@ public class EnemyAbominationAI : MonoBehaviour
     private IEnumerator AoeAttack()
     {
         float t = 0f;
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        Color baseColor = sr.color;
 
         aoeIndicator = Instantiate(
             aoeIndicatorPrefab,
@@ -214,6 +216,7 @@ public class EnemyAbominationAI : MonoBehaviour
      * Limpieza forzada al desactivar el enemigo.
      * - Elimina el indicador AOE si estaba activo
      * - Cancela cualquier embestida en curso
+     * - Quita el rojo del parpadeo
      */
     private void OnDisable()
     {
@@ -224,6 +227,8 @@ public class EnemyAbominationAI : MonoBehaviour
         }
 
         isDashing = false;
+        attacking = false;
+        sr.color = baseColor;
     }
 
 

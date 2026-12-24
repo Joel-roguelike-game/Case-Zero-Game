@@ -321,7 +321,7 @@ public static partial class CombatDebug
     private const string CaseFocusKill = "focus al matar";
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
     private const string CaseCaela = "el bonus de Caela vale para todos";
-    private const string CaseBlocks = "cajas en las esquinas";
+    private const string CaseBlocks = "6 cajas: esquinas y paredes";
     private const string CaseGold = "algunos enemigos sueltan oro";
     private const string CaseGoldPicked = "recoger oro";
     private const string CaseRunStats = "daño y conocimiento de la run";
@@ -387,7 +387,7 @@ public static partial class CombatDebug
     private static float survivalStart;
     private static float lastGroupTime;
     private static int survivalGroups;
-    private static bool blocksSpawned;
+    private static bool blocksFailed;
 
     // Focus que debe dar cada enemigo al morir
     private static readonly Dictionary<string, float> expectedKillFocus = new()
@@ -751,14 +751,14 @@ public static partial class CombatDebug
 
     private static void CheckBlocksSpawned(RoomCombat room, List<Vector2> positions)
     {
-        blocksSpawned = true;
         Bounds bounds = room.area.bounds;
         string error = null;
 
-        if (positions.Count < 1 || positions.Count > 3)
+        if (positions.Count < 1 || positions.Count > 6)
             error = $"hay {positions.Count}";
 
-        HashSet<Vector2Int> corners = new();
+        HashSet<Vector2Int> places = new();
+        int onSides = 0;
 
         foreach (Vector2 position in positions)
         {
@@ -767,16 +767,29 @@ public static partial class CombatDebug
 
             if (gapX < 0f || gapY < 0f)
                 error = $"uno está fuera de la sala, en {position}";
-            else if (gapX > 4f || gapY > 4f)
-                error = $"uno no está en una esquina, sino en {position}";
-            else if (!corners.Add(new Vector2Int(position.x > bounds.center.x ? 1 : 0, position.y > bounds.center.y ? 1 : 0)))
-                error = $"hay dos en la misma esquina, en {position}";
+
+            // -1, 0 o 1. Un 0 en vertical es la mitad de una pared lateral
+            float offsetY = position.y - bounds.center.y;
+            int row = Mathf.Abs(offsetY) < 0.1f ? 0 : (int)Mathf.Sign(offsetY);
+
+            if (row == 0)
+                onSides++;
+
+            if (gapX > 5f || (row != 0 && gapY > 5f))
+                error = $"uno no está en una esquina ni en una pared lateral, sino en {position}";
+            else if (!places.Add(new Vector2Int((int)Mathf.Sign(position.x - bounds.center.x), row)))
+                error = $"hay dos en el mismo sitio, en {position}";
         }
+
+        if (onSides != Mathf.Max(0, positions.Count - 4))
+            error = $"{onSides} están en las paredes, con {positions.Count} en total";
 
         if (error != null)
             Fail($"Bloques: {error}");
         else
-            PassCase(CaseBlocks, $"{positions.Count}");
+            Info($"Bloques: {positions.Count}, bien colocados");
+
+        blocksFailed = error != null;
     }
 
     private static void CheckBlockBroken(AttackType type, BlockContent content, int ammo, int maxAmmo, int gold)
@@ -1303,6 +1316,7 @@ public static partial class CombatDebug
         Delegate[] events =
         {
             CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry,
+            CombatEvents.OnMeleeHit, CombatEvents.OnPlayerShot,
             CombatEvents.OnDamageDealt, CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
         };
         int count = 0;

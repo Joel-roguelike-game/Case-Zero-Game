@@ -245,6 +245,8 @@ public class WeaponHandler : MonoBehaviour
         if (rangedPassive != null)
             rangedPassive.PrepareShot(shot);
 
+        CombatEvents.OnPlayerShot?.Invoke(stats, shot);
+
         for (int i = 0; i < weapon.pellets; i++)
         {
             Vector2 dir = ApplySpread(baseDir, shot.spread);

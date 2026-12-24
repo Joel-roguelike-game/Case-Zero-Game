@@ -8,7 +8,12 @@ using UnityEngine;
  */
 public class EnemyDotController : MonoBehaviour
 {
+    private const float SeedMarkSize = 0.3f;
+    private const float SeedMarkSpacing = 0.4f;
+    private static readonly Color SeedMarkColor = new Color(0.5f, 0f, 0.05f);
+
     private List<BaseDotInstance> dots = new();
+    private readonly List<SpriteRenderer> seedMarks = new();
 
     private EnemyCombat enemy;
 
@@ -26,13 +31,17 @@ public class EnemyDotController : MonoBehaviour
             if (dots[i].remainingDuration <= 0)
                 dots.RemoveAt(i);
         }
+
+        // El propio daño de esta vuelta puede haberlo matado
+        if (!enemy.health.isDead)
+            UpdateSeedMarks();
     }
 
     /*
-     * Aplica una quemadura o un sangrado. Un enemigo solo tiene uno de cada tipo:
-     * repetirlo renueva su duración.
+     * Aplica daño con el tiempo. Un enemigo solo tiene uno de cada tipo: repetirlo renueva
+     * su duración y, si maxStacks lo permite, suma acumulaciones.
      */
-    public static void Apply(EnemyCombat enemy, DotType type, PlayerStats owner, float damagePerTick, float duration)
+    public static void Apply(EnemyCombat enemy, DotType type, PlayerStats owner, float damagePerTick, float duration, int stacks = 1, int maxStacks = 1)
     {
         if (enemy.health.isDead)
             return;
@@ -40,7 +49,7 @@ public class EnemyDotController : MonoBehaviour
         if (!enemy.TryGetComponent(out EnemyDotController controller))
             controller = enemy.gameObject.AddComponent<EnemyDotController>();
 
-        StatusDot dot = (StatusDot)controller.dots.Find(d => d is StatusDot status && status.type == type);
+        StatusDot dot = controller.Find(type);
 
         if (dot == null)
         {
@@ -48,32 +57,64 @@ public class EnemyDotController : MonoBehaviour
             controller.dots.Add(dot);
         }
 
-        dot.Refresh(owner, damagePerTick, duration);
+        dot.Refresh(owner, damagePerTick, duration, stacks, maxStacks);
     }
 
-    public void AddDot(BaseDotInstance dot)
+    public static int GetStacks(EnemyCombat enemy, DotType type)
     {
-        dots.Add(dot);
+        StatusDot dot = enemy.TryGetComponent(out EnemyDotController controller) ? controller.Find(type) : null;
+        return dot != null ? dot.Stacks : 0;
     }
 
-    public float ExplodeAllDots(float multiplier = 1f)
+    // Quita los de ese tipo y devuelve el daño que les quedaba
+    public float Consume(DotType type)
     {
-        float total = 0f;
+        StatusDot dot = Find(type);
 
-        foreach (var dot in dots)
-            total += dot.Explode() * multiplier;
+        if (dot == null)
+            return 0f;
 
-        dots.Clear();
-        return total;
+        dots.Remove(dot);
+        return dot.Explode();
     }
 
-    public int CountTotalRemainingSeconds(int maxPerDot)
+    private StatusDot Find(DotType type)
     {
-        int total = 0;
+        return (StatusDot)dots.Find(d => d is StatusDot status && status.type == type);
+    }
 
-        foreach (var dot in dots)
-            total += Mathf.Min(maxPerDot, Mathf.CeilToInt(dot.remainingDuration));
+    // Un punto bajo el enemigo por semilla: Zhex necesita saber si tiene suficientes
+    private void UpdateSeedMarks()
+    {
+        int seeds = GetStacks(enemy, DotType.Seed);
 
-        return total;
+        while (seedMarks.Count > seeds)
+            RemoveSeedMark();
+
+        while (seedMarks.Count < seeds)
+        {
+            Bounds body = GetComponent<Collider2D>().bounds;
+            float x = body.center.x + ((seedMarks.Count - 1) * SeedMarkSpacing);
+            SpriteRenderer mark = AttackVisuals.CreateSector(transform, 360f);
+            AttackVisuals.Place(mark, new Vector2(x, body.min.y - 0.25f), Vector2.one * SeedMarkSize, 0f);
+            mark.color = SeedMarkColor;
+            seedMarks.Add(mark);
+        }
+    }
+
+    private void RemoveSeedMark()
+    {
+        SpriteRenderer mark = seedMarks[^1];
+        seedMarks.RemoveAt(seedMarks.Count - 1);
+
+        if (mark != null)
+            Destroy(mark.gameObject);
+    }
+
+    // Al morir. Las semillas siguen en la lista: las lee la plaga de Zhex
+    private void OnDisable()
+    {
+        while (seedMarks.Count > 0)
+            RemoveSeedMark();
     }
 }

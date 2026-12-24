@@ -318,6 +318,7 @@ public class RunManager : MonoBehaviour
     {
         RoomCombat.ClearBlocks();
         RoomCombat.ClearInteractables();
+        ZhexRitualZone.Clear();
 
         foreach (EnemyCombat enemy in FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None))
             Destroy(enemy.gameObject);

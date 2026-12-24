@@ -358,7 +358,7 @@ Proyectil del jugador.
 Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
-- Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. ZhexBloodOrbProjectile amplía HitEnemy().
+- Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. Con Shot.onFirstHit avisa de cada enemigo golpeado, una vez por disparo.
 - Se detiene en lo primero que golpea: un enemigo o un bloque. Con Shot.pierces atraviesa enemigos, pero no bloques.
 - Los proyectiles de los ecos no tienen Shot: hacen el daño normal del arma.
 - Destrucción tras impacto.
@@ -645,7 +645,7 @@ ClearedText es el texto que se lee con las puertas abiertas.
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos.
 - SetStatus(): texto de arriba a la derecha.
-- SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala. Al empezar la sala lo decide SORoom: blockChance (50 %) y maxBlocks (3).
+- SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus ni bajas.
 - Al terminar Run(), Complete() lanza el evento Cleared.
 
@@ -824,19 +824,21 @@ Durante un parry exitoso:
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
 | Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 20 / 40 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
-| Zhex | Incompleta: DoT de sangre y detonación | Incompleta: zona ritual que aplica DoT | 60 (fijo en código) / sin asset |
+| Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 60 / 80 |
 
 ### CombatEvents
 
 | Evento | Quién lo lanza | Quién lo escucha |
 |---|---|---|
-| OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive, ZhexPassive |
+| OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive |
+| OnPlayerShot | WeaponHandler, una vez por disparo y antes de crear los proyectiles. Se puede cambiar el Shot | ZhexPassive |
+| OnMeleeHit | MeleeArea, por cada enemigo y después del daño | ZhexPassive |
 | OnPlayerHit | EnemyCombat.ReceiveHit | LeveePassive, CaelaActive |
 | OnParrySuccess | PlayerHealth | CaelaPassive |
-| OnDash | PlayerMovement | BladePassive |
-| OnParry | PlayerMovement | Nadie |
+| OnDash | PlayerMovement | BladePassive, ClaymorePassive |
+| OnParry | PlayerMovement | ClaymorePassive |
 | OnDashEvade | Nadie | Nadie |
-| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas y oro) |
+| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas y oro), ZhexPassive |
 | OnDamageDealt | EnemyCombat.ReceiveHit | RunManager (daño total) |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
@@ -845,10 +847,13 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 ### DoT
 
 - BaseDotInstance: clase base con duración, Tick() y Explode().
-- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene: Apply() lo añade con la primera quemadura o sangrado.
-- StatusDot: quemadura o sangrado (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
+- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene: Apply() lo añade con el primer DoT. GetStacks() cuenta y Consume() quita los de un tipo y devuelve el daño que les quedaba. Dibuja un punto bajo el enemigo por cada semilla.
+- StatusDot: quemadura, sangrado o semillas de Zhex (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración. Las semillas suman hasta 3 acumulaciones (Stacks), con una sola duración. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
 - EnemyBolts: virotes de la Destrozadora. Cambia EnemyStats.speedMultiplier y el daño que recibe el enemigo. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
-- ZhexBloodDot: el de Zhex, todavía sin usar.
+
+### Parálisis
+
+EnemyCombat.Paralyze() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
 
 ---
 
@@ -910,12 +915,8 @@ C. **Estado y limpieza de habilidades** (corregido)
     - Restaura los valores previos, pero calcula fixedDeltaTime a partir de 0.02 fijo.
     - Puede interferir con otros sistemas que utilicen modificaciones globales de tiempo.
 
-10. **Zhex (resolver antes de crear sus assets)**
-    - ZhexBloodDot trata critChance y critDamage como fracciones, pero son porcentajes.
-    - El daño base del DoT no divide damagePercent entre 100.
-    - ZhexPassive busca al enemigo entre los hijos del jugador, así que la detonación melee no lo encuentra.
-    - El disparo especial modifica una copia de AttackContext (struct), sin efecto.
-    - Faltan el máximo de 3 DoT por enemigo y contar golpes melee acertados en lugar de ataques lanzados (DESIGN.md, sección 3).
+10. **Zhex** (corregido)
+    - Rehecho con el diseño nuevo. DotDamageTextSpawner se ha quedado sin uso en el código.
 
 ### Otros puntos de mejora
 

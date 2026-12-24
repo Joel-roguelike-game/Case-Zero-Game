@@ -12,7 +12,7 @@ using UnityEngine;
  * La hitbox sigue al jugador hasta el golpe: se evita alejándose, con dash o con parry.
  * El daño por contacto es aparte y lo gestiona EnemyCombat.
  */
-public class EnemyMeleeAttack : MonoBehaviour
+public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 {
     [Header("Distance")]
     [Tooltip("Separación con el jugador a la que deja de acercarse.")]

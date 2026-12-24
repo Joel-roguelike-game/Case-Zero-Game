@@ -57,6 +57,10 @@ public class GameMenu : MonoBehaviour
     private static readonly Vector2 CardSize = new Vector2(360f, 400f);
     private const float CardSpacing = 380f;
 
+    // Más estrechas: así caben 5 personajes también en ventanas de 4:3
+    private static readonly Vector2 ClassCardSize = new Vector2(310f, 400f);
+    private const float ClassCardSpacing = 325f;
+
     // Carpeta dentro de Resources y principio del nombre de sus assets
     private const string ClassFolder = "Classes";
     private const string ClassPrefix = "Class_";
@@ -557,13 +561,13 @@ public class GameMenu : MonoBehaviour
         Classes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
 
         // Centradas, haya las que haya
-        float firstX = -CardSpacing * (Classes.Count - 1) / 2f;
+        float firstX = -ClassCardSpacing * (Classes.Count - 1) / 2f;
 
         for (int i = 0; i < Classes.Count; i++)
         {
             SOPlayerClass playerClass = Classes[i];
             RectTransform card = CreateRect(playerClass.name, classScreen);
-            Place(card, Center, new Vector2(firstX + (CardSpacing * i), -60f), CardSize);
+            Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), -60f), ClassCardSize);
             AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ChooseClass(playerClass));
         }
 

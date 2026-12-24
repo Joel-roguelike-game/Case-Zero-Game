@@ -18,5 +18,4 @@ MonoBehaviour:
   warningTime: 1.3
   minPlayerDistance: 7
   maxPlayerDistance: 14
-  blockChance: 0
-  maxBlocks: 3
+  hasBlocks: 0

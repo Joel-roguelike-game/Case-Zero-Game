@@ -12,6 +12,7 @@ using System.Collections.Generic;
  * - Interacción con parry
  * - Textos de daño
  * - Focus para el jugador por herirlo y matarlo
+ * - Parálisis
  */
 public class EnemyCombat : MonoBehaviour
 {
@@ -46,6 +47,12 @@ public class EnemyCombat : MonoBehaviour
     // Lo consultan las IA antes de lanzar un ataque
     public bool CanAttack => Time.time >= attackPausedUntil;
 
+    private float paralyzedUntil = -1f;
+    public bool IsParalyzed => Time.time < paralyzedUntil;
+
+    // Los que ha apagado la parálisis, para encender solo esos
+    private readonly List<MonoBehaviour> pausedBehaviours = new();
+
     // Cada cuarto de la vida máxima perdido da focus, una sola vez
     private const int HealthQuarters = 4;
     private const float FocusPerQuarter = 1f;
@@ -68,6 +75,72 @@ public class EnemyCombat : MonoBehaviour
     private void OnDisable()
     {
         Alive.Remove(this);
+    }
+
+    /*
+     * Enemigo vivo más cercano a un punto, o null si no hay ninguno dentro del alcance.
+     */
+    public static EnemyCombat FindNearest(Vector2 position, float range, HashSet<EnemyCombat> ignored = null)
+    {
+        EnemyCombat nearest = null;
+        float nearestDistance = range;
+
+        foreach (EnemyCombat enemy in Alive)
+        {
+            float distance = Vector2.Distance(position, enemy.transform.position);
+
+            if (distance > nearestDistance || (ignored != null && ignored.Contains(enemy)))
+                continue;
+
+            nearest = enemy;
+            nearestDistance = distance;
+        }
+
+        return nearest;
+    }
+
+    /*
+     * No se mueve ni ataca, tampoco por contacto. Si estaba atacando, pierde ese ataque.
+     * Repetirla la alarga. Cuando haya jefes, deben quedar fuera (DESIGN.md, sección 3).
+     */
+    public void Paralyze(float seconds)
+    {
+        if (health.isDead)
+            return;
+
+        bool alreadyParalyzed = IsParalyzed;
+        paralyzedUntil = Mathf.Max(paralyzedUntil, Time.time + seconds);
+
+        if (alreadyParalyzed)
+            return;
+
+        foreach (IEnemyBehaviour behaviour in GetComponents<IEnemyBehaviour>())
+        {
+            MonoBehaviour script = (MonoBehaviour)behaviour;
+
+            if (!script.enabled)
+                continue;
+
+            // Desactivar un script no detiene sus corrutinas
+            script.StopAllCoroutines();
+            script.enabled = false;
+            pausedBehaviours.Add(script);
+        }
+
+        GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
+        StartCoroutine(EndParalysis());
+    }
+
+    // Si muere antes, EnemyHealth detiene esta corrutina y sus scripts siguen apagados
+    private IEnumerator EndParalysis()
+    {
+        while (IsParalyzed)
+            yield return null;
+
+        foreach (MonoBehaviour script in pausedBehaviours)
+            script.enabled = true;
+
+        pausedBehaviours.Clear();
     }
 
     public void AddDamageTakenModifier(object source, float percent)
@@ -218,11 +291,12 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Daño por contacto. No depende de CanAttack: tocar al enemigo siempre daña
+     * Daño por contacto. No depende de CanAttack: tocar al enemigo siempre daña, salvo si
+     * está paralizado
      */
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (!canDealContactDamage)
+        if (!canDealContactDamage || IsParalyzed)
             return;
 
         if (!other.CompareTag("Player"))

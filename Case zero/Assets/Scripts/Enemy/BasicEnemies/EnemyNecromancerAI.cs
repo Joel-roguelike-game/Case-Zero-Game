@@ -8,7 +8,7 @@ using System.Collections;
  * Si el jugador está lejos, invoca enemigos aliados.
  * Si el jugador se acerca demasiado, deja de invocar y ataca cuerpo a cuerpo.
  */
-public class EnemyNecromancerAI : MonoBehaviour
+public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
 {
     public float summonTime = 3f;
     public GameObject bruiserPrefab;
@@ -42,6 +42,12 @@ public class EnemyNecromancerAI : MonoBehaviour
         }
         else if (!summoning)
             StartCoroutine(SummonRoutine());
+    }
+
+    // Al morir o quedar paralizado
+    private void OnDisable()
+    {
+        summoning = false;
     }
 
     /*

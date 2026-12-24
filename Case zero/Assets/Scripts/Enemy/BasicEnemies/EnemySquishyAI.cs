@@ -8,7 +8,7 @@ using System.Collections;
  * un dash rectilíneo hacia la última posición conocida del jugador.
  * El dash termina al golpear al jugador o al chocar con el mapa.
  */
-public class EnemySquishyAI : MonoBehaviour
+public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 {
     public float engageDistance = 4f;
     public float chargeTime = 0.3f;
@@ -131,6 +131,13 @@ public class EnemySquishyAI : MonoBehaviour
         isDashing = false;
         rb.linearVelocity = Vector2.zero;
         StartCoroutine(AttackCooldown());
+    }
+
+    // Al morir o quedar paralizado
+    private void OnDisable()
+    {
+        isDashing = false;
+        attacking = false;
     }
 
     /*

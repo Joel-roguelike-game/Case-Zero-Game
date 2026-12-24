@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +23,9 @@ public class Shot
     public Color? color;
 
     public WeaponPassive passive;
+
+    // Para efectos de la clase: una vez por enemigo, aunque reciba varios perdigones
+    public Action<EnemyCombat> onFirstHit;
     public readonly SharedDamage damage = new();
 
     // Perdigones que ha recibido cada enemigo
@@ -38,6 +42,9 @@ public class Shot
     {
         hits.TryGetValue(enemy, out int count);
         hits[enemy] = count + 1;
+
+        if (count == 0)
+            onFirstHit?.Invoke(enemy);
 
         // El jugador puede haber cambiado de arma con la bala en el aire
         if (passive != null)

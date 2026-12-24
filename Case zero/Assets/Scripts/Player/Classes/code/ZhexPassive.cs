@@ -1,112 +1,129 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
+/*
+ * ZhexPassive (El quinto devorador)
+ *
+ * - Bala de sangre: tras 5 disparos, el siguiente planta una semilla a quien acierte.
+ * - Semilla: daño por segundo. Máximo 3 por enemigo; plantar renueva la duración de todas.
+ * - Plaga: si un enemigo muere con semillas, el más cercano recibe una.
+ * - Devorar: un golpe melee a un enemigo con 2 semillas o más las gasta, hace de una vez
+ *   más daño del que les quedaba y cura.
+ *
+ * Las semillas las guarda cada enemigo en EnemyDotController. ZhexActive usa Plant y Devour.
+ */
 [CreateAssetMenu(menuName = "Classes/Passives/ZhexPassive")]
 public class ZhexPassive : SOClassPassive
 {
-    private class State
-    {
-        public int rangedCount;
-        public int meleeCount;
-        public float nextRangedAllowed;
-        public float nextMeleeAllowed;
-    }
+    private static readonly Color BloodColor = new Color(0.5f, 0f, 0.05f);
 
-    private readonly Dictionary<PlayerStats, State> states = new();
+    [Header("Bala de sangre")]
+    [Tooltip("Disparos normales antes de cada bala de sangre.")]
+    public int shotsBeforeBlood = 5;
+
+    [Header("Semilla")]
+    [Tooltip("Daño por segundo de cada semilla, sobre el daño de un disparo.")]
+    public float seedPercent = 33f;
+    public float seedDuration = 8f;
+    public int maxSeeds = 3;
+
+    [Header("Plaga")]
+    public float plagueRange = 5f;
+
+    [Header("Devorar")]
+    public int seedsToDevour = 2;
+    [Tooltip("Sobre el daño que les quedaba a las semillas.")]
+    public float devourPercent = 125f;
+    [Tooltip("Vida máxima que cura, de 0 a 1.")]
+    public float devourHeal = 0.02f;
+
+    // Disparos normales desde la última bala de sangre
+    private readonly Dictionary<PlayerStats, int> shotCounts = new();
 
     public override void Activate(PlayerStats stats)
     {
-        states[stats] = new State();
-        CombatEvents.OnPlayerAttack += OnAttack;
-
-        Debug.Log("[ZHEX] Pasiva activada");
+        shotCounts[stats] = 0;
+        CombatEvents.OnPlayerShot += OnShot;
+        CombatEvents.OnMeleeHit += OnMeleeHit;
+        CombatEvents.OnEnemyKilled += OnEnemyKilled;
     }
 
     public override void Deactivate(PlayerStats stats)
     {
-        CombatEvents.OnPlayerAttack -= OnAttack;
-        states.Remove(stats);
-
-        Debug.Log("[ZHEX] Pasiva desactivada");
+        CombatEvents.OnPlayerShot -= OnShot;
+        CombatEvents.OnMeleeHit -= OnMeleeHit;
+        CombatEvents.OnEnemyKilled -= OnEnemyKilled;
+        shotCounts.Remove(stats);
     }
 
-    private void OnAttack(PlayerStats stats, AttackContext ctx)
+    // Cuentan todos los disparos, acierten o no
+    private void OnShot(PlayerStats stats, Shot shot)
     {
-        if (!states.TryGetValue(stats, out State s))
+        if (!shotCounts.TryGetValue(stats, out int count))
             return;
 
-        // ===============================
-        // ATAQUE A DISTANCIA – 6º HIT
-        // ===============================
-        if (ctx.type == AttackType.Ranged)
+        if (count < shotsBeforeBlood)
         {
-            s.rangedCount++;
-            Debug.Log($"[ZHEX] Ranged hit #{s.rangedCount}");
-
-            if (s.rangedCount >= 6 && Time.time >= s.nextRangedAllowed)
-            {
-                s.rangedCount = 0;
-                s.nextRangedAllowed = Time.time + 3f;
-
-                // Flag del ataque especial (NO spawnea aquí)
-                ctx.source = AttackSource.Echo;
-
-                Debug.Log("[ZHEX] Disparo especial de sangre ACTIVADO");
-            }
+            shotCounts[stats] = count + 1;
+            return;
         }
 
-        // ===============================
-        // ATAQUE MELEE – 8º HIT
-        // ===============================
-        else if (ctx.type == AttackType.Melee)
-        {
-            s.meleeCount++;
-            Debug.Log($"[ZHEX] Melee hit #{s.meleeCount}");
+        shotCounts[stats] = 0;
+        shot.color = BloodColor;
+        shot.onFirstHit = enemy => Plant(stats, enemy, 1);
+    }
 
-            if (s.meleeCount < 8 || Time.time < s.nextMeleeAllowed)
-                return;
+    private void OnMeleeHit(PlayerStats stats, EnemyCombat enemy)
+    {
+        if (shotCounts.ContainsKey(stats))
+            Devour(stats, enemy, seedsToDevour);
+    }
 
-            s.meleeCount = 0;
-            s.nextMeleeAllowed = Time.time + 3f;
+    // El enemigo muerto conserva sus semillas, y ya no está en la lista de vivos
+    private void OnEnemyKilled(PlayerStats stats, EnemyCombat enemy)
+    {
+        if (!shotCounts.ContainsKey(stats) || EnemyDotController.GetStacks(enemy, DotType.Seed) == 0)
+            return;
 
-            EnemyCombat enemy = ctx.owner
-                ? ctx.owner.GetComponentInChildren<EnemyCombat>()
-                : null;
+        EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange);
 
-            if (!enemy)
-            {
-                Debug.LogWarning("[ZHEX] No enemy detected for melee detonation");
-                return;
-            }
+        if (nearest != null)
+            Plant(stats, nearest, 1);
+    }
 
-            EnemyDotController dots = enemy.GetComponent<EnemyDotController>();
-            if (!dots)
-            {
-                Debug.LogWarning("[ZHEX] Enemy has no DotController");
-                return;
-            }
+    public void Plant(PlayerStats stats, EnemyCombat enemy, int seeds)
+    {
+        EnemyDotController.Apply(enemy, DotType.Seed, stats, GetSeedDamage(stats), seedDuration, seeds, maxSeeds);
+    }
 
-            int seconds = dots.CountTotalRemainingSeconds(5);
-            float healPercent = Mathf.Min(seconds, 15) / 100f;
+    /*
+     * Un disparo de escopeta son todos sus perdigones. Usa los valores del arma, sin los
+     * cambios de la pasiva de una evolución, como el disparo dorado de la Magnum.
+     */
+    public float GetSeedDamage(PlayerStats stats)
+    {
+        SOWeapon weapon = stats.weaponRanged;
+        float pellet = weapon.flatDamage + (stats.distDmg.Current * weapon.damagePercent / 100f);
+        return pellet * weapon.pellets * seedPercent / 100f;
+    }
 
-            float explosionDamage = dots.ExplodeAllDots();
+    /*
+     * Gasta las semillas del enemigo si tiene minSeeds o más. No es crítico ni cuenta como
+     * golpe, y no toca sus otros daños con el tiempo, como el sangrado de la Guadaña.
+     */
+    public void Devour(PlayerStats stats, EnemyCombat enemy, int minSeeds)
+    {
+        if (enemy.health.isDead || EnemyDotController.GetStacks(enemy, DotType.Seed) < minSeeds)
+            return;
 
-            Debug.Log($"[ZHEX] Detonación DOT: {explosionDamage} dmg | Heal: {healPercent * 100f}%");
+        // Se quitan antes de hacer daño: si lo mata, no hay semillas para la plaga
+        float remaining = enemy.GetComponent<EnemyDotController>().Consume(DotType.Seed);
 
-            DamageContext dmgCtx = DamageCalculator.CreatePureDamage(
-                stats,
-                explosionDamage,
-                false
-            );
+        DamageContext ctx = DamageCalculator.CreatePureDamage(stats, remaining * devourPercent / 100f, false);
+        ctx.triggersOnHit = false;
+        ctx.textColor = StatusDot.GetColor(DotType.Seed);
+        enemy.ReceiveHit(ctx, 0f, 1f);
 
-            enemy.ReceiveHit(dmgCtx, 0f, 1f);
-
-            PlayerHealth health = stats.GetComponent<PlayerHealth>();
-            if (health)
-            {
-                health.HealPercent(healPercent);
-                Debug.Log("[ZHEX] Curación aplicada");
-            }
-        }
+        stats.GetComponent<PlayerHealth>().HealPercent(devourHeal);
     }
 }
