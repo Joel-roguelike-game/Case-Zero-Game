@@ -64,7 +64,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Cooldowns de habilidades gestionados desde PlayerStats.
 
 **Combate**
-- Ataques melee orientados hacia el ratón, que golpean a todos los enemigos que tocan.
+- Ataques melee en un cono de 120 grados hacia el ratón, que golpean a todos los enemigos que tocan.
 - Ataques ranged mediante proyectiles.
 - Escopeta con múltiples proyectiles.
 - Precisión por arma: se pierde al disparar seguido y se recupera al parar.
@@ -109,7 +109,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las balas, el melee, los bloques con munición, los máximos de munición, el oro, el guardado, la ventana del parry, las activas de Xeno, Levee y Blade, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, el cono melee, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 

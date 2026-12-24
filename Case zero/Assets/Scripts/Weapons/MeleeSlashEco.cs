@@ -1,79 +1,33 @@
 using UnityEngine;
 
-/// <summary>
-/// Melee exclusivo de los ecos
-/// NO dispara eventos
-/// NO genera loops
-/// Replica EXACTAMENTE el melee del jugador pero desde el eco
-/// </summary>
+/*
+ * MeleeSlashEco
+ *
+ * Golpe cuerpo a cuerpo de los ecos de Blade: el mismo cono que el del jugador, pero
+ * desde el eco. No lanza OnPlayerAttack: si lo hiciera, los ecos se imitarían a sí mismos.
+ */
 public class MeleeSlashEco : MonoBehaviour
 {
-    private PlayerStats sourcePlayer;
-    private Transform echoTransform;
-    private Vector2 direction;
+    private static readonly Color HitboxColor = new Color(0.6f, 0.8f, 1f, 0.25f);
 
     private float duration = 1f;
     private float timer;
     private MeleeArea area;
 
-    private static readonly Color HitboxColor = new Color(0.6f, 0.8f, 1f, 0.25f);
-    private SpriteRenderer hitbox;
-
-    /// <summary>
-    /// Inicializa el melee del eco
-    /// </summary>
-    public void Init(PlayerStats player, Transform echo, Vector2 dir, float dmgMult)
+    public void Init(PlayerStats player, Transform echo, Vector2 direction, float damageMultiplier)
     {
-        sourcePlayer = player;
-        echoTransform = echo;
-        direction = dir.normalized;
-
-        SetupTransform();
-        BoxCollider2D box = GetComponent<BoxCollider2D>();
-        hitbox = AttackVisuals.ShowCollider(box, HitboxColor);
-        area = new MeleeArea(box, player, dmgMult);
-    }
-
-    private void SetupTransform()
-    {
-        // Rotación (idéntica al melee normal)
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0, 0, angle - 45f);
-
-        // Escala según rango melee del jugador
-        float range = sourcePlayer.caCRange.Current*2;
-        transform.localScale = new Vector3(range, range, 1f);
-
-        // Posicionamiento desde el ECO (NO el jugador)
-        Collider2D ecoCol = echoTransform.GetComponent<Collider2D>();
-        Collider2D slashCol = GetComponent<Collider2D>();
-
-        if (ecoCol && slashCol)
-        {
-            Vector2 edge = ecoCol.bounds.ClosestPoint(
-                ecoCol.bounds.center + (Vector3)direction * 10f
-            );
-
-            float extent = Mathf.Max(
-                slashCol.bounds.extents.x,
-                slashCol.bounds.extents.y
-            );
-
-            transform.position = edge + direction * extent;
-        }
-        else
-        {
-            transform.position = echoTransform.position;
-        }
+        area = new MeleeArea(player, echo.position, direction, transform, HitboxColor, damageMultiplier);
     }
 
     private void Update()
     {
-        area?.Hit();
-        timer += Time.deltaTime;
+        if (area != null)
+        {
+            area.Hit();
+            area.Fade(timer / duration);
+        }
 
-        if (hitbox != null)
-            AttackVisuals.SetAlpha(hitbox, HitboxColor.a * Mathf.Clamp01(1f - (timer / duration)));
+        timer += Time.deltaTime;
 
         if (timer >= duration)
             Destroy(gameObject);

@@ -22,6 +22,12 @@ public class SOWeapon : ScriptableObject
     public float attackSpeed = 1f;
     public int maxAmmo = 0;
 
+    [Header("Golpe (armas melee)")]
+    [Tooltip("Ángulo del cono, en grados.")]
+    [Range(10f, 360f)] public float meleeAngle = 120f;
+    [Tooltip("Alcance desde el centro del jugador. Se multiplica por caCRange.")]
+    public float meleeReach = 3.3f;
+
     // Ningún arma puede abrirse más, tampoco desde el Inspector
     public const float SpreadLimit = 25f;
 

@@ -5,8 +5,8 @@ using UnityEngine;
  * AttackVisuals
  *
  * Dibujos sencillos creados por código para los ataques cuerpo a cuerpo:
- * - Rectángulo: la hitbox de los golpes del jugador.
- * - Sector: el ángulo que cubre un golpe enemigo.
+ * - Rectángulo: marcas de aparición, puertas y objetos provisionales.
+ * - Sector: el cono que cubre un golpe, del jugador o de un enemigo.
  * - Estrella: el destello que avisa de un golpe enemigo.
  */
 public static class AttackVisuals
@@ -21,8 +21,10 @@ public static class AttackVisuals
 
     private static Sprite boxSprite;
     private static Sprite starSprite;
-    private static Sprite sectorSprite;
-    private static float sectorSpriteAngle;
+
+    // Uno por ángulo: los golpes del jugador y de los enemigos se alternan
+    private static readonly Dictionary<float, Sprite> sectorSprites = new();
+
     // Un material por textura: ver GetMaterial
     private static readonly Dictionary<Texture, Material> materials = new();
 
@@ -44,13 +46,13 @@ public static class AttackVisuals
      */
     public static SpriteRenderer CreateSector(Transform parent, float angle)
     {
-        if (sectorSprite == null || sectorSpriteAngle != angle)
+        if (!sectorSprites.TryGetValue(angle, out Sprite sprite) || sprite == null)
         {
-            sectorSprite = CreateSectorSprite(angle);
-            sectorSpriteAngle = angle;
+            sprite = CreateSectorSprite(angle);
+            sectorSprites[angle] = sprite;
         }
 
-        return Create("Hitbox", parent, sectorSprite, BoxOrder);
+        return Create("Hitbox", parent, sprite, BoxOrder);
     }
 
     public static SpriteRenderer CreateStar(Transform parent)
@@ -59,18 +61,6 @@ public static class AttackVisuals
             starSprite = CreateStarSprite();
 
         return Create("Star", parent, starSprite, StarOrder);
-    }
-
-    /*
-     * Dibuja un collider tal como es: al ser su hijo, hereda posición, giro y escala.
-     */
-    public static SpriteRenderer ShowCollider(BoxCollider2D box, Color color)
-    {
-        SpriteRenderer visual = CreateBox(box.transform);
-        visual.transform.localPosition = box.offset;
-        visual.transform.localScale = box.size;
-        visual.color = color;
-        return visual;
     }
 
     /*

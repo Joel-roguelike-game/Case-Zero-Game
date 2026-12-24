@@ -13,7 +13,7 @@ public class BladeEcho : MonoBehaviour
     public float echoDamageMultiplier = 1.25f;
 
     [Header("Prefabs")]
-    public GameObject meleeEchoPrefab;   // ← PREFAB con BoxCollider + MeleeSlashEco
+    public GameObject meleeEchoPrefab;   // Prefab con MeleeSlashEco
 
     private PlayerStats owner;
     private float spawnTime;

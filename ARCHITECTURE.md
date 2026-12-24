@@ -292,6 +292,7 @@ Contiene:
 - stabilityBreak
 - attackSpeed
 - maxAmmo
+- meleeAngle y meleeReach (armas melee): cono de 120 grados y 3,3 de alcance por defecto
 - minSpread, maxSpread, shotsToMaxSpread y spreadRecoveryTime (armas a distancia)
 - weaponPrefab
 - evolveOptionA
@@ -306,23 +307,19 @@ Categorías:
 
 ### MeleeSlash
 
-Hitbox temporal de ataque cuerpo a cuerpo.
-
-Responsabilidades:
-- Orientarse hacia el ratón.
-- Escalar según caCRange.
-- Posicionarse desde el borde del collider del jugador.
-- Golpear mediante MeleeArea.
-
-Muestra su collider con AttackVisuals.ShowCollider() y lo desvanece mientras dura.
+Golpe cuerpo a cuerpo del jugador. Crea una MeleeArea en su posición, orientada hacia el ratón, y la usa en cada frame hasta que se destruye. No tiene collider.
 
 ### MeleeArea
 
-Golpe compartido por MeleeSlash y MeleeSlashEco. En cada frame busca con OverlapBoxAll todo lo que toca la hitbox: rompe los bloques y golpea a los enemigos vivos con PlayerAttack, cada uno una sola vez por ataque (HashSet).
+Golpe compartido por MeleeSlash y MeleeSlashEco: un cono con el vértice en el centro de quien ataca.
+- El ángulo es SOWeapon.meleeAngle, y el alcance, meleeReach por caCRange. El cono no se mueve después de lanzarse.
+- Hit() busca con OverlapCircleAll y descarta lo que queda fuera del ángulo. Basta con que el cono toque una parte del cuerpo. Usa los bounds: es exacto con colliders rectangulares sin girar, como los actuales.
+- Rompe los bloques y golpea a los enemigos vivos con PlayerAttack, cada uno una sola vez por ataque (HashSet).
+- Dibuja la zona con AttackVisuals.CreateSector() y la desvanece con Fade().
 
 ### MeleeSlashEco
 
-Versión de MeleeSlash usada por los ecos de Blade. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+Versión de MeleeSlash usada por los ecos de Blade: el mismo cono, desde el eco. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
 
 ### Projectile
 
@@ -506,7 +503,7 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 
 ### AttackVisuals
 
-Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el rectángulo del jugador, el sector de los enemigos y la estrella de aviso. RoomCombat e Interactable usan sus rectángulos.
+Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el sector (golpes del jugador y de los enemigos), la estrella de aviso y rectángulos. RoomCombat e Interactable usan sus rectángulos.
 
 ### EnemyBars
 

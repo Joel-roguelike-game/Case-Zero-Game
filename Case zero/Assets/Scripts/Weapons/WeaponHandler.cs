@@ -110,25 +110,15 @@ public class WeaponHandler : MonoBehaviour
         );
         CombatEvents.OnPlayerAttack?.Invoke(stats, ctx);
         
-        float radius =
-            playerCollider.bounds.extents.magnitude * stats.caCRange.Current;
-
-        Vector2 pos =
-            (Vector2)playerCollider.bounds.center + dir * radius;
-
         GameObject slashObj = Instantiate(
             stats.weaponMelee.weaponPrefab,
-            pos,
+            transform.position,
             Quaternion.identity
         );
 
         MeleeSlash slash = slashObj.GetComponent<MeleeSlash>();
         slash.owner = stats;
         slash.direction = dir;
-
-        Collider2D slashCol = slashObj.GetComponent<Collider2D>();
-        if (slashCol != null)
-            Physics2D.IgnoreCollision(playerCollider, slashCol);
 
         //Debug.Log("[WeaponHandler] Melee attack spawned");
     }

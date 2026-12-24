@@ -326,3 +326,29 @@ return true;
 - Solo baja `gold`, no `goldEarned`. Por eso gastar no te quita conocimiento al terminar (apartado 6).
 
 **Para practicar.** Crea un cofre que dé 20 de oro una sola vez. Hereda de `Interactable`, llama a `player.GainGold(20)` en `Interact` y destruye el objeto. Colócalo en `CreateContent` de `SORoomRest`.
+
+## 15. Golpear en un cono
+
+**Dónde:** `MeleeArea.Hit` e `IsInAngle`.
+
+Unity no tiene una función que busque en un cono. Se hace en dos pasos:
+
+1. `Physics2D.OverlapCircleAll(origin, reach)` devuelve todo lo que hay en el círculo entero.
+2. Se descarta lo que queda fuera del ángulo.
+
+**Medir el ángulo.** `Vector2.Angle` da los grados entre dos direcciones: hacia dónde golpeas y dónde está el enemigo. Un cono de 120 grados tiene 60 a cada lado, por eso se compara con la mitad:
+
+```csharp
+Vector2.Angle(direction, offset) <= angle / 2f
+```
+
+**Un enemigo no es un punto.** Si solo se mirara su centro, un enemigo grande con medio cuerpo dentro del dibujo no recibiría daño. Se hacen dos comprobaciones, y basta con una:
+
+- Su punto más cercano a ti está dentro del ángulo (`ClosestPoint`).
+- Uno de los dos lados del cono lo atraviesa (`IntersectRay`). Cubre al enemigo cuyo punto más cercano queda fuera, pero que asoma dentro.
+
+**El dibujo y el daño usan los mismos números.** `MeleeArea` guarda un solo ángulo y un solo alcance, y con ellos dibuja y golpea. Así, lo que ves es lo que daña.
+
+**Un detalle del dibujo.** `AttackVisuals` guardaba un único sprite de sector. Con enemigos de 90 grados y tú de 120, lo habría creado de nuevo en cada cambio. Ahora usa un `Dictionary<float, Sprite>`: uno por ángulo, creado una sola vez.
+
+**Para practicar.** Cambia `meleeAngle` y `meleeReach` en el asset de un arma melee y pruébala. Con más alcance y menos ángulo se parece a una lanza.

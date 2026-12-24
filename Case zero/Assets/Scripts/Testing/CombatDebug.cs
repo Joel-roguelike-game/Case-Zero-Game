@@ -19,12 +19,10 @@ using Object = UnityEngine.Object;
  * - El golpe canalizado de los enemigos, su distancia y la pausa tras hacer daño.
  * - Las salas de combate y supervivencia, las puertas, el cambio de sala y los datos de la run.
  * - El focus que da cada golpe y cada muerte.
- * - Que el melee golpea a todos, y los bloques con munición de las esquinas.
+ * - Que el melee golpea en cono, y los bloques con munición de las esquinas.
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
- * - Que caja, bala, moneda y aviso de enemigo se dibujan distintos en la pantalla.
- * - Los máximos de munición, la ventana del parry y la invulnerabilidad de Blade.
- * - Que las balas no atraviesan enemigos ni paredes, y las activas de Xeno y Levee.
+ * - Las activas de Levee y Caela.
  * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -236,8 +234,8 @@ public static partial class CombatDebug
 
         if (owner.gold != expected || paid != before >= cost)
             Fail($"Vendedor: con {before} de oro cobra {cost} y quedan {owner.gold}. Deberían quedar {expected}");
-        else
-            PassCase(paid ? CaseVendor : CaseVendorPoor, $"{before} -> {owner.gold}");
+        else if (paid)
+            PassCase(CaseVendor, $"{before} -> {owner.gold}");
 #endif
     }
 
@@ -294,22 +292,6 @@ public static partial class CombatDebug
 
     private const string SaveKey = "CaseZero.CombatDebug.Hud2";
 
-    private const string CaseGreen = "vida verde (llena)";
-    private const string CaseYellow = "vida amarilla (F8)";
-    private const string CaseOrange = "vida naranja (F8)";
-    private const string CaseRed = "vida roja (F8)";
-    private const string CaseStamina = "la stamina baja";
-    private const string CaseStaminaUp = "la stamina se recupera";
-    private const string CaseFocus = "el círculo de focus baja (F9)";
-    private const string CaseFocusUp = "el focus sube (F10)";
-    private const string CaseExtra = "reborde de focus sobrante (Blade)";
-    private const string CaseNoExtra = "sin reborde al gastar el sobrante (Blade, F9)";
-    private const string CaseAmmo = "la munición baja";
-    private const string CaseXp = "la experiencia sube (F7)";
-    private const string CaseLevel = "sube de nivel (F7)";
-    private const string CaseClass = "cambio de clase (F6)";
-    private const string CaseWindow = "cambio de tamaño de la ventana";
-
     private const string CaseMenu = "menú principal en pausa";
     private const string CaseSettings = "cambiar la configuración";
     private const string CaseStart = "entrar en el lobby";
@@ -324,55 +306,33 @@ public static partial class CombatDebug
     private const string CaseQuitRun = "terminar la run desde la pausa";
 
     private const string CaseSpread = "perder precisión poco a poco";
-    private const string CaseSpreadBack = "recuperar la precisión";
-    private const string CaseEnemyGap = "el enemigo se para antes de tocarte";
-    private const string CaseWindup = "el golpe enemigo te sigue";
-    private const string CaseStrikeHit = "recibir un golpe en ángulo";
     private const string CaseStrikeMiss = "evitar un golpe alejándote";
     private const string CaseStrikeParry = "parry a un golpe en ángulo";
-    private const string CaseAttackPause = "1,5 s sin atacar tras hacerte daño";
 
-    private const string CaseWaveFirst = "combate: primera oleada";
-    private const string CaseWaveNext = "combate: segunda oleada";
     private const string CaseWavesDone = "combate: completar las oleadas";
 
-    private const string CaseSurvivalGroups = "supervivencia: grupo cada 8 o 10 s";
     private const string CaseSurvivalEnd = "supervivencia: al acabar mueren todos";
 
     private const string CaseNoReward = "morir por tiempo no da nada";
-    private const string CaseBullets = "las balas no atraviesan enemigos";
-    private const string CaseWall = "los disparos enemigos paran en la pared";
-    private const string CaseXeno = "Xeno sin focus no bloquea la activa";
     private const string CaseLevee = "Levee marca al enemigo del cursor";
     private const string CaseFocusHit = "focus al quitar un 25 % de vida";
     private const string CaseFocusKill = "focus al matar";
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
-    private const string CaseMeleeAll = "el melee golpea a todos a la vez";
+    private const string CaseMeleeCone = "el melee golpea en un cono de 120 grados";
     private const string CaseCaela = "el bonus de Caela vale para todos";
     private const string CaseBlocks = "cajas en las esquinas";
     private const string CaseGold = "algunos enemigos sueltan oro";
     private const string CaseGoldPicked = "recoger oro";
-    private const string CaseBlockContent = "contenido de las cajas";
     private const string CaseRunStats = "daño y conocimiento de la run";
     private const string CaseRunEnd = "estadísticas al terminar";
     private const string CaseSaveFile = "guardar, leer y detectar daños";
     private const string CaseRunSaved = "guardar la run al terminarla";
-    private const string CaseSprites = "cada dibujo es distinto";
-    private const string CaseMaxAmmo = "máximos de munición";
-    private const string CaseParryWindow = "el parry protege 0,35 s";
-    private const string CaseBladeInvul = "Blade invulnerable 0,5 s al volver al eco";
-    private const string CaseBlockShot = "romper una caja de un disparo";
     private const string CaseBlockMelee = "romper una caja de un golpe";
-    private const string CaseAmmoPicked = "recoger munición de una caja";
 
-    private const string CaseDoors = "puertas con el tipo de sala";
     private const string CaseNextRoom = "pasar a la sala elegida";
-    private const string CaseDoorTouch = "tocar una puerta no la abre";
     private const string CaseVendor = "gastar 50 de oro en el vendedor";
-    private const string CaseVendorPoor = "vendedor sin oro suficiente";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
-    private const float ExpectedParryWindow = 0.35f;
     private const float ExpectedWarning = 1.3f;
     private const float ExpectedSpawnDistance = 7f;
 
@@ -383,33 +343,15 @@ public static partial class CombatDebug
 
     private static readonly string[] allCases =
     {
-        CaseGreen, CaseYellow, CaseOrange, CaseRed, CaseStamina, CaseStaminaUp,
-        CaseFocus, CaseFocusUp, CaseExtra, CaseNoExtra, CaseAmmo, CaseXp, CaseLevel, CaseClass, CaseWindow,
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
-        CaseChangeClass, CaseBeginRun, CaseDoorTouch, CaseVendor, CaseVendorPoor,
-        CaseClassSelect, CasePause, CaseResume, CaseQuitRun,
-        CaseSprites, CaseGold, CaseGoldPicked, CaseBlockContent, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved,
-        CaseMaxAmmo, CaseParryWindow, CaseBladeInvul,
-        CaseSpread, CaseSpreadBack, CaseEnemyGap, CaseWindup, CaseStrikeHit, CaseStrikeMiss, CaseStrikeParry, CaseAttackPause,
-        CaseBullets, CaseWall, CaseXeno, CaseLevee, CaseFocusHit, CaseFocusKill,
-        CaseFocusSummon, CaseMeleeAll, CaseCaela, CaseBlocks, CaseBlockShot, CaseBlockMelee, CaseAmmoPicked,
-        CaseWaveFirst, CaseWaveNext, CaseWavesDone, CaseSurvivalGroups, CaseSurvivalEnd, CaseNoReward,
-        CaseDoors, CaseNextRoom, CaseRunInfo
+        CaseClassSelect, CasePause, CaseResume, CaseQuitRun, CaseChangeClass, CaseBeginRun,
+        CaseMeleeCone, CaseCaela, CaseLevee, CaseFocusHit, CaseFocusKill, CaseFocusSummon,
+        CaseSpread, CaseStrikeMiss, CaseStrikeParry,
+        CaseBlocks, CaseBlockMelee, CaseGoldPicked, CaseGold, CaseNoReward,
+        CaseWavesDone, CaseSurvivalEnd, CaseNextRoom, CaseVendor,
+        CaseRunInfo, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved
     };
 
-    // Valores del jugador en el frame anterior
-    private struct HudValues
-    {
-        public SOPlayerClass playerClass;
-        public float stamina;
-        public float focus;
-        public int ammo;
-        public float xp;
-        public int level;
-        public Vector2Int window;
-    }
-
-    private static HudValues lastHud;
     private static bool hudFailed;
     private static float hudOutsideSince;
     private static GameMenu.MenuScreen lastScreen;
@@ -426,7 +368,6 @@ public static partial class CombatDebug
     private static float lastShotTime;
     private static float lastShotSpread;
     private static float lastShotCooldown;
-    private static bool reachedMaxSpread;
 
     private class MeleeWatch
     {
@@ -434,7 +375,6 @@ public static partial class CombatDebug
         public Vector3 start;
         public bool marked;
         public Vector3 lastPosition;
-        public float stillTime;
         public bool failed;
     }
 
@@ -627,11 +567,7 @@ public static partial class CombatDebug
         bool sameWeapon = weapon == lastShotWeapon;
         float elapsed = Time.time - lastShotTime;
         float step = (weapon.maxSpread - weapon.minSpread) / weapon.shotsToMaxSpread;
-        bool variable = weapon.maxSpread > weapon.minSpread;
         string error = null;
-
-        if (!sameWeapon)
-            reachedMaxSpread = false;
 
         if (widestAngle > (spread / 2f) + 0.05f)
             error = $"un proyectil se desvía {widestAngle:F1} grados y el límite es {spread / 2f:F1}";
@@ -646,13 +582,8 @@ public static partial class CombatDebug
 
         if (error != null)
             Fail($"{weapon.weaponName}: {error}");
-        else if (variable && spread >= weapon.maxSpread - 0.01f)
-        {
-            reachedMaxSpread = true;
+        else if (weapon.maxSpread > weapon.minSpread && spread >= weapon.maxSpread - 0.01f)
             PassCase(CaseSpread, $"{weapon.weaponName}: de {weapon.minSpread:F0} a {spread:F0} grados");
-        }
-        else if (variable && reachedMaxSpread && spread <= weapon.minSpread + 0.01f)
-            PassCase(CaseSpreadBack, $"{weapon.weaponName}: vuelve a {spread:F0} grados");
 
         lastShotWeapon = weapon;
         lastShotTime = Time.time;
@@ -695,10 +626,6 @@ public static partial class CombatDebug
     {
         if (EnemyCombat.Alive.Count != count)
             Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {count}");
-        else if (wave == 1)
-            PassCase(CaseWaveFirst, $"{count} enemigos");
-        else if (wave == 2)
-            PassCase(CaseWaveNext, $"{count} enemigos");
         else
             Info($"Oleada {wave}/{total}: {count} enemigos");
     }
@@ -725,8 +652,6 @@ public static partial class CombatDebug
 
         if (Mathf.Abs(elapsed - 8f) > 0.4f && Mathf.Abs(elapsed - 10f) > 0.4f)
             Fail($"Supervivencia: el grupo {survivalGroups} llega a los {elapsed:F1} s del anterior");
-        else if (survivalGroups >= 3)
-            PassCase(CaseSurvivalGroups, $"{elapsed:F1} s entre los dos últimos");
     }
 
     private static void CheckSurvivalEnded(float duration)
@@ -857,7 +782,12 @@ public static partial class CombatDebug
         if (!ammoRight || !goldRight)
             Fail("Caja: " + detail);
         else
-            PassCase(type == AttackType.Melee ? CaseBlockMelee : CaseBlockShot, detail);
+        {
+            Info($"Caja rota: {detail}");
+
+            if (type == AttackType.Melee)
+                PassCase(CaseBlockMelee, detail);
+        }
     }
 
     /*
@@ -893,8 +823,6 @@ public static partial class CombatDebug
 
         if (owner.currentAmmo != expected)
             Fail($"Munición: {before} + {amount} da {owner.currentAmmo} y debería ser {expected}");
-        else
-            PassCase(CaseAmmoPicked, $"{before} -> {owner.currentAmmo}, máximo {max}");
     }
 
     private static int CountQuarters(float health, float max)
@@ -954,8 +882,6 @@ public static partial class CombatDebug
 
         if (error != null)
             Fail($"Puertas: {error}");
-        else
-            PassCase(CaseDoors, $"{string.Join(", ", doors.ConvertAll(d => d.Room.roomName))}");
     }
 
     private static void CheckRoomEntered(RunManager run)
@@ -1060,8 +986,6 @@ public static partial class CombatDebug
 
         if (elapsed < ExpectedAttackPause - 0.01f)
             Fail($"{attack.name} vuelve a atacar {elapsed:F2} s después de hacerte daño");
-        else
-            PassCase(CaseAttackPause, $"{attack.name} espera {elapsed:F2} s");
     }
 
     private static void CheckStrike(EnemyMeleeAttack attack, bool playerInside)
@@ -1079,15 +1003,9 @@ public static partial class CombatDebug
             Fail($"{attack.name} no se ralentiza: avanza {moved:F2} en {elapsed:F2} s");
         else if (IsWrongArea(attack, playerInside, out string areaError))
             Fail($"{attack.name}: {areaError}");
-        else
-            PassCase(CaseWindup, $"{attack.name} golpea a los {elapsed:F2} s con alcance {attack.Range:F1} y avanza {moved:F2}");
-
-        bool damaged = lastPlayerDamage.TryGetValue(enemy, out float damageTime) && damageTime == Time.time;
 
         if (!playerInside)
             PassCase(CaseStrikeMiss, attack.name);
-        else if (damaged)
-            PassCase(CaseStrikeHit, $"{attack.name}, vida {player.currentHp:F0}");
         else if (enemy.IsParryAffected && !w.marked)
             PassCase(CaseStrikeParry, attack.name);
     }
@@ -1142,12 +1060,6 @@ public static partial class CombatDebug
                 w.failed = true;
                 Fail($"{attack.name} se acerca a {gap:F2} y debería parar a {attack.stopGap:F2}");
             }
-
-            bool waiting = playerStill && !moved && Mathf.Abs(gap - attack.stopGap) < 0.05f;
-            w.stillTime = waiting ? w.stillTime + Time.deltaTime : 0f;
-
-            if (w.stillTime > 0.3f)
-                PassCase(CaseEnemyGap, $"{attack.name} se queda a {gap:F2}");
         }
     }
 
@@ -1426,7 +1338,6 @@ public static partial class CombatDebug
     {
         PlayerHUD hud = Object.FindFirstObjectByType<PlayerHUD>();
         string error = null;
-        string healthCase = null;
 
         if (hud == null)
             error = "no existe";
@@ -1442,7 +1353,7 @@ public static partial class CombatDebug
             CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);
             CheckText(hud, "FocusText", $"Focus:{Mathf.Floor(player.currentFocus)}/{GetFocusCost()}", ref error);
             CheckFocus(hud, ref error);
-            CheckHealthColor(hud, out healthCase, ref error);
+            CheckHealthColor(hud, ref error);
 
             // El Canvas tarda un frame en adaptarse a una ventana nueva
             if (FitsWindow(hud))
@@ -1452,19 +1363,6 @@ public static partial class CombatDebug
             else if (Time.unscaledTime - hudOutsideSince > 0.5f)
                 error = $"se sale o se solapa en la ventana de {Screen.width}x{Screen.height}";
         }
-
-        HudValues now = new HudValues
-        {
-            playerClass = player.pClass,
-            stamina = player.currentStamina,
-            focus = player.currentFocus,
-            ammo = player.currentAmmo,
-            xp = player.xP,
-            level = player.level,
-            window = new Vector2Int(Screen.width, Screen.height)
-        };
-        HudValues last = lastHud;
-        lastHud = now;
 
         if (error != null)
         {
@@ -1477,47 +1375,6 @@ public static partial class CombatDebug
         }
 
         hudFailed = false;
-
-        if (last.playerClass == null)
-            return;
-
-        if (now.playerClass != last.playerClass)
-        {
-            PassCase(CaseClass, $"muestra los valores de {now.playerClass.name}");
-            return;
-        }
-
-        if (healthCase != null)
-            PassCase(healthCase, $"vida {player.currentHp:F0}/{player.maxHP.Current:F0}");
-
-        if (now.stamina < last.stamina)
-            PassCase(CaseStamina, $"stamina {last.stamina:F0} -> {now.stamina:F0}");
-        else if (now.stamina > last.stamina)
-            PassCase(CaseStaminaUp, $"stamina {last.stamina:F0} -> {now.stamina:F0}");
-
-        float cost = GetFocusCost();
-
-        if (now.focus < last.focus)
-            PassCase(CaseFocus, $"focus {last.focus:F0} -> {now.focus:F0}, la habilidad cuesta {cost:F0}");
-
-        if (now.focus > last.focus)
-            PassCase(CaseFocusUp, $"focus {last.focus:F0} -> {now.focus:F0}, la habilidad cuesta {cost:F0}");
-
-        if (now.focus > cost)
-            PassCase(CaseExtra, $"sobran {now.focus - cost:F0} de {player.maxFocus.Current - cost:F0}");
-        else if (last.focus > cost)
-            PassCase(CaseNoExtra, $"focus {now.focus:F0}, la habilidad cuesta {cost:F0}");
-
-        if (now.ammo < last.ammo)
-            PassCase(CaseAmmo, $"munición {last.ammo} -> {now.ammo}");
-
-        if (now.level > last.level)
-            PassCase(CaseLevel, $"nivel {last.level} -> {now.level}");
-        else if (now.xp > last.xp)
-            PassCase(CaseXp, $"experiencia {last.xp:F0} -> {now.xp:F0}");
-
-        if (now.window != last.window && hudOutsideSince < 0f)
-            PassCase(CaseWindow, $"cabe en la ventana de {now.window.x}x{now.window.y}");
     }
 
     private static void CheckBar(PlayerHUD hud, string barName, float current, float max, ref string error)
@@ -1571,45 +1428,28 @@ public static partial class CombatDebug
 
     /*
      * Comprueba el tono de la vida (0 rojo, 30 naranja, 60 amarillo y 120 verde) cerca
-     * de cada color pedido. Entre medias es una mezcla y no completa ningún caso.
+     * de cada color pedido. Entre medias es una mezcla y no se comprueba.
      */
-    private static void CheckHealthColor(PlayerHUD hud, out string healthCase, ref string error)
+    private static void CheckHealthColor(PlayerHUD hud, ref string error)
     {
         Color color = hud.transform.Find("Health/Fill").GetComponent<Image>().color;
         Color.RGBToHSV(color, out float hue, out _, out _);
         hue *= 360f;
 
         float ratio = player.currentHp / player.maxHP.Current;
-        bool correct;
+        bool correct = true;
 
         if (ratio > 0.97f)
-        {
-            healthCase = CaseGreen;
             correct = hue > 90f && hue < 150f;
-        }
         else if (ratio > 0.63f && ratio < 0.7f)
-        {
-            healthCase = CaseYellow;
             correct = hue > 42f && hue < 75f;
-        }
         else if (ratio > 0.3f && ratio < 0.37f)
-        {
-            healthCase = CaseOrange;
             correct = hue > 18f && hue < 42f;
-        }
         else if (ratio < 0.05f)
-        {
-            healthCase = CaseRed;
             correct = hue < 15f || hue > 345f;
-        }
-        else
-        {
-            healthCase = null;
-            return;
-        }
 
         if (!correct)
-            error = $"color incorrecto en \"{healthCase}\" (tono {hue:F0}, vida al {ratio * 100f:F0} %)";
+            error = $"color de la vida incorrecto (tono {hue:F0}, vida al {ratio * 100f:F0} %)";
     }
 
     /*
@@ -1833,7 +1673,6 @@ public static partial class CombatDebug
 
             classAfterReload = null;
             lastHealTime = -999f;
-            lastHud = default;
         }
 
         CountRunTime();

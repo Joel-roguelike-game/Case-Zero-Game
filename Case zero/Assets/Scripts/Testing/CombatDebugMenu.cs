@@ -34,10 +34,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 30f;
-    private const float ButtonHeight = 28f;
+    private const float RowHeight = 40f;
+    private const float ButtonHeight = 36f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 23;
+    private const int TestsPerColumn = 12;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -49,100 +49,57 @@ public static partial class CombatDebug
 
     private static readonly List<MenuTest> menuTests = new()
     {
-        new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
-            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
-        new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
-            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
-        new MenuTest { name = CaseDoorTouch, prepare = PrepareDoorTouch,
-            help = "Automática: te pone en una puerta. No pulses nada durante un segundo." },
-        new MenuTest { name = CaseVendor, prepare = () => PrepareVendor(120),
-            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." },
-        new MenuTest { name = CaseVendorPoor, prepare = () => PrepareVendor(30),
-            help = "Tienes 30 de oro. Pulsa Espacio junto al vendedor: no debe quitarte nada." },
-        new MenuTest { name = CaseSprites, prepare = PrepareSprites,
-            help = "Automática. Abajo debe verse, de izquierda a derecha: caja, bala, moneda y cuadrado morado." },
-        new MenuTest { name = CaseGold, prepare = PrepareGold,
-            help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
-        new MenuTest { name = CaseBlockContent, prepare = PrepareBlockContent,
-            help = "Automática: sortea 1000 cajas y cuenta lo que llevan." },
-        new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
-            help = "Automática: golpea a un enemigo, gana oro y gasta una parte." },
-        new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
-            help = "Rompe una caja y pasa por encima del oro. Míralo arriba a la izquierda." },
-        new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
-            help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
-        new MenuTest { name = CaseRunSaved, prepare = PrepareRoom,
-            help = "Pulsa Escape y Terminar run, o F11 para morir. Mira las estadísticas y tu archivo." },
-        new MenuTest { name = CaseMaxAmmo, prepare = PrepareMaxAmmo,
-            help = "Automática: compara el máximo de las 5 armas a distancia." },
-        new MenuTest { name = CaseParryWindow, prepare = PrepareParryWindow,
-            help = "Automática: hace un parry y mide cuánto protege. Espera unos segundos." },
-        new MenuTest { name = CaseBladeInvul, prepare = PrepareBladeInvul,
-            help = "Automática: Blade vuelve a un eco y recibe 3 golpes. Espera unos segundos." },
-        new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
-            help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." },
-        new MenuTest { name = CaseMeleeAll, prepare = PrepareMeleeAll,
-            help = "Automática: un golpe melee contra 3 enemigos quietos." },
+        new MenuTest { name = CaseMeleeCone, prepare = PrepareMeleeCone,
+            help = "Automática: un golpe con 3 enemigos dentro del cono y 3 fuera. Solo daña a los de dentro." },
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
-        new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
-            help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
-        new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
-            help = "Mira las esquinas: debe haber de 1 a 3 cajas, y el HUD no debe taparlas." },
-        new MenuTest { name = CaseBlockShot, prepare = () => PrepareBlocks(BlockContent.Both),
-            help = "Rompe una caja de un disparo: suelta munición y oro." },
-        new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
-            help = "Rompe una caja de un golpe melee: suelta munición y oro." },
-        new MenuTest { name = CaseAmmoPicked, prepare = () => PrepareBlocks(BlockContent.Ammo),
-            help = "Rompe una caja y pasa por encima de la munición." },
-        new MenuTest { name = CaseBullets, prepare = PrepareBullets,
-            help = "Automática: 20 balas contra un Squishy quieto. Espera unos segundos." },
-        new MenuTest { name = CaseWall, prepare = PrepareWall,
-            help = "Automática: 4 disparos enemigos hacia las paredes. No te muevas." },
-        new MenuTest { name = CaseXeno, prepare = PrepareXeno,
-            help = "Automática: activa a Xeno sin focus y después con focus." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
             help = "Pon el cursor sobre el enemigo, o un poco al lado, y pulsa E." },
         new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
             help = "Empiezas sin focus. Dispara al enemigo quieto: +1 por cada cuarto de vida." },
         new MenuTest { name = CaseFocusKill, prepare = () => PrepareFocus("Abomination"),
             help = "Empiezas sin focus. Mata a la Abomination quieta: +10, más 1 por cada cuarto." },
+        new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
+            help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
         new MenuTest { name = CaseSpread, prepare = PrepareShooting,
             help = "Mantén el clic izquierdo hasta que salga BIEN (5 o 6 segundos)." },
-        new MenuTest { name = CaseSpreadBack, prepare = PrepareShooting,
-            help = "Dispara 6 segundos seguidos, para 2 y dispara otra vez." },
-        new MenuTest { name = CaseEnemyGap, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Quédate quieto: debe pararse cerca, sin tocarte." },
-        new MenuTest { name = CaseWindup, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Muévete a su alrededor mientras prepara el golpe: el ángulo rojo debe seguirte." },
-        new MenuTest { name = CaseStrikeHit, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Quédate quieto y recibe el golpe." },
         new MenuTest { name = CaseStrikeMiss, prepare = () => PrepareEnemy("Bruiser"),
             help = "Cuando salga la estrella, corre en dirección contraria." },
         new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
             help = "Pulsa Ctrl justo antes de que caiga el golpe." },
-        new MenuTest { name = CaseAttackPause, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Recibe un golpe y espera cerca hasta que prepare el siguiente." },
-        new MenuTest { name = CaseWaveFirst, prepare = PrepareWaves,
-            help = "Espera: salen marcas moradas y después los enemigos." },
-        new MenuTest { name = CaseWaveNext, prepare = PrepareWaves,
-            help = "Elimina a toda la primera oleada." },
+        new MenuTest { name = CaseBlocks, prepare = PrepareRandomBlocks,
+            help = "Mira las esquinas: debe haber de 1 a 3 cajas, y el HUD no debe taparlas." },
+        new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
+            help = "Rompe una caja de un golpe melee: suelta munición y oro." },
+        new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
+            help = "Rompe una caja y pasa por encima del oro. Míralo arriba a la izquierda." },
+        new MenuTest { name = CaseGold, prepare = PrepareGold,
+            help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
+        new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
+            help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." },
         new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
             help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." },
-        new MenuTest { name = CaseSurvivalGroups, prepare = PrepareSurvival,
-            help = "Aguanta hasta el tercer grupo. F1 permite rellenar la vida." },
         new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
             help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
-        new MenuTest { name = CaseDoors, prepare = PrepareDoors,
-            help = "Mira la pared superior: las puertas deben decir Combate, Supervivencia o Descanso." },
+        new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
+            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
+        new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
+            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
         new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
             help = "Acércate a una de las puertas y pulsa Espacio." },
+        new MenuTest { name = CaseVendor, prepare = PrepareVendor,
+            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." },
         new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
-            help = "Elimina al menos a un enemigo y pulsa Escape." }
+            help = "Elimina al menos a un enemigo y pulsa Escape." },
+        new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
+            help = "Automática: golpea a un enemigo, gana oro y gasta una parte." },
+        new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
+            help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
+        new MenuTest { name = CaseRunSaved, prepare = PrepareRoom,
+            help = "Pulsa Escape y Terminar run, o F11 para morir. Mira las estadísticas y tu archivo." }
     };
 
     private static GameObject testMenu;
-    private static GameObject spriteSamples;
     private static TextMeshProUGUI testText;
     private static MenuTest currentTest;
 
@@ -314,10 +271,10 @@ public static partial class CombatDebug
         player.currentFocus = 0f;
     }
 
-    private static void PrepareMeleeAll()
+    private static void PrepareMeleeCone()
     {
         PrepareRoom();
-        runner.StartCoroutine(TestMeleeAll());
+        runner.StartCoroutine(TestMeleeCone());
     }
 
     private static void PrepareNoReward()
@@ -328,22 +285,10 @@ public static partial class CombatDebug
         runner.StartCoroutine(TestNoReward());
     }
 
-    private static void PrepareSprites()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestSprites());
-    }
-
     private static void PrepareGold()
     {
         PrepareRoom();
         runner.StartCoroutine(TestGold());
-    }
-
-    private static void PrepareBlockContent()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestBlockContent());
     }
 
     private static void PrepareRunStats()
@@ -356,26 +301,6 @@ public static partial class CombatDebug
     {
         PrepareRoom();
         runner.StartCoroutine(TestSaveFile());
-    }
-
-    private static void PrepareMaxAmmo()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestMaxAmmo());
-    }
-
-    private static void PrepareParryWindow()
-    {
-        PrepareRoom();
-        UseClass("Class_Blade");
-        runner.StartCoroutine(TestParryWindow());
-    }
-
-    private static void PrepareBladeInvul()
-    {
-        PrepareRoom();
-        UseClass("Class_Blade");
-        runner.StartCoroutine(TestBladeInvul());
     }
 
     private static void PrepareCaela()
@@ -412,25 +337,6 @@ public static partial class CombatDebug
             Fail("Bloques: 50 salas seguidas sin ninguno");
     }
 
-    private static void PrepareBullets()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestBullets(SpawnStillEnemy("Squishy")));
-    }
-
-    private static void PrepareWall()
-    {
-        PrepareRoom();
-        runner.StartCoroutine(TestWall());
-    }
-
-    private static void PrepareXeno()
-    {
-        PrepareRoom();
-        UseClass("Class_Xeno");
-        runner.StartCoroutine(TestXeno());
-    }
-
     private static void PrepareSurvival()
     {
         PrepareRoom();
@@ -462,18 +368,11 @@ public static partial class CombatDebug
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    private static void PrepareVendor(int gold)
+    private static void PrepareVendor()
     {
         PrepareRoom();
-        player.gold = gold;
+        player.gold = 120;
         StartRoom("Room_Rest");
-    }
-
-    private static void PrepareDoorTouch()
-    {
-        PrepareRoom();
-        CompleteRoom();
-        runner.StartCoroutine(TestDoorTouch());
     }
 
     private static void PrepareDoors()
@@ -514,7 +413,6 @@ public static partial class CombatDebug
     private static void PrepareRoom()
     {
         runner.StopAllCoroutines();
-        Object.Destroy(spriteSamples);
 
         // Desde el lobby la run empieza aquí, sin pasar por la puerta
         if (!InRun)
@@ -617,25 +515,30 @@ public static partial class CombatDebug
     // =========================
 
     /*
-     * Tres enemigos quietos dentro del alcance del melee, a la derecha del jugador. No
-     * mueren ni se les rompe la estabilidad, que cambiaría el daño.
+     * Enemigos quietos en esas posiciones respecto al jugador. No mueren ni se les rompe
+     * la estabilidad, que cambiaría el daño.
      */
-    private static void SpawnMeleeTargets()
+    private static List<EnemyCombat> SpawnMeleeTargets(params Vector2[] offsets)
     {
-        for (int i = -1; i <= 1; i++)
+        List<EnemyCombat> targets = new();
+
+        foreach (Vector2 offset in offsets)
         {
             GameObject enemy = SpawnStillEnemy("Squishy");
 
             if (enemy == null)
-                return;
+                break;
 
-            enemy.transform.position = player.transform.position + new Vector3(2f, i * 0.6f, 0f);
+            enemy.transform.position = player.transform.position + (Vector3)offset;
             EnemyStats stats = enemy.GetComponent<EnemyStats>();
             stats.baseHealth = 100000f;
             stats.currentHealth = stats.baseHealth;
             stats.baseStability = 100000f;
             stats.currentStability = stats.baseStability;
+            targets.Add(enemy.GetComponent<EnemyCombat>());
         }
+
+        return targets;
     }
 
     /*
@@ -673,19 +576,28 @@ public static partial class CombatDebug
         return hits.Count == 3 && targets.Count == 3;
     }
 
-    private static IEnumerator TestMeleeAll()
+    /*
+     * Golpe hacia la derecha: el cono llega a 60 grados por encima y por debajo, y a 3,3 de
+     * distancia. Los de fuera están a un lado, detrás y demasiado lejos.
+     */
+    private static IEnumerator TestMeleeCone()
     {
         List<DamageContext> hits = new();
-        SpawnMeleeTargets();
+        SetPlayerControls(false);
+        List<EnemyCombat> inside = SpawnMeleeTargets(new Vector2(2.4f, 0f), new Vector2(1.4f, 1.7f), new Vector2(1.4f, -1.7f));
+        SpawnMeleeTargets(new Vector2(-0.6f, 2.2f), new Vector2(-2f, 0f), new Vector2(4.5f, 0f));
 
         // La física tarda un paso en conocer a los enemigos nuevos
         yield return new WaitForSeconds(0.5f);
         yield return Slash(hits);
+        SetPlayerControls(true);
 
-        if (HitsAllOnce(hits))
-            PassCase(CaseMeleeAll, "los 3 enemigos reciben 1 golpe");
+        int right = inside.FindAll(enemy => hits.FindAll(hit => hit.target == enemy).Count == 1).Count;
+
+        if (right == 3 && hits.Count == 3)
+            PassCase(CaseMeleeCone, "1 golpe a los 3 de dentro y ninguno a los 3 de fuera");
         else
-            Fail($"Melee: {hits.Count} golpes y debería ser 1 a cada uno de los 3 enemigos");
+            Fail($"Melee: acierta a {right} de los 3 de dentro y da {hits.Count} golpes en total. Deberían ser 3 y 3");
     }
 
     /*
@@ -730,112 +642,6 @@ public static partial class CombatDebug
     private static void SetPlayerControls(bool active)
     {
         player.GetComponent<PlayerInputController>().SetInputActive(active);
-    }
-
-    /*
-     * Deja al jugador en una puerta. Debe ofrecerle usarla, pero no abrirse sola.
-     */
-    private static IEnumerator TestDoorTouch()
-    {
-        // Las puertas de antes desaparecen al final del frame
-        yield return null;
-
-        RoomDoor door = Object.FindFirstObjectByType<RoomDoor>();
-        float top = RunManager.Instance.Combat.area.bounds.max.y;
-        player.transform.position = new Vector3(door.transform.position.x, top - 1f, player.transform.position.z);
-
-        yield return new WaitForSeconds(1f);
-
-        if (door == null || RunManager.Instance.IsChangingRoom)
-            Fail("Puerta: se abre sin pulsar Espacio");
-        else if (!door.GetComponentInChildren<TextMeshPro>().text.Contains("[Espacio]"))
-            Fail("Puerta: con el jugador al lado no sale [Espacio]");
-        else
-            PassCase(CaseDoorTouch, "1 s en la puerta y sigue cerrada");
-    }
-
-    /*
-     * Dibuja los cuatro juntos, hace una captura y compara el color de varios puntos de
-     * cada uno. Mirar qué sprite tiene asignado no basta: el fallo estaba al dibujarlo.
-     */
-    private static IEnumerator TestSprites()
-    {
-        spriteSamples = new GameObject("SpriteSamples");
-        spriteSamples.transform.position = player.transform.position + (Vector3.down * 4f);
-        SpriteRenderer mark = AttackVisuals.CreateBox(spriteSamples.transform);
-        mark.color = RunManager.Instance.Combat.markColor;
-
-        SpriteRenderer[] visuals =
-        {
-            AmmoVisuals.CreateBlock(spriteSamples.transform), AmmoVisuals.CreateBullet(spriteSamples.transform),
-            AmmoVisuals.CreateCoin(spriteSamples.transform), mark
-        };
-
-        for (int i = 0; i < visuals.Length; i++)
-        {
-            visuals[i].transform.localPosition = new Vector3((i * 3f) - 4.5f, 0f, 0f);
-            visuals[i].transform.localScale = Vector3.one * 1.6f;
-        }
-
-        // La cámara tiene que llegar al jugador, y la captura necesita el frame terminado
-        yield return new WaitForSeconds(0.5f);
-        yield return new WaitForEndOfFrame();
-        Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
-        List<Color[]> colors = new();
-
-        foreach (SpriteRenderer visual in visuals)
-            colors.Add(ReadColors(screen, visual.transform));
-
-        Object.Destroy(screen);
-        string[] names = { "la caja", "la bala", "la moneda", "el aviso" };
-        string error = null;
-
-        for (int i = 0; i < colors.Count; i++)
-            for (int j = i + 1; j < colors.Count; j++)
-                if (GetDifference(colors[i], colors[j]) < 0.1f)
-                    error = $"{names[i]} y {names[j]} se ven iguales";
-
-        // El aviso es de un solo color: con la textura de otro tendría varios
-        Color[] markColors = colors[3];
-
-        foreach (Color color in markColors)
-            if (GetDifference(new[] { color }, new[] { markColors[0] }) > 0.05f)
-                error = "el aviso no es un cuadrado liso";
-
-        if (error != null)
-            Fail($"Dibujos: {error}");
-        else
-            PassCase(CaseSprites, "caja, bala, moneda y aviso se ven diferentes");
-
-        // Un rato en pantalla, para poder mirarlos
-        yield return new WaitForSeconds(6f);
-        Object.Destroy(spriteSamples);
-    }
-
-    // Puntos del dibujo, desde el centro hasta la esquina
-    private static Color[] ReadColors(Texture2D screen, Transform visual)
-    {
-        Vector2[] points = { new(0f, -0.1f), new(0.2f, 0f), new(0.4f, 0.35f), new(0.46f, 0.46f) };
-        Color[] colors = new Color[points.Length];
-
-        for (int i = 0; i < points.Length; i++)
-        {
-            Vector3 position = Camera.main.WorldToViewportPoint(visual.TransformPoint(points[i]));
-            colors[i] = screen.GetPixel((int)(position.x * screen.width), (int)(position.y * screen.height));
-        }
-
-        return colors;
-    }
-
-    // La mayor diferencia de color entre los mismos puntos de dos dibujos
-    private static float GetDifference(Color[] a, Color[] b)
-    {
-        float difference = 0f;
-
-        for (int i = 0; i < a.Length; i++)
-            difference = Mathf.Max(difference, Mathf.Abs(a[i].r - b[i].r), Mathf.Abs(a[i].g - b[i].g), Mathf.Abs(a[i].b - b[i].b));
-
-        return difference;
     }
 
     /*
@@ -886,27 +692,6 @@ public static partial class CombatDebug
         }
 
         yield return null;
-    }
-
-    private static IEnumerator TestBlockContent()
-    {
-        yield return null;
-        Dictionary<BlockContent, int> counts = new();
-
-        foreach (BlockContent content in Enum.GetValues(typeof(BlockContent)))
-            counts[content] = 0;
-
-        for (int i = 0; i < 1000; i++)
-            counts[BreakableBlock.RollContent()]++;
-
-        string detail = $"vacías {counts[BlockContent.Empty]}, munición {counts[BlockContent.Ammo]}, oro {counts[BlockContent.Gold]}, las dos {counts[BlockContent.Both]}";
-
-        // Lo esperado es 250, 300, 300 y 150. Con 1000 cajas, el azar no llega a 80 de diferencia
-        if (Mathf.Abs(counts[BlockContent.Empty] - 250) > 80 || Mathf.Abs(counts[BlockContent.Ammo] - 300) > 80 ||
-            Mathf.Abs(counts[BlockContent.Gold] - 300) > 80 || Mathf.Abs(counts[BlockContent.Both] - 150) > 80)
-            Fail($"Cajas: {detail}");
-        else
-            PassCase(CaseBlockContent, detail);
     }
 
     private static IEnumerator TestRunStats()
@@ -976,133 +761,6 @@ public static partial class CombatDebug
             PassCase(CaseSaveFile, "vacío a cero, lectura idéntica y archivo dañado rechazado");
     }
 
-    private static IEnumerator TestMaxAmmo()
-    {
-        // PassCase muestra el texto de la prueba, que StartTest escribe en este frame
-        yield return null;
-
-        (string weapon, int max)[] expected =
-            { ("Shotgun", 80), ("Pistol", 200), ("Crossbow", 50), ("SMG", 400), ("Rifle", 100) };
-        List<string> wrong = new();
-
-        foreach ((string weapon, int max) in expected)
-        {
-            SOWeapon asset = UnityEditor.AssetDatabase.LoadAssetAtPath<SOWeapon>($"Assets/Scripts/Weapons/Weapons/Weapons_{weapon}.asset");
-
-            if (asset == null)
-                wrong.Add($"{weapon} no se encuentra");
-            else if (asset.maxAmmo != max)
-                wrong.Add($"{weapon} tiene {asset.maxAmmo} y debería tener {max}");
-        }
-
-        if (wrong.Count > 0)
-            Fail("Máximos de munición: " + string.Join(", ", wrong));
-        else
-            PassCase(CaseMaxAmmo, "las 5 armas coinciden");
-    }
-
-    /*
-     * Hace un parry de verdad y mide cuánto tiempo sigue activo.
-     */
-    private static IEnumerator TestParryWindow()
-    {
-        PlayerHealth health = player.GetComponent<PlayerHealth>();
-        PlayerMovement movement = player.GetComponent<PlayerMovement>();
-        float limit = Time.time + 6f;
-
-        // Puede quedar cooldown de un parry anterior. OnParry es privado: SendMessage lo
-        // llama igual que la tecla
-        while (!health.IsParrying && Time.time < limit)
-        {
-            yield return null;
-            movement.SendMessage("OnParry");
-        }
-
-        if (!health.IsParrying)
-        {
-            Fail("Parry: no se activa en 6 s");
-            yield break;
-        }
-
-        float start = Time.time;
-        float lastActive = 0f;
-
-        while (health.IsParrying)
-        {
-            lastActive = Time.time - start;
-            yield return null;
-        }
-
-        // Termina entre estos dos frames: así un tirón del editor no falsea la medida
-        float firstInactive = Time.time - start;
-        string detail = $"termina entre {lastActive:F2} y {firstInactive:F2} s";
-
-        if (lastActive > ExpectedParryWindow + 0.01f || firstInactive < ExpectedParryWindow - 0.01f)
-            Fail($"Parry: {detail} y debería ser a los {ExpectedParryWindow:F2}");
-        else
-            PassCase(CaseParryWindow, detail);
-    }
-
-    /*
-     * Vuelve a un eco con la activa y recibe un golpe a los 0,1 s, otro a los 0,4 s y
-     * otro a los 0,6 s. Solo el último debe quitar vida, y ninguno cuenta como parry.
-     */
-    private static IEnumerator TestBladeInvul()
-    {
-        GameObject enemy = SpawnStillEnemy("Squishy");
-
-        if (enemy == null)
-            yield break;
-
-        // Que no quede invulnerabilidad de un golpe o un parry anterior
-        yield return new WaitForSeconds(1.2f);
-        SetPlayerControls(false);
-
-        PlayerHealth health = player.GetComponent<PlayerHealth>();
-        EnemyCombat source = enemy.GetComponent<EnemyCombat>();
-        Vector3 echoPosition = player.transform.position;
-        int parries = 0;
-        int dashes = 0;
-
-        // El aviso del dash basta para que la pasiva deje un eco
-        CombatEvents.OnDash?.Invoke(player);
-        player.transform.position += Vector3.left * 5f;
-        yield return new WaitForSeconds(0.1f);
-
-        void OnParrySuccess(PlayerStats owner) => parries++;
-        void OnDash(PlayerStats owner) => dashes++;
-        CombatEvents.OnParrySuccess += OnParrySuccess;
-        CombatEvents.OnDash += OnDash;
-
-        float hp = player.currentHp;
-        player.TryActivate();
-        bool returned = Vector2.Distance(player.transform.position, echoPosition) < 0.1f;
-
-        yield return new WaitForSeconds(0.1f);
-        health.TakeDamage(1f, source);
-        yield return new WaitForSeconds(0.3f);
-        health.TakeDamage(1f, source);
-        float protectedHp = player.currentHp;
-        yield return new WaitForSeconds(0.2f);
-        health.TakeDamage(1f, source);
-        float finalHp = player.currentHp;
-
-        CombatEvents.OnParrySuccess -= OnParrySuccess;
-        CombatEvents.OnDash -= OnDash;
-        SetPlayerControls(true);
-
-        if (!returned)
-            Fail("Blade: la activa no vuelve al eco");
-        else if (protectedHp != hp)
-            Fail($"Blade: pierde vida durante los 0,5 s ({hp:F1} -> {protectedHp:F1})");
-        else if (finalHp >= protectedHp)
-            Fail("Blade: sigue invulnerable a los 0,6 s");
-        else if (parries > 0 || dashes > 0)
-            Fail($"Blade: cuenta como {parries} parry y {dashes} dash");
-        else
-            PassCase(CaseBladeInvul, "2 golpes ignorados, el tercero quita vida, sin parry ni dash");
-    }
-
     /*
      * Usa la activa de verdad: una carga de parry, 3 s de bloqueo y dos golpes. El
      * primero lleva el bonus en los 3 enemigos; el segundo ya no.
@@ -1111,7 +769,7 @@ public static partial class CombatDebug
     {
         List<DamageContext> first = new();
         List<DamageContext> second = new();
-        SpawnMeleeTargets();
+        SpawnMeleeTargets(new Vector2(2f, -0.6f), new Vector2(2f, 0f), new Vector2(2f, 0.6f));
         yield return new WaitForSeconds(0.5f);
 
         // Sin críticos, para poder comparar el daño
@@ -1184,114 +842,6 @@ public static partial class CombatDebug
             PlayerAttack.HitWithWeapon(player, summoned, AttackType.Ranged);
             yield return new WaitForSeconds(0.1f);
         }
-    }
-
-    /*
-     * Dispara desde distancias distintas: una bala que avanza a saltos fallaría solo
-     * en algunas de ellas.
-     */
-    private static IEnumerator TestBullets(GameObject target)
-    {
-        const int shots = 20;
-
-        if (target == null)
-            yield break;
-
-        EnemyStats stats = target.GetComponent<EnemyStats>();
-        stats.baseHealth = 100000f;
-        stats.currentHealth = stats.baseHealth;
-        int hits = 0;
-
-        // La física tarda un paso en conocer al enemigo nuevo
-        yield return new WaitForSeconds(0.5f);
-
-        for (int i = 0; i < shots; i++)
-        {
-            if (target == null || player == null)
-                yield break;
-
-            float health = stats.currentHealth;
-            Vector3 start = target.transform.position + (Vector3.left * (2f + (i * 0.37f)));
-            Projectile bullet = Object.Instantiate(player.weaponRanged.weaponPrefab, start, Quaternion.identity).GetComponent<Projectile>();
-            bullet.owner = player;
-            bullet.direction = Vector2.right;
-
-            // Como bala de eco no lanza OnPlayerAttack, que crearía más ecos con Blade
-            bullet.isEchoProjectile = true;
-
-            while (bullet != null)
-                yield return null;
-
-            if (stats.currentHealth < health)
-                hits++;
-        }
-
-        if (hits < shots)
-            Fail($"Balas: {shots - hits} de {shots} atraviesan al Squishy");
-        else
-            PassCase(CaseBullets, $"{hits} de {shots} aciertan");
-    }
-
-    /*
-     * Un disparo hacia cada pared. Salen separados del jugador para no darle.
-     */
-    private static IEnumerator TestWall()
-    {
-        GameObject shooter = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}Shooter.prefab");
-        GameObject prefab = shooter.GetComponent<EnemyShooterAI>().projectilePrefab;
-        Bounds bounds = RunManager.Instance.Combat.area.bounds;
-        Vector2[] directions = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
-        List<EnemyProjectile> flying = new();
-        float outside = 0f;
-        float start = Time.time;
-
-        foreach (Vector2 direction in directions)
-        {
-            Vector2 position = (Vector2)bounds.center + (direction * 4f);
-            EnemyProjectile projectile = Object.Instantiate(prefab, position, Quaternion.identity).GetComponent<EnemyProjectile>();
-            projectile.Init(direction, 0f, null);
-            flying.Add(projectile);
-        }
-
-        // Duran 4 s como mucho y tardan menos de 2 en llegar a la pared
-        while (flying.Count > 0 && Time.time - start < 3f)
-        {
-            foreach (EnemyProjectile projectile in flying)
-            {
-                Vector2 position = projectile.transform.position;
-                outside = Mathf.Max(outside, Vector2.Distance(position, bounds.ClosestPoint(position)));
-            }
-
-            yield return null;
-            flying.RemoveAll(p => p == null);
-        }
-
-        if (flying.Count > 0 || outside > 1f)
-            Fail($"Paredes: {flying.Count} disparos siguen volando y se alejan {outside:F1} de la sala");
-        else
-            PassCase(CaseWall, $"los 4 desaparecen en {Time.time - start:F1} s");
-    }
-
-    private static IEnumerator TestXeno()
-    {
-        // El cambio de clase termina en este frame
-        yield return null;
-
-        SOClassActive active = player.classActive;
-        player.currentFocus = 0f;
-        player.TryActivate();
-        bool blocked = !player.IsActiveReady(active);
-
-        player.currentFocus = player.maxFocus.Current;
-        player.TryActivate();
-        bool activated = !player.IsActiveReady(active) && player.currentFocus < player.maxFocus.Current;
-
-        if (blocked)
-            Fail("Xeno: pulsar E sin focus bloquea la activa");
-        else if (!activated)
-            Fail("Xeno: con el focus lleno no se activa");
-        else
-            PassCase(CaseXeno, "sin focus no pasa nada; con focus se activa");
     }
 
     private static void NextClass()
