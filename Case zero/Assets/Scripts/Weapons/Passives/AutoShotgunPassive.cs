@@ -11,7 +11,7 @@ public class AutoShotgunPassive : WeaponPassive
     [Tooltip("Apertura en grados.")]
     public float spread = 60f;
     public int pelletsToBurn = 6;
-    [Tooltip("Daño por segundo, sobre el daño cuerpo a cuerpo del jugador.")]
+    [Tooltip("Daño por segundo, sobre el daño a distancia del jugador.")]
     public float burnPercent = 50f;
     public float burnDuration = 3f;
 
@@ -24,6 +24,6 @@ public class AutoShotgunPassive : WeaponPassive
     {
         // Igual, y no mayor: los perdigones siguientes no vuelven a aplicarlo
         if (shot.hits[enemy] == pelletsToBurn)
-            EnemyDotController.Apply(enemy, DotType.Burn, owner, owner.caCDmg.Current * burnPercent / 100f, burnDuration);
+            EnemyDotController.Apply(enemy, DotType.Burn, owner, owner.distDmg.Current * burnPercent / 100f, burnDuration);
     }
 }

@@ -29,6 +29,9 @@ public abstract class WeaponPassive : MonoBehaviour
     // Mientras sea true, el jugador no puede atacar con ninguna de sus armas
     public virtual bool BlocksAttacks => false;
 
+    // Mientras sea true, el jugador no recupera stamina
+    public virtual bool BlocksStaminaRegen => false;
+
     // --- Armas melee ---
 
     // Devuelve true si la pasiva hace el ataque a su manera, en vez del golpe normal

@@ -37,7 +37,7 @@ public static partial class CombatDebug
     private const float RowHeight = 40f;
     private const float ButtonHeight = 36f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 17;
+    private const int TestsPerColumn = 18;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";

@@ -66,6 +66,7 @@ public class PlayerMovement : MonoBehaviour
     {
         bool canRegenStamina =
             !weaponHandler.isAttacking &&
+            !weaponHandler.BlocksStaminaRegen &&
             !isDashing &&
             !isParrying;
 

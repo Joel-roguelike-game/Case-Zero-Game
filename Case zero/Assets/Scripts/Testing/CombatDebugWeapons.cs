@@ -16,9 +16,11 @@ using UnityEngine;
 public static partial class CombatDebug
 {
     private const string CaseShapes = "forma, alcance y daño de las 5 armas melee";
+    private const string CaseStamina = "energía de cada arma: 15 / cadencia";
     private const string CaseKatana = "Katana: dash que daña y no recibe daño";
     private const string CaseClaymore = "Claymore: estocada cargada al máximo";
-    private const string CaseScythe = "Guadaña: el dash hace sangrar";
+    private const string CaseClaymoreCancel = "Claymore: esquiva y parry cancelan";
+    private const string CaseScythe = "Guadaña: sangrado y giro de 360º";
     private const string CaseHalberd = "Alabarda: más daño con la punta";
     private const string CaseChakram = "Chakrams: un golpe y 3 rebotes";
     private const string CaseAutoRifle = "Fusil automático: mejora al disparar";
@@ -33,19 +35,23 @@ public static partial class CombatDebug
     {
         new MenuTest { name = CaseShapes, prepare = () => PrepareWeapon("Class_Levee", null, TestShapes),
             help = "Automática: un golpe con cada arma. Mira la forma: conos y estocadas." },
+        new MenuTest { name = CaseStamina, prepare = () => PrepareWeapon("Class_Levee", null, TestStamina),
+            help = "Automática (12 s): un golpe con cada arma melee y mira cuánta energía gasta." },
         new MenuTest { name = CaseKatana, prepare = () => PrepareWeapon("Class_Blade", "Katana", TestKatana),
             help = "Automática: dash, golpe normal y otro dash tras 2 segundos." },
         new MenuTest { name = CaseClaymore, prepare = () => PrepareWeapon("Class_Levee", "Claymore", TestClaymore, true),
             help = "Mantén el clic derecho 3 segundos, hasta que la línea sea dorada, apunta al enemigo y suelta." },
+        new MenuTest { name = CaseClaymoreCancel, prepare = () => PrepareWeapon("Class_Levee", "Claymore", TestClaymoreCancel),
+            help = "Automática (6 s): dos cargas canceladas, sin golpe, y una normal que sí golpea." },
         new MenuTest { name = CaseScythe, prepare = () => PrepareWeapon("Class_Caela", "Scythe", TestScythe),
-            help = "Automática (6 s): atraviesa a un enemigo dos veces. Los números son rojo sangre." },
+            help = "Automática (8 s): atraviesa a un enemigo dos veces, gira 360 grados y da un golpe normal." },
         new MenuTest { name = CaseHalberd, prepare = () => PrepareWeapon("Class_Caela", "Halberd", TestHalberd),
             help = "Automática: un golpe a 4 enemigos. El borde dorado hace más daño." },
         new MenuTest { name = CaseChakram, prepare = () => PrepareWeapon("Class_Blade", "Chakram", TestChakram),
             help = "Automática: golpea a uno y el chakram rebota en otros 3." },
         new MenuTest { name = CaseAutoRifle, prepare = () => PrepareWeapon("Class_Levee", "AutoRifle", TestAutoRifle),
             help = "Automática (5 s): dispara seguido y mira cómo suben el daño y la cadencia." },
-        new MenuTest { name = CaseAutoShotgun, prepare = () => PrepareWeapon("Class_Xeno", "AutoShotgun", TestAutoShotgun),
+        new MenuTest { name = CaseAutoShotgun, prepare = () => PrepareWeapon("Class_Blade", "AutoShotgun", TestAutoShotgun),
             help = "Automática (5 s): quema al enemigo cercano y no al lejano. Los números son naranjas." },
         new MenuTest { name = CaseSniper, prepare = () => PrepareWeapon("Class_Caela", "Sniper", TestSniper),
             help = "Automática: una bala atraviesa a 3 enemigos." },
@@ -306,6 +312,57 @@ public static partial class CombatDebug
         Report(CaseShapes, error, "las 5 golpean solo dentro de su forma, con su daño");
     }
 
+    /*
+     * La Claymore va la última: con ella se comprueba también que sin energía no se ataca.
+     */
+    private static IEnumerator TestStamina()
+    {
+        (string file, float cost)[] expected =
+        {
+            ("Weapons_Sword", 7.5f), ("Weapons_Dagger", 6f), ("Weapons_Maze", 20f),
+            ("Weapons_Sickle", 10f), ("Weapons_Spear", 12f),
+            ("Evolutions/Weapons_Katana", 5f), ("Evolutions/Weapons_Scythe", 15f),
+            ("Evolutions/Weapons_Halberd", 12f), ("Evolutions/Weapons_Chakram", 7.5f),
+            ("Evolutions/Weapons_Claymore", 30f)
+        };
+        string error = null;
+
+        foreach (var weapon in expected)
+        {
+            if (!Equip(weapon.file))
+                yield break;
+
+            yield return null;
+            float limit = Time.time + 4f;
+
+            while (!MeleeWithFullStamina(Vector2.right) && Time.time < limit)
+                yield return null;
+
+            float spent = player.maxStamina.Current - player.currentStamina;
+
+            if (!Same(spent, weapon.cost))
+                error = $"{player.weaponMelee.weaponName} gasta {spent:F1} y debería gastar {weapon.cost:F1}";
+        }
+
+        yield return new WaitForSeconds(2.2f);
+        player.currentStamina = 29.9f;
+        bool attacksWithout = Handler.TryMelee(Vector2.right);
+        player.currentStamina = 30f;
+        bool attacksWith = Handler.TryMelee(Vector2.right);
+
+        if (attacksWithout || !attacksWith)
+            error = $"la Claymore ataca con 29,9 de energía: {attacksWithout}; con 30: {attacksWith}. Debería ser False y True";
+
+        Report(CaseStamina, error, "las 10 gastan lo suyo, y sin energía no se ataca");
+    }
+
+    // Devuelve false mientras el arma no puede atacar todavía
+    private static bool MeleeWithFullStamina(Vector2 direction)
+    {
+        player.currentStamina = player.maxStamina.Current;
+        return Handler.TryMelee(direction);
+    }
+
     // =========================
     // EVOLUCIONES MELEE
     // =========================
@@ -331,7 +388,15 @@ public static partial class CombatDebug
         float moved = player.transform.position.x - start;
         bool damaged = player.currentHp < hp;
 
-        yield return new WaitForSeconds(0.4f);
+        // Sigue protegido 0,2 s más, y después ya no
+        yield return new WaitForSeconds(0.15f);
+        player.GetComponent<PlayerHealth>().TakeDamage(1f);
+        bool damagedAfter = player.currentHp < hp;
+        yield return new WaitForSeconds(0.25f);
+        hp = player.currentHp;
+        player.GetComponent<PlayerHealth>().TakeDamage(1f);
+        bool vulnerable = player.currentHp < hp;
+
         Handler.TryMelee(Vector2.right);
         yield return new WaitForSeconds(2.2f);
         Handler.TryMelee(Vector2.right);
@@ -347,6 +412,10 @@ public static partial class CombatDebug
             error = "se puede atacar durante el dash";
         else if (damaged)
             error = "el jugador recibe daño durante el dash";
+        else if (damagedAfter)
+            error = "el jugador recibe daño justo después del dash";
+        else if (!vulnerable)
+            error = "la invulnerabilidad del dash dura demasiado";
         else if (Mathf.Abs(moved - 3f) > 0.3f)
             error = $"el dash avanza {moved:F2} y debería avanzar 3";
 
@@ -396,7 +465,56 @@ public static partial class CombatDebug
     }
 
     /*
-     * La segunda pasada, a 1,5 s, renueva el sangrado: 1 daño antes y 3 después.
+     * Lanza los eventos de la esquiva y del parry, que es lo que escucha la pasiva. Que no
+     * empiece otra carga con el botón pulsado solo se puede ver a mano.
+     */
+    private static IEnumerator TestClaymoreCancel()
+    {
+        EnemyCombat target = SpawnMeleeTargets(new Vector2(2f, 0f))[0];
+        yield return new WaitForSeconds(0.2f);
+
+        string error = null;
+
+        foreach (bool dash in new[] { true, false })
+        {
+            string action = dash ? "la esquiva" : "el parry";
+            float limit = Time.time + 4f;
+
+            while (!MeleeWithFullStamina(Vector2.right) && Time.time < limit)
+                yield return null;
+
+            bool slowed = Same(player.moveSpeed.Current / player.moveSpeed.Base, 0.6f);
+
+            if (dash)
+                CombatEvents.OnDash?.Invoke(player);
+            else
+                CombatEvents.OnParry?.Invoke(player);
+
+            if (!slowed)
+                error = $"no empieza a cargar antes de {action}";
+            else if (!Same(player.moveSpeed.Current, player.moveSpeed.Base))
+                error = $"{action} no quita la lentitud de la carga";
+
+            yield return new WaitForSeconds(0.4f);
+
+            if (DirectHits(target).Count > 0)
+                error = $"{action} no cancela el golpe";
+        }
+
+        // Sin cancelar: con los controles quitados, suelta el golpe al momento
+        float lastLimit = Time.time + 4f;
+
+        while (!MeleeWithFullStamina(Vector2.right) && Time.time < lastLimit)
+            yield return null;
+
+        yield return new WaitForSeconds(0.5f);
+        error ??= CheckHits("tras cancelar dos veces, el enemigo", target, MeleeDamage(400f));
+        Report(CaseClaymoreCancel, error, "las dos cancelan sin golpear, y después se puede volver a atacar");
+    }
+
+    /*
+     * La segunda pasada, a 1,5 s, renueva el sangrado: 1 daño antes y 3 después. Al final,
+     * de espaldas a los dos enemigos: el giro les da y el golpe siguiente no.
      */
     private static IEnumerator TestScythe()
     {
@@ -412,12 +530,20 @@ public static partial class CombatDebug
         movement.Lunge(Vector2.left, 5f, 0.2f);
         yield return new WaitForSeconds(4.3f);
 
+        MeleeWithFullStamina(Vector2.left);
+        yield return new WaitForSeconds(1.2f);
+        MeleeWithFullStamina(Vector2.left);
+        yield return new WaitForSeconds(0.5f);
+
         float damage = player.caCDmg.Current * 0.5f;
+        float spin = MeleeDamage(297f);
         string error =
             CheckDot("el atravesado", targets[0], 4, damage, DotType.Bleed) ??
-            CheckDot("el de al lado", targets[1], 0, 0f, DotType.Bleed);
+            CheckDot("el de al lado", targets[1], 0, 0f, DotType.Bleed) ??
+            CheckHits("el atravesado", targets[0], spin) ??
+            CheckHits("el de al lado", targets[1], spin);
 
-        Report(CaseScythe, error, $"{damage:F1} por segundo, y repetirlo lo renueva");
+        Report(CaseScythe, error, $"{damage:F1} por segundo, repetirlo lo renueva, y un solo giro de {spin:F1}");
     }
 
     private static IEnumerator TestHalberd()
@@ -518,7 +644,7 @@ public static partial class CombatDebug
         int near = DirectHits(targets[0]).Count;
         int far = DirectHits(targets[1]).Count;
         float pellet = RangedDamage(10f);
-        float burn = player.caCDmg.Current * 0.5f;
+        float burn = player.distDmg.Current * 0.5f;
         string error =
             CheckDot("el cercano", targets[0], 3, burn, DotType.Burn) ??
             CheckDot("el lejano", targets[1], far >= 6 ? 3 : 0, burn, DotType.Burn);

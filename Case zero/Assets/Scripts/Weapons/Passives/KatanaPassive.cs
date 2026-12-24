@@ -4,8 +4,8 @@ using UnityEngine;
  * KatanaPassive
  *
  * Tras 2 s sin atacar cuerpo a cuerpo, el siguiente ataque es un dash corto hacia el
- * cursor que daña a todo lo que atraviesa. El jugador es invulnerable y no puede atacar
- * mientras dura.
+ * cursor que daña a todo lo que atraviesa. No se puede atacar mientras dura, y la
+ * invulnerabilidad sigue un momento después: el dash deja al jugador entre enemigos.
  */
 public class KatanaPassive : WeaponPassive
 {
@@ -13,6 +13,8 @@ public class KatanaPassive : WeaponPassive
     public float restTime = 2f;
     public float dashDistance = 3f;
     public float dashDuration = 0.14f;
+    [Tooltip("Segundos de invulnerabilidad después de terminar el dash.")]
+    public float extraInvulnerability = 0.2f;
     public float dashDamagePercent = 270f;
     public float dashWidth = 1.5f;
 
@@ -43,8 +45,8 @@ public class KatanaPassive : WeaponPassive
         hit.damagePercent = dashDamagePercent;
         handler.Strike(direction, hit);
 
-        // El margen cubre el último paso de la física
-        owner.GetComponent<PlayerHealth>().StartSkillInvulnerability(dashDuration + 0.05f);
+        // Los 0,05 s de margen cubren el último paso de la física
+        owner.GetComponent<PlayerHealth>().StartSkillInvulnerability(dashDuration + 0.05f + extraInvulnerability);
         movement.Lunge(direction, dashDistance, dashDuration);
         return true;
     }

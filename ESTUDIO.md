@@ -401,8 +401,8 @@ Por eso cada golpe crea su propia copia de los datos:
 | Arma | La idea |
 |---|---|
 | Katana | Guarda cuándo atacaste por última vez. Si hace 2 s o más, mueve al jugador con `Lunge` y da una estocada que cubre todo el recorrido de una vez |
-| Claymore | `StartAttack` solo apunta la hora. En `Update` espera a que sueltes, y `Mathf.Lerp` calcula el daño entre 400 y 850 según el tiempo |
-| Guadaña | En cada frame del dash arrastra un círculo desde la posición anterior a la actual. Mirar solo la posición actual se saltaría enemigos |
+| Claymore | `StartAttack` solo apunta la hora. En `Update` espera a que sueltes, y `Mathf.Lerp` calcula el daño entre 400 y 850 según el tiempo. Cancelar: apartado 20 |
+| Guadaña | En cada frame del dash arrastra un círculo desde la posición anterior a la actual. Mirar solo la posición actual se saltaría enemigos. El giro: apartado 20 |
 | Alabarda | Mide hasta la parte más lejana del enemigo. Si llega al último cuarto, cuenta como la punta |
 | Chakrams | El proyectil guarda a quién ha tocado y busca al más cercano de los demás |
 | Fusil | Los segundos que llevas disparando, redondeados hacia abajo, son la posición en la lista de niveles |
@@ -425,3 +425,28 @@ Por eso cada golpe crea su propia copia de los datos:
 **Un fallo que el compilador no ve.** `CombatDebug` está repartida en tres archivos (`partial`). Si una lista estática de uno usa otra lista de otro, C# no garantiza cuál se crea primero, y la segunda podría no existir aún. Por eso `CreateWeaponTests()` es un método: se ejecuta cuando se le llama.
 
 **Para practicar.** Abre `Prefabs/WeaponPassives/MagnumPassive` y cambia `cylinder` a 3. Después crea una pasiva nueva que herede de `WeaponPassive` y cure 1 de vida por cada golpe, con `OnMeleeHit`.
+
+## 20. Ajustes tras la primera prueba de las armas
+
+**Energía según la cadencia.** Dónde: `WeaponHandler.GetMeleeStaminaCost`.
+
+```csharp
+return MeleeStaminaPerSecond / stats.weaponMelee.attackSpeed;
+```
+
+Antes todos los golpes costaban 10, y las armas rápidas se quedaban sin energía enseguida. Al dividir entre la cadencia, un arma que golpea el doble paga la mitad por golpe. En un segundo todas gastan lo mismo: 3 golpes de 5 con la Katana, medio golpe de 30 con la Claymore.
+
+**Cancelar la Claymore.** Dónde: `ClaymorePassive.CancelCharge`.
+
+- La pasiva se suscribe a `OnDash` y `OnParry`. `PlayerMovement` no sabe que existe la Claymore: solo anuncia que has esquivado.
+- Los eventos se lanzan después de pagar la energía. Si pulsas Shift sin energía, no hay esquiva y la carga sigue.
+- Quien se suscribe con `+=` debe quitarse con `-=`. Se hace en `OnDisable`; si no, el evento llamaría a un objeto ya destruido.
+- **El detalle fácil de olvidar:** al cancelar sigues con el botón pulsado, y en el frame siguiente empezaría otra carga. `waitingRelease` bloquea el ataque hasta que lo sueltas.
+
+**El giro de la Guadaña.** Dónde: `ScythePassive.StartAttack`.
+
+`spinReady` se activa al hacer sangrar y se apaga al atacar: es lo que lo limita a un solo golpe. El segundo dato, `spinGiven`, cubre un caso raro. El sangrado se revisa en cada frame del dash; si atacas a mitad, gastas el giro, y el frame siguiente te daría otro. Con `spinGiven`, cada dash da uno como máximo.
+
+**Una prueba que no podía fallar.** La quemadura de la escopeta pasó de usar el daño cuerpo a cuerpo al daño a distancia. La prueba usaba a Xeno, que tiene 5 en los dos: habría salido `BIEN` con el código antiguo y con el nuevo. Ahora usa a Blade (13 y 11). Una prueba solo sirve si puede dar mal.
+
+**Para practicar.** Haz que el giro de la Guadaña caduque a los 5 s. Pista: guarda la hora, como en el apartado 18.

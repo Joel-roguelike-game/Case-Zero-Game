@@ -185,16 +185,20 @@ El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La c
 
 | Evolución | Forma y alcance | Daño | Cadencia | Pasiva | Clases |
 |---|---|---|---|---|---|
-| Katana | Como la Espada | 90 % | 3 | El ataque es un dash corto hacia el cursor que daña a todos un 270 %, con invulnerabilidad y sin poder atacar mientras dura. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
-| Claymore | Como la Maza. Cargada, estocada | 400 % | 0,5 | Se mantiene para cargar, de 0,5 a 3 s, con un 40 % menos de velocidad. Cada 0,1 s suma 3,3 % de alcance (máximo 100 %) y 15 % de daño (máximo 850 %). Golpea al soltar | Levee, Selmon, Nyx, Xeno, Morph |
-| Guadaña | Como la Maza | 330 % con un 10 % menos: 297 % | 1 | Atravesar enemigos con el dash los hace sangrar 3 s: 50 % del ataque cuerpo a cuerpo cada segundo. Uno por enemigo: repetirlo renueva la duración | Caela, Archivista, Zhex, Astra |
+| Katana | Como la Espada | 90 % | 3 | El ataque es un dash corto hacia el cursor que daña a todos un 270 %, sin poder atacar mientras dura y con invulnerabilidad hasta 0,2 s después. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
+| Claymore | Como la Maza. Cargada, estocada | 400 % | 0,5 | Se mantiene para cargar, de 0,5 a 3 s, con un 40 % menos de velocidad. Cada 0,1 s suma 3,3 % de alcance (máximo 100 %) y 15 % de daño (máximo 850 %). Golpea al soltar. Esquivar o hacer parry cancela la carga | Levee, Selmon, Nyx, Xeno, Morph |
+| Guadaña | Como la Maza | 330 % con un 10 % menos: 297 % | 1 | Atravesar enemigos con el dash los hace sangrar 3 s: 50 % del ataque cuerpo a cuerpo cada segundo. Uno por enemigo: repetirlo renueva la duración. Tras hacer sangrar, el siguiente ataque cuerpo a cuerpo, y solo ese, es un giro de 360 grados | Caela, Archivista, Zhex, Astra |
 | Alabarda | Como la Espada | 225 % | 1,25 | 50 % más de alcance. Con el borde exterior hace un 325 %, que tiene prioridad | Xeno, Morph, Caela, Archivista |
 | Chakrams | Como la Daga | 175 % con un 20 % más: 210 % | 2 | Golpea a un solo enemigo. Al acertar, un proyectil rebota entre enemigos a menos de 5 m, hasta 3 veces | Blade, Kurai, Zhex, Astra |
 | Fusil automático | - | 45 % | 4,5 | Precisión del 85 %. Mejora al disparar seguido: 1 s, 50 % / 4,8 / 90 %; 2 s, 55 % / 5,1 / 95 %; 3 s, 60 % / 5,5 / 100 %. Se pierde tras 0,5 s sin disparar | Levee, Kurai, Morph, Blade, Nyx |
-| Escopeta automática | - | 10 % por perdigón | 2 | 12 perdigones en 60 grados. Si aciertan 6 o más a un enemigo, lo queman 3 s: 50 % del ataque cuerpo a cuerpo cada segundo | Blade, Nyx, Xeno, Archivista, Morph |
+| Escopeta automática | - | 10 % por perdigón | 2 | 12 perdigones en 60 grados. Si aciertan 6 o más a un enemigo, lo queman 3 s: 50 % del ataque a distancia cada segundo | Blade, Nyx, Xeno, Archivista, Morph |
 | Francotirador | - | 275 % | 0,8 | Atraviesa enemigos. Los que van detrás del primero reciben un 400 % | Zhex, Virex, Caela, Astra |
 | Destrozadora | - | 180 % | 1,5 | Clava virotes de 6 s, 3 como máximo por enemigo. Reducen su velocidad hasta un 30 % y aumentan el daño que sufre hasta un 15 % | Caela, Astra, Xeno, Archivista, Morph |
 | Magnum | - | 150 % | 1,5 | Tras la sexta bala no dispara durante 3 s y reinicia la cuenta. Disparo dorado, con un tercio de la probabilidad de crítico: 200 %, crítico asegurado y 30 % más de daño crítico. La sexta siempre es dorada | Levee, Kurai, Morph, Zhex |
+
+**Energía de cada golpe cuerpo a cuerpo (Joel, 24-12-2026):** 15 dividido entre la cadencia del arma, sin contar los bonus del personaje. Va de 5 (Katana) a 30 (Claymore, cargada o no).
+
+**Munición máxima (Joel, 24-12-2026):** Fusil automático 350, Escopeta automática 160, Francotirador 80, Destrozadora 120 y Magnum 150.
 
 Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro (se hará con Zhex).
 
@@ -210,14 +214,15 @@ Joel no los había definido. Se cambian en el asset del arma o en el prefab de s
 - **Destrozadora:** cada virote, 10 % de lentitud y 5 % de daño. El cuarto sustituye al más antiguo.
 - **Estocadas:** 1 unidad de ancho; la de la Claymore, 1,5.
 - **Daño plano y rotura de estabilidad:** la media por segundo de sus dos armas base, repartida entre los golpes de cada segundo.
-- **Munición máxima:** la media de sus dos armas base.
+- **Claymore cancelada:** no devuelve la energía, y hay que soltar el botón y pulsarlo otra vez para volver a cargar.
+- **Guadaña, giro:** no caduca, y cada dash prepara uno como máximo. Hace el daño normal del arma.
 - **Ecos de Blade:** copian el golpe y el disparo normales, sin dash, rebotes, quemadura ni mejora del Fusil.
 
 ### Equilibrio, sin decidir
 
 Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
 
-- **Energía, afecta a todas las melee:** cada golpe cuesta 10 y se recuperan 10 por segundo. Sin energía, cualquier arma da un golpe por segundo: la Katana queda en 90, por debajo de la Maza (142). Propuesta: que el coste sea 15 dividido entre la cadencia.
+- **Energía:** a cadencia máxima, todas gastan 15 por segundo y se recuperan unos 10. Sin energía, cada arma baja a unos dos tercios de su daño por segundo, y se mantiene el orden entre ellas. La Claymore no recupera energía mientras carga (Joel, 24-12-2026).
 - **Chakrams:** 420 a un objetivo, más los rebotes. Es la más alta. Propuesta: 140 % en total, que da 280.
 - **Alabarda:** 406 con la punta. Propuesta: 200 % y 300 %.
 - **Claymore:** cargar 3 s y esperar 2 s da 170; sin cargar, 200. Propuesta: tras un golpe cargado, esperar solo 0,5 s.

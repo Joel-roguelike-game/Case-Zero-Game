@@ -23,7 +23,8 @@ public class WeaponHandler : MonoBehaviour
     private float nextAttackTime = 0f;
     public bool isAttacking;
 
-    private const float MeleeStaminaCost = 10f;
+    // Coste de un golpe: esto entre la cadencia del arma. Las lentas gastan más por golpe
+    private const float MeleeStaminaPerSecond = 15f;
 
     // Margen tras la cadencia del arma antes de empezar a recuperar precisión
     private const float SpreadRecoveryDelay = 0.15f;
@@ -73,6 +74,8 @@ public class WeaponHandler : MonoBehaviour
         Time.time >= nextAttackTime &&
         (meleePassive == null || !meleePassive.BlocksAttacks) &&
         (rangedPassive == null || !rangedPassive.BlocksAttacks);
+
+    public bool BlocksStaminaRegen => meleePassive != null && meleePassive.BlocksStaminaRegen;
 
     // =========================
     // PASIVAS DE LAS EVOLUCIONES
@@ -137,6 +140,15 @@ public class WeaponHandler : MonoBehaviour
         return 1f / (attackSpeed * stats.atkSpeedDist.Current);
     }
 
+    /*
+     * Usa la cadencia del arma, sin los bonus del jugador: atacar más deprisa gasta más
+     * stamina por segundo, no menos por golpe.
+     */
+    private float GetMeleeStaminaCost()
+    {
+        return MeleeStaminaPerSecond / stats.weaponMelee.attackSpeed;
+    }
+
     // La Claymore la vuelve a empezar al soltar el golpe
     public void StartMeleeCooldown()
     {
@@ -161,7 +173,7 @@ public class WeaponHandler : MonoBehaviour
      */
     public bool TryMelee(Vector2 direction)
     {
-        if (stats.weaponMelee == null || !CanAttack || !stats.ConsumeStamina(MeleeStaminaCost))
+        if (stats.weaponMelee == null || !CanAttack || !stats.ConsumeStamina(GetMeleeStaminaCost()))
             return false;
 
         isAttacking = true;

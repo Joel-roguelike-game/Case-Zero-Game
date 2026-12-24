@@ -266,7 +266,7 @@ Responsabilidades:
 
 TryMelee() y TryShoot() comprueban cadencia, stamina o munición y atacan; devuelven false si no pueden. Strike() da un golpe sin comprobar nada: lo usan las pasivas.
 
-Cada ataque melee consume 10 de stamina. La munición inicial viene de SOPlayerClass.actualAmmo. SOWeapon.maxAmmo es el máximo al recogerla.
+Cada ataque melee consume 15 / weaponMelee.attackSpeed de stamina (GetMeleeStaminaCost), al empezar. La munición inicial viene de SOPlayerClass.actualAmmo. SOWeapon.maxAmmo es el máximo al recogerla.
 
 La cadencia se calcula mediante:
 
@@ -318,14 +318,15 @@ Base abstracta de las pasivas de las evoluciones (carpeta Weapons/Passives). Cad
 | Método | Cuándo se llama | Quién lo usa |
 |---|---|---|
 | BlocksAttacks | Antes de cada ataque | Katana, Claymore |
-| StartAttack() | Al atacar cuerpo a cuerpo. Con true, sustituye al golpe normal | Katana, Claymore |
+| BlocksStaminaRegen | En cada frame, antes de recuperar stamina | Claymore |
+| StartAttack() | Al atacar cuerpo a cuerpo. Con true, sustituye al golpe normal | Katana, Claymore, Guadaña |
 | PrepareHit(MeleeHit) | Antes de cada golpe, también de los ecos | Alabarda, Chakrams |
 | OnMeleeHit() | Por cada enemigo golpeado | Chakrams |
 | CanShoot, AttackSpeed | Antes y después de cada disparo | Magnum; Fusil |
 | PrepareShot(Shot) | Una vez por disparo | Todas las de distancia menos la Destrozadora |
 | OnShotHit() | Por cada proyectil que acierta | Escopeta automática, Destrozadora |
 
-La Guadaña (ScythePassive) no usa ninguno: en Update revisa el recorrido de cada dash. La Destrozadora es ShredderPassive.
+La Guadaña (ScythePassive) revisa en Update el recorrido de cada dash; StartAttack() da el giro de 360 grados si está listo. La Claymore escucha OnDash y OnParry para cancelar la carga. La Destrozadora es ShredderPassive.
 
 MeleeHit y Shot son los datos de un golpe y de un disparo. Empiezan con los valores del arma y la pasiva los cambia: el asset nunca se modifica. Shot lo comparten todos los perdigones de un disparo.
 
