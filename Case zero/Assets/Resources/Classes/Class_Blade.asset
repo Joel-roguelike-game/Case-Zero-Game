@@ -24,7 +24,7 @@ MonoBehaviour:
   atkSpeedCaC: 1.1
   atkSpeedDist: 1.05
   actualAmmo: 250
-  maxFocus: 40
+  maxFocus: 200
   focusRegen: 0
   parryMultiplier: 3
   stabilityMultiplier: 1.5

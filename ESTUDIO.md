@@ -711,3 +711,108 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 **Tiempo parado.** Con `Time.timeScale` a 0, `Time.time` no avanza. El medio segundo en que las cartas no responden usa `Time.unscaledTime`, que sigue el reloj real.
 
 **Para practicar.** Añade un botón "Otras cartas" que vuelva a sortear una vez por sala. Pista: `ShowNextClue` ya sortea; te falta saber si se ha gastado.
+
+
+## 36. Un precio que se dobla
+
+**Dónde:** `PlayerStats.PayReroll`, `GameMenu.RerollClues` y `ClueScreen.SetClues`.
+
+**Quién guarda qué.** El precio es de la run, no de la pantalla: si lo guardara `ClueScreen`, habría que acordarse de reiniciarlo al empezar otra. En `PlayerStats` lo reinicia `LoadClass`, igual que el oro y el nivel.
+
+**Cobrar y subir juntos.** `PayReroll` hace las dos cosas o ninguna. `SpendGold` devuelve `false` si no llega el oro, y entonces el precio no cambia.
+
+**Volver a sortear sin gastar la elección.** `ShowNextClue` mira la cola con `Peek`, que lee el primero sin sacarlo. Solo `ChooseClue` lo saca, con `Dequeue`. Por eso cambiar las cartas es llamar otra vez a `ShowNextClue`.
+
+**Doblar crece muy deprisa.** Los primeros 4 cambios cuestan 150 en total, y los primeros 8, 2550.
+
+**Cuándo vuelve a 10.** Al escoger una carta. Lo hace `ApplyClue`, el único sitio por el que pasa toda carta elegida.
+
+**Para practicar.** Haz que el primer cambio de cada elección sea gratis. Pista: el precio inicial está en `SOProgression`, pero 0 por 2 sigue siendo 0.
+
+## 37. Multiplicar una escala entera
+
+**Dónde:** `focusCost`, `maxFocus`, `focusOnKill` y `EnemyCombat.FocusPerQuarter`.
+
+**Qué cambia.** El HUD muestra el focus sin decimales. Matar a un Squishy daba 2, y con un 5 % más, 2,1: se leía 2. Ahora da 10, y con un 5 %, 10,5; en dos muertes ya se ve un punto más.
+
+**Qué no cambia.** Costes y ganancias suben lo mismo, así que hacen falta las mismas muertes para llenar la barra. El 5 % ya contaba antes, porque `currentFocus` guarda decimales: solo era difícil de ver.
+
+**Regla útil.** Si multiplicas todos los números de un sistema, cambia cómo se lee, no su equilibrio. Para que una estadística pese más hay que subir su porcentaje, no la escala.
+
+**Un número escrito aparte.** El comprobador tiene su propia tabla de focus. Al cambiar los prefabs sin tocarla habría dado `MAL`, y eso es lo que debe hacer.
+
+**Para practicar.** Levee necesita 250. Calcula cuántos Bruisers son sin mejoras (15 al morir, más 20 por los cuatro cuartos) y cuántos con un 30 % de ganancia.
+
+## 38. Una poción en dos corrutinas
+
+**Dónde:** `PlayerPotions`.
+
+**Dos fases separadas.** `DrinkRoutine` espera 1,5 s y, al terminar, arranca `HealRoutine`, que cura durante 3 s. Separadas, la segunda ya no bloquea nada: mientras te curas puedes atacar.
+
+**Quién prohíbe atacar.** La poción no apaga el arma. Solo dice `IsDrinking`, y cada acción lo pregunta antes de empezar: `CanAttack`, `TryParry` y `TryActivate`. Si apagara los controles, tendría que acordarse de encenderlos en todos los finales posibles, como morir o cambiar de clase.
+
+**Curar justo 100.** En cada frame cura `100 / 3 * Time.deltaTime`. Los frames no encajan exactos en 3 s, y se pasaría un poco. Por eso `left` guarda lo que falta y `Mathf.Min` recorta el último trozo.
+
+**Que no te interrumpan es no hacer nada.** Recibir daño no toca la corrutina. Lo que sí hace falta es cortarla al morir: `DeactivateClass` llama a `Cancel`.
+
+**La lentitud** usa `moveSpeed.SetPercent(this, -0.3f)`. Al quitarla con `RemoveModifiers(this)` no se pierde la velocidad de otros efectos.
+
+**Para practicar.** Haz que la esquiva cancele la bebida sin devolver la poción. Pista: `CombatEvents.OnDash` y `Cancel`, pero cuidado: `Cancel` también corta la cura de la anterior.
+
+## 39. Un cooldown igual para todas las habilidades
+
+**Dónde:** `SOClassActive.cooldown` y `PlayerStats.SetActiveCooldown`.
+
+**El dato, en la clase base.** Cada activa tenía su forma de no repetirse. Ahora `cooldown` está en `SOClassActive`, las cinco lo heredan y se cambia en su asset.
+
+**Guardar cuándo acaba.** `activeCooldowns` guarda el momento en que estará lista, no un contador. Así nadie tiene que restar tiempo en cada frame: basta con comparar con `Time.time`. El HUD calcula los segundos restando.
+
+**El orden importa.** Primero se comprueba el cooldown, luego el objetivo y por último se gasta el focus. Si Levee no tiene a nadie cerca del cursor, no pierde ni focus ni tiempo.
+
+**Para practicar.** Haz que matar al enemigo marcado por Levee quite 2 s de cooldown.
+
+## 40. Morir por una semilla del ritual
+
+**Dónde:** `ZhexPassive.OnEnemyKilled` y `ZhexRitualZone.HasTouched`.
+
+**Problema.** El ritual curaba al terminar, y solo por los que seguían vivos. Con enemigos débiles, las semillas los mataban antes y no curaba nada.
+
+**Solución.** Al morir un enemigo con semillas, la pasiva pregunta si lo tocó algún ritual. Si es así, cura; si no, hay plaga, como siempre.
+
+**Por qué no se llama a `Devour`.** `Devour` quita las semillas de la lista de daños del enemigo. Pero la muerte puede venir de una de ellas, mientras `EnemyDotController` está recorriendo esa misma lista. Quitar elementos de una lista a mitad de recorrido se salta alguno o da error. Como ya está muerto, basta con curar.
+
+**Para practicar.** Haz que morir en el ritual cure el doble que devorar.
+
+## 41. Variar sin mover la media
+
+**Dónde:** `SOProgression.RollEnemyLevel`.
+
+**Simétrico.** `Random.Range(-2, 3)` da -2, -1, 0, 1 o 2: con enteros, el máximo no entra. Las cinco salen igual, así que la media sigue siendo el nivel de la sala.
+
+**El problema del nivel 1.** No hay nivel 0 ni -1. Si se recortaran a 1, en la primera sala saldrían enemigos de nivel 3 pero ninguno más débil, y el principio sería más difícil. Por eso el margen es `Min(2, nivel - 1)`: 0 en el nivel 1, 1 en el 2 y 2 desde el 3.
+
+**Ojo con la vida.** El nivel varía igual hacia los dos lados, pero la vida se multiplica: en nivel 5, subir 2 suma bastante más vida de la que quita bajar 2.
+
+**Para practicar.** Haz que los niveles cercanos al de la sala salgan más. Pista: suma dos tiradas de `Random.Range(-1, 2)`.
+
+## 42. Salas en un sitio fijo del piso
+
+**Dónde:** `RunManager.GetPlacement` y `RoomPlacement.StartAndMiddle`.
+
+**Una regla en vez de una lista.** El juego no guarda en qué salas hay descanso. Lo calcula: la 1, y la mitad más una. En un piso de 8 es la 5, y en uno de 15, la 8, porque `15 / 2` con enteros es 7. Si cambias `FloorSizes`, los descansos se recolocan solos.
+
+**La prueba sí tiene la lista.** `restRooms`, en `CombatDebug`, está escrita a mano. Si usara la misma fórmula, un fallo en ella estaría en los dos sitios y saldría `BIEN`.
+
+**Para practicar.** Añade un descanso justo antes de cada jefe. Tendrás que cambiar también la lista de la prueba.
+
+## 43. Agrupar el menú de pruebas
+
+**Dónde:** `testGroups` y `BuildTestGroup`, en `CombatDebugMenu`.
+
+**Grupos dentro de una lista.** Cada `TestGroup` tiene nombre y pruebas. `SelectMany` los junta en `menuTests`, una lista seguida que usa F2. Así el orden se escribe una sola vez.
+
+**Paneles que se encienden.** Todos los botones se crean al principio, cada apartado dentro de su panel. Cambiar de apartado es activar un panel y apagar los demás. No se crea ni se borra nada.
+
+**El orden de los `static`.** Los campos estáticos de un archivo se rellenan de arriba abajo. `testGroups` tiene que estar antes que `menuTests`, que lo lee; al revés, sería `null`.
+
+**Para practicar.** Añade un botón "Repetir este apartado". Pista: `ResetTests` ya lo hace con todas.

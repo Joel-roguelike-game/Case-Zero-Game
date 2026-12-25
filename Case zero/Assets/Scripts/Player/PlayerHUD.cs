@@ -10,7 +10,8 @@ using static UIBuilder;
  * - Abajo a la izquierda: nivel en un rombo y, a su derecha, tres barras que siguen su
  *   forma: stamina, vida (cambia de color según lo que queda) y experiencia. Encima, las
  *   pistas pendientes de elegir.
- * - Abajo a la derecha: círculo de focus y, a su izquierda, munición y oro.
+ * - Abajo a la derecha: círculo de focus y, a su izquierda, pociones, munición y oro. Sobre él,
+ *   los segundos que faltan para repetir la habilidad.
  *
  * El círculo se llena hasta el coste de la habilidad activa. Si el focus lo supera, un
  * reborde exterior muestra cuánto sobra respecto al máximo.
@@ -33,6 +34,8 @@ public class PlayerHUD : MonoBehaviour
     public Color staminaColor = new Color(0.72f, 0.53f, 0.04f);
     public Color experienceColor = new Color(0.2f, 0.5f, 0.95f);
     public Color focusColor = new Color(0.25f, 0.5f, 0.95f);
+    public Color focusCooldownColor = new Color(0.35f, 0.38f, 0.45f);
+    public Color potionColor = new Color(0.9f, 0.2f, 0.3f);
     public Color extraFocusColor = new Color(0.65f, 0.9f, 1f);
     public Color diamondColor = new Color(0.1f, 0.1f, 0.14f);
     public Color diamondBorderColor = new Color(0.8f, 0.8f, 0.85f);
@@ -61,8 +64,9 @@ public class PlayerHUD : MonoBehaviour
     private static readonly float[] StaminaShape = { 24f, 0f };
     private static readonly float[] ExperienceShape = { 0f, 24f };
 
-    // Munición y oro: dos filas con los iconos en la misma columna
+    // Pociones, munición y oro: tres filas con los iconos en la misma columna
     private const float CountersRight = Margin + ExtraFocusDiameter + 20f;
+    private const float PotionY = 150f;
     private const float AmmoY = 92f;
     private const float GoldY = 34f;
     private const float CounterHeight = 56f;
@@ -92,6 +96,8 @@ public class PlayerHUD : MonoBehaviour
     private Image extraFocusBackground;
     private Image extraFocusFill;
     private RectTransform bulletIcon;
+    private RectTransform potionIcon;
+    private Image potionBody;
     private TextMeshProUGUI healthText;
     private TextMeshProUGUI staminaText;
     private TextMeshProUGUI experienceText;
@@ -99,6 +105,8 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI levelText;
     private TextMeshProUGUI cluesText;
     private TextMeshProUGUI ammoText;
+    private TextMeshProUGUI potionText;
+    private TextMeshProUGUI cooldownText;
 
     private Image coin;
     private TextMeshProUGUI goldText;
@@ -106,6 +114,7 @@ public class PlayerHUD : MonoBehaviour
     private int shownAmmo = -1;
     private int shownMaxAmmo = -1;
     private int shownGold = -1;
+    private int shownPotions = -1;
 
     /*
      * Crea el HUD de un jugador.
@@ -179,31 +188,38 @@ public class PlayerHUD : MonoBehaviour
         coin.color = inRun ? goldColor : knowledgeColor;
         goldText.color = inRun ? goldColor : Color.white;
 
-        if (stats.currentAmmo == shownAmmo && maxAmmo == shownMaxAmmo && gold == shownGold)
+        int potions = stats.Potions.Count;
+
+        if (stats.currentAmmo == shownAmmo && maxAmmo == shownMaxAmmo && gold == shownGold && potions == shownPotions)
             return;
 
         shownAmmo = stats.currentAmmo;
         shownMaxAmmo = maxAmmo;
         shownGold = gold;
+        shownPotions = potions;
 
         // La máxima, más pequeña: la que importa al disparar es la actual
         ammoText.text = $"{shownAmmo}<size=65%> / {shownMaxAmmo}</size>";
         goldText.text = $"{shownGold}";
+        potionText.text = $"{shownPotions}<size=65%> / {stats.Potions.maxPotions}</size>";
+        potionBody.color = shownPotions > 0 ? potionColor : focusCooldownColor;
         PlaceCounters();
     }
 
     /*
-     * Los dos textos empiezan en la misma línea, según el más ancho: así los iconos quedan
+     * Los tres textos empiezan en la misma línea, según el más ancho: así los iconos quedan
      * en columna, tengan las cifras que tengan.
      */
     private void PlaceCounters()
     {
-        float width = Mathf.Max(ammoText.GetPreferredValues().x, goldText.GetPreferredValues().x);
+        float width = Mathf.Max(ammoText.GetPreferredValues().x, goldText.GetPreferredValues().x, potionText.GetPreferredValues().x);
         Vector2 size = new Vector2(width, CounterHeight);
         float iconX = -CountersRight - width - (IconColumn / 2f);
 
         Place(ammoText.rectTransform, BottomRight, new Vector2(-CountersRight, AmmoY), size);
         Place(goldText.rectTransform, BottomRight, new Vector2(-CountersRight, GoldY), size);
+        Place(potionText.rectTransform, BottomRight, new Vector2(-CountersRight, PotionY), size);
+        potionIcon.anchoredPosition = new Vector2(iconX, PotionY + (CounterHeight / 2f));
         bulletIcon.anchoredPosition = new Vector2(iconX, AmmoY + (CounterHeight / 2f));
         coin.rectTransform.anchoredPosition = new Vector2(iconX, GoldY + (CounterHeight / 2f));
     }
@@ -241,6 +257,13 @@ public class PlayerHUD : MonoBehaviour
         bool hasExtra = extra > 0f;
         extraFocusBackground.enabled = hasExtra;
         extraFocusFill.enabled = hasExtra;
+
+        float cooldown = stats.ActiveCooldownLeft;
+        cooldownText.enabled = cooldown > 0f;
+        focusFill.color = cooldown > 0f ? focusCooldownColor : focusColor;
+
+        if (cooldown > 0f)
+            cooldownText.SetText("{0} s", Mathf.Ceil(cooldown));
 
         // Focus actual / coste de la habilidad: puede superarlo, como 80/60
         focusText.SetText("Focus:\n{0}/{1}", Mathf.Floor(stats.currentFocus), cost);
@@ -314,7 +337,9 @@ public class PlayerHUD : MonoBehaviour
     {
         ammoText = CreateCounter("Ammo");
         goldText = CreateCounter("Gold");
+        potionText = CreateCounter("Potions");
         BuildBullet();
+        BuildPotion();
 
         // Moneda provisional: un círculo
         RectTransform icon = CreateRect("Coin", transform);
@@ -355,6 +380,34 @@ public class PlayerHUD : MonoBehaviour
         Place(focusLabel, BottomRight, center, new Vector2(FocusDiameter, FocusDiameter));
         focusLabel.pivot = Center;
         focusText = AddText(focusLabel, 22f, TextAlignmentOptions.Center);
+
+        RectTransform cooldownLabel = CreateRect("Cooldown", transform);
+        Place(cooldownLabel, BottomRight, center + (Vector2.up * (radius + 22f)), new Vector2(ExtraFocusDiameter, 40f));
+        cooldownLabel.pivot = Center;
+        cooldownText = AddText(cooldownLabel, 30f, TextAlignmentOptions.Center);
+    }
+
+    /*
+     * Frasco provisional: un círculo con un cuello encima. Lleva la tecla escrita.
+     */
+    private void BuildPotion()
+    {
+        potionIcon = CreateRect("Potion", transform);
+        Place(potionIcon, BottomRight, Vector2.zero, new Vector2(38f, 50f));
+        potionIcon.pivot = Center;
+
+        RectTransform neck = CreateRect("Neck", potionIcon);
+        Place(neck, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(14f, 18f));
+        AddImage(neck, Color.white);
+
+        RectTransform body = CreateRect("Body", potionIcon);
+        Place(body, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(38f, 38f));
+        potionBody = AddImage(body, potionColor);
+        potionBody.sprite = GetCircleSprite();
+
+        RectTransform key = CreateRect("Key", body);
+        Stretch(key);
+        AddText(key, 22f, TextAlignmentOptions.Center).text = "Q";
     }
 
     /*

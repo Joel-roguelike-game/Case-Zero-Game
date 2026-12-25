@@ -16,7 +16,8 @@ using Object = UnityEngine.Object;
  * CombatDebugMenu (TEMPORAL)
  *
  * Menú de pruebas de CombatDebug, solo en el editor:
- * - F1: abre o cierra el menú, con la partida en pausa.
+ * - F1: abre o cierra el menú, con la partida en pausa. A la izquierda se elige el
+ *   apartado, y en el centro salen sus pruebas.
  * - F2: prepara la siguiente prueba pendiente.
  *
  * Preparar una prueba deja la sala vacía, rellena al jugador, lo lleva al centro y
@@ -32,13 +33,30 @@ public static partial class CombatDebug
         public TextMeshProUGUI label;
     }
 
+    // Un apartado del menú: solo se ven las pruebas del que está abierto
+    private class TestGroup
+    {
+        public readonly string name;
+        public readonly List<MenuTest> tests;
+        public RectTransform panel;
+        public TextMeshProUGUI label;
+
+        public TestGroup(string name, IEnumerable<MenuTest> tests)
+        {
+            this.name = name;
+            this.tests = tests.ToList();
+        }
+    }
+
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
     private const float RowHeight = 38f;
+
+    // Las de apartados y pruebas son más grandes: solo se ve un apartado a la vez
+    private const float TestRowHeight = 46f;
     private const float ButtonHeight = 34f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 21;
     private const float ColumnWidth = 445f;
     private const float ColumnSpacing = 460f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -48,69 +66,21 @@ public static partial class CombatDebug
     private static readonly string[] enemyNames =
         { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
 
-    // Las de progresión, el jefe, Zhex y las armas van delante, cada una en su archivo CombatDebug*.cs
-    private static readonly List<MenuTest> menuTests = new(
-        CreateProgressTests().Concat(CreateBossTests()).Concat(CreateZhexTests()).Concat(CreateWeaponTests()))
+    // Cada apartado del menú. F2 sigue este mismo orden
+    private static readonly List<TestGroup> testGroups = new()
     {
-        new MenuTest { name = CaseFloors, prepare = PrepareFloors,
-            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una." },
-        new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(15),
-            help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
-        new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
-            help = "Aguanta hasta que el contador llegue a 0. F1 permite rellenar la vida." },
-        new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(87),
-            help = "Hay una sola puerta, Terminar run. Acércate y pulsa Espacio. La run se guarda." },
-        new MenuTest { name = CaseStatsPanel, prepare = PrepareStatsPanel,
-            help = "Pulsa TAB y mira el panel 2 segundos: cambian 3 números y vuelven. Después, TAB otra vez." },
-        new MenuTest { name = CaseDefense, prepare = PrepareDefense,
-            help = "Automática: dash y parry, y después al revés. Espera 6 segundos sin tocar nada." },
-        new MenuTest { name = CaseCaela, prepare = PrepareCaela,
-            help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
-        new MenuTest { name = CaseLevee, prepare = PrepareLevee,
-            help = "Pon el cursor sobre el enemigo, o un poco al lado, y pulsa E." },
-        new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
-            help = "Empiezas sin focus. Dispara al enemigo quieto: +1 por cada cuarto de vida." },
-        new MenuTest { name = CaseFocusKill, prepare = () => PrepareFocus("Abomination"),
-            help = "Empiezas sin focus. Mata a la Abomination quieta: +10, más 1 por cada cuarto." },
-        new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
-            help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." },
-        new MenuTest { name = CaseSpread, prepare = PrepareShooting,
-            help = "Mantén el clic izquierdo hasta que salga BIEN (5 o 6 segundos)." },
-        new MenuTest { name = CaseStrikeMiss, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Cuando salga la estrella, corre en dirección contraria." },
-        new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
-            help = "Pulsa Ctrl justo antes de que caiga el golpe." },
-        new MenuTest { name = CaseBlocks, prepare = PrepareSixBlocks,
-            help = "Mira las 4 esquinas y las 2 paredes laterales: el HUD no debe tapar ninguna caja." },
-        new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
-            help = "Rompe una caja de un golpe melee: suelta munición y oro." },
-        new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
-            help = "Rompe una caja y pasa por encima del oro. Míralo abajo a la derecha." },
-        new MenuTest { name = CaseGold, prepare = PrepareGold,
-            help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
-        new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
-            help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." },
-        new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
-            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." },
-        new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
-            help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
-        new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
-            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
-        new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
-            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
-        new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
-            help = "Acércate a una de las puertas y pulsa Espacio." },
-        new MenuTest { name = CaseVendor, prepare = PrepareVendor,
-            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." },
-        new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
-            help = "Elimina al menos a un enemigo y pulsa Escape." },
-        new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
-            help = "Automática: golpea a un enemigo, gana oro y gasta una parte." },
-        new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
-            help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
-        new MenuTest { name = CaseRunSaved, prepare = PrepareRoom,
-            help = "Pulsa Escape y Terminar run, o F11 para morir. Mira las estadísticas y tu archivo." }
+        new TestGroup("Pociones y descanso", CreatePotionTests()),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
+        new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
+        new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateBossTests())),
+        new TestGroup("Salas y puertas", CreateRoomTests()),
+        new TestGroup("Cajas y oro", CreateBlockTests()),
+        new TestGroup("Lobby, run y guardado", CreateRunTests())
     };
+
+    private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();
+    private static TestGroup openGroup = testGroups[0];
 
     private static GameObject testMenu;
     private static TextMeshProUGUI testText;
@@ -160,6 +130,9 @@ public static partial class CombatDebug
         if (SlowMotionController.Instance != null)
             SlowMotionController.Instance.Cancel();
 
+        // Por el apartado de la prueba en marcha
+        openGroup = testGroups.Find(group => group.tests.Contains(currentTest)) ?? openGroup;
+
         Time.timeScale = 0f;
         player.GetComponent<PlayerInputController>().SetInputActive(false);
         RefreshTestMenu();
@@ -175,6 +148,15 @@ public static partial class CombatDebug
 
     private static void RefreshTestMenu()
     {
+        foreach (TestGroup group in testGroups)
+        {
+            int done = group.tests.Count(test => tested.Contains(test.name));
+            string text = $"{group.name}  {done}/{group.tests.Count}";
+            group.label.text = done == group.tests.Count ? $"<color=#7CFC7C>{text}</color>" : text;
+            group.label.fontStyle = group == openGroup ? FontStyles.Bold | FontStyles.Underline : FontStyles.Normal;
+            group.panel.gameObject.SetActive(group == openGroup);
+        }
+
         foreach (MenuTest test in menuTests)
             test.label.text = (tested.Contains(test.name) ? "<color=#7CFC7C>[BIEN]</color> " : "[    ] ") + test.name;
     }
@@ -241,13 +223,99 @@ public static partial class CombatDebug
     private static void ShowTestText(string message)
     {
         int number = menuTests.IndexOf(currentTest) + 1;
-        testText.text = $"Prueba {number}/{menuTests.Count}: {currentTest.name}\n{message}\n<size=75%>F1: menú de pruebas   F2: siguiente</size>";
+        testText.text = $"Prueba {number}/{menuTests.Count}. {testGroups.Find(group => group.tests.Contains(currentTest)).name}: {currentTest.name}\n{message}\n<size=75%>F1: menú de pruebas   F2: siguiente</size>";
     }
 
     private static void ClearTestText()
     {
         testText.text = "<size=75%>F1: menú de pruebas   F2: siguiente prueba</size>";
     }
+
+    // =========================
+    // LISTA DE PRUEBAS
+    // =========================
+
+    private static List<MenuTest> CreateSkillTests() => new()
+    {
+        new MenuTest { name = CaseDefense, prepare = PrepareDefense,
+            help = "Automática: dash y parry, y después al revés. Espera 6 segundos sin tocar nada." },
+        new MenuTest { name = CaseCaela, prepare = PrepareCaela,
+            help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
+        new MenuTest { name = CaseLevee, prepare = PrepareLevee,
+            help = "Pon el cursor sobre el enemigo, o un poco al lado, y pulsa E." },
+        new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
+            help = "Empiezas sin focus. Dispara al enemigo quieto: +5 por cada cuarto de vida." },
+        new MenuTest { name = CaseFocusKill, prepare = () => PrepareFocus("Abomination"),
+            help = "Empiezas sin focus. Mata a la Abomination quieta: +50, más 5 por cada cuarto." },
+        new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
+            help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." }
+    };
+
+    private static List<MenuTest> CreateShootingTests() => new()
+    {
+        new MenuTest { name = CaseSpread, prepare = PrepareShooting,
+            help = "Mantén el clic izquierdo hasta que salga BIEN (5 o 6 segundos)." }
+    };
+
+    private static List<MenuTest> CreateEnemyTests() => new()
+    {
+        new MenuTest { name = CaseStrikeMiss, prepare = () => PrepareEnemy("Bruiser"),
+            help = "Cuando salga la estrella, corre en dirección contraria." },
+        new MenuTest { name = CaseStrikeParry, prepare = () => PrepareEnemy("Bruiser"),
+            help = "Pulsa Ctrl justo antes de que caiga el golpe." }
+    };
+
+    private static List<MenuTest> CreateRoomTests() => new()
+    {
+        new MenuTest { name = CaseFloors, prepare = PrepareFloors,
+            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una." },
+        new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(15),
+            help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
+        new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
+            help = "Aguanta hasta que el contador llegue a 0. F1 permite rellenar la vida." },
+        new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(87),
+            help = "Hay una sola puerta, Terminar run. Acércate y pulsa Espacio. La run se guarda." },
+        new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
+            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." },
+        new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
+            help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
+        new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
+            help = "Acércate a una de las puertas y pulsa Espacio." },
+        new MenuTest { name = CaseVendor, prepare = PrepareVendor,
+            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." }
+    };
+
+    private static List<MenuTest> CreateBlockTests() => new()
+    {
+        new MenuTest { name = CaseBlocks, prepare = PrepareSixBlocks,
+            help = "Mira las 4 esquinas y las 2 paredes laterales: el HUD no debe tapar ninguna caja." },
+        new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
+            help = "Rompe una caja de un golpe melee: suelta munición y oro." },
+        new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
+            help = "Rompe una caja y pasa por encima del oro. Míralo abajo a la derecha." },
+        new MenuTest { name = CaseGold, prepare = PrepareGold,
+            help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
+        new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
+            help = "Automática: Levee marca a un enemigo y lo mata el final de la sala." }
+    };
+
+    private static List<MenuTest> CreateRunTests() => new()
+    {
+        new MenuTest { name = CaseStatsPanel, prepare = PrepareStatsPanel,
+            help = "Pulsa TAB y mira el panel 2 segundos: cambian 3 números y vuelven. Después, TAB otra vez." },
+        new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
+            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
+        new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
+            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
+        new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
+            help = "Elimina al menos a un enemigo y pulsa Escape." },
+        new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
+            help = "Automática: golpea a un enemigo, gana oro y gasta una parte." },
+        new MenuTest { name = CaseSaveFile, prepare = PrepareSaveFile,
+            help = "Automática: usa un archivo de prueba aparte, no los tuyos." },
+        new MenuTest { name = CaseRunSaved, prepare = PrepareRoom,
+            help = "Pulsa Escape y Terminar run, o F11 para morir. Mira las estadísticas y tu archivo." }
+    };
 
     // =========================
     // PREPARAR LA SALA
@@ -558,6 +626,7 @@ public static partial class CombatDebug
         player.currentStamina = player.maxStamina.Current;
         player.currentFocus = player.maxFocus.Current;
         player.currentAmmo = player.pClass.actualAmmo;
+        player.Potions.Refill();
     }
 
     /*
@@ -948,20 +1017,21 @@ public static partial class CombatDebug
         AddImage(screen, new Color(0.05f, 0.05f, 0.07f, 0.92f)).raycastTarget = true;
         testMenu = screen.gameObject;
 
-        AddTitle(screen, "Pruebas", GetColumn(0));
+        AddTitle(screen, "Apartados", GetColumn(0));
+        AddTitle(screen, "Pruebas", TestsX);
         AddTitle(screen, "Acciones", GetColumn(3));
 
-        for (int i = 0; i < menuTests.Count; i++)
+        float row = FirstRow;
+
+        foreach (TestGroup group in testGroups)
         {
-            MenuTest test = menuTests[i];
-            float x = GetColumn(i / TestsPerColumn);
-            Button button = AddMenuButton(screen, test.name, x, FirstRow - (i % TestsPerColumn * RowHeight), () => StartTest(test));
-            test.label = button.GetComponentInChildren<TextMeshProUGUI>();
+            BuildTestGroup(screen, group, row);
+            row -= TestRowHeight;
         }
 
-        float lastRow = FirstRow - (TestsPerColumn * RowHeight) - 20f;
-        AddMenuButton(screen, "Siguiente prueba pendiente (F2)", GetColumn(0), lastRow, StartNextTest);
-        AddMenuButton(screen, "Repetir todas", GetColumn(1), lastRow, ResetTests);
+        row -= 20f;
+        AddMenuButton(screen, "Siguiente prueba pendiente (F2)", GetColumn(0), row, StartNextTest);
+        AddMenuButton(screen, "Repetir todas", GetColumn(0), row - TestRowHeight, ResetTests);
 
         float y = FirstRow;
 
@@ -978,7 +1048,9 @@ public static partial class CombatDebug
 
         y -= 20f;
         AddAction(screen, "Quitar enemigos", ref y, RemoveEnemies);
-        AddAction(screen, "Rellenar vida, stamina, focus y munición", ref y, RefillPlayer);
+        AddAction(screen, "Rellenar vida, stamina, focus, munición y pociones", ref y, RefillPlayer);
+        AddAction(screen, "Dar 100 de oro", ref y, () => player.gold += 100);
+        AddAction(screen, "Subir un nivel", ref y, () => player.GainXp(player.XpToNextLevel - player.xP));
         AddAction(screen, "Cambiar de clase (F6)", ref y, NextClass);
         AddAction(screen, "Siguiente arma melee (F3)", ref y, () => NextWeapon(WeaponCategory.Melee));
         AddAction(screen, "Siguiente arma a distancia (F4)", ref y, () => NextWeapon(WeaponCategory.Ranged));
@@ -1006,7 +1078,33 @@ public static partial class CombatDebug
         testMenu.SetActive(false);
     }
 
-    // Cuatro columnas: tres de pruebas y una de acciones
+    // El botón del apartado, a la izquierda, y sus pruebas, una debajo de otra
+    private static void BuildTestGroup(RectTransform screen, TestGroup group, float row)
+    {
+        Button groupButton = AddMenuButton(screen, group.name, GetColumn(0), row, () =>
+        {
+            openGroup = group;
+            RefreshTestMenu();
+        });
+        group.label = groupButton.GetComponentInChildren<TextMeshProUGUI>();
+
+        group.panel = CreateRect(group.name, screen);
+        Stretch(group.panel);
+        float y = FirstRow;
+
+        foreach (MenuTest test in group.tests)
+        {
+            Button button = AddMenuButton(group.panel, test.name, TestsX, y, () => StartTest(test));
+            ((RectTransform)button.transform).sizeDelta = new Vector2(TestWidth, ButtonHeight + 6f);
+            test.label = button.GetComponentInChildren<TextMeshProUGUI>();
+            test.label.fontSize = 24f;
+            y -= TestRowHeight;
+        }
+    }
+
+    // Cuatro columnas: apartados, dos para las pruebas y acciones
+    private static float TestsX => (GetColumn(1) + GetColumn(2)) / 2f;
+    private const float TestWidth = ColumnSpacing + ColumnWidth;
     private static float GetColumn(int column) => ColumnSpacing * (column - 1.5f);
 
     private static void AddTitle(RectTransform screen, string text, float x)

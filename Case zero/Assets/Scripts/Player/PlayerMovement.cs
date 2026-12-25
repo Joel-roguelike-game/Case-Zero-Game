@@ -206,7 +206,7 @@ public class PlayerMovement : MonoBehaviour
      */
     public bool TryParry()
     {
-        if (!defenseReady || isDashing || isParrying)
+        if (!defenseReady || isDashing || isParrying || stats.Potions.IsDrinking)
             return false;
 
         if (!stats.ConsumeStamina(parryStaminaCost))

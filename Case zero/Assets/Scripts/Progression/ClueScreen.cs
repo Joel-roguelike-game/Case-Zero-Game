@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static UIBuilder;
@@ -9,10 +10,10 @@ using static UIBuilder;
 /*
  * ClueScreen
  *
- * Cartas para elegir una pista. GameMenu la abre y la cierra; aquí se dibujan las cartas y
- * se avisa de la elegida.
+ * Cartas para elegir una pista y botón para cambiarlas por oro. GameMenu la abre y la
+ * cierra; aquí se dibujan y se avisa de lo que pulsa el jugador.
  *
- * Las cartas no responden al aparecer: el jugador puede venir disparando y elegiría sin
+ * Las cartas y el botón no responden al aparecer: el jugador puede venir disparando y elegiría sin
  * querer.
  */
 public class ClueScreen : MonoBehaviour
@@ -45,16 +46,19 @@ public class ClueScreen : MonoBehaviour
     private readonly List<Card> cards = new();
     private List<Clue> clues = new();
     private TextMeshProUGUI info;
+    private Button rerollButton;
+    private TextMeshProUGUI rerollText;
+    private bool canReroll;
     private Action<Clue> onChosen;
     private float readyAt;
     private bool ready;
 
     // screen ya tiene el fondo y el título
-    public static ClueScreen Create(RectTransform screen, Color cardColor, Action<Clue> onChosen)
+    public static ClueScreen Create(RectTransform screen, Color cardColor, Action<Clue> onChosen, UnityAction onReroll)
     {
         ClueScreen clueScreen = screen.gameObject.AddComponent<ClueScreen>();
         clueScreen.onChosen = onChosen;
-        clueScreen.Build(screen, cardColor);
+        clueScreen.Build(screen, cardColor, onReroll);
         return clueScreen;
     }
 
@@ -64,6 +68,11 @@ public class ClueScreen : MonoBehaviour
         info.text = text;
         ready = false;
         readyAt = Time.unscaledTime + ReadyDelay;
+
+        // Sin oro suficiente se queda apagado, pero se lee cuánto falta
+        canReroll = player.gold >= player.RerollCost;
+        rerollButton.interactable = false;
+        rerollText.text = $"Otras cartas: {player.RerollCost} de oro   (tienes {player.gold})";
 
         for (int i = 0; i < cards.Count; i++)
         {
@@ -87,6 +96,8 @@ public class ClueScreen : MonoBehaviour
         foreach (Card card in cards)
             card.button.interactable = true;
 
+        rerollButton.interactable = canReroll;
+
         // Para poder elegir también con el teclado
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(cards[0].button.gameObject);
@@ -108,7 +119,7 @@ public class ClueScreen : MonoBehaviour
     // CONSTRUCCIÓN
     // =========================
 
-    private void Build(RectTransform screen, Color cardColor)
+    private void Build(RectTransform screen, Color cardColor, UnityAction onReroll)
     {
         int count = SOProgression.Current.cluesOffered;
 
@@ -118,6 +129,11 @@ public class ClueScreen : MonoBehaviour
         RectTransform infoRect = CreateRect("Info", screen);
         Place(infoRect, Center, new Vector2(0f, -330f), new Vector2(1200f, 60f));
         info = AddText(infoRect, 32f, TextAlignmentOptions.Center);
+
+        RectTransform rerollRect = CreateRect("Reroll", screen);
+        Place(rerollRect, Center, new Vector2(0f, -410f), new Vector2(620f, 64f));
+        rerollButton = AddButton(rerollRect, "", 28f, cardColor, onReroll);
+        rerollText = rerollButton.GetComponentInChildren<TextMeshProUGUI>();
     }
 
     private Card BuildCard(RectTransform screen, int index, float x, Color cardColor)

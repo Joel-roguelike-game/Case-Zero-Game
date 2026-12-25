@@ -19,7 +19,7 @@ MonoBehaviour:
   flatDamage: 20
   stabilityBreak: 36
   attackSpeed: 0.5
-  maxAmmo: 50
+  maxAmmo: 100
   pellets: 1
   minSpread: 0
   maxSpread: 0

@@ -21,7 +21,7 @@ public class SOPlayerClass : ScriptableObject
     public int actualAmmo = 20;
 
     [Header("Focus")]
-    public float maxFocus = 100f;
+    public float maxFocus = 500f;
     public float focusRegen = 0f;
     [Tooltip("Multiplica todo el focus que se consigue.")]
     public float focusGain = 1f;

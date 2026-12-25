@@ -60,6 +60,9 @@ public class PlayerStats : MonoBehaviour
     // Todo el oro conseguido en la run: gastarlo no lo baja
     public int goldEarned;
 
+    // Oro que cuesta cambiar las cartas de una elección. Vuelve al inicial al elegir una
+    public int RerollCost { get; private set; }
+
     // 0 en el nivel máximo
     public float XpToNextLevel => SOProgression.Current.GetXpToNextLevel(level);
 
@@ -87,11 +90,15 @@ public class PlayerStats : MonoBehaviour
 
     private bool classLoaded;
 
+    public PlayerPotions Potions { get; private set; }
+
     /*
      * Carga la clase asignada al iniciar.
      */
     private void Awake()
     {
+        Potions = gameObject.AddComponent<PlayerPotions>();
+
         if (pClass != null)
             LoadClass(pClass);
     }
@@ -125,6 +132,10 @@ public class PlayerStats : MonoBehaviour
 
         if (classPassive != null)
             classPassive.Deactivate(this);
+
+        // Al destruir al jugador puede haberse destruido antes
+        if (Potions != null)
+            Potions.Cancel();
 
         // En PlayerStats solo se ejecutan corrutinas de habilidades
         StopAllCoroutines();
@@ -180,6 +191,8 @@ public class PlayerStats : MonoBehaviour
         gold = data.gold;
         goldEarned = 0;
         PendingClues.Clear();
+        RerollCost = SOProgression.Current.rerollCost;
+        Potions.Refill();
         ApplyLevel();
 
         // Vida / stamina inicial
@@ -242,6 +255,7 @@ public class PlayerStats : MonoBehaviour
 
     /*
      * Aplica una pista. La vida y la energía ganadas llegan llenas, como al subir de nivel.
+     * La siguiente elección empieza otra vez con el cambio de cartas barato.
      */
     public void ApplyClue(Clue clue)
     {
@@ -252,6 +266,19 @@ public class PlayerStats : MonoBehaviour
 
         currentHp += maxHP.Current - healthBefore;
         currentStamina += maxStamina.Current - staminaBefore;
+        RerollCost = SOProgression.Current.rerollCost;
+    }
+
+    /*
+     * Paga un cambio de cartas y encarece el siguiente. Devuelve false si no llega el oro.
+     */
+    public bool PayReroll()
+    {
+        if (!SpendGold(RerollCost))
+            return false;
+
+        RerollCost *= SOProgression.Current.rerollCostGrowth;
+        return true;
     }
 
     public StatValue GetStat(ClueStat stat)
@@ -398,7 +425,7 @@ public class PlayerStats : MonoBehaviour
     
     public void TryActivate()
     {
-        if (classActive == null)
+        if (classActive == null || Potions.IsDrinking)
             return;
 
         classActive.Activar(this);
@@ -411,6 +438,10 @@ public class PlayerStats : MonoBehaviour
 
         return Time.time >= readyTime;
     }
+
+    // Segundos hasta poder repetir la activa. 0 si está lista
+    public float ActiveCooldownLeft =>
+        classActive != null && activeCooldowns.TryGetValue(classActive, out float readyTime) ? Mathf.Max(0f, readyTime - Time.time) : 0f;
 
     public void SetActiveCooldown(SOClassActive active, float duration)
     {

@@ -274,6 +274,13 @@ public class GameMenu : MonoBehaviour
         ShowNextClue();
     }
 
+    // Cambia las 3 cartas de esta elección, con las mismas probabilidades
+    private void RerollClues()
+    {
+        if (cluePlayer.PayReroll())
+            ShowNextClue();
+    }
+
     private void Pause()
     {
         StopGame();
@@ -594,7 +601,7 @@ public class GameMenu : MonoBehaviour
         CreateButton(deathScreen, "MainMenu", "Menú principal", -200f, ReturnToMainMenu);
 
         clueScreen = CreateScreen("ClueSelect", "Elige una pista", pauseBackground);
-        clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue);
+        clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
     }
 
     private void BuildSaveScreen()

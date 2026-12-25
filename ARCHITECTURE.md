@@ -94,12 +94,13 @@ También contiene:
 Además gestiona:
 - LoadClass(): limpia las habilidades de la clase anterior, carga estadísticas y armas y activa la nueva pasiva.
 - GainXp(): suma experiencia y sube los niveles que correspondan. Cada uno llama a ApplyLevel(), que cambia la Base de vida y daños, y deja una pista en PendingClues.
+- Potions: el PlayerPotions que crea en Awake.
 - ApplyClue() y GetStat(ClueStat): aplican una pista y dan la estadística que mejora.
 - ConsumeStamina() y ConsumeFocus().
 - GainFocus() y GainAmmo(): no pasan del máximo. El de munición es weaponRanged.maxAmmo; si ya está llena, GainAmmo() devuelve false.
 - RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
-- TryActivate(): lanza la habilidad activa.
-- Cooldowns de activas y pasivas.
+- TryActivate(): lanza la habilidad activa, salvo mientras se bebe una poción.
+- Cooldowns de activas y pasivas. ActiveCooldownLeft da los segundos que le quedan a la activa.
 - OnDestroy(): limpia las habilidades de la clase actual.
 
 ### StatValue
@@ -139,7 +140,8 @@ Los assets están en Resources/Classes. GameMenu ofrece todos los que haya en es
 Están en la carpeta Progression.
 - **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, mejora por nivel, rarezas y valores de las pistas. SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
 - **Clue:** una pista ya sorteada. Roll(nivel) saca las de una elección. El propio objeto es el origen de su modificador en StatValue, así que dos iguales se suman.
-- **ClueScreen:** dibuja las cartas. La abre GameMenu.
+- **ClueScreen:** dibuja las cartas y el botón de cambiarlas. La abre GameMenu.
+- **Cambiar las cartas:** GameMenu.RerollClues() llama a PlayerStats.PayReroll(), que cobra RerollCost y lo encarece, y vuelve a sortear la misma elección. ApplyClue() y LoadClass() devuelven el precio al inicial (rerollCost y rerollCostGrowth en SOProgression).
 
 Recorrido: OnEnemyKilled -> RunManager llama a GainXp() -> el nivel desde el que se sube entra en PendingClues -> Cleared -> RunManager.ChooseClues() espera clueDelay y a que no haya otro menú -> GameMenu.OpenClues() ofrece una elección por cada pendiente -> OpenDoors().
 
@@ -157,6 +159,7 @@ Métodos:
 
 ScriptableObject abstracto para activas.
 - focusCost.
+- cooldown: segundos desde que se usa. Cada activa comprueba IsActiveReady() y, tras gastar el focus, llama a SetActiveCooldown(this, cooldown).
 - Activar(PlayerStats stats).
 - Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive y CaelaActive.
 
@@ -179,6 +182,7 @@ Centraliza:
 - MeleeAttack
 - RangedAttack
 - Ability: llama a PlayerStats.TryActivate()
+- Potion (Q): PotionPressed es true solo en el frame en que se pulsa. La lee PlayerPotions
 - Interact (Espacio): InteractPressed es true solo en el frame en que se pulsa. La lee Interactable
 - InGameMenu (Escape): la lee GameMenu para la pausa
 
@@ -229,6 +233,15 @@ Flujo:
 7. Se aplica el cooldown común: parryCooldown (1 s; Caela lo reduce).
 
 Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
+
+### PlayerPotions
+
+Pociones del jugador. La crea PlayerStats, así que no está en el prefab: los valores se cambian en el script.
+- TryDrink(): gasta una y empieza a beber. Devuelve false si no puede.
+- IsDrinking: la consultan WeaponHandler.CanAttack, PlayerMovement.TryParry y PlayerStats.TryActivate para no actuar. La lentitud es un modificador de moveSpeed.
+- Al terminar de beber, otra corrutina cura con PlayerHealth.Heal() un poco en cada frame.
+- Refill(): la llaman SORoomRest al crear la sala y LoadClass().
+- Cancel(): corta la bebida y la cura. La llama DeactivateClass(), al morir y al cambiar de clase.
 
 ### PlayerHealth
 
@@ -509,7 +522,7 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
-Antes de los eventos, GiveFocus() da 1 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
+Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
 
 EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque recompensa la muerte sin usar OnEnemyKilled.
 
@@ -549,6 +562,7 @@ Clase estática (carpeta Damage) que crea por código los dibujos de los golpes:
 ### EnemyBars
 
 Barras de vida (roja) y estabilidad (blanca, fina) sobre el enemigo. EnemyCombat las crea en un objeto hijo con el primer golpe o parry y llama a Show() en cada uno.
+- A su izquierda, un cuadrado con el nivel del enemigo.
 - Muestran el valor actual sobre baseHealth y baseStability.
 - Con la estabilidad rota, la vida pasa a dorado y la estabilidad a gris.
 - Mientras el enemigo está marcado por un parry, la vida lleva un reborde amarillo oscuro.
@@ -665,12 +679,12 @@ SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre 
 - **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
-placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par.
+placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; StartAndMiddle, solo como primera y en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
 
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos con el nivel de RunManager.GetEnemyLevel(). Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (2) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
 - SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
@@ -686,7 +700,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Bloques y lo que sueltan: BreakableBlock, Pickup y AmmoVisuals
 
-- BreakableBlock: caja con un collider trigger, que no estorba. RollContent() sortea su contenido (BlockContent: nada, munición, oro o las dos cosas). Break() la llaman MeleeArea y Projectile; la munición es entre el 5 % y el 20 % de weaponRanged.maxAmmo, y el oro, entre MinGold y MaxGold. Los disparos enemigos no la rompen.
+- BreakableBlock: caja con un collider trigger, que no estorba. RollContent() sortea su contenido (BlockContent: nada, munición, oro o las dos cosas). Break() la llaman MeleeArea y Projectile; la munición sale de RollAmmo(), entre MinAmmo y MaxAmmo de weaponRanged.maxAmmo, y el oro, entre MinGold y MaxGold. Los disparos enemigos no la rompen.
 - Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como Interactable. Cada tipo escribe Collect().
 - AmmoPickup: munición. Con la munición llena no se gasta. GoldPickup: oro.
 - AmmoVisuals: genera por código los tres dibujos, provisionales. Usan AttackVisuals.GetMaterial(), que da un material por textura con el shader Sprite-Unlit-Default de URP. No usar Sprites/Default con varias texturas: el SRP Batcher puede dibujarlas todas iguales.
@@ -708,7 +722,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero (sección 3, Niveles y pistas). Tras el último jefe no se eligen.
-- Después crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Después crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
@@ -739,7 +753,7 @@ La configuración va aparte, en PlayerPrefs (GameSettings): es común a los 3 ar
 
 Interfaz fija en la pantalla:
 - Abajo a la izquierda: nivel en un rombo y, a su derecha, stamina, vida (de verde a rojo, pasando por amarillo y naranja) y experiencia. La de experiencia toca el rombo.
-- Abajo a la derecha: círculo de focus, con el texto focus actual / coste. A su izquierda, munición actual / máxima con un icono de bala provisional y, debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
+- Abajo a la derecha: círculo de focus, con el texto focus actual / coste. Durante el cooldown de la activa se pone gris y muestra encima los segundos que quedan. Cerca están las pociones que quedan. A su izquierda, munición actual / máxima con un icono de bala provisional y, debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
 - Arriba a la derecha, el objetivo actual: lo muestra RoomCombat (SetStatus y SORoom.ClearedText).
 
 El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
@@ -867,11 +881,11 @@ Durante un parry exitoso:
 
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
-| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 50 / 50 |
-| Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 85 / 85 |
-| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 20 / 40 |
-| Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 45 / 45 |
-| Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 60 / 80 |
+| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 250 / 250 |
+| Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 425 / 425 |
+| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
+| Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 225 / 225 |
+| Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan; si lo tocó el ritual (ZhexRitualZone.HasTouched), curan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 300 / 400 |
 
 ### CombatEvents
 
@@ -884,12 +898,13 @@ Durante un parry exitoso:
 | OnParrySuccess | PlayerHealth | CaelaPassive |
 | OnDash | PlayerMovement | BladePassive, ClaymorePassive |
 | OnParry | PlayerMovement | ClaymorePassive |
+| OnPotion | PlayerPotions, al empezar a beber | ClaymorePassive |
 | OnDashEvade | Nadie | Nadie |
 | OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas, experiencia y oro), ZhexPassive |
 | OnDamageDealt | EnemyCombat.ReceiveHit | RunManager (daño total) |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
-CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs.
+CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs, agrupado por apartados: testGroups. Una prueba nueva se añade a la lista de su apartado.
 
 ### DoT
 

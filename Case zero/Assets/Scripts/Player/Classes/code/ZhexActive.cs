@@ -17,11 +17,10 @@ public class ZhexActive : SOClassActive
 
     public override void Activar(PlayerStats stats)
     {
-        // Un ritual a la vez
         if (!stats.IsActiveReady(this) || !stats.ConsumeFocus(focusCost))
             return;
 
-        stats.SetActiveCooldown(this, duration);
+        stats.SetActiveCooldown(this, cooldown);
         Cast(stats, Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue()));
     }
 

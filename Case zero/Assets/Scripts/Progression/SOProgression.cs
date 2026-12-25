@@ -54,6 +54,8 @@ public class SOProgression : ScriptableObject
     public int[] floorLevels = { 3, 5, 7, 9, 11, 13, 15, 17 };
     [Tooltip("Niveles del jefe por encima de los enemigos de su piso.")]
     public int bossExtraLevels = 2;
+    [Tooltip("Cada enemigo puede tener hasta estos niveles más o menos que los de su sala.")]
+    public int levelSpread = 2;
 
     [Header("Vida enemiga: cada nivel multiplica la del anterior")]
     public float firstHealthStep = 1.3f;
@@ -80,6 +82,10 @@ public class SOProgression : ScriptableObject
 
     [Header("Pistas")]
     public int cluesOffered = 3;
+    [Tooltip("Oro del primer cambio de cartas de la run.")]
+    public int rerollCost = 10;
+    [Tooltip("Cada cambio multiplica por esto el precio del siguiente.")]
+    public int rerollCostGrowth = 2;
     [Tooltip("Probabilidad de cada rareza a nivel 1, de común a reliquia, en %.")]
     public float[] firstChances = { 75f, 18f, 5f, 1.5f, 0.5f };
     [Tooltip("La misma, en el último nivel desde el que se puede subir.")]
@@ -140,6 +146,16 @@ public class SOProgression : ScriptableObject
         int end = floorLevels[floor - 1];
         int level = Mathf.FloorToInt(Mathf.Lerp(start, end, progress) + 0.5f);
         return isBoss ? level + bossExtraLevels : level;
+    }
+
+    /*
+     * Nivel de un enemigo suelto a partir del de su sala. Cerca del nivel 1 varía menos, lo
+     * mismo hacia arriba que hacia abajo: así la media sigue siendo la de la sala.
+     */
+    public int RollEnemyLevel(int roomLevel)
+    {
+        int spread = Mathf.Min(levelSpread, roomLevel - 1);
+        return roomLevel + UnityEngine.Random.Range(-spread, spread + 1);
     }
 
     // Por cuánto se multiplica la vida de nivel 1

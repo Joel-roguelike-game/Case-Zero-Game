@@ -14,7 +14,6 @@ public class BladeActive : SOClassActive
 {
     public float moveSpeedBonus = 0.30f;
     public float moveSpeedDuration = 1f;
-    public float internalCooldown = 1f;
     public float invulnerableDuration = 0.5f;
 
     public override void Activar(PlayerStats stats)
@@ -58,8 +57,7 @@ public class BladeActive : SOClassActive
     )
     {
         //  bloqueamos inmediatamente
-        float totalCooldown =  moveSpeedDuration + internalCooldown;
-        stats.SetActiveCooldown(this, totalCooldown);
+        stats.SetActiveCooldown(this, cooldown);
         Debug.Log("[BladeActive] TELEPORT");
 
         stats.transform.position = echo.transform.position;

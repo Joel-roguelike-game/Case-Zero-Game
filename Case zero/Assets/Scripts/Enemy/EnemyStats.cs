@@ -23,7 +23,7 @@ public class EnemyStats : MonoBehaviour
 
     [Header("Reward")]
     [Tooltip("Focus que recibe el jugador al matarlo.")]
-    public float focusOnKill = 2f;
+    public float focusOnKill = 10f;
     [Tooltip("Experiencia al matarlo: una parte fija y otra por cada nivel suyo.")]
     public float xpBase = 11f;
     public float xpPerLevel = 5f;

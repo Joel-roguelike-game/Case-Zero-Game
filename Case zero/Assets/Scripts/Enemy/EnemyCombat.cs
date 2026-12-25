@@ -58,7 +58,7 @@ public class EnemyCombat : MonoBehaviour
 
     // Cada cuarto de la vida máxima perdido da focus, una sola vez
     private const int HealthQuarters = 4;
-    private const float FocusPerQuarter = 1f;
+    private const float FocusPerQuarter = 5f;
     private int quartersLost;
 
     // El Necromancer lo desactiva en los enemigos que invoca

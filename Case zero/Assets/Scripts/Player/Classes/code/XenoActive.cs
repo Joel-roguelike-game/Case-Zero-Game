@@ -48,7 +48,7 @@ public class XenoActive : SOClassActive
         }
 
         // Después de gastar el focus: sin focus suficiente no hay cooldown
-        stats.SetActiveCooldown(this, duration + postDuration);
+        stats.SetActiveCooldown(this, cooldown);
 
         stats.StartCoroutine(Run(stats));
     }

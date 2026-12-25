@@ -19,7 +19,7 @@ public class LeveeActive : SOClassActive
     public float cursorRadius = 2.5f;
 
     [Header("Kill Reward")]
-    public float focusOnKill = 25f;
+    public float focusOnKill = 125f;
     public float critChanceOnKill = 20f;
     public float critBuffDuration = 10f;
 
@@ -74,7 +74,7 @@ public class LeveeActive : SOClassActive
             return;
         }
         
-        stats.SetActiveCooldown(this, duration); // similar a BladeActive
+        stats.SetActiveCooldown(this, cooldown);
         CombatDebug.LeveeMarked(target);
 
         if (!states.TryGetValue(stats, out State state))

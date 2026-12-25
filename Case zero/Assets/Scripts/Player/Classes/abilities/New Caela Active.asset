@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29f8719767e4b17478f2a21575e8c26b, type: 3}
   m_Name: New Caela Active
   m_EditorClassIdentifier: Assembly-CSharp::CaelaActive
-  focusCost: 45
+  focusCost: 225
+  cooldown: 15
   duration: 3
   moveSpeedSlowPercent: -0.5
   cacBonusPerCharge: 0.5

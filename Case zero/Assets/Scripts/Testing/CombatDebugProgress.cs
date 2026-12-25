@@ -2,7 +2,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /*
@@ -18,6 +20,8 @@ public static partial class CombatDebug
     private const string CaseEnemyXp = "experiencia de cada enemigo";
     private const string CaseClueChances = "rarezas y valores de las pistas";
     private const string CaseClueEffects = "efecto de cada pista";
+    private const string CaseReroll = "cambiar las cartas por oro";
+    private const string CaseLevelSquare = "nivel junto a la vida del enemigo";
     private const string CaseChooseClues = "elegir pistas al completar la sala";
 
     // De común a reliquia: el mínimo de cada rareza. Su máximo es una décima menos que el siguiente
@@ -38,6 +42,10 @@ public static partial class CombatDebug
 
     private static List<MenuTest> CreateProgressTests() => new()
     {
+        new MenuTest { name = CaseReroll, prepare = PrepareReroll,
+            help = "Automática (4 s): no toques nada. Con 75 de oro cambia las cartas 3 veces, por 10, 20 y 40." },
+        new MenuTest { name = CaseLevelSquare, prepare = PrepareLevelSquare,
+            help = "Automática: un Bruiser de nivel 3 y otro de nivel 17. Mira si se lee el número." },
         new MenuTest { name = CaseLevels, prepare = PrepareLevels,
             help = "Automática: sube a Levee al nivel 3 y después al 30. Mira la barra de experiencia." },
         new MenuTest { name = CaseEnemyLevels, prepare = PrepareEnemyLevels,
@@ -49,7 +57,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseClueEffects, prepare = PrepareClueEffects,
             help = "Automática: aplica una reliquia de cada tipo y mira cuánto cambia." },
         new MenuTest { name = CaseChooseClues, prepare = PrepareChooseClues,
-            help = "Has subido 2 niveles. Elige una carta en cada pantalla: después se abren las puertas." }
+            help = "Has subido 2 niveles y tienes 30 de oro. Elige una carta en cada pantalla, o cámbialas antes." }
     };
 
     // =========================
@@ -329,6 +337,7 @@ public static partial class CombatDebug
         PrepareRoom();
         UseClass("Class_Levee");
         player.GainXp(454f);
+        player.gold = 30;
         runner.StartCoroutine(TestChooseClues());
     }
 
@@ -369,6 +378,108 @@ public static partial class CombatDebug
             error ??= "no se abren las puertas al terminar";
 
         Report(CaseChooseClues, error, "2 elecciones seguidas y después se abren las puertas");
+    }
+
+    // Pulsa los botones de verdad, como haría el jugador
+    private static void PrepareReroll()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        player.GainXp(200f);
+        player.gold = 75;
+        runner.StartCoroutine(TestReroll());
+    }
+
+    private static IEnumerator TestReroll()
+    {
+        int[] costs = { 10, 20, 40 };
+        int gold = player.gold;
+        int earned = player.goldEarned;
+        bool finished = false;
+        string error = null;
+
+        yield return null;
+        GameMenu.Instance.OpenClues(player, () => finished = true);
+        Transform screen = GameMenu.Instance.transform.Find("ClueSelect");
+        Button reroll = screen.Find("Reroll").GetComponent<Button>();
+        Button card = screen.Find("Card1").GetComponent<Button>();
+
+        foreach (int cost in costs)
+        {
+            yield return new WaitForSecondsRealtime(0.8f);
+
+            if (!reroll.interactable || !reroll.GetComponentInChildren<TextMeshProUGUI>().text.Contains($" {cost} "))
+                error ??= $"el botón debería pedir {cost} y poderse pulsar";
+
+            string before = GetCardsText(screen);
+            reroll.onClick.Invoke();
+            gold -= cost;
+
+            if (player.gold != gold)
+                error ??= $"tras pagar {cost} quedan {player.gold} de oro y deberían quedar {gold}";
+            else if (GetCardsText(screen) == before)
+                error ??= "las cartas no cambian";
+            else if (player.PendingClues.Count != 1)
+                error ??= "cambiar las cartas gasta la elección";
+        }
+
+        // Quedan 5 y el siguiente cuesta 80
+        yield return new WaitForSecondsRealtime(0.8f);
+
+        if (reroll.interactable || player.RerollCost != 80)
+            error ??= $"con {player.gold} de oro, el siguiente cuesta {player.RerollCost} y debería costar 80 y estar apagado";
+        else if (player.goldEarned != earned)
+            error ??= "gastar cambia el oro conseguido en la run";
+
+        card.onClick.Invoke();
+
+        if (!finished || player.PendingClues.Count > 0)
+            error ??= "después no se puede elegir una carta";
+        else if (player.RerollCost != 10)
+            error ??= $"tras elegir una carta cuesta {player.RerollCost} y debería volver a 10";
+
+        Report(CaseReroll, error, "10, 20 y 40; el siguiente, 80, no se puede pagar. Al elegir vuelve a 10");
+    }
+
+    private static string GetCardsText(Transform screen)
+    {
+        string text = "";
+
+        for (int i = 1; i <= 3; i++)
+            foreach (string line in new[] { "Rarity", "Value", "Label" })
+                text += screen.Find($"Card{i}/{line}").GetComponent<TextMeshProUGUI>().text + "|";
+
+        return text;
+    }
+
+    private static void PrepareLevelSquare()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestLevelSquare());
+    }
+
+    private static IEnumerator TestLevelSquare()
+    {
+        string error = null;
+
+        foreach (int level in new[] { 3, 17 })
+        {
+            GameObject enemy = SpawnStillEnemy("Bruiser");
+            enemy.transform.position = player.transform.position + new Vector3(level == 3 ? -4f : 4f, 3f);
+            enemy.GetComponent<EnemyStats>().InitializeFromLevel(level);
+
+            DamageContext ctx = DamageCalculator.CreatePureDamage(player, 10f, false);
+            ctx.triggersOnHit = false;
+            enemy.GetComponent<EnemyCombat>().ReceiveHit(ctx, 0f, 1f);
+            yield return new WaitForSeconds(0.2f);
+
+            Transform text = enemy.transform.Find("EnemyBars/Level");
+
+            if (text == null || !text.gameObject.activeInHierarchy || text.GetComponent<TextMeshPro>().text != $"{level}")
+                error ??= $"no se ve el nivel {level}";
+        }
+
+        Report(CaseLevelSquare, error, "se ven el 3 y el 17");
     }
 
     private static float[] GetClueStats()

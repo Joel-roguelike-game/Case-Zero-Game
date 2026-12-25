@@ -54,6 +54,12 @@ public class CaelaActive : SOClassActive
     {
         Debug.Log("[CaelaActive] Intentando activar La Vigilante de Ephidra");
 
+        if (!stats.IsActiveReady(this))
+        {
+            Debug.Log("[CaelaActive] ❌ En cooldown");
+            return;
+        }
+
         if (!stats.ConsumeFocus(focusCost))
         {
             Debug.Log("[CaelaActive] ❌ No hay focus suficiente");
@@ -61,6 +67,7 @@ public class CaelaActive : SOClassActive
         }
 
         Debug.Log("[CaelaActive] ✅ Activada. Focus restante: " + stats.currentFocus);
+        stats.SetActiveCooldown(this, cooldown);
         stats.StartCoroutine(Run(stats));
     }
 

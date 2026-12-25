@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b46234c43fb54e040853d28841751866, type: 3}
   m_Name: Zhex Active
   m_EditorClassIdentifier: Assembly-CSharp::ZhexActive
-  focusCost: 60
+  focusCost: 300
+  cooldown: 20
   duration: 3
   radius: 3
   seeds: 3

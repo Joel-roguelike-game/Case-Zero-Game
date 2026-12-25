@@ -224,7 +224,8 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Marca el sitio de cada enemigo, espera warningTime y los crea con el nivel de la sala.
+     * Marca el sitio de cada enemigo, espera warningTime y los crea. Cada uno tiene un nivel
+     * cercano al de la sala; los jefes, justo el suyo.
      * Con summonedLevel son invocados de un jefe: tienen ese nivel y no dan nada, como los
      * del Necromancer.
      */
@@ -258,7 +259,8 @@ public class RoomCombat : MonoBehaviour
             {
                 enemy.name = prefabs[i].name;
                 bool isBoss = enemy.GetComponent<Boss>() != null;
-                enemyStats.InitializeFromLevel(RunManager.Instance.GetEnemyLevel(isBoss));
+                int level = RunManager.Instance.GetEnemyLevel(isBoss);
+                enemyStats.InitializeFromLevel(isBoss ? level : SOProgression.Current.RollEnemyLevel(level));
                 continue;
             }
 

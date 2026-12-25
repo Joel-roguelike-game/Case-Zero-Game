@@ -14,6 +14,8 @@ public static class CombatEvents
     public static Action<PlayerStats> OnParrySuccess;
     public static Action<PlayerStats> OnDash;
     public static Action<PlayerStats> OnParry;
+    // Al empezar a beber
+    public static Action<PlayerStats> OnPotion;
     public static Action<PlayerStats> OnDashEvade;
     public static Action<PlayerStats, EnemyCombat> OnEnemyKilled;
     public static Action<PlayerStats> OnPlayerDeath;

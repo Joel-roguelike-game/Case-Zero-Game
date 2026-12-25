@@ -6,7 +6,8 @@ using UnityEngine;
  *
  * - Bala de sangre: tras 5 disparos, el siguiente planta una semilla a quien acierte.
  * - Semilla: daño por segundo. Máximo 3 por enemigo; plantar renueva la duración de todas.
- * - Plaga: si un enemigo muere con semillas, el más cercano recibe una.
+ * - Plaga: si un enemigo muere con semillas, el más cercano recibe una. En el ritual no
+ *   hay plaga: cuenta como devorado, y cura.
  * - Devorar: un golpe melee a un enemigo con 2 semillas o más las gasta, hace de una vez
  *   más daño del que les quedaba y cura.
  *
@@ -84,6 +85,14 @@ public class ZhexPassive : SOClassPassive
     {
         if (!shotCounts.ContainsKey(stats) || EnemyDotController.GetStacks(enemy, DotType.Seed) == 0)
             return;
+
+        // No se llama a Devour: ya está muerto, y sus semillas pueden estar a mitad de su
+        // propio daño, así que no se pueden quitar de la lista
+        if (ZhexRitualZone.HasTouched(enemy))
+        {
+            stats.GetComponent<PlayerHealth>().HealPercent(devourHeal);
+            return;
+        }
 
         EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange);
 

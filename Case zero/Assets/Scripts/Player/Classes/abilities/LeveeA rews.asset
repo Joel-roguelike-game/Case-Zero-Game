@@ -12,10 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1cc4ccf9585dca43b42b2b7df0594be, type: 3}
   m_Name: LeveeA rews
   m_EditorClassIdentifier: Assembly-CSharp::LeveeActive
-  focusCost: 50
+  focusCost: 250
+  cooldown: 8
   duration: 8
   baseDamageBonus: 0.2
   moveSpeedScaling: 0.2
-  focusOnKill: 25
+  focusOnKill: 125
   critChanceOnKill: 20
   critBuffDuration: 10

@@ -39,6 +39,7 @@ Bucle de una run:
 | Esquivar | Shift | Energía |
 | Parry | Ctrl | Mucha energía |
 | Habilidad activa | E | Focus |
+| Beber una poción | Q | 1 de las 3 pociones |
 | Interactuar (puertas, vendedor, objetos del lobby) | Espacio | - |
 | Ver estadísticas | TAB | - |
 | Pausa | Escape | - |
@@ -85,16 +86,23 @@ En el código, la energía se llama `stamina`.
 
 ### Habilidades
 
-- Las activas se limitan por **focus**, no por cooldown.
+- Las activas cuestan **focus** y además tienen cooldown (Joel, 25-12-2026; antes, solo focus):
+
+| Levee | Xeno | Blade | Caela | Zhex |
+|---|---|---|---|---|
+| 8 s | 30 s | 3 s | 15 s | 20 s |
+
+- El cooldown cuenta desde que se usa la habilidad, no desde que acaba (Claude, por confirmar).
 - Cada clase tiene un focus máximo.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
-  - Quitar a un enemigo un 25 % de su vida máxima da 1. Cada enemigo puede dar 4.
+  - Costes, máximos y ganancias se multiplicaron por 5 el 25-12-2026 (Joel), para que se noten los porcentajes bajos de ganancia de focus.
+  - Quitar a un enemigo un 25 % de su vida máxima da 5. Cada enemigo puede dar 20.
   - Los enemigos invocados no dan focus.
-  - Matarlo da de 2 a 10, según el tipo. Joel fijó los extremos y el 10 de Abomination; el resto son propuestas de Claude:
+  - Matarlo da de 10 a 50, según el tipo. Joel fijó los extremos y el 50 de Abomination; el resto son propuestas de Claude:
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
 |---|---|---|---|---|---|
-| 2 | 3 | 4 | 5 | 8 | 10 |
+| 10 | 15 | 20 | 25 | 40 | 50 |
 
 ---
 
@@ -106,17 +114,17 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 
 | Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
 |---|---|---|---|---|---|---|---|
-| Levee | 100 | 50 | 10 / 15 | 10 | 100 | 50 / 50 | Espada, pistola |
-| Xeno | 150 | 50 | 5 / 5 | 8 | 30 | 85 / 85 | Maza, escopeta |
-| Blade | 80 | 75 | 13 / 11 | 12 | 250 | 20 / 40 | Daga, subfusil |
-| Caela | 80 | 60 | 15 / 15 | 10 | 40 | 45 / 45 | Lanza, ballesta |
-| Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 60 / 80 | Hoz, rifle |
+| Levee | 100 | 50 | 10 / 15 | 10 | 100 | 250 / 250 | Espada, pistola |
+| Xeno | 150 | 50 | 5 / 5 | 8 | 30 | 425 / 425 | Maza, escopeta |
+| Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
+| Caela | 80 | 60 | 15 / 15 | 10 | 40 | 225 / 225 | Lanza, ballesta |
+| Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 300 / 400 | Hoz, rifle |
 
 Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
 
 **Levee: críticos y objetivo único**
 - Pasiva: un crítico da 15 % de velocidad y cura un 2 %, durante 2 s. Cada crítico adicional suma un 5 % de velocidad, hasta 5 veces (40 % en total). Al terminar, **el siguiente ataque** suma el 20 % del daño crítico acumulado. Reutilización: 5 s.
-- Activa: el enemigo bajo el cursor recibe 20 % más de daño, más un extra según la velocidad, durante 8 s. Matarlo da 25 de focus y 20 % de crítico durante 10 s.
+- Activa: el enemigo bajo el cursor recibe 20 % más de daño, más un extra según la velocidad, durante 8 s. Matarlo da 125 de focus y 20 % de crítico durante 10 s.
 
 **Xeno: vida convertida en daño**
 - Pasiva: suma como daño el 10 %, 12,5 % o 15 % de la vida máxima, según tenga más del 66 %, del 33 % o menos.
@@ -136,6 +144,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 - Plaga: si un enemigo muere con semillas, el más cercano a 5 unidades o menos recibe una sola, con la duración renovada.
 - Devorar: un golpe melee a un enemigo con 2 semillas o más las elimina, hace de golpe el 125 % del daño que les quedaba y cura un 2 % de la vida máxima. No puede ser crítico.
 - Activa, Ritual: zona redonda de 3 s en el cursor. Los enemigos que la tocan reciben 3 semillas y quedan paralizados sin atacar, salvo los jefes. Al acabar, devora a todos los que la han tocado.
+- Si un enemigo tocado por el ritual muere antes de que acabe, cuenta como devorado y cura igual (Joel, 25-12-2026). En ese caso no hay plaga, y vale lo mate lo que lo mate (Claude, por confirmar).
 
 Valores y reglas que puso Claude para Zhex, por confirmar:
 - El radio del ritual es de 3 unidades.
@@ -148,7 +157,7 @@ Valores y reglas que puso Claude para Zhex, por confirmar:
 
 Mejoras de pistas de Zhex, sin hacer (son de la fase 4):
 - Pasiva: devorar con un golpe planta una semilla a todos los golpeados / las semillas duran 10 s / la bala de sangre atraviesa, y con el Francotirador planta 2 / devorar estalla también los DoT de otras fuentes.
-- Activa: el ritual dura 1 s y cuesta 40 / 25 % más de DoT durante 10 s al lanzarlo / al terminar, cada enemigo tocado lanza una bala de sangre a los que no / al terminar, planta 3 semillas después de devorar.
+- Activa: el ritual dura 1 s y cuesta 200 / 25 % más de DoT durante 10 s al lanzarlo / al terminar, cada enemigo tocado lanza una bala de sangre a los que no / al terminar, planta 3 semillas después de devorar.
 
 Cada clase tiene 4 mejoras de pasiva y 4 de activa, que se obtienen con pistas clave. Ninguna está implementada.
 
@@ -213,7 +222,7 @@ El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La c
 
 **Energía de cada golpe cuerpo a cuerpo (Joel, 24-12-2026):** 15 dividido entre la cadencia del arma, sin contar los bonus del personaje. Va de 5 (Katana) a 30 (Claymore, cargada o no).
 
-**Munición máxima (Joel, 24-12-2026):** Fusil automático 350, Escopeta automática 160, Francotirador 80, Destrozadora 120 y Magnum 150.
+**Munición máxima (Joel, 25-12-2026; el doble que antes):** Fusil automático 700, Escopeta automática 320, Francotirador 160, Destrozadora 240 y Magnum 300. Armas base: escopeta 160, pistola 400, ballesta 100, subfusil 800 y rifle 200.
 
 Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro, con un borde blanco para que se lea sobre el fondo.
 
@@ -291,6 +300,7 @@ Nivel esperado del jugador al acabar cada piso (estimación, sin comprobar jugan
 
 - Una por cada nivel subido. Se eligen al completar la sala, antes de que se abran las puertas.
 - Cada elección ofrece 3 cartas de estadísticas distintas. Cada carta sortea su rareza por separado.
+- Las 3 cartas se pueden cambiar por otras pagando oro: 10 la primera vez, y el doble cada vez siguiente (20, 40, 80, 160...). Cambiarlas no gasta la elección. Al escoger una carta, el precio vuelve a 10.
 - Duran toda la run, y no hay más límite que el nivel máximo.
 - Los porcentajes de varias pistas se suman entre sí y se aplican sobre la base ya aumentada por el nivel. El crítico suma puntos.
 
@@ -353,9 +363,14 @@ El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos
 
 Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
 
-### Pociones
+### Pociones (Joel, 25-12-2026)
 
-Idea de Joel del 23-12-2026, para más adelante: pociones curativas como las de Dark Souls, con usos limitados que se recargan en las salas de descanso.
+- 3 pociones, que se recargan al entrar en una sala de descanso.
+- Beber tarda 1,5 s. Mientras tanto, el jugador va un 30 % más lento y no puede atacar, bloquear ni hacer parry.
+- Nada interrumpe la bebida, pero el jugador puede recibir daño y morir.
+- Al terminar de beber cura 100 de vida a lo largo de 3 s.
+
+Reglas de Claude, por confirmar: la poción se gasta al empezar a beber. No se puede beber con la vida llena ni a mitad de un parry o bloqueo. Mientras se bebe se puede esquivar, pero no usar la habilidad. Beber cancela la carga de la Claymore. La run empieza con las 3.
 
 ### Monedas
 
@@ -368,10 +383,12 @@ El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variabl
 | Fuente | Probabilidad | Cantidad |
 |---|---|---|
 | Caja vacía | 25 % | Nada |
-| Caja con munición | 30 % | 5-20 % del máximo del arma |
+| Caja con munición | 30 % | 1,25-5 % del máximo del arma |
 | Caja con oro | 30 % | 20-50 |
 | Caja con las dos cosas | 15 % | Las dos anteriores |
 | Enemigo al morir | 30 %, igual en todos los tipos | 5-15 |
+
+La munición de las cajas es la mitad de balas que antes (Joel, 25-12-2026). Como el máximo se dobló a la vez, el porcentaje queda en la cuarta parte. La munición con la que empieza cada clase no cambia.
 
 Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redondea hacia abajo.
 
@@ -430,7 +447,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
-- **Descanso:** sin enemigos. Tendrá un herrero y un vendedor, y Joel pensará qué más. Hoy sale al azar como cualquier otra sala, de forma provisional.
+- **Descanso:** sin enemigos. Recarga las pociones. Tendrá un herrero y un vendedor, y Joel pensará qué más. Sale solo al principio y a mitad de cada piso (Joel, 25-12-2026), con una sola puerta que lleva a ella. El piso 1 empieza en la sala inicial, así que solo tiene la de la mitad. Salas de cada piso (Claude, por confirmar): la 1 y la 5 en los de 8, la 1 y la 6 en los de 10, la 1 y la 7 en los de 12, y la 1 y la 8 en el de 15.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
 - **Combate:** varias oleadas; hay que eliminarlas todas.
 - **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
@@ -443,7 +460,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 - **Supervivencia mejorada:** la misma sala con más enemigos, y puede salir la Abomination. Valores propuestos por Claude: 45 s con 5 enemigos cada 8 s, 60 s con 4 cada 8 s, o 90 s con 3 cada 10 s.
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
-- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Las 4 primeras van a las esquinas; la quinta y la sexta, a la mitad de las paredes laterales (propuesta de Claude: solo hay 4 esquinas).
+- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Las 4 primeras van a las esquinas; la quinta y la sexta, a la mitad de las paredes laterales (propuesta de Claude: solo hay 4 esquinas).
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos
@@ -455,6 +472,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 ### Nivel de los enemigos (aprobado por Joel el 25-12-2026)
 
 Suben poco a poco dentro de cada piso, sala a sala, desde el nivel 1. El jefe tiene 2 niveles más que los enemigos de su piso, y sus esbirros, el del jefe.
+
+Ese es el nivel de la sala. Cada enemigo puede tener hasta 2 más o 2 menos, al azar (Joel, 25-12-2026). Para no subir la media, en una sala de nivel 2 varía solo 1, y en una de nivel 1, nada (Claude, por confirmar). El jefe y sus esbirros no varían.
 
 | Al acabar el piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -513,7 +532,7 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 - Tirón: 0,6 s de carga, 2 de ancho, y deja de girar 0,2 s antes de golpear. El parry y el dash evitan también que atraiga.
 - Cruz: el destino se fija al terminar la carga.
 - Velocidad: 5 al andar, 28 y 32 en las embestidas, 22 las cuchillas de la jaula y 28 las demás.
-- Recompensa: 20 de focus y de 80 a 120 de oro.
+- Recompensa: 100 de focus y de 80 a 120 de oro.
 
 ---
 
@@ -571,5 +590,5 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 2. **Parry:** resuelto (sección 2, Defensa).
 3. **Levee:** si el daño final va al siguiente ataque o a toda la sala. Propuesta: al siguiente ataque, porque es una clase de objetivo único.
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
-5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.
+5. **Cooldowns de activas:** resuelto (sección 2, Habilidades).
 6. **Evoluciones:** nombres y pasivas resueltos (sección 4). Quedan los ajustes propuestos y los valores que faltan.

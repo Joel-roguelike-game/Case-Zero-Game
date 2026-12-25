@@ -17,8 +17,8 @@ public class BreakableBlock : MonoBehaviour
     private const float GoldChance = 0.30f;
 
     // Parte de la munición máxima del arma que suelta
-    private const float MinAmmo = 0.05f;
-    private const float MaxAmmo = 0.20f;
+    private const float MinAmmo = 0.0125f;
+    private const float MaxAmmo = 0.05f;
 
     // Provisional
     public const int MinGold = 20;
@@ -65,6 +65,11 @@ public class BreakableBlock : MonoBehaviour
         return roll < EmptyChance + AmmoChance + GoldChance ? BlockContent.Gold : BlockContent.Both;
     }
 
+    public static int RollAmmo(int maxAmmo)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(maxAmmo * Random.Range(MinAmmo, MaxAmmo)));
+    }
+
     public void Break(PlayerStats player, AttackType type)
     {
         if (IsBroken)
@@ -79,7 +84,7 @@ public class BreakableBlock : MonoBehaviour
 
         if (content is BlockContent.Ammo or BlockContent.Both)
         {
-            ammo = Mathf.Max(1, Mathf.RoundToInt(maxAmmo * Random.Range(MinAmmo, MaxAmmo)));
+            ammo = RollAmmo(maxAmmo);
             AmmoPickup.Create((Vector2)transform.position - offset, player, ammo);
         }
 

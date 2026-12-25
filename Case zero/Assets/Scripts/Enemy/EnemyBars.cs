@@ -1,11 +1,13 @@
+using TMPro;
 using UnityEngine;
 
 /*
  * EnemyBars
  *
- * Barras de vida y estabilidad sobre un enemigo:
+ * Barras de vida y estabilidad sobre un enemigo, y su nivel:
  * - Vida: roja; dorada mientras la estabilidad está rota.
  * - Estabilidad: blanca y muy fina, justo debajo; gris mientras está rota.
+ * - Nivel: en un cuadrado, a la izquierda de las dos.
  * - Reborde amarillo oscuro en la de vida mientras el enemigo está marcado por un parry.
  * Muestran el valor actual sobre el máximo. Aparecen al golpear al enemigo o hacerle
  * parry y se desvanecen cuando pasa visibleTime sin ninguna de las dos cosas, o al morir.
@@ -27,6 +29,9 @@ public class EnemyBars : MonoBehaviour
     public float border = 0.039f;
     [Tooltip("Distancia entre el borde superior del enemigo y las barras.")]
     public float offset = 0.3f;
+    [Tooltip("Lado del cuadrado del nivel.")]
+    public float levelSize = 0.42f;
+    public float levelFontSize = 2.8f;
 
     [Header("Colors")]
     public Color healthColor = new Color(0.85f, 0.1f, 0.1f);
@@ -49,6 +54,8 @@ public class EnemyBars : MonoBehaviour
     private SpriteRenderer background;
     private SpriteRenderer healthBar;
     private SpriteRenderer stabilityBar;
+    private SpriteRenderer levelBackground;
+    private TextMeshPro levelText;
 
     // Reborde de parry: cuatro tiras alrededor de la barra de vida
     private SpriteRenderer parryTop;
@@ -74,6 +81,8 @@ public class EnemyBars : MonoBehaviour
         bars.background = bars.CreateBar("Background", SortingOrder);
         bars.healthBar = bars.CreateBar("Health", SortingOrder + 1);
         bars.stabilityBar = bars.CreateBar("Stability", SortingOrder + 1);
+        bars.levelBackground = bars.CreateBar("LevelBackground", SortingOrder);
+        bars.levelText = bars.CreateLevelText();
         bars.parryTop = bars.CreateBar("ParryTop", SortingOrder + 2);
         bars.parryBottom = bars.CreateBar("ParryBottom", SortingOrder + 2);
         bars.parryLeft = bars.CreateBar("ParryLeft", SortingOrder + 2);
@@ -87,6 +96,7 @@ public class EnemyBars : MonoBehaviour
     public void Show()
     {
         fadeStart = Time.time + visibleTime;
+        levelText.text = $"{stats.level}";
     }
 
     private void LateUpdate()
@@ -101,6 +111,8 @@ public class EnemyBars : MonoBehaviour
         background.enabled = visible;
         healthBar.enabled = visible;
         stabilityBar.enabled = visible;
+        levelBackground.enabled = visible;
+        levelText.gameObject.SetActive(visible);
 
         bool parried = visible && combat.IsParryAffected;
         parryTop.enabled = parried;
@@ -142,6 +154,12 @@ public class EnemyBars : MonoBehaviour
         SetBar(stabilityBar, left, border, width * Ratio(stats.currentStability, stats.baseStability), stabilityHeight, currentStabilityColor, alpha);
         SetBar(healthBar, left, healthBottom, width * Ratio(stats.currentHealth, stats.baseHealth), healthHeight, currentHealthColor, alpha);
 
+        // Pegado al fondo de las barras y centrado con él en altura
+        float levelLeft = left - border - levelSize;
+        SetBar(levelBackground, levelLeft, (totalHeight - levelSize) / 2f, levelSize, levelSize, backgroundColor, alpha);
+        levelText.transform.localPosition = new Vector3(levelLeft + (levelSize / 2f), totalHeight / 2f, 0f);
+        levelText.alpha = alpha;
+
         // El reborde ocupa el margen del fondo, sin tapar la vida
         SetBar(parryTop, left - border, healthBottom + healthHeight, width + (border * 2f), border, parryColor, alpha);
         SetBar(parryBottom, left - border, healthBottom - border, width + (border * 2f), border, parryColor, alpha);
@@ -176,6 +194,21 @@ public class EnemyBars : MonoBehaviour
         bar.sortingOrder = order;
         bar.enabled = false;
         return bar;
+    }
+
+    private TextMeshPro CreateLevelText()
+    {
+        GameObject obj = new GameObject("Level");
+        obj.transform.SetParent(transform, false);
+
+        TextMeshPro text = obj.AddComponent<TextMeshPro>();
+        text.rectTransform.sizeDelta = new Vector2(levelSize, levelSize);
+        text.fontSize = levelFontSize;
+        text.alignment = TextAlignmentOptions.Center;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.color = Color.white;
+        text.sortingOrder = SortingOrder + 1;
+        return text;
     }
 
     /*

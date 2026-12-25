@@ -228,7 +228,7 @@ MonoBehaviour:
   baseDamage: 25
   baseStability: 300
   moveSpeed: 5
-  focusOnKill: 20
+  focusOnKill: 100
   xpBase: 250
   xpPerLevel: 50
   goldDropChance: 1

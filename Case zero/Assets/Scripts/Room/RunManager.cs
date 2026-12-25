@@ -13,7 +13,8 @@ using static UIBuilder;
  *   cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
- *   mejorada en los pisos impares y jefe en los pares.
+ *   mejorada en los pisos impares y jefe en los pares. También las de descanso, que son la
+ *   primera y la de la mitad.
  * - Tras el último jefe, la puerta termina la run.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
@@ -274,7 +275,13 @@ public class RunManager : MonoBehaviour
     {
         int floor = GetFloor(roomNumber, out int roomInFloor);
 
-        if (roomInFloor < FloorSizes[floor - 1])
+        int size = FloorSizes[floor - 1];
+
+        // El piso 1 empieza en la sala inicial, así que ahí solo queda la de la mitad
+        if (roomInFloor == 1 || roomInFloor == (size / 2) + 1)
+            return RoomPlacement.StartAndMiddle;
+
+        if (roomInFloor < size)
             return RoomPlacement.Anywhere;
 
         return floor % 2 == 0 ? RoomPlacement.EndOfEvenFloor : RoomPlacement.EndOfOddFloor;

@@ -26,6 +26,7 @@ using Object = UnityEngine.Object;
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
  * - El jefe Nhoi (CombatDebugBoss.cs).
+ * - Las pociones, los cooldowns de las habilidades y la munición (CombatDebugPotions.cs).
  * - La experiencia, los niveles, los enemigos por piso y las pistas (CombatDebugProgress.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
@@ -36,7 +37,7 @@ using Object = UnityEngine.Object;
  * - F5: recarga la escena con la misma clase. F6: cambia de clase.
  * - F7: da 25 de experiencia.
  * - F8: quita un tercio de la vida; si queda 1, la rellena.
- * - F9: quita 5 de focus. F10: da 5 de focus, sin pasar del máximo.
+ * - F9: quita 25 de focus. F10: da 25 de focus, sin pasar del máximo.
  * - F11: el jugador recibe un golpe mortal.
  * - BIEN: ocurre lo esperado.
  * - MAL: algo no cuadra (sale como error rojo).
@@ -410,8 +411,8 @@ public static partial class CombatDebug
     // Focus que debe dar cada enemigo al morir
     private static readonly Dictionary<string, float> expectedKillFocus = new()
     {
-        { "Squishy", 2f }, { "Bruiser", 3f }, { "Shooter", 4f },
-        { "Trapper", 5f }, { "Necromancer", 8f }, { "Abomination", 10f }
+        { "Squishy", 10f }, { "Bruiser", 15f }, { "Shooter", 20f },
+        { "Trapper", 25f }, { "Necromancer", 40f }, { "Abomination", 50f }
     };
 
     // Cuentas propias, para compararlas con las de RunManager
@@ -421,6 +422,9 @@ public static partial class CombatDebug
 
     // Número en la run de la última sala de cada piso: 8, 8, 10, 10, 12, 12, 12 y 15 salas
     private static readonly int[] floorEnds = { 8, 16, 26, 36, 48, 60, 72, 87 };
+
+    // Salas de descanso: la de la mitad de cada piso y la primera de todos menos el 1
+    private static readonly int[] restRooms = { 5, 9, 13, 17, 22, 27, 32, 37, 43, 49, 55, 61, 67, 73, 80 };
     private static float timeCounted;
     private static SORoom chosenRoom;
     private static int roomLeft;
@@ -496,9 +500,9 @@ public static partial class CombatDebug
                 Info($"Vida {player.currentHp:F0}/{max:F0}");
             }
             else if (Keyboard.current.f9Key.wasPressedThisFrame)
-                AddFocus(-5f);
+                AddFocus(-25f);
             else if (Keyboard.current.f10Key.wasPressedThisFrame)
-                AddFocus(5f);
+                AddFocus(25f);
             else if (Keyboard.current.f11Key.wasPressedThisFrame)
             {
                 PlayerHealth health = player.GetComponent<PlayerHealth>();
@@ -559,7 +563,7 @@ public static partial class CombatDebug
         Object.DontDestroyOnLoad(runner.gameObject);
         BuildTestMenu(runner.transform);
 
-        Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F3 y F4: cambiar de arma. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -5 y +5 de focus. F11: morir. Sin probar: " + MissingText());
+        Info("Comprobador activo. F1: menú de pruebas. F2: siguiente prueba. F3 y F4: cambiar de arma. F5: recargar. F6: cambiar de clase. F7: +25 de experiencia. F8: vida. F9 y F10: -25 y +25 de focus. F11: morir. Sin probar: " + MissingText());
     }
 
     // Los enemigos vigilados desaparecen con la escena, no por terminar su muerte
@@ -719,7 +723,7 @@ public static partial class CombatDebug
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
         string enemyName = enemy.name.Replace("(Clone)", "");
         int quarters = CountQuarters(stats.currentHealth, stats.baseHealth) - CountQuarters(healthBefore, stats.baseHealth);
-        float expected = quarters;
+        float expected = quarters * 5f;
 
         // RoomCombat quita "(Clone)" del nombre a los suyos: si lo tiene, es un invocado
         bool summoned = enemy.name.EndsWith("(Clone)");
@@ -734,6 +738,9 @@ public static partial class CombatDebug
 
         if (summoned)
             expected = 0f;
+
+        // Las pistas lo aumentan
+        expected *= owner.focusGain.Current;
 
         // Con el focus casi lleno solo cabe una parte
         float expectedFocus = Mathf.Min(focusBefore + expected, owner.maxFocus.Current);
@@ -822,7 +829,7 @@ public static partial class CombatDebug
         bool hasGold = content is BlockContent.Gold or BlockContent.Both;
 
         // Medio punto de margen por el redondeo
-        bool ammoRight = hasAmmo ? ammo >= (maxAmmo * 0.05f) - 0.51f && ammo <= (maxAmmo * 0.2f) + 0.51f : ammo == 0;
+        bool ammoRight = hasAmmo ? ammo >= (maxAmmo * 0.0125f) - 0.51f && ammo <= (maxAmmo * 0.05f) + 0.51f : ammo == 0;
         bool goldRight = hasGold ? gold >= BreakableBlock.MinGold && gold <= BreakableBlock.MaxGold : gold == 0;
         string detail = $"{content}: {ammo} de munición (máximo {maxAmmo}) y {gold} de oro";
 
@@ -914,6 +921,9 @@ public static partial class CombatDebug
         int floorEnd = System.Array.IndexOf(floorEnds, run.RoomNumber + 1);
         string onlyRoom = floorEnd < 0 ? null : floorEnd % 2 == 1 ? "Jefe" : "Supervivencia mejorada";
 
+        if (System.Array.IndexOf(restRooms, run.RoomNumber + 1) >= 0)
+            onlyRoom = "Descanso";
+
         if (run.RoomNumber == floorEnds[^1])
             onlyRoom = "Lobby";
 
@@ -930,7 +940,7 @@ public static partial class CombatDebug
                 error = $"{door.Room.roomName} está repetida";
             else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
-            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Descanso"))
+            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia"))
                 error = $"{door.Room.roomName} no puede salir tras la sala {run.RoomNumber}";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
@@ -1372,7 +1382,7 @@ public static partial class CombatDebug
     {
         Delegate[] events =
         {
-            CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry,
+            CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry, CombatEvents.OnPotion,
             CombatEvents.OnMeleeHit, CombatEvents.OnPlayerShot,
             CombatEvents.OnDamageDealt, CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
         };

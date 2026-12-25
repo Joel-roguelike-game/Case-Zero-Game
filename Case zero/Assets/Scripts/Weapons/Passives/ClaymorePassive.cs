@@ -7,7 +7,7 @@ using UnityEngine;
  * - Antes de 0,5 s, da el golpe normal en cono.
  * - Después, da una estocada con más daño y alcance cuanto más se haya cargado.
  *
- * Esquivar o hacer parry cancela la carga: no hay golpe, y la stamina no se devuelve.
+ * Esquivar, hacer parry o beber una poción cancela la carga: no hay golpe, y la stamina no se devuelve.
  * Para volver a cargar hay que soltar el botón y pulsarlo otra vez.
  */
 public class ClaymorePassive : WeaponPassive
@@ -37,11 +37,12 @@ public class ClaymorePassive : WeaponPassive
 
     private float Charge => Mathf.Min(Time.time - chargeStart, maxCharge);
 
-    // Los dos eventos solo se lanzan si la esquiva o el parry llegan a hacerse
+    // Los eventos solo se lanzan si la acción llega a hacerse
     protected override void OnEquip()
     {
         CombatEvents.OnDash += CancelCharge;
         CombatEvents.OnParry += CancelCharge;
+        CombatEvents.OnPotion += CancelCharge;
     }
 
     public override bool StartAttack(Vector2 direction)
@@ -134,6 +135,7 @@ public class ClaymorePassive : WeaponPassive
     {
         CombatEvents.OnDash -= CancelCharge;
         CombatEvents.OnParry -= CancelCharge;
+        CombatEvents.OnPotion -= CancelCharge;
 
         if (charging)
             StopCharging();

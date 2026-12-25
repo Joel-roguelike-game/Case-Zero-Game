@@ -72,6 +72,7 @@ public class WeaponHandler : MonoBehaviour
 
     private bool CanAttack =>
         Time.time >= nextAttackTime &&
+        !stats.Potions.IsDrinking &&
         (meleePassive == null || !meleePassive.BlocksAttacks) &&
         (rangedPassive == null || !rangedPassive.BlocksAttacks);
 

@@ -5,7 +5,8 @@ using UnityEngine;
  * ZhexRitualZone
  *
  * Zona del ritual de Zhex. El primer contacto de cada enemigo le planta semillas y lo
- * paraliza hasta que la zona acaba. Entonces devora a todos los que la han tocado.
+ * paraliza hasta que la zona acaba. Entonces devora a todos los que la han tocado. Si
+ * uno muere antes con semillas, ZhexPassive lo da por devorado y cura igual.
  */
 public class ZhexRitualZone : MonoBehaviour
 {
@@ -20,6 +21,20 @@ public class ZhexRitualZone : MonoBehaviour
     private int seeds;
 
     private readonly HashSet<EnemyCombat> touched = new();
+
+    private static readonly List<ZhexRitualZone> zones = new();
+
+    public static bool HasTouched(EnemyCombat enemy) => zones.Exists(zone => zone.touched.Contains(enemy));
+
+    private void OnEnable()
+    {
+        zones.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        zones.Remove(this);
+    }
 
     public static void Create(PlayerStats owner, ZhexPassive passive, Vector2 position, float radius, float duration, int seeds)
     {
