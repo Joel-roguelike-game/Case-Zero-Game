@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: New Blade Active
   m_EditorClassIdentifier: Assembly-CSharp::BladeActive
   abilityName: "Cambio de alma"
-  description: "Se teletransporta a su eco, que explota y da\xF1a a los enemigos cercanos. Es invulnerable durante 0,5 s y va un 30 % m\xE1s r\xE1pido durante 1 s."
+  description: "Se teletransporta a su eco, que explota y da\xF1a a los enemigos cercanos."
   focusCost: 100
   cooldown: 3
   moveSpeedBonus: 0.3

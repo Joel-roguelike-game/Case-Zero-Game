@@ -78,7 +78,7 @@ public class PlayerStats : MonoBehaviour
     public float baseDistDmgRuntime;
 
     // staminaRegen se suma cada este tiempo, en segundos
-    private const float StaminaRegenInterval = 0.1f;
+    public const float StaminaRegenInterval = 0.1f;
     public float StaminaPerSecond => staminaRegen.Current / StaminaRegenInterval;
 
     private float staminaRegenTimer;

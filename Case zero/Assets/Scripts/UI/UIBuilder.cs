@@ -137,6 +137,15 @@ public static class UIBuilder
         return button;
     }
 
+    // Para textos que pueden cambiar de largo, como el nombre de una tecla: encoge la letra
+    public static void FitInOneLine(TextMeshProUGUI text, float maxSize)
+    {
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.enableAutoSizing = true;
+        text.fontSizeMin = 8f;
+        text.fontSizeMax = maxSize;
+    }
+
     public static TextMeshProUGUI AddText(RectTransform rect, float fontSize, TextAlignmentOptions alignment)
     {
         TextMeshProUGUI text = rect.gameObject.AddComponent<TextMeshProUGUI>();

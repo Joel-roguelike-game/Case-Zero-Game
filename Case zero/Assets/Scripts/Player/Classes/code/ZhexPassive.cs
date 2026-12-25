@@ -41,6 +41,17 @@ public class ZhexPassive : SOClassPassive
     // Disparos normales desde la última bala de sangre
     private readonly Dictionary<PlayerStats, int> shotCounts = new();
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        SOWeapon weapon = c.weaponRanged;
+        float seed = (weapon.flatDamage + (c.distDmg * weapon.damagePercent / 100f)) * weapon.pellets * seedPercent / 100f;
+
+        return $"- Bala de sangre: tras {shotsBeforeBlood} disparos, acierten o no, el siguiente planta una semilla.\n" +
+               $"- Semilla: un {seedPercent:0.#} % del daño de un disparo por segundo, durante {seedDuration:0.#} s ({seed:0.#} por segundo a nivel 1). Hasta {maxSeeds} por enemigo, y plantar otra renueva la duración de todas.\n" +
+               $"- Devorar: golpear cuerpo a cuerpo a un enemigo con {seedsToDevour} semillas o más las gasta. Hace de golpe un {devourPercent:0.#} % del daño que les quedaba, sin crítico, y cura un {devourHeal * 100f:0.#} % de la vida máxima.\n" +
+               $"- Plaga: si un enemigo muere con semillas, el más cercano a {plagueRange:0.#} m o menos recibe una.";
+    }
+
     public override void Activate(PlayerStats stats)
     {
         shotCounts[stats] = 0;

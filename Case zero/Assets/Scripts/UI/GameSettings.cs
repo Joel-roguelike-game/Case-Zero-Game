@@ -10,6 +10,7 @@ public static class GameSettings
     private const string FullscreenKey = "Settings.Fullscreen";
     private const string VSyncKey = "Settings.VSync";
     private const string FrameLimitKey = "Settings.FrameLimit";
+    private const string ClassSummaryKey = "Settings.ClassSummary";
 
     // -1: sin límite
     private static readonly int[] frameLimits = { -1, 60, 120, 144 };
@@ -17,6 +18,9 @@ public static class GameSettings
     public static bool Fullscreen => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
     public static bool VSync => PlayerPrefs.GetInt(VSyncKey, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
     public static int FrameLimit => PlayerPrefs.GetInt(FrameLimitKey, -1);
+
+    // Versión corta de la ficha de personaje. Se cambia en la propia ficha
+    public static bool ClassSummary => PlayerPrefs.GetInt(ClassSummaryKey, 0) == 1;
 
     /*
      * Recupera la configuración guardada al abrir el juego.
@@ -65,6 +69,12 @@ public static class GameSettings
         PlayerPrefs.SetInt(VSyncKey, VSync ? 0 : 1);
         PlayerPrefs.Save();
         Apply();
+    }
+
+    public static void ToggleClassSummary()
+    {
+        PlayerPrefs.SetInt(ClassSummaryKey, ClassSummary ? 0 : 1);
+        PlayerPrefs.Save();
     }
 
     public static void NextFrameLimit()

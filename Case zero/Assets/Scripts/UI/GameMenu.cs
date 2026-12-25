@@ -19,9 +19,10 @@ using static UIBuilder;
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
  *   su ficha, donde se confirma o se vuelve atrás.
  * - Tienda del vendedor.
- * - Configuración.
+ * - Configuración, y desde ella los controles.
+ * - Cómo jugar.
  * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
- * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
+ * - Pausa (Escape): continuar, cómo jugar, configuración o terminar la run. Muestra sus datos.
  * - Final de la run, por muerte, desde la pausa o por completarla: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
  *
@@ -30,7 +31,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial }
 
     public static GameMenu Instance { get; private set; }
 
@@ -80,6 +81,10 @@ public class GameMenu : MonoBehaviour
     private ClassDetails classDetails;
     private RectTransform shopScreen;
     private ShopScreen shop;
+    private RectTransform controlsScreen;
+    private ControlsScreen controls;
+    private RectTransform tutorialScreen;
+    private TutorialScreen tutorial;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
     private TextMeshProUGUI deathTitle;
@@ -103,6 +108,9 @@ public class GameMenu : MonoBehaviour
 
     // La elección de personaje se ha abierto desde el lobby y no desde el menú
     private bool changingClass;
+
+    // Menú principal o pausa: a cuál vuelven la configuración y el tutorial
+    private MenuScreen homeScreen = MenuScreen.Main;
 
     // El de la ficha abierta, sin confirmar
     private SOPlayerClass viewedClass;
@@ -142,7 +150,8 @@ public class GameMenu : MonoBehaviour
 
     private void Update()
     {
-        if (reloading)
+        // Mientras se cambia una tecla, Escape solo cancela el cambio
+        if (reloading || controls.IsListening)
             return;
 
         if (playerInput != null && playerInput.inputActions.Ui.InGameMenu.WasPressedThisFrame())
@@ -180,8 +189,16 @@ public class GameMenu : MonoBehaviour
                 break;
 
             case MenuScreen.SaveSelect:
-            case MenuScreen.Settings:
                 Show(MenuScreen.Main);
+                break;
+
+            case MenuScreen.Settings:
+            case MenuScreen.Tutorial:
+                Show(homeScreen);
+                break;
+
+            case MenuScreen.Controls:
+                Show(MenuScreen.Settings);
                 break;
         }
     }
@@ -478,6 +495,11 @@ public class GameMenu : MonoBehaviour
         clueScreen.gameObject.SetActive(screen == MenuScreen.ClueSelect);
         detailsScreen.gameObject.SetActive(screen == MenuScreen.ClassDetails);
         shopScreen.gameObject.SetActive(screen == MenuScreen.Shop);
+        controlsScreen.gameObject.SetActive(screen == MenuScreen.Controls);
+        tutorialScreen.gameObject.SetActive(screen == MenuScreen.Tutorial);
+
+        if (screen is MenuScreen.Main or MenuScreen.Pause)
+            homeScreen = screen;
 
         if (screen == MenuScreen.Main)
         {
@@ -505,6 +527,13 @@ public class GameMenu : MonoBehaviour
             SelectFirstButton(detailsScreen);
         else if (screen == MenuScreen.Shop)
             SelectFirstButton(shopScreen);
+        else if (screen == MenuScreen.Controls)
+            SelectFirstButton(controlsScreen);
+        else if (screen == MenuScreen.Tutorial)
+        {
+            tutorial.Open();
+            SelectFirstButton(tutorialScreen);
+        }
         else if (screen == MenuScreen.Pause)
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
@@ -596,8 +625,9 @@ public class GameMenu : MonoBehaviour
         mainScreen = CreateScreen("Main", "Case Zero", menuBackground);
         CreateButton(mainScreen, "Start", "Jugar", 20f, Play);
         CreateButton(mainScreen, "Saves", "Archivos de guardado", -70f, () => Show(MenuScreen.SaveSelect));
-        CreateButton(mainScreen, "Settings", "Configuración", -160f, () => Show(MenuScreen.Settings));
-        CreateButton(mainScreen, "Quit", "Salir del juego", -250f, QuitGame);
+        CreateButton(mainScreen, "Tutorial", "Cómo jugar", -160f, () => Show(MenuScreen.Tutorial));
+        CreateButton(mainScreen, "Settings", "Configuración", -250f, () => Show(MenuScreen.Settings));
+        CreateButton(mainScreen, "Quit", "Salir del juego", -340f, QuitGame);
         saveInfo = CreateInfo(mainScreen);
 
         BuildSaveScreen();
@@ -619,11 +649,14 @@ public class GameMenu : MonoBehaviour
             GameSettings.NextFrameLimit();
             RefreshSettings();
         });
-        CreateButton(settingsScreen, "Back", "Volver", -220f, () => Show(MenuScreen.Main));
+        CreateButton(settingsScreen, "Controls", "Controles", -190f, () => Show(MenuScreen.Controls));
+        CreateButton(settingsScreen, "Back", "Volver", -310f, () => Show(homeScreen));
 
         pauseScreen = CreateScreen("Pause", "Pausa", pauseBackground);
         CreateButton(pauseScreen, "Resume", "Continuar", 20f, Resume);
-        finishButton = CreateButton(pauseScreen, "Finish", "Terminar run", -70f, FinishRun);
+        CreateButton(pauseScreen, "Tutorial", "Cómo jugar", -70f, () => Show(MenuScreen.Tutorial));
+        CreateButton(pauseScreen, "Settings", "Configuración", -160f, () => Show(MenuScreen.Settings));
+        finishButton = CreateButton(pauseScreen, "Finish", "Terminar run", -250f, FinishRun);
 
         RectTransform info = CreateRect("RunInfo", pauseScreen);
         Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
@@ -645,6 +678,12 @@ public class GameMenu : MonoBehaviour
 
         shopScreen = CreateScreen("Shop", "Vendedor", pauseBackground);
         shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
+
+        controlsScreen = CreateScreen("Controls", "Controles", menuBackground);
+        controls = ControlsScreen.Create(controlsScreen, buttonColor, () => Show(MenuScreen.Settings));
+
+        tutorialScreen = CreateScreen("Tutorial", "Cómo jugar", menuBackground);
+        tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
     }
 
     private void BuildSaveScreen()

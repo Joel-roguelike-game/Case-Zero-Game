@@ -31,6 +31,22 @@ public class LeveePassive : SOClassPassive
 
     private readonly Dictionary<PlayerStats, State> states = new();
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        // Cada crítico se calcula sobre la velocidad que ya tenía, así que crece más que la suma
+        float speed = 0f;
+
+        for (int i = 0; i < maxStacks; i++)
+            speed = (1f + speed) * (baseMoveSpeedPercent + (extraMoveSpeedPerStack * i));
+
+        return $"- Siempre: +{critChanceBonus:0.#} % de probabilidad de crítico y +{critDamageBonus:0.#} % de daño crítico.\n" +
+               $"- Un crítico abre una ventana de {windowDuration:0.#} s: cura un {healPercent * 100f:0.#} % de la vida máxima y da un {baseMoveSpeedPercent * 100f:0.#} % de velocidad.\n" +
+               $"- Cada crítico más dentro de la ventana sube la velocidad, hasta {maxStacks} críticos: +{speed * 100f:0} % en total.\n" +
+               $"- Al cerrarse, todos los enemigos de la sala reciben un {storedDamagePercent * 100f:0.#} % del daño crítico hecho en la ventana.\n" +
+               $"- Después hay que esperar {cooldown:0.#} s para abrir otra.\n" +
+               "- Con la activa en marcha, cada crítico alarga la ventana.";
+    }
+
     public override void Activate(PlayerStats stats)
     {
         Debug.Log("[LeveePassive] ACTIVADA");

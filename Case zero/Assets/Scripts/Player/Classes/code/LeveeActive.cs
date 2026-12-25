@@ -38,6 +38,13 @@ public class LeveeActive : SOClassActive
     public bool IsRunning(PlayerStats stats)
         => states.TryGetValue(stats, out State state) && state.running;
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        return $"- Marca durante {duration:0.#} s al enemigo más cercano al cursor, a {cursorRadius:0.#} m o menos.\n" +
+               $"- El marcado recibe un {baseDamageBonus * 100f:0.#} % más de daño, y otro {moveSpeedScaling * 10f:0.#} % por cada 10 % de velocidad extra de Levee.\n" +
+               $"- Si muere marcado: {focusOnKill:0.#} de focus, salvo los invocados, y +{critChanceOnKill:0.#} % de probabilidad de crítico durante {critBuffDuration:0.#} s.";
+    }
+
     public override void Deactivate(PlayerStats stats)
     {
         if (!states.TryGetValue(stats, out State state))

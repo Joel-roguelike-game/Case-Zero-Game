@@ -39,6 +39,15 @@ public class CaelaPassive : SOClassPassive
     // ACTIVATE / DEACTIVATE
     // =========================
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        return $"- Siempre: el parry cuesta un {baseParryCostReduction * 100f:0.#} % menos de energía y su espera es un {baseParryCooldownReduction * 100f:0.#} % más corta.\n" +
+               $"- Cada ataque bloqueado con un parry da una carga de {chargeDuration:0.#} s, hasta {maxCharges}. Con el máximo, renueva la más antigua.\n" +
+               $"- Por cada carga: +{cacBonusPerCharge * 100f:0.#} % de daño cuerpo a cuerpo, +{distBonusPerCharge * 100f:0.#} % de daño a distancia y un {parryCooldownPerCharge * 100f:0.#} % menos de espera del parry.\n" +
+               $"- Por cada carga, golpear cura un {lifestealPerCharge * 100f:0.#} % de la vida máxima, como mucho una vez por segundo.\n" +
+               $"- Con {maxCharges} cargas: +{cacBonusPerCharge * maxCharges * 100f:0.#} %, +{distBonusPerCharge * maxCharges * 100f:0.#} % y {lifestealPerCharge * maxCharges * 100f:0.#} % de cura.";
+    }
+
     public override void Activate(PlayerStats stats)
     {
         Debug.Log("[CaelaPassive] ✅ Espíritu Luchador ACTIVADO");

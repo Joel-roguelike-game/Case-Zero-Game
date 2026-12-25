@@ -44,6 +44,8 @@ Bucle de una run:
 | Ver estadísticas | TAB | - |
 | Pausa | Escape | - |
 
+Son las teclas de fábrica. El jugador puede cambiarlas todas menos Escape en Configuración, Controles (Joel, 25-12-2026). Si la nueva ya se usa, las dos acciones se intercambian (Claude, por confirmar).
+
 En el código, la energía se llama `stamina`.
 
 ### Daño
@@ -133,7 +135,8 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
-- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y **rompe la estabilidad al instante**. Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
+- El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 75 % más rápido que Blade (Joel, 25-12-2026): 7 disparos por cada 4.
+- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y cargas**
 - Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
@@ -241,7 +244,7 @@ Joel no los había definido. Se cambian en el asset del arma o en el prefab de s
 - **Daño plano y rotura de estabilidad:** la media por segundo de sus dos armas base, repartida entre los golpes de cada segundo.
 - **Claymore cancelada:** no devuelve la energía, y hay que soltar el botón y pulsarlo otra vez para volver a cargar.
 - **Guadaña, giro:** no caduca, y cada dash prepara uno como máximo. Hace el daño normal del arma.
-- **Ecos de Blade:** copian el golpe y el disparo normales, sin dash, rebotes, quemadura ni mejora del Fusil.
+- **Ecos de Blade:** golpean en círculo con el daño normal del arma y copian su disparo normal, sin dash, rebotes, quemadura ni mejora del Fusil.
 
 ### Equilibrio, sin decidir
 
@@ -410,7 +413,7 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 Decidido por Joel el 23-12-2026:
 - Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
 - Tiene una sola puerta, "Comenzar run", que lleva a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
-- Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa y estadísticas base, y se confirma o se vuelve atrás.
+- Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa, armas y estadísticas base, y se confirma o se vuelve atrás. Una casilla cambia entre la versión completa, con todos los números, y una resumida (Joel, 25-12-2026).
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
@@ -549,7 +552,7 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 | Levee, daño a distancia | 15 | 10 |
 | Levee, final de pasiva | Suma al siguiente ataque | Daña a todos los enemigos |
 | Levee, velocidad máxima | +40 % | Cada acumulación se calcula sobre la velocidad ya aumentada |
-| Blade, explosión | Daño fijo y rotura instantánea | Escala con las armas y solo resta estabilidad |
+| Blade, explosión | Daño fijo | Escala con las armas |
 
 Algunas diferencias pueden ser cambios hechos al probar el juego. Confirmarlas antes de corregirlas.
 

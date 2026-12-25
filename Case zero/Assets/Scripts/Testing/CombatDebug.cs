@@ -1255,6 +1255,8 @@ public static partial class CombatDebug
             case GameMenu.MenuScreen.ClueSelect:
             case GameMenu.MenuScreen.ClassDetails:
             case GameMenu.MenuScreen.Shop:
+            case GameMenu.MenuScreen.Controls:
+            case GameMenu.MenuScreen.Tutorial:
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";
                 else if (IsInputActive())

@@ -28,6 +28,7 @@ public class PlayerInputController : MonoBehaviour
     private void Awake()
     {
         inputActions = new PlayerInputActions();
+        ControlBindings.Register(inputActions);
     }
 
     /*

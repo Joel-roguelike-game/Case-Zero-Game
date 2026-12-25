@@ -172,6 +172,10 @@ Las habilidades concretas se describen en la sección 12.
 
 ## 4. Input
 
+### ControlBindings
+
+Clase estática con las teclas del jugador. Las de fábrica están en PlayerInput.inputactions; los cambios se guardan en PlayerPrefs ("Controls.X") y se aplican encima con ApplyBindingOverride. PlayerInputController la llama en Awake (Register), porque cada recarga de la escena crea controles nuevos. Set() intercambia las teclas si la nueva ya se usa. GetKeyName() da el nombre para la interfaz, y Version sube con cada cambio para que PlayerHUD, StatsPanel e Interactable vuelvan a escribirlo.
+
 ### PlayerInputController
 
 Utiliza PlayerInputActions, generado mediante Unity Input System.
@@ -381,7 +385,11 @@ Golpe compartido por MeleeSlash y MeleeSlashEco, con las medidas de un MeleeHit.
 
 ### MeleeSlashEco
 
-Versión de MeleeSlash usada por los ecos de Blade: el mismo golpe, desde el eco, sin los efectos de la pasiva al acertar. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+Versión de MeleeSlash usada por los ecos de Blade: el golpe del arma, desde el eco y siempre en 360 grados, sin los efectos de la pasiva al acertar. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+
+### BladeEcho
+
+Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,75) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab.
 
 ### Projectile
 
@@ -709,7 +717,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Objetos con los que se interactúa: Interactable
 
-Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor y ClassChanger. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade "[Espacio]" al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
+Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor y ClassChanger. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade la tecla de interactuar al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
 - Vendor: abre GameMenu.OpenShop(). Tiene el precio y la compra (BuyAmmo); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que el precio vuelve al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
 - Doctor: llama a PlayerPotions.Refill().
 - ClassChanger: abre GameMenu.OpenClassChange().
@@ -776,20 +784,23 @@ Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y d
 
 ### StatsPanel
 
-Panel derecho con 11 estadísticas de PlayerStats, que TAB (acción Stats del mapa Gameplay) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build() y un icono en Resources/StatIcons (32 x 32 píxeles).
+Panel derecho con 11 estadísticas de PlayerStats, que la acción Stats del mapa Gameplay (TAB) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build() y un icono en Resources/StatIcons (32 x 32 píxeles).
 
 PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale 1 en todas las clases y lo suben las pistas.
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha, que lee los textos de SOPlayerClass.description y de sus habilidades. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
-- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, la elección de archivo y de personaje, la ficha y la tienda. Con la pantalla de muerte no hace nada.
+- Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
+- TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.
+- ControlsScreen cambia las teclas con ControlBindings. Mientras espera una (IsListening), GameMenu no hace caso a Escape.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, los controles, el tutorial, la elección de archivo y de personaje, la ficha y la tienda. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
 - La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary(). En el lobby no hay run que terminar: el botón lleva al menú principal.
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
@@ -885,7 +896,7 @@ Durante un parry exitoso:
 |---|---|---|---|
 | Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 250 / 250 |
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 425 / 425 |
-| Blade | El dash deja un eco que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
+| Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 225 / 225 |
 | Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan; si lo tocó el ritual (ZhexRitualZone.HasTouched), curan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 300 / 400 |
 

@@ -106,6 +106,7 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI cluesText;
     private TextMeshProUGUI ammoText;
     private TextMeshProUGUI potionText;
+    private TextMeshProUGUI potionKeyText;
     private TextMeshProUGUI cooldownText;
 
     private Image coin;
@@ -115,6 +116,7 @@ public class PlayerHUD : MonoBehaviour
     private int shownMaxAmmo = -1;
     private int shownGold = -1;
     private int shownPotions = -1;
+    private int shownKeyVersion = -1;
 
     /*
      * Crea el HUD de un jugador.
@@ -189,6 +191,12 @@ public class PlayerHUD : MonoBehaviour
         goldText.color = inRun ? goldColor : Color.white;
 
         int potions = stats.Potions.Count;
+
+        if (shownKeyVersion != ControlBindings.Version)
+        {
+            shownKeyVersion = ControlBindings.Version;
+            potionKeyText.text = ControlBindings.GetKeyName(GameControl.Potion);
+        }
 
         if (stats.currentAmmo == shownAmmo && maxAmmo == shownMaxAmmo && gold == shownGold && potions == shownPotions)
             return;
@@ -407,7 +415,8 @@ public class PlayerHUD : MonoBehaviour
 
         RectTransform key = CreateRect("Key", body);
         Stretch(key);
-        AddText(key, 22f, TextAlignmentOptions.Center).text = "Q";
+        potionKeyText = AddText(key, 22f, TextAlignmentOptions.Center);
+        FitInOneLine(potionKeyText, 22f);
     }
 
     /*

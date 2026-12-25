@@ -135,7 +135,7 @@ public class WeaponHandler : MonoBehaviour
         return 1f / (stats.weaponMelee.attackSpeed * stats.atkSpeedCaC.Current);
     }
 
-    private float GetRangedCooldown()
+    public float GetRangedCooldown()
     {
         float attackSpeed = rangedPassive != null ? rangedPassive.AttackSpeed : stats.weaponRanged.attackSpeed;
         return 1f / (attackSpeed * stats.atkSpeedDist.Current);
@@ -145,10 +145,9 @@ public class WeaponHandler : MonoBehaviour
      * Usa la cadencia del arma, sin los bonus del jugador: atacar más deprisa gasta más
      * stamina por segundo, no menos por golpe.
      */
-    private float GetMeleeStaminaCost()
-    {
-        return MeleeStaminaPerSecond / stats.weaponMelee.attackSpeed;
-    }
+    private float GetMeleeStaminaCost() => GetMeleeStaminaCost(stats.weaponMelee);
+
+    public static float GetMeleeStaminaCost(SOWeapon weapon) => MeleeStaminaPerSecond / weapon.attackSpeed;
 
     // La Claymore la vuelve a empezar al soltar el golpe
     public void StartMeleeCooldown()

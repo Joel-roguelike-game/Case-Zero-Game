@@ -13,9 +13,22 @@ public class CaelaActive : SOClassActive
 
     public float cacBonusPerCharge = 0.5f;
     public float distBonusPerCharge = 0.4f;
+    [Tooltip("Segundos para gastar el bonus antes de perderlo.")]
+    public float bonusDuration = 5f;
 
     // Bonus pendientes de gastar en el siguiente golpe
     private readonly Dictionary<PlayerStats, List<Action<PlayerStats, DamageContext>>> pendingHits = new();
+
+    public override string GetDetails(SOPlayerClass c)
+    {
+        int maxCharges = ((CaelaPassive)c.passive).maxCharges;
+
+        return $"- Bloquea todos los ataques durante {duration:0.#} s, con la velocidad fija al {(1f + moveSpeedSlowPercent) * 100f:0.#} %.\n" +
+               "- Cada ataque bloqueado cuenta como un parry y da una carga.\n" +
+               $"- Al acabar, el siguiente golpe hace, por cada carga, un {cacBonusPerCharge * 100f:0.#} % más de daño cuerpo a cuerpo o un {distBonusPerCharge * 100f:0.#} % más a distancia.\n" +
+               $"- Con {maxCharges} cargas: +{cacBonusPerCharge * maxCharges * 100f:0.#} % o +{distBonusPerCharge * maxCharges * 100f:0.#} %.\n" +
+               $"- Si no golpea en {bonusDuration:0.#} s, lo pierde.";
+    }
 
     public override void Deactivate(PlayerStats stats)
     {
@@ -159,7 +172,7 @@ public class CaelaActive : SOClassActive
 
         AddPendingHit(stats, OnHit);
 
-        yield return new WaitForSeconds(5f);
+        yield return new WaitForSeconds(bonusDuration);
 
         if (!consumed)
         {

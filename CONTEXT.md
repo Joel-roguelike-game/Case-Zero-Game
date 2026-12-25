@@ -53,7 +53,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Invulnerabilidad tras recibir daño.
 - Parpadeo visual al recibir daño.
 - Inputs mediante Unity Input System.
-- Stamina con regeneración: melee cuesta 10, dash 20 y parry 30.
+- Stamina con regeneración: melee cuesta 15 entre la cadencia del arma, dash 20 y parry 30.
 - 3 pociones curativas (Q), que recarga gratis el doctor de las salas de descanso.
 - Regeneración de vida y robo de vida (a 0 por defecto en todas las clases).
 
@@ -116,7 +116,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Panel de estadísticas del jugador en tiempo real, con TAB.
 - Objetivo actual de cada sala.
 - Muerte del jugador y vuelta al lobby.
-- Menú principal, elección de personaje con ficha de cada uno, configuración básica, pausa y pantalla de muerte.
+- Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
 - CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, el robo de vida, las pociones, los cooldowns y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.

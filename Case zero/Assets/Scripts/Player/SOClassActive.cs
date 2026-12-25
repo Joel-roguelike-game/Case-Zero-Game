@@ -16,6 +16,14 @@ public abstract class SOClassActive : ScriptableObject
     public float focusCost = 500f; // coste base
     [Tooltip("Segundos hasta poder repetirla, desde que se activa.")]
     public float cooldown = 10f;
+
+    /*
+     * Todos los datos de la habilidad para la ficha completa. Se escriben a partir de los
+     * campos: si cambia un número en el asset, la ficha cambia sola. description es la
+     * versión resumida, escrita a mano.
+     */
+    public abstract string GetDetails(SOPlayerClass c);
+
     public abstract void Activar(PlayerStats stats);
 
     /*

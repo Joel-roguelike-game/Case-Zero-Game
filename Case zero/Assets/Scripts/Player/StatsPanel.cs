@@ -55,6 +55,8 @@ public class StatsPanel : MonoBehaviour
     private PlayerStats stats;
     private PlayerInputController input;
     private RectTransform panel;
+    private TextMeshProUGUI tabText;
+    private int shownKeyVersion = -1;
     private readonly List<Row> rows = new();
 
     public static StatsPanel Create(PlayerStats player)
@@ -74,6 +76,12 @@ public class StatsPanel : MonoBehaviour
         // En los menús los controles de juego están bloqueados, y TAB no hace nada
         if (input.StatsPressed)
             IsOpen = !IsOpen;
+
+        if (shownKeyVersion != ControlBindings.Version)
+        {
+            shownKeyVersion = ControlBindings.Version;
+            tabText.text = ControlBindings.GetKeyName(GameControl.Stats).ToUpper();
+        }
 
         Slide();
 
@@ -166,7 +174,8 @@ public class StatsPanel : MonoBehaviour
         RectTransform label = CreateRect("Text", tab);
         Place(label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(TabSize.y, TabSize.x));
         label.localRotation = Quaternion.Euler(0f, 0f, 90f);
-        AddText(label, 28f, TextAlignmentOptions.Center).text = "TAB";
+        tabText = AddText(label, 28f, TextAlignmentOptions.Center);
+        FitInOneLine(tabText, 28f);
     }
 
     private static void AddBackground(RectTransform rect)

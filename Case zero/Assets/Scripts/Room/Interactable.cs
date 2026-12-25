@@ -4,7 +4,7 @@ using UnityEngine;
 /*
  * Interactable
  *
- * Algo de la sala con lo que el jugador interactúa pulsando Espacio cuando está cerca:
+ * Algo de la sala con lo que el jugador interactúa pulsando una tecla (Espacio) cuando está cerca:
  * puertas, vendedor, cambio de personaje... Aquí está lo común: el dibujo provisional,
  * el texto y detectar al jugador. Cada tipo hereda de esta clase y dice en Interact qué
  * hace.
@@ -27,6 +27,7 @@ public abstract class Interactable : MonoBehaviour
     private Vector2 size;
     private string farText;
     private string nearText;
+    private int keyVersion = -1;
     private string message;
     private float messageUntil = -1f;
     private float age;
@@ -43,7 +44,6 @@ public abstract class Interactable : MonoBehaviour
         item.playerCollider = playerObject.GetComponent<Collider2D>();
         item.size = size;
         item.farText = text;
-        item.nearText = text + "\n<size=70%>[Espacio]</size>";
         item.Build(color);
         return item;
     }
@@ -84,11 +84,23 @@ public abstract class Interactable : MonoBehaviour
         if (Time.time < messageUntil)
             label.text = message;
         else
-            label.text = near ? nearText : farText;
+            label.text = near ? GetNearText() : farText;
 
         // La tecla no responde con los controles bloqueados, como en los menús
         if (near && input.InteractPressed)
             Interact();
+    }
+
+    // Con la tecla que use el jugador: puede cambiarla en plena partida, desde la pausa
+    private string GetNearText()
+    {
+        if (keyVersion != ControlBindings.Version)
+        {
+            keyVersion = ControlBindings.Version;
+            nearText = $"{farText}\n<size=70%>[{ControlBindings.GetKeyName(GameControl.Interact)}]</size>";
+        }
+
+        return nearText;
     }
 
     // Cambia el texto un momento, para responder al jugador

@@ -29,6 +29,15 @@ public class XenoPassive : SOClassPassive
 
     private readonly Dictionary<PlayerStats, State> states = new();
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        return "- Suma una parte de su vida máxima al daño cuerpo a cuerpo y al daño a distancia:\n" +
+               $"- Con más del 66 % de la vida: un {highHpPercent * 100f:0.#} % (+{c.maxHP * highHpPercent:0.#} a nivel 1).\n" +
+               $"- Entre el 33 y el 66 %: un {midHpPercent * 100f:0.#} % (+{c.maxHP * midHpPercent:0.#}).\n" +
+               $"- Con el 33 % o menos: un {lowHpPercent * 100f:0.#} % (+{c.maxHP * lowHpPercent:0.#}).\n" +
+               "- Todo lo que aumente su vida máxima aumenta también su daño.";
+    }
+
     public override void Activate(PlayerStats stats)
     {
         Debug.Log("[XenoPassive] ACTIVADA");

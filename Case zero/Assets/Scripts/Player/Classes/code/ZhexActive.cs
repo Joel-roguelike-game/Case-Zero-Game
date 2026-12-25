@@ -15,6 +15,16 @@ public class ZhexActive : SOClassActive
     [Tooltip("Semillas que recibe cada enemigo al tocar la zona.")]
     public int seeds = 3;
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        ZhexPassive passive = (ZhexPassive)c.passive;
+
+        return $"- Crea en el cursor una zona de {radius:0.#} m de radio que dura {duration:0.#} s.\n" +
+               $"- Cada enemigo que la toca recibe {seeds} semillas y queda paralizado hasta que acaba. Los jefes no se paralizan.\n" +
+               $"- Al acabar, devora las semillas de todos los que la han tocado y cura un {passive.devourHeal * 100f:0.#} % de la vida máxima por cada uno.\n" +
+               "- Si alguno muere antes, cura igual, pero sin plaga.";
+    }
+
     public override void Activar(PlayerStats stats)
     {
         if (!stats.IsActiveReady(this) || !stats.ConsumeFocus(focusCost))

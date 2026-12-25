@@ -70,13 +70,13 @@ public static partial class CombatDebug
     private static readonly List<TestGroup> testGroups = new()
     {
         new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests())),
-        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
         new TestGroup("Enemigos y jefe", CreateEnemyTests().Append(CreateBossFocusTest()).Concat(CreateBossTests())),
         new TestGroup("Salas y puertas", CreateRoomTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
-        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateClassInfoTest()))
+        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()))
     };
 
     private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();

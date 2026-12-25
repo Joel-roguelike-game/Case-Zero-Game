@@ -31,6 +31,14 @@ public class XenoActive : SOClassActive
     [Header("After Effect")]
     public float postDuration = 8f;
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        return $"- Dura {duration:0.#} s: +{bonusMaxHpPercent * 100f:0.#} % de vida máxima y +{meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo.\n" +
+               $"- Cura un {healPerSecondPercent * 100f:0.#} % de la vida máxima por segundo.\n" +
+               $"- Cada golpe que recibe suma otro {bonusMaxHpPerHit * 100f:0.#} % de vida máxima, hasta {maxStacks} veces: +{(bonusMaxHpPercent + (bonusMaxHpPerHit * maxStacks)) * 100f:0.#} % en total.\n" +
+               $"- Al acabar, la vida máxima extra dura {postDuration:0.#} s más.";
+    }
+
     public override void Activar(PlayerStats stats)
     {
         Debug.Log($"[XenoActive] Try activate | Focus:{stats.currentFocus}");

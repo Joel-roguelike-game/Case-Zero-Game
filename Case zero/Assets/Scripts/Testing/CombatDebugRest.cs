@@ -41,7 +41,7 @@ public static partial class CombatDebug
         help = "Automática (6 s): no esquives. Intenta dejar varios ecos seguidos." };
 
     private static MenuTest CreateClassInfoTest() => new MenuTest { name = CaseClassInfo, prepare = PrepareClassInfo,
-        help = "Automática: los 5 tienen descripción, pasiva y activa. Mira en el lobby que se lean bien." };
+        help = "Automática: los 5 tienen descripción, pasiva y activa. Mira en el lobby que se lean bien las dos versiones de la ficha." };
 
     // =========================
     // DOCTOR Y VENDEDOR
@@ -297,7 +297,8 @@ public static partial class CombatDebug
 
         foreach (SOPlayerClass c in classes)
         {
-            string[] texts = { c.description, c.passive.abilityName, c.passive.description, c.active.abilityName, c.active.description };
+            string[] texts = { c.description, c.passive.abilityName, c.passive.description, c.active.abilityName, c.active.description,
+                c.passive.GetDetails(c), c.active.GetDetails(c) };
 
             if (System.Array.Exists(texts, string.IsNullOrWhiteSpace))
                 error ??= $"a {c.name} le falta algún texto";

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Zhex Passive
   m_EditorClassIdentifier: Assembly-CSharp::ZhexPassive
   abilityName: "El quinto devorador"
-  description: "Tras 5 disparos, el siguiente planta una semilla, que da\xF1a durante 8 s. Caben 3 por enemigo. Golpear cuerpo a cuerpo a un enemigo con 2 o m\xE1s las devora: hace de golpe un 125 % del da\xF1o que les quedaba y cura un 2 % de la vida. Si un enemigo muere con semillas, una salta al m\xE1s cercano."
+  description: "Cada pocos disparos planta una semilla que da\xF1a con el tiempo. Golpear cuerpo a cuerpo las devora: hacen su da\xF1o de golpe y lo curan."
   shotsBeforeBlood: 5
   seedPercent: 33
   seedDuration: 8

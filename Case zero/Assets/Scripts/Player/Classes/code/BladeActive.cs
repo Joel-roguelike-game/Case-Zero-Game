@@ -16,6 +16,22 @@ public class BladeActive : SOClassActive
     public float moveSpeedDuration = 1f;
     public float invulnerableDuration = 0.5f;
 
+    public override string GetDetails(SOPlayerClass c)
+    {
+        BladeEcho echo = ((BladePassive)c.passive).echoPrefab;
+        SOWeapon melee = c.weaponMelee;
+        SOWeapon ranged = c.weaponRanged;
+        float percent = melee.damagePercent + ranged.damagePercent;
+        float damage = melee.flatDamage + ranged.flatDamage + ((c.caCDmg + c.distDmg) * echo.explosionDamage * percent / 100f);
+        float stability = (melee.stabilityBreak + ranged.stabilityBreak) * echo.explosionStability;
+
+        return "- Se teletransporta a su eco. Sin eco no se puede usar.\n" +
+               $"- El eco explota y daña a los enemigos a {echo.explosionRadius:0.#} m o menos.\n" +
+               $"- Daño: un {echo.explosionDamage * 100f:0.#} % del daño cuerpo a cuerpo y otro tanto del daño a distancia, por el % de las dos armas juntas ({percent:0.#} %), más un {(echo.echoDamageMultiplier - 1f) * 100f:0.#} %. A nivel 1: {damage * echo.echoDamageMultiplier:0}.\n" +
+               $"- Quita {stability:0.#} de estabilidad: {echo.explosionStability:0.#} veces la de las dos armas.\n" +
+               $"- Al llegar es invulnerable {invulnerableDuration:0.#} s y va un {moveSpeedBonus * 100f:0.#} % más rápido durante {moveSpeedDuration:0.#} s.";
+    }
+
     public override void Activar(PlayerStats stats)
     {
         Debug.Log($"[BladeActive] Try activate | Focus:{stats.currentFocus}");

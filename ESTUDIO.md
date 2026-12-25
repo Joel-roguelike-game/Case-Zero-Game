@@ -837,7 +837,7 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 
 **`() => ChooseClass(viewedClass)`.** El botón se crea una vez, al abrir el juego, cuando `viewedClass` aún es `null`. Funciona porque la función lee la variable **al pulsar**, no al crearse.
 
-**Los textos, en los assets.** Cada habilidad tiene `abilityName` y `description`. El coste y el cooldown se leen de sus campos, así que siempre son los reales. Los números de dentro de la descripción están escritos a mano: si cambias uno en el asset, cambia también el texto.
+**Los textos, en los assets.** Cada habilidad tiene `abilityName` y `description`. El coste y el cooldown se leen de sus campos, así que siempre son los reales. Al principio, los números de la descripción estaban escritos a mano; el apartado 49 explica cómo se quitaron.
 
 **Para practicar.** Añade a la ficha la energía que cuesta cada golpe. Pista: 15 dividido entre `weaponMelee.attackSpeed`.
 
@@ -862,3 +862,88 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 Fíjate en dos números que se cruzan: el eco dura 5 s y el siguiente tarda 5 s. Cuando aparece el segundo, el primero ya se ha ido, así que `maxEchos = 2` no llega a usarse.
 
 **Para practicar.** Pon `lifetime` a 8 en el prefab del eco y calcula cuántos segundos de cada 5 habrá dos.
+
+## 48. Disparar 1,75 veces por cada disparo
+
+**Dónde:** `BladeEcho.AddShot` y `LateUpdate`.
+
+**El problema.** El eco copiaba cada disparo en el momento. Para ir un 75 % más rápido tiene que hacer más disparos que Blade, pero no se puede disparar 1,75 veces.
+
+**Una cuenta con decimales.** Cada disparo de Blade suma 1,75 a `pendingShots`, y cada disparo del eco resta 1. Lo que sobra espera al siguiente:
+
+| Disparo de Blade | Se suman | Puede hacer | Sobra |
+|---|---|---|---|
+| 1 | 1,75 | 1 | 0,75 |
+| 2 | 2,5 | 2 | 0,5 |
+| 3 | 2,25 | 2 | 0,25 |
+| 4 | 2 | 2 | 0 |
+
+En total, 7 por cada 4: justo un 75 % más.
+
+**Repartidos en el tiempo.** `nextShotTime` los separa la cadencia de Blade entre 1,75. Sin eso saldrían dos balas a la vez, que no parece ir más rápido.
+
+**Los perdigones.** Cada perdigón avisa por separado. Con la Escopeta automática, un disparo son 12 avisos. `Time.frameCount` dice si llegan en el mismo frame: entonces son un solo disparo. Por eso se dispara en `LateUpdate`, cuando ya han avisado todos.
+
+**Golpear en círculo, sin código nuevo.** `MeleeSlashEco` pide el golpe del arma y solo cambia la forma: un cono de 360 grados es un círculo. Lo permite que `MeleeHit` sea una copia (apartado 17).
+
+**Para practicar.** Pon `fireRateBonus` a 0.5 en el prefab del eco y calcula cuántos disparos hará por cada 4. Después, compruébalo con la prueba.
+
+## 49. Textos que no se quedan viejos
+
+**Dónde:** `GetDetails` en cada pasiva y activa, y `ClassDetails`.
+
+**El problema.** Un número escrito en dos sitios acaba siendo distinto en cada uno. Si subes `healPercent` en el asset, un texto a mano seguiría diciendo 2 %.
+
+**El texto lee el dato.** `GetDetails` escribe la frase con el propio campo:
+
+```csharp
+$"cura un {healPercent * 100f:0.#} % de la vida máxima"
+```
+
+`:0.#` muestra como mucho un decimal, y ninguno si no hace falta: 2,5 y 2.
+
+**`abstract`.** `SOClassPassive` declara el método sin escribirlo. Una pasiva nueva sin `GetDetails` no compila, así que no se te puede olvidar.
+
+**La versión resumida sí está a mano**, pero sin números: no puede quedarse vieja por un cambio de balance.
+
+**Calcular enseña cosas.** La velocidad de Levee parece 15 + 5 x 4 = 35 %. El bucle de su `GetDetails` da 49 %, porque cada crítico se aplica sobre la velocidad ya aumentada.
+
+**Para practicar.** Añade a la ficha el daño por segundo de cada arma. Pista: en `ShowWeapons`, daño por golpe x golpes por segundo.
+
+## 50. Cambiar teclas sin tocar los controles de fábrica
+
+**Dónde:** `ControlBindings` y `ControlsScreen`.
+
+**Una capa encima.** `ApplyBindingOverride` no cambia el archivo de controles: pone otra tecla por encima. Restablecer es quitar esa capa.
+
+**La ruta y el nombre son cosas distintas.**
+
+| | Ejemplo | Para qué |
+|---|---|---|
+| Ruta | `<Keyboard>/semicolon` | Guardar y aplicar |
+| Nombre | Ñ | Enseñárselo al jugador |
+
+La ruta dice qué tecla física es, como en un teclado inglés. El nombre lo da el teclado de cada uno.
+
+**Intercambiar en vez de prohibir.** Si la tecla ya se usa, su acción se queda con la que se acaba de soltar. Nunca hay dos acciones con la misma ni una sin ninguna.
+
+**Un número para avisar.** El HUD, el panel y las puertas enseñan teclas. Cada uno guarda la última `Version` que vio y, si ha cambiado, vuelve a escribir. Es más simple que un evento: no hay que suscribirse ni acordarse de quitarse.
+
+**Los detalles de escuchar una tecla.**
+- El clic que pulsa el botón no debe contar como respuesta: se espera al frame siguiente.
+- Al asignar un clic, el aviso tarda un frame más en quitarse. Si no, ese mismo clic pulsaría el botón de debajo.
+- Escape cancela, y `GameMenu` lo ignora mientras tanto. Si no, además cerraría la pantalla.
+
+**Para practicar.** Impide que se pueda asignar la F1. Pista: `forbiddenKeys`.
+
+## 51. Un tutorial que es una lista
+
+**Dónde:** `TutorialScreen`.
+
+**Cada apartado, un título y una función.** `sections` guarda parejas `(título, Func<string>)`. Los botones se crean recorriéndola, así que añadir un apartado es añadir una línea y su método.
+
+**Por qué una función y no un texto.** Un texto se escribiría una vez, al crear el menú. La función se llama al abrir el apartado, y lee en ese momento las teclas y los valores: si cambias la poción a la F, el tutorial dice F.
+
+**Volver a donde estabas.** El tutorial y la configuración se abren desde dos sitios. `homeScreen` recuerda la última pantalla principal, menú o pausa, y "Volver" va a ella.
+
+**Para practicar.** Añade un apartado "Personajes" con el nombre y la descripción de cada uno. Pista: `GameMenu.Instance.Classes`.

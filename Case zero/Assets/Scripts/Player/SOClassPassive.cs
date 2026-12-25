@@ -7,6 +7,13 @@ public abstract class SOClassPassive : ScriptableObject
     public string abilityName;
     [TextArea(2, 8)] public string description;
 
+    /*
+     * Todos los datos de la habilidad para la ficha completa. Se escriben a partir de los
+     * campos: si cambia un número en el asset, la ficha cambia sola. description es la
+     * versión resumida, escrita a mano.
+     */
+    public abstract string GetDetails(SOPlayerClass c);
+
     public abstract void Activate(PlayerStats stats);
     public abstract void Deactivate(PlayerStats stats);
 }
