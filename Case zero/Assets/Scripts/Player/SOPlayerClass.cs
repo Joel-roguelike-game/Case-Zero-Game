@@ -23,6 +23,8 @@ public class SOPlayerClass : ScriptableObject
     [Header("Focus")]
     public float maxFocus = 100f;
     public float focusRegen = 0f;
+    [Tooltip("Multiplica todo el focus que se consigue.")]
+    public float focusGain = 1f;
 
     [Header("Modificadores Base")]
     public float parryMultiplier = 3f;

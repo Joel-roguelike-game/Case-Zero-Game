@@ -10,8 +10,6 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "RoomSafe", menuName = "Rooms/Safe")]
 public class SORoomSafe : SORoom
 {
-    public override string ClearedText => $"{roomName}\nElige una puerta";
-
     public override IEnumerator Run(RoomCombat room)
     {
         CreateContent(room.area.bounds);

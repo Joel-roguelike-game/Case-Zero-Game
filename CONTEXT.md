@@ -107,6 +107,8 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
 - HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro (en el lobby, conocimiento) y munición.
+- Panel de estadísticas del jugador en tiempo real, con TAB.
+- Objetivo actual de cada sala.
 - Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.

@@ -17,12 +17,11 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Interfaz durante la partida, según el boceto de Joel: barras, munición y oro, objetivo y panel de estadísticas con TAB.
+1. Primer jefe, "Ángel Caído: Nhoi", con su barra. En curso.
 
 ## 3. Siguiente
 
-- Resto de la interfaz, preparada para el jefe y lo que venga después.
-- Decidir el equilibrio de las evoluciones (DESIGN.md, sección 4).
+- Resto de la interfaz, para lo que venga después del jefe.
 
 ## 4. Más adelante
 
@@ -69,11 +68,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Balance de la economía | Precios de vendedores y lobby | Joel lo ajustará. Valores provisionales en DESIGN.md, sección 5 |
 | Si se aprueba la forma de guardar los desafíos (sin estadísticas por personaje) | Desafíos y desbloqueos | Propuesta en DESIGN.md, sección 5 |
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
-| Equilibrio de las evoluciones y valores que puso Claude | Fase 3 | DESIGN.md, sección 4 |
+| Equilibrio de las evoluciones y valores que puso Claude | Nada. Joel los da por buenos el 25-12-2026 y los ajustará jugando | DESIGN.md, sección 4 |
 | Valores que puso Claude en Zhex | Nada | DESIGN.md, sección 3 |
 | Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Si se retiran los cooldowns de las activas | Ajuste de las activas | DESIGN.md, sección 10, punto 5 |
-| Cooldown del parry | Ajustar ese valor | DESIGN.md, sección 10, punto 2 |
 | Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
 
@@ -82,10 +80,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-24
-- **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma. Tras probarlas, los ajustes de la tarea 1 y las municiones máximas de Joel. Zhex completo, sin mejoras de pistas: semillas, plaga, devorar, ritual y parálisis. Munición de Zhex a 50 y nuevas probabilidades de cajas, hasta 6.
-- **Probado:** las armas, por Joel: todo `BIEN`, salvo 1 `MAL` de la Magnum porque el jugador se movió. Los ajustes, todo `BIEN`. Que la Claymore no recupere energía al cargar no se ha probado: Joel no lo ve necesario. Zhex, todo `BIEN`. Las cajas compilan, pero no se han ejecutado en Unity.
-- **Commits:** `7712d82` (cono y pruebas) y `1472803` (armas y evoluciones) y `35241b7` (ajustes). Zhex y cajas, en "feature: Zhex y nuevas probabilidades de cajas".
-- **Siguiente paso:** interfaz durante la partida.
+- **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma. Tras probarlas, los ajustes de la tarea 1 y las municiones máximas de Joel. Zhex completo, sin mejoras de pistas: semillas, plaga, devorar, ritual y parálisis. Munición de Zhex a 50 y nuevas probabilidades de cajas, hasta 6. Interfaz durante la partida; tras la primera prueba, barras que no se dibujaban, iconos del panel y cooldown común de esquiva y parry.
+- **Probado:** las armas, por Joel: todo `BIEN`, salvo 1 `MAL` de la Magnum porque el jugador se movió. Los ajustes, todo `BIEN`. Que la Claymore no recupere energía al cargar no se ha probado: Joel no lo ve necesario. Zhex, todo `BIEN`. Cajas, interfaz, iconos y cooldown común: Joel lo da todo por bueno.
+- **Commits:** `7712d82` (cono y pruebas) y `1472803` (armas y evoluciones) y `35241b7` (ajustes). Zhex y cajas, `4e77466`. Todo eso, subido y en `develop`. La interfaz, "feature: interfaz de partida y cooldown común de esquiva y parry", sin subir.
+- **Siguiente paso:** el primer jefe.
 
 ### 2026-12-23
 - **Hecho:** invulnerabilidades separadas, modificadores de estadísticas por origen y limpieza de habilidades al recargar y cálculo de daño unificado (problemas A, B y C resueltos). Barras de vida y estabilidad; después, relleno de la estabilidad, colores de rotura y reborde de parry. Cámara adaptada a la ventana. Robo de vida de Caela y corrutinas de los enemigos al morir. HUD del jugador. Muerte, reinicio, menú y pausa. Precisión y golpes cuerpo a cuerpo, reajustados tras la primera prueba. Menú de pruebas (F1). Oleadas. Puertas, cambio de sala y datos en la pausa. 4 fallos corregidos, salas de combate y supervivencia, y focus por combate. Revisión del código. Melee a todos, bonus de Caela a todo el golpe, invocados sin focus, bloques con munición y munición inicial de Levee y Xeno. Muertes por tiempo sin recompensa y aviso de 1,3 s. Guía ESTUDIO.md. Elección de personaje, cajas en las esquinas, máximos de munición e invulnerabilidad del parry y de Blade. Oro y 3 archivos de guardado. Oro en cajas y enemigos, y estadísticas finales. Lobby, sala inicial, sala de descanso e interacción con Espacio.

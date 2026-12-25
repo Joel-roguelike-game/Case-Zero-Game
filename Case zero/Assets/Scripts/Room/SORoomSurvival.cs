@@ -74,6 +74,6 @@ public class SORoomSurvival : SORoom
 
     private static void ShowTimeLeft(RoomCombat room, float seconds)
     {
-        room.SetStatus($"Aguanta: {Mathf.CeilToInt(seconds)} s\nEnemigos: {EnemyCombat.Alive.Count}");
+        room.SetStatus($"Aguanta {Mathf.CeilToInt(seconds)} s", $"Enemigos: {EnemyCombat.Alive.Count}");
     }
 }

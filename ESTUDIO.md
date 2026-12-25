@@ -486,3 +486,57 @@ En su lugar se apagan los scripts y se detienen sus corrutinas.
 - **Encender solo lo apagado.** Se guarda una lista. Si se encendieran todos, volvería a activarse alguno que ya estaba apagado por otro motivo.
 
 **Para practicar.** Cambia `seeds` y `radius` en `Zhex Active`. Después intenta la mejora "las semillas duran 10 s": ¿basta con cambiar un número del asset?
+
+## 23. Barras que no son rectángulos
+
+**Dónde:** `SlantedBar`.
+
+Unity dibuja la interfaz con triángulos. `Image` pone dos y forma un rectángulo; para otra forma hay que poner los nuestros. Se hereda de `MaskableGraphic` y se escribe `OnPopulateMesh`, que Unity llama cuando toca redibujar:
+
+1. `AddVert` añade un punto.
+2. `AddTriangle` une tres puntos por su número.
+
+**La forma son unos pocos números.** `offsets` dice cuánto se desplaza la barra a la derecha a cada altura. `{ 0, 22 }` la inclina, y `{ 0, 30, 0 }` adelanta el centro: una flecha.
+
+**Vaciarla sin deformarla.** Todas las alturas miden lo mismo de largo, así que el relleno es el mismo dibujo con ese largo multiplicado por la vida que queda. Al 55 % sigue acabando en punta, y ocupa justo el 55 % de la superficie.
+
+**Por qué no se veían las barras.** Quien dibuja de verdad es otro componente, `CanvasRenderer`; `SlantedBar` solo le entrega los triángulos. `Image` y los textos llevan `[RequireComponent(typeof(CanvasRenderer))]`, que lo añade al crearlos, y a la nuestra le faltaba. Unity no da ningún error. Las pruebas tampoco lo vieron porque comparaban `Ratio`, que era correcto: **un dato bien calculado no demuestra que se vea**. Ahora miran también `depth`, que vale -1 si el Canvas no dibuja la pieza.
+
+**Redibujar solo si cambia.** Avisar con `SetVerticesDirty()` cuesta, y el HUD escribe `Ratio` en cada frame. Por eso la propiedad compara antes: si el valor es el mismo, no hace nada.
+
+## 24. Un panel de estadísticas en tiempo real
+
+**Dónde:** `StatsPanel`.
+
+Cada fila guarda **cómo conseguir** su valor, no el valor:
+
+```csharp
+AddRow("Daño a distancia", () => stats.distDmg.Current);
+```
+
+`() => ...` es una función sin nombre, y su tipo es `Func<float>`: "algo que, al llamarlo, devuelve un número". En cada frame se llama a las 11 y se reescriben solo las que cambian. Si se guardara el número, se quedaría con el del momento de crear la fila.
+
+**Dos detalles:**
+
+- `shown` empieza en `float.NaN`, que no es igual a nada. Así, la primera comparación siempre falla y todas las filas se escriben al empezar.
+- El panel usa `Time.unscaledDeltaTime` para moverse: el parry ralentiza el juego, y el panel no debe ir a cámara lenta.
+
+**Para practicar.** Añade una fila con la vida máxima. Después, prueba `{ 0, 15, 30, 15, 0 }` como forma de la barra de vida.
+
+## 25. Dos acciones con el mismo cooldown
+
+**Dónde:** `PlayerMovement`.
+
+Antes había dos variables, `canDash` y `canParry`, y cada acción miraba la suya. Ahora las dos miran y cambian la misma, `defenseReady`:
+
+1. Al empezar cualquiera de las dos, pasa a `false`.
+2. Termina la acción y la corrutina espera su cooldown.
+3. Vuelve a `true`, y las dos quedan libres a la vez.
+
+**Por qué siguen existiendo `dashCooldown` y `parryCooldown`.** Lo compartido es el bloqueo, no la duración. Caela reduce solo el del parry: tras un parry recupera antes las dos acciones, y tras un dash espera 1 s, como todos.
+
+**El valor del Inspector gana.** En el código, `dashCooldown` ya valía 1, pero el prefab del jugador tenía guardado 2,5 y Unity usa ese. Para cambiar un campo público hay que mirar también el prefab.
+
+**Devolver si ha salido.** `TryDash` y `TryParry` devuelven `true` si la acción empieza. El teclado ignora la respuesta, pero la prueba la usa: intenta la segunda acción en cada frame y mide cuánto tarda en salir.
+
+**Para practicar.** Haz que un parry con éxito deje `defenseReady` en `true` al momento. Pista: `CombatEvents.OnParrySuccess`. Cuidado con la corrutina que sigue esperando.

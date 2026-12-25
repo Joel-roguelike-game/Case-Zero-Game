@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -24,7 +25,7 @@ using Object = UnityEngine.Object;
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
- * - Que el HUD muestra los valores reales del jugador y cabe en la ventana.
+ * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
  *
@@ -321,6 +322,8 @@ public static partial class CombatDebug
     private const string CaseFocusKill = "focus al matar";
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
     private const string CaseCaela = "el bonus de Caela vale para todos";
+    private const string CaseStatsPanel = "panel de estadísticas (TAB)";
+    private const string CaseDefense = "esquiva y parry comparten cooldown";
     private const string CaseBlocks = "6 cajas: esquinas y paredes";
     private const string CaseGold = "algunos enemigos sueltan oro";
     private const string CaseGoldPicked = "recoger oro";
@@ -1372,20 +1375,23 @@ public static partial class CombatDebug
             CheckBar(hud, "Experience", player.xP, player.XpToNextLevel, ref error);
             CheckText(hud, "Level", $"{player.level}", ref error);
             CheckText(hud, "Gold", $"{(InRun ? player.gold : SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}", ref error);
-            CheckText(hud, "Ammo", $"{player.currentAmmo}", ref error);
+            CheckText(hud, "Ammo", $"{player.currentAmmo}/{player.weaponRanged.maxAmmo}", ref error);
+            CheckText(hud, "Experience/Text", $"{Mathf.Floor(player.xP)}/{player.XpToNextLevel}", ref error);
             CheckText(hud, "Health/Text", $"{Mathf.Ceil(player.currentHp)}/{Mathf.Ceil(player.maxHP.Current)}", ref error);
             CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);
             CheckText(hud, "FocusText", $"Focus:{Mathf.Floor(player.currentFocus)}/{GetFocusCost()}", ref error);
             CheckFocus(hud, ref error);
             CheckHealthColor(hud, ref error);
 
-            // El Canvas tarda un frame en adaptarse a una ventana nueva
-            if (FitsWindow(hud))
+            string drawError = FitsWindow(hud) ? CheckDrawn(hud) : $"se sale o se solapa en la ventana de {Screen.width}x{Screen.height}";
+
+            // El Canvas tarda un frame en dibujarse y en adaptarse a una ventana nueva
+            if (drawError == null)
                 hudOutsideSince = -1f;
             else if (hudOutsideSince < 0f)
                 hudOutsideSince = Time.unscaledTime;
             else if (Time.unscaledTime - hudOutsideSince > 0.5f)
-                error = $"se sale o se solapa en la ventana de {Screen.width}x{Screen.height}";
+                error = drawError;
         }
 
         if (error != null)
@@ -1401,11 +1407,24 @@ public static partial class CombatDebug
         hudFailed = false;
     }
 
+    /*
+     * depth es el puesto de la pieza en el orden de dibujo, o -1 si el Canvas no la dibuja.
+     * Un relleno vacío no tiene nada que dibujar: no se mira.
+     */
+    private static string CheckDrawn(PlayerHUD hud)
+    {
+        foreach (SlantedBar bar in hud.GetComponentsInChildren<SlantedBar>())
+        {
+            if (bar.name != "Fill" && bar.depth < 0)
+                return $"no se dibuja {bar.transform.parent.name}/{bar.name}";
+        }
+
+        return null;
+    }
+
     private static void CheckBar(PlayerHUD hud, string barName, float current, float max, ref string error)
     {
-        RectTransform bar = (RectTransform)hud.transform.Find(barName);
-        RectTransform fill = (RectTransform)bar.Find("Fill");
-        float shown = fill.rect.width / bar.rect.width;
+        float shown = hud.transform.Find(barName + "/Fill").GetComponent<SlantedBar>().Ratio;
         float real = max > 0f ? Mathf.Clamp01(current / max) : 0f;
 
         if (Mathf.Abs(shown - real) > 0.005f)
@@ -1451,12 +1470,136 @@ public static partial class CombatDebug
     }
 
     /*
+     * Espera a que se abra con TAB, cambia tres estadísticas con el panel abierto, las
+     * devuelve y espera a que se guarde.
+     */
+    private static IEnumerator TestStatsPanel()
+    {
+        StatsPanel panel = Object.FindFirstObjectByType<StatsPanel>();
+
+        while (!panel.IsOpen)
+            yield return null;
+
+        // Lo que tarda en salir
+        yield return new WaitForSeconds(0.4f);
+        Rect area = GetScreenRect((RectTransform)panel.transform.Find("Panel"));
+        string error = CheckStatsPanel(panel, "al abrirlo");
+
+        if (area.xMin < 0f || area.yMin < 0f || area.xMax > Screen.width + 1f || area.yMax > Screen.height + 1f)
+            error = $"no cabe en la ventana de {Screen.width}x{Screen.height}";
+
+        object source = new();
+        player.caCDmg.SetFlat(source, 5f);
+        player.critChance.SetFlat(source, 12.5f);
+        player.moveSpeed.SetPercent(source, -0.25f);
+        yield return new WaitForSeconds(1f);
+        error ??= CheckStatsPanel(panel, "al cambiar tres estadísticas");
+
+        player.caCDmg.RemoveModifiers(source);
+        player.critChance.RemoveModifiers(source);
+        player.moveSpeed.RemoveModifiers(source);
+        yield return new WaitForSeconds(0.1f);
+        error ??= CheckStatsPanel(panel, "al devolverlas");
+
+        if (error != null)
+        {
+            Fail($"{CaseStatsPanel}: {error}");
+            yield break;
+        }
+
+        while (panel.IsOpen)
+            yield return null;
+
+        PassCase(CaseStatsPanel, "las 11 coinciden, cambian al momento, y se abre y se guarda");
+    }
+
+    private static string CheckStatsPanel(StatsPanel panel, string moment)
+    {
+        (string label, string value)[] expected =
+        {
+            ("Daño cuerpo a cuerpo", $"{player.caCDmg.Current:0.##}"),
+            ("Daño a distancia", $"{player.distDmg.Current:0.##}"),
+            ("Probabilidad de crítico", $"{player.critChance.Current:0.##} %"),
+            ("Daño crítico", $"{player.critDamage.Current:0.##} %"),
+            ("Vel. de ataque CaC", $"{player.atkSpeedCaC.Current * 100f:0.##} %"),
+            ("Vel. de ataque a distancia", $"{player.atkSpeedDist.Current * 100f:0.##} %"),
+            ("Velocidad de movimiento", $"{player.moveSpeed.Current:0.##}"),
+            ("Ganancia de focus", $"x{player.focusGain.Current:0.##}"),
+            ("Regeneración de energía", $"{player.staminaRegen.Current * 10f:0.##} /s"),
+            ("Multiplicador de parry", $"x{player.parryMultiplier.Current:0.##}"),
+            ("Mult. de rotura de estabilidad", $"x{player.stabilityMultiplier.Current:0.##}")
+        };
+
+        foreach (var stat in expected)
+        {
+            Transform value = panel.transform.Find($"Panel/{stat.label}/Value");
+            string shown = value != null ? value.GetComponent<TMP_Text>().text : "nada";
+
+            if (value != null && value.parent.Find("Icon").GetComponent<Image>().sprite == null)
+                return $"{stat.label} no tiene icono";
+
+            if (shown != stat.value)
+                return $"{moment}, {stat.label} muestra \"{shown}\" y debería mostrar \"{stat.value}\"";
+        }
+
+        return null;
+    }
+
+    /*
+     * Usa el dash e intenta el parry en cada frame hasta que sale, y después al revés. Entre
+     * los dos debe pasar lo que dura el primero más su cooldown.
+     */
+    private static IEnumerator TestDefense()
+    {
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        string error = null;
+
+        foreach (bool dashFirst in new[] { true, false })
+        {
+            string order = dashFirst ? "parry tras el dash" : "dash tras el parry";
+            float expected = dashFirst
+                ? movement.dashDuration + (movement.dashCooldown / player.dodgeSpeed.Current)
+                : PlayerMovement.ParryDuration + movement.parryCooldown;
+
+            // Que no quede cooldown de antes
+            yield return new WaitForSeconds(1.5f);
+            player.currentStamina = player.maxStamina.Current;
+
+            if (!(dashFirst ? movement.TryDash(Vector2.right) : movement.TryParry()))
+            {
+                error ??= $"{order}: el primero no ha salido";
+                continue;
+            }
+
+            float start = Time.time;
+            bool done = false;
+
+            while (!done && Time.time - start < 3f)
+            {
+                yield return null;
+                player.currentStamina = player.maxStamina.Current;
+                done = dashFirst ? movement.TryParry() : movement.TryDash(Vector2.left);
+            }
+
+            float waited = Time.time - start;
+
+            if (!done || Mathf.Abs(waited - expected) > 0.15f)
+                error ??= $"{order}: disponible a los {waited:F2} s y debería a los {expected:F2} s";
+        }
+
+        if (error != null)
+            Fail($"{CaseDefense}: {error}");
+        else
+            PassCase(CaseDefense, "usar uno bloquea el otro durante 1 s");
+    }
+
+    /*
      * Comprueba el tono de la vida (0 rojo, 30 naranja, 60 amarillo y 120 verde) cerca
      * de cada color pedido. Entre medias es una mezcla y no se comprueba.
      */
     private static void CheckHealthColor(PlayerHUD hud, ref string error)
     {
-        Color color = hud.transform.Find("Health/Fill").GetComponent<Image>().color;
+        Color color = hud.transform.Find("Health/Fill").GetComponent<Graphic>().color;
         Color.RGBToHSV(color, out float hue, out _, out _);
         hue *= 360f;
 

@@ -31,6 +31,7 @@ public class SORoomWaves : SORoom
 
     public override IEnumerator Run(RoomCombat room)
     {
+        ShowWave(room, 1);
         yield return new WaitForSeconds(startDelay);
 
         for (int i = 0; i < waves.Count; i++)
@@ -58,7 +59,7 @@ public class SORoomWaves : SORoom
 
     private void ShowWave(RoomCombat room, int number)
     {
-        room.SetStatus($"Oleada {number}/{waves.Count}\nEnemigos: {EnemyCombat.Alive.Count}");
+        room.SetStatus("Elimina a los enemigos", $"Oleada {number}/{waves.Count}   Enemigos: {EnemyCombat.Alive.Count}");
     }
 
     private static List<GameObject> GetEnemies(Wave wave)

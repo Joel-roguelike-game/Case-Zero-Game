@@ -7,12 +7,15 @@ using static UIBuilder;
  * PlayerHUD
  *
  * Interfaz del jugador, fija en la pantalla:
- * - Abajo a la izquierda: vida, que cambia de color según lo que queda, y stamina debajo.
- * - Arriba a la izquierda: nivel en un rombo y, unida a él, la barra de experiencia.
- * - Abajo a la derecha: círculo de focus y, a su izquierda, la munición con su icono.
+ * - Abajo a la izquierda: nivel en un rombo y, a su derecha, tres barras que siguen su
+ *   forma: stamina, vida (cambia de color según lo que queda) y experiencia.
+ * - Abajo a la derecha: círculo de focus y, a su izquierda, munición y oro.
  *
  * El círculo se llena hasta el coste de la habilidad activa. Si el focus lo supera, un
  * reborde exterior muestra cuánto sobra respecto al máximo.
+ *
+ * El objetivo de la sala lo muestra RoomCombat, y las estadísticas, StatsPanel. Arriba en
+ * el centro no hay nada: es el sitio de la barra del jefe.
  *
  * Lo crea PlayerStats al empezar. En cada frame lee los valores del jugador, así que
  * ningún otro sistema tiene que avisarle de los cambios.
@@ -36,24 +39,36 @@ public class PlayerHUD : MonoBehaviour
     public Color bulletCaseColor = new Color(0.8f, 0.6f, 0.2f);
     public Color bulletTipColor = new Color(0.75f, 0.42f, 0.25f);
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.7f);
-    [Tooltip("Parte vacía de la barra de experiencia: deja ver el mapa.")]
     public Color goldColor = new Color(0.95f, 0.75f, 0.2f);
     public Color knowledgeColor = new Color(0.35f, 0.35f, 0.4f);
-    public Color experienceBackground = new Color(0f, 0f, 0f, 0.25f);
 
     // Medidas para una pantalla de 1920 x 1080; el Canvas las adapta al resto
     private const float Margin = 30f;
-    private const float Spacing = 10f;
     private const float BorderThickness = 3f;
-    private const float TextMargin = 10f;
 
-    private static readonly Vector2 HealthSize = new Vector2(420f, 34f);
-    private static readonly Vector2 StaminaSize = new Vector2(300f, 20f);
-    private static readonly Vector2 ExperienceSize = new Vector2(340f, 20f);
-    private static readonly Vector2 AmmoSize = new Vector2(160f, 60f);
+    // Del centro del rombo a sus puntas. Las barras empiezan donde acaba su lado derecho
+    private const float DiamondRadius = 65f;
+    private static readonly Vector2 DiamondCenter = new Vector2(Margin + DiamondRadius, Margin + DiamondRadius);
+
+    // Esquina inferior izquierda de cada barra. El ancho incluye lo que se desplaza su forma
+    // La de experiencia toca el rombo; las otras dos quedan a 20 de él
+    private static readonly Rect StaminaRect = new Rect(121f, 130f, 410f, 24f);
+    private static readonly Rect HealthRect = new Rect(157f, 72f, 420f, 46f);
+    private static readonly Rect ExperienceRect = new Rect(101f, 36f, 440f, 24f);
+
+    // Ver SlantedBar: en flecha, y las otras dos inclinadas como el lado del rombo
+    private static readonly float[] HealthShape = { 0f, 23f, 0f };
+    private static readonly float[] StaminaShape = { 24f, 0f };
+    private static readonly float[] ExperienceShape = { 0f, 24f };
+
+    // Munición y oro: dos filas con los iconos en la misma columna
+    private const float CountersRight = Margin + ExtraFocusDiameter + 20f;
+    private const float AmmoY = 92f;
+    private const float GoldY = 34f;
+    private const float CounterHeight = 56f;
+    private const float IconColumn = 50f;
+    private const float CoinSize = 36f;
     private static readonly Vector2 BulletSize = new Vector2(18f, 54f);
-    private static readonly Vector2 GoldSize = new Vector2(200f, 34f);
-    private const float DiamondSide = 58f;
     private const float FocusDiameter = 110f;
     private const float ExtraFocusDiameter = 134f;
 
@@ -70,15 +85,16 @@ public class PlayerHUD : MonoBehaviour
 
     private PlayerStats stats;
 
-    private Image healthFill;
-    private Image staminaFill;
-    private Image experienceFill;
+    private SlantedBar healthFill;
+    private SlantedBar staminaFill;
+    private SlantedBar experienceFill;
     private Image focusFill;
     private Image extraFocusBackground;
     private Image extraFocusFill;
     private RectTransform bulletIcon;
     private TextMeshProUGUI healthText;
     private TextMeshProUGUI staminaText;
+    private TextMeshProUGUI experienceText;
     private TextMeshProUGUI focusText;
     private TextMeshProUGUI levelText;
     private TextMeshProUGUI ammoText;
@@ -87,6 +103,8 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI goldText;
 
     private int shownAmmo = -1;
+    private int shownMaxAmmo = -1;
+    private int shownGold = -1;
 
     /*
      * Crea el HUD de un jugador.
@@ -110,52 +128,63 @@ public class PlayerHUD : MonoBehaviour
             return;
 
         float healthRatio = Ratio(stats.currentHp, stats.maxHP.Current);
-        SetBar(healthFill, healthRatio);
+        healthFill.Ratio = healthRatio;
         healthFill.color = GetHealthColor(healthRatio);
 
-        SetBar(staminaFill, Ratio(stats.currentStamina, stats.maxStamina.Current));
-        SetBar(experienceFill, Ratio(stats.xP, stats.XpToNextLevel));
+        staminaFill.Ratio = Ratio(stats.currentStamina, stats.maxStamina.Current);
+        experienceFill.Ratio = Ratio(stats.xP, stats.XpToNextLevel);
         UpdateFocus();
 
         // SetText no crea una cadena nueva en cada frame.
         // La vida se redondea hacia arriba, para no mostrar 0 mientras quede algo
         healthText.SetText("{0} / {1}", Mathf.Ceil(stats.currentHp), Mathf.Ceil(stats.maxHP.Current));
         staminaText.SetText("{0}", Mathf.Floor(stats.currentStamina));
+        experienceText.SetText("{0} / {1}", Mathf.Floor(stats.xP), stats.XpToNextLevel);
         levelText.SetText("{0}", stats.level);
-        UpdateCoin();
-        UpdateAmmo();
+        UpdateCounters();
     }
 
     /*
-     * En el lobby se ve la moneda permanente y durante la run, el oro.
+     * Munición actual y máxima, y debajo la moneda: en el lobby, la permanente, y durante la
+     * run, el oro. Se colocan de nuevo solo cuando cambia algún número.
      */
-    private void UpdateCoin()
+    private void UpdateCounters()
     {
         bool inRun = RunManager.Instance != null && RunManager.Instance.RunStarted;
         int knowledge = SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0;
+        int gold = inRun ? stats.gold : knowledge;
+        int maxAmmo = stats.weaponRanged.maxAmmo;
 
         coin.color = inRun ? goldColor : knowledgeColor;
-        goldText.SetText("{0}", inRun ? stats.gold : knowledge);
-    }
+        goldText.color = inRun ? goldColor : Color.white;
 
-    /*
-     * El icono se coloca justo a la izquierda del número, tenga las cifras que tenga.
-     */
-    private void UpdateAmmo()
-    {
-        if (stats.currentAmmo == shownAmmo)
+        if (stats.currentAmmo == shownAmmo && maxAmmo == shownMaxAmmo && gold == shownGold)
             return;
 
         shownAmmo = stats.currentAmmo;
+        shownMaxAmmo = maxAmmo;
+        shownGold = gold;
 
-        float textWidth = ammoText.GetPreferredValues(shownAmmo.ToString()).x;
-        ammoText.SetText("{0}", shownAmmo);
+        // La máxima, más pequeña: la que importa al disparar es la actual
+        ammoText.text = $"{shownAmmo}<size=65%> / {shownMaxAmmo}</size>";
+        goldText.text = $"{shownGold}";
+        PlaceCounters();
+    }
 
-        RectTransform text = ammoText.rectTransform;
-        bulletIcon.anchoredPosition = new Vector2(
-            text.anchoredPosition.x - textWidth - 18f,
-            text.anchoredPosition.y + ((AmmoSize.y - BulletSize.y) / 2f)
-        );
+    /*
+     * Los dos textos empiezan en la misma línea, según el más ancho: así los iconos quedan
+     * en columna, tengan las cifras que tengan.
+     */
+    private void PlaceCounters()
+    {
+        float width = Mathf.Max(ammoText.GetPreferredValues().x, goldText.GetPreferredValues().x);
+        Vector2 size = new Vector2(width, CounterHeight);
+        float iconX = -CountersRight - width - (IconColumn / 2f);
+
+        Place(ammoText.rectTransform, BottomRight, new Vector2(-CountersRight, AmmoY), size);
+        Place(goldText.rectTransform, BottomRight, new Vector2(-CountersRight, GoldY), size);
+        bulletIcon.anchoredPosition = new Vector2(iconX, AmmoY + (CounterHeight / 2f));
+        coin.rectTransform.anchoredPosition = new Vector2(iconX, GoldY + (CounterHeight / 2f));
     }
 
     /*
@@ -201,14 +230,6 @@ public class PlayerHUD : MonoBehaviour
         return max > 0f ? Mathf.Clamp01(current / max) : 0f;
     }
 
-    /*
-     * El borde derecho del relleno se ancla a la fracción actual: 0 vacío y 1 lleno.
-     */
-    private static void SetBar(Image fill, float ratio)
-    {
-        fill.rectTransform.anchorMax = new Vector2(ratio, 1f);
-    }
-
     // =========================
     // CONSTRUCCIÓN
     // =========================
@@ -217,77 +238,90 @@ public class PlayerHUD : MonoBehaviour
     {
         AddCanvas(gameObject, 0);
 
-        BuildHealth();
+        BuildBars();
         BuildLevel();
-        BuildGold();
         BuildFocus();
+        BuildCounters();
     }
 
-    private void BuildHealth()
+    private void BuildBars()
     {
-        staminaFill = CreateBar("Stamina", BottomLeft, new Vector2(Margin, Margin), StaminaSize, backgroundColor, staminaColor);
+        staminaFill = CreateBar("Stamina", StaminaRect, StaminaShape, staminaColor);
+        healthFill = CreateBar("Health", HealthRect, HealthShape, healthFull);
+        experienceFill = CreateBar("Experience", ExperienceRect, ExperienceShape, experienceColor);
 
-        Vector2 position = new Vector2(Margin, Margin + StaminaSize.y + Spacing);
-        healthFill = CreateBar("Health", BottomLeft, position, HealthSize, backgroundColor, healthFull);
-
-        AddBorder(staminaFill.transform.parent);
-        AddBorder(healthFill.transform.parent);
-
-        staminaText = CreateBarText(staminaFill.transform.parent, 16f);
-        healthText = CreateBarText(healthFill.transform.parent, 22f);
+        staminaText = CreateBarText(staminaFill, 34f, 16f);
+        healthText = CreateBarText(healthFill, 40f, 30f);
+        experienceText = CreateBarText(experienceFill, 40f, 16f);
     }
 
     /*
-     * Texto dentro de una barra, pegado a la izquierda con un pequeño margen.
+     * Barra con fondo, relleno y reborde, los tres con la misma forma. Devuelve el relleno.
      */
-    private static TextMeshProUGUI CreateBarText(Transform bar, float fontSize)
+    private SlantedBar CreateBar(string barName, Rect area, float[] shape, Color color)
     {
-        RectTransform label = CreateRect("Text", bar);
+        RectTransform bar = CreateRect(barName, transform);
+        Place(bar, BottomLeft, area.position, area.size);
+        AddSlanted(bar, backgroundColor, shape);
+
+        RectTransform fillRect = CreateRect("Fill", bar);
+        Stretch(fillRect);
+        SlantedBar fill = AddSlanted(fillRect, color, shape);
+
+        RectTransform border = CreateRect("Border", bar);
+        Stretch(border);
+        AddSlanted(border, borderColor, shape, BorderThickness);
+        return fill;
+    }
+
+    /*
+     * Texto dentro de una barra, pegado a la izquierda. margin deja sitio a la inclinación.
+     */
+    private static TextMeshProUGUI CreateBarText(SlantedBar fill, float margin, float fontSize)
+    {
+        RectTransform label = CreateRect("Text", fill.transform.parent);
         Stretch(label);
-        label.offsetMin = new Vector2(TextMargin, 0f);
+        label.offsetMin = new Vector2(margin, 0f);
         return AddText(label, fontSize, TextAlignmentOptions.Left);
     }
 
     /*
-     * Un rombo es un cuadrado girado 45 grados: su ancho es la diagonal del cuadrado.
+     * Un rombo es un cuadrado girado 45 grados: su ancho es la diagonal del cuadrado. Se
+     * dibuja después de las barras y tapa el reborde izquierdo de la de experiencia: así quedan
+     * unidos.
      */
     private void BuildLevel()
     {
-        float halfDiagonal = DiamondSide * Mathf.Sqrt(2f) / 2f;
-        Vector2 center = new Vector2(Margin + halfDiagonal, -Margin - halfDiagonal);
-
-        // La barra empieza un poco dentro del rombo, que se dibuja encima: así quedan unidos
-        // y el lado izquierdo del reborde no se ve
-        float overlap = (ExperienceSize.y / 2f) + (BorderThickness * 2f);
-        Vector2 barPosition = new Vector2(center.x + halfDiagonal - overlap, center.y + (ExperienceSize.y / 2f));
-        experienceFill = CreateBar("Experience", TopLeft, barPosition, ExperienceSize, experienceBackground, experienceColor);
-        AddBorder(experienceFill.transform.parent);
-
-        RectTransform diamond = CreateDiamond("Diamond", center, DiamondSide, diamondBorderColor);
-        CreateDiamond("DiamondInside", center, DiamondSide - 6f, diamondColor);
+        float side = DiamondRadius * Mathf.Sqrt(2f);
+        CreateDiamond("Diamond", side, diamondBorderColor);
+        CreateDiamond("DiamondInside", side - (BorderThickness * 2f), diamondColor);
 
         // El texto va aparte para que no gire con el rombo
         RectTransform label = CreateRect("Level", transform);
-        Place(label, TopLeft, center, diamond.sizeDelta);
+        Place(label, BottomLeft, DiamondCenter, new Vector2(side, side));
         label.pivot = Center;
-        levelText = AddText(label, 30f, TextAlignmentOptions.Center);
+        levelText = AddText(label, 44f, TextAlignmentOptions.Center);
     }
 
-    /*
-     * Debajo del nivel: una moneda provisional, que es un círculo, y la cantidad.
-     */
-    private void BuildGold()
+    private void BuildCounters()
     {
-        float top = -Margin - (DiamondSide * Mathf.Sqrt(2f)) - Spacing;
+        ammoText = CreateCounter("Ammo");
+        goldText = CreateCounter("Gold");
+        BuildBullet();
 
+        // Moneda provisional: un círculo
         RectTransform icon = CreateRect("Coin", transform);
-        Place(icon, TopLeft, new Vector2(Margin, top), new Vector2(GoldSize.y, GoldSize.y));
+        Place(icon, BottomRight, Vector2.zero, new Vector2(CoinSize, CoinSize));
+        icon.pivot = Center;
         coin = AddImage(icon, goldColor);
         coin.sprite = GetCircleSprite();
+    }
 
-        RectTransform label = CreateRect("Gold", transform);
-        Place(label, TopLeft, new Vector2(Margin + GoldSize.y + TextMargin, top), GoldSize);
-        goldText = AddText(label, 30f, TextAlignmentOptions.Left);
+    private TextMeshProUGUI CreateCounter(string counterName)
+    {
+        TextMeshProUGUI text = AddText(CreateRect(counterName, transform), 42f, TextAlignmentOptions.Left);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
     }
 
     private void BuildFocus()
@@ -314,13 +348,6 @@ public class PlayerHUD : MonoBehaviour
         Place(focusLabel, BottomRight, center, new Vector2(FocusDiameter, FocusDiameter));
         focusLabel.pivot = Center;
         focusText = AddText(focusLabel, 22f, TextAlignmentOptions.Center);
-
-        RectTransform label = CreateRect("Ammo", transform);
-        Vector2 position = new Vector2(center.x - radius - 20f, center.y - (AmmoSize.y / 2f));
-        Place(label, BottomRight, position, AmmoSize);
-        ammoText = AddText(label, 48f, TextAlignmentOptions.Right);
-
-        BuildBullet();
     }
 
     /*
@@ -333,6 +360,7 @@ public class PlayerHUD : MonoBehaviour
 
         bulletIcon = CreateRect("AmmoIcon", transform);
         Place(bulletIcon, BottomRight, Vector2.zero, BulletSize);
+        bulletIcon.pivot = Center;
 
         RectTransform bulletCase = CreateRect("Case", bulletIcon);
         Place(bulletCase, BottomLeft, Vector2.zero, new Vector2(BulletSize.x, caseHeight));
@@ -351,53 +379,13 @@ public class PlayerHUD : MonoBehaviour
         tip.fillAmount = 0.5f;
     }
 
-    /*
-     * Reborde por fuera de una barra: cuatro tiras que siguen su tamaño.
-     */
-    private void AddBorder(Transform bar)
-    {
-        const float t = BorderThickness;
-
-        // Arriba y abajo cubren también las esquinas
-        AddBorderSide(bar, "BorderTop", new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0f), new Vector2(t * 2f, t));
-        AddBorderSide(bar, "BorderBottom", new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 1f), new Vector2(t * 2f, t));
-        AddBorderSide(bar, "BorderLeft", new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 0.5f), new Vector2(t, 0f));
-        AddBorderSide(bar, "BorderRight", new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 0.5f), new Vector2(t, 0f));
-    }
-
-    private void AddBorderSide(Transform bar, string sideName, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size)
-    {
-        RectTransform side = CreateRect(sideName, bar);
-        side.anchorMin = anchorMin;
-        side.anchorMax = anchorMax;
-        side.pivot = pivot;
-        side.anchoredPosition = Vector2.zero;
-        side.sizeDelta = size;
-        AddImage(side, borderColor);
-    }
-
-    /*
-     * Barra con fondo. Devuelve el relleno, que ocupa una parte del ancho del fondo.
-     */
-    private Image CreateBar(string barName, Vector2 corner, Vector2 position, Vector2 size, Color background, Color color)
-    {
-        RectTransform bar = CreateRect(barName, transform);
-        Place(bar, corner, position, size);
-        AddImage(bar, background);
-
-        RectTransform fill = CreateRect("Fill", bar);
-        Stretch(fill);
-        return AddImage(fill, color);
-    }
-
-    private RectTransform CreateDiamond(string diamondName, Vector2 center, float side, Color color)
+    private void CreateDiamond(string diamondName, float side, Color color)
     {
         RectTransform diamond = CreateRect(diamondName, transform);
-        Place(diamond, TopLeft, center, new Vector2(side, side));
+        Place(diamond, BottomLeft, DiamondCenter, new Vector2(side, side));
         diamond.pivot = Center;
         diamond.localRotation = Quaternion.Euler(0f, 0f, 45f);
         AddImage(diamond, color);
-        return diamond;
     }
 
     private Image CreateRound(string roundName, Vector2 center, float diameter, Sprite sprite, Color color)

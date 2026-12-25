@@ -13,7 +13,7 @@ using Random = UnityEngine.Random;
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
  * - Colocar a veces bloques con munición u oro junto a las paredes al empezar.
- * - Mostrar el estado de la sala arriba a la derecha.
+ * - Mostrar el objetivo actual arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
  *
  * Lo crea RunManager, que le asigna cada sala. Los enemigos colocados en la escena se
@@ -68,7 +68,7 @@ public class RoomCombat : MonoBehaviour
             return;
 
         shownText = current;
-        text.text = current;
+        text.text = current == "" ? "" : $"Objetivo actual:\n{current}";
     }
 
     /*
@@ -216,9 +216,10 @@ public class RoomCombat : MonoBehaviour
     // LO QUE USAN LAS SALAS
     // =========================
 
-    public void SetStatus(string text)
+    // detail es la segunda línea, más pequeña. Sin objetivo no se muestra nada
+    public void SetStatus(string objective, string detail = "")
     {
-        status = text;
+        status = detail == "" ? objective : $"{objective}\n<size=75%>{detail}</size>";
     }
 
     /*
@@ -332,7 +333,7 @@ public class RoomCombat : MonoBehaviour
         AddCanvas(canvas.gameObject, SortingOrder);
 
         RectTransform rect = CreateRect("Text", canvas);
-        Place(rect, Vector2.one, new Vector2(-30f, -20f), new Vector2(500f, 100f));
+        Place(rect, Vector2.one, new Vector2(-30f, -20f), new Vector2(600f, 140f));
         text = AddText(rect, 34f, TextAlignmentOptions.TopRight);
         text.text = "";
         shownText = "";

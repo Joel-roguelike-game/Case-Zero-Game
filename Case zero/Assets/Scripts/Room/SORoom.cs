@@ -31,7 +31,7 @@ public abstract class SORoom : ScriptableObject
     public bool hasBlocks = true;
 
     // Lo que se lee arriba a la derecha con las puertas abiertas
-    public virtual string ClearedText => "Sala completada\nElige una puerta";
+    public virtual string ClearedText => "Elige una puerta";
 
     /*
      * La sala de principio a fin. Al terminar esta rutina se abren las puertas.

@@ -19,6 +19,7 @@ public class PlayerInputController : MonoBehaviour
 
     // Solo en el frame en que se pulsa: mantenerla no repite la acción
     public bool InteractPressed => inputActions.Gameplay.Interact.WasPressedThisFrame();
+    public bool StatsPressed => inputActions.Gameplay.Stats.WasPressedThisFrame();
 
     /*
      * Inicializa el sistema de input.

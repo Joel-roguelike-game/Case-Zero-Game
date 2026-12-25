@@ -6,7 +6,8 @@ using UnityEngine.UI;
 /*
  * UIBuilder
  *
- * Piezas comunes para crear interfaz por código. Las usan PlayerHUD y GameMenu.
+ * Piezas comunes para crear interfaz por código. Las usan PlayerHUD, StatsPanel, RoomCombat
+ * y GameMenu.
  */
 public static class UIBuilder
 {
@@ -63,6 +64,16 @@ public static class UIBuilder
         image.color = color;
         image.raycastTarget = false;
         return image;
+    }
+
+    // Ver SlantedBar. Con border, solo el reborde
+    public static SlantedBar AddSlanted(RectTransform rect, Color color, float[] offsets, float border = 0f)
+    {
+        SlantedBar bar = rect.gameObject.AddComponent<SlantedBar>();
+        bar.color = color;
+        bar.raycastTarget = false;
+        bar.SetShape(offsets, border);
+        return bar;
     }
 
     public static Button AddButton(RectTransform rect, string text, float fontSize, Color color, UnityAction onClick)

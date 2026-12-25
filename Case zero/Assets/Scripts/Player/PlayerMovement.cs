@@ -7,7 +7,7 @@ using System.Collections;
  * Controla el movimiento del jugador:
  * - Movimiento básico
  * - Dash
- * - Parry
+ * - Parry, que comparte cooldown con el dash
  * - Restricción a los límites de la sala
  * - Integración con el sistema de input y estadísticas
  */
@@ -22,12 +22,17 @@ public class PlayerMovement : MonoBehaviour
     [Header("Room Bounds")]
     public BoxCollider2D roomCollider; // Asignar en Inspector
 
+    // Lo que dura la postura del parry, en segundos
+    public const float ParryDuration = 0.15f;
+
     [Header("Dash Settings")]
     public float dashMultiplier = 3f;
     public float dashDuration = 0.15f;
+    [Tooltip("Segundos sin dash ni parry después de un dash.")]
     public float dashCooldown = 1f;
     [Header("Parry Settings")]
-    [SerializeField] public float parryCooldown = 2.85f;
+    [Tooltip("Segundos sin dash ni parry después de un parry.")]
+    [SerializeField] public float parryCooldown = 1f;
     [SerializeField] public float parryStaminaCost = 30f;
     [Tooltip("Segundos en los que se bloquean ataques desde que se pulsa.")]
     public float parryInvulnerability = 0.35f;
@@ -35,7 +40,9 @@ public class PlayerMovement : MonoBehaviour
 
     private Vector2 minBounds;
     private Vector2 maxBounds;
-    private bool canDash = true;
+
+    // Una sola para los dos: usar el dash también bloquea el parry, y al revés
+    private bool defenseReady = true;
     public bool isDashing = false;
 
     // Dash de la Katana
@@ -45,7 +52,6 @@ public class PlayerMovement : MonoBehaviour
     private WeaponHandler weaponHandler;
 
     public bool isParrying;
-    public bool canParry = true;
 
     /*
      * Obtiene todas las referencias necesarias.
@@ -83,8 +89,8 @@ public class PlayerMovement : MonoBehaviour
             maxBounds = roomCollider.bounds.max;
         }
 
-        input.inputActions.Gameplay.Dodge.performed += ctx => OnDodge();
-        input.inputActions.Gameplay.Parry.performed += ctx => OnParry();
+        input.inputActions.Gameplay.Dodge.performed += ctx => TryDash(input.MoveInput);
+        input.inputActions.Gameplay.Parry.performed += ctx => TryParry();
     }
 
     /*
@@ -124,20 +130,21 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /*
-     * Inicia el dash si se cumplen las condiciones.
+     * Inicia el dash si se cumplen las condiciones. Devuelve si ha empezado.
      */
-    private void OnDodge()
+    public bool TryDash(Vector2 direction)
     {
-        if (!canDash || isDashing || isParrying || input.MoveInput == Vector2.zero)
-            return;
+        if (!defenseReady || isDashing || isParrying || direction == Vector2.zero)
+            return false;
         //intenta consumir stamina
         if (!stats.ConsumeStamina(20f))
-            return;
+            return false;
 
         //Debug.Log("DODGED!");
         CombatEvents.OnDash?.Invoke(stats);
-        dashDirection = input.MoveInput.normalized;
+        dashDirection = direction.normalized;
         StartCoroutine(DashRoutine());
+        return true;
     }
 
     /*
@@ -145,7 +152,7 @@ public class PlayerMovement : MonoBehaviour
      */
     private IEnumerator DashRoutine()
     {
-        canDash = false;
+        defenseReady = false;
         isDashing = true;
         
         GetComponent<PlayerHealth>().StartDashInvulnerability(0.4f);
@@ -164,8 +171,7 @@ public class PlayerMovement : MonoBehaviour
 
         float effectiveCooldown = dashCooldown / stats.dodgeSpeed.Current;
         yield return new WaitForSeconds(effectiveCooldown);
-        canDash = true;
-
+        defenseReady = true;
     }
 
     /*
@@ -196,18 +202,19 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /*
-     * Inicia el parry si está disponible.
+     * Inicia el parry si está disponible. Devuelve si ha empezado.
      */
-    private void OnParry()
+    public bool TryParry()
     {
-        if (!canParry || isDashing || isParrying)
-            return;
+        if (!defenseReady || isDashing || isParrying)
+            return false;
 
         if (!stats.ConsumeStamina(parryStaminaCost))
-            return;
-        
+            return false;
+
         CombatEvents.OnParry?.Invoke(stats);
         StartCoroutine(ParryRoutine());
+        return true;
     }
 
     /*
@@ -217,21 +224,21 @@ public class PlayerMovement : MonoBehaviour
     {
         Debug.Log("PARRY ACTIVADO");
 
-        canParry = false;
+        defenseReady = false;
         isParrying = true;
 
         // === SLOW DEL 80% (queda al 20%) ===
         stats.moveSpeed.SetPercent(this, -0.8f);
         GetComponent<PlayerHealth>().StartParryInvulnerability(parryInvulnerability);
 
-        yield return new WaitForSeconds(0.15f);
+        yield return new WaitForSeconds(ParryDuration);
 
         // === QUITAMOS SOLO EL SLOW DEL PARRY ===
         stats.moveSpeed.RemoveModifiers(this);
         isParrying = false;
 
         yield return new WaitForSeconds(parryCooldown);
-        canParry = true;
+        defenseReady = true;
     }
 
 }

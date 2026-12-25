@@ -198,7 +198,7 @@ Flujo:
 5. Se activa la invulnerabilidad mediante PlayerHealth (0,4 s) y se lanza OnDash.
 6. Se aplica velocidad multiplicada.
 7. Finaliza el dash.
-8. Se aplica cooldown: dashCooldown (2,5 s en el prefab) / dodgeSpeed.Current.
+8. Se aplica el cooldown común: dashCooldown (1 s) / dodgeSpeed.Current.
 
 ### Parry
 
@@ -210,9 +210,9 @@ Flujo:
 4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
 5. PlayerHealth activa una ventana de invulnerabilidad de 0,35 s (parryInvulnerability).
 6. Se recupera la velocidad.
-7. Se aplica cooldown (parryCooldown, 2,85 s por defecto).
+7. Se aplica el cooldown común: parryCooldown (1 s; Caela lo reduce).
 
-Los valores de dash y parry difieren del diseño: ver DESIGN.md, sección 7.
+Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
 
 ### PlayerHealth
 
@@ -706,17 +706,28 @@ La configuración va aparte, en PlayerPrefs (GameSettings): es común a los 3 ar
 ### PlayerHUD
 
 Interfaz fija en la pantalla:
-- Abajo a la izquierda: vida (de verde a rojo, pasando por amarillo y naranja) y stamina debajo.
-- Arriba a la izquierda: nivel en un rombo, unido a la barra de experiencia. Debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
-- Abajo a la derecha: círculo de focus, con el texto focus actual / coste, y a su izquierda la munición con un icono de bala provisional.
+- Abajo a la izquierda: nivel en un rombo y, a su derecha, stamina, vida (de verde a rojo, pasando por amarillo y naranja) y experiencia. La de experiencia toca el rombo.
+- Abajo a la derecha: círculo de focus, con el texto focus actual / coste. A su izquierda, munición actual / máxima con un icono de bala provisional y, debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
+- Arriba a la derecha, el objetivo actual: lo muestra RoomCombat (SetStatus y SORoom.ClearedText).
+- Arriba en el centro no hay nada: está reservado para la barra del jefe.
 
 El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
 
 Funcionamiento:
 - PlayerStats lo crea en Start con PlayerHUD.Create(). Todo se construye por código: no hay prefab ni objetos en la escena. El círculo y el reborde usan sprites generados.
 - Usa un Canvas Overlay con CanvasScaler (referencia 1920 x 1080), que lo adapta a la ventana.
-- En cada LateUpdate lee los valores de PlayerStats. El relleno de cada barra se ancla a la fracción valor actual / máximo.
+- En cada LateUpdate lee los valores de PlayerStats. SlantedBar.Ratio es la fracción valor actual / máximo de cada barra.
 - La experiencia por nivel (PlayerStats.XpToNextLevel, 100 x nivel) es provisional. El juego aún no da experiencia ni sube de nivel.
+
+### SlantedBar
+
+Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y dibuja sus triángulos en OnPopulateMesh. offsets da la forma, y con border dibuja solo el reborde. Exige CanvasRenderer: sin él, Unity no la dibuja y no avisa. Se crea con UIBuilder.AddSlanted().
+
+### StatsPanel
+
+Panel derecho con 11 estadísticas de PlayerStats, que TAB (acción Stats del mapa Gameplay) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build() y un icono en Resources/StatIcons (32 x 32 píxeles).
+
+PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale 1 en todas las clases y nada lo cambia todavía.
 
 ### GameMenu
 

@@ -49,6 +49,7 @@ public class PlayerStats : MonoBehaviour
     // === FOCUS (HABILIDADES ACTIVAS) ===
     public StatValue maxFocus;
     public StatValue focusRegen;
+    public StatValue focusGain;
     public float currentFocus;
 
     // === PROGRESIÓN ===
@@ -69,6 +70,10 @@ public class PlayerStats : MonoBehaviour
     // Valores base runtime (ya con ítems, nivel, buffs PERMANENTES)
     public float baseCaCDmgRuntime;
     public float baseDistDmgRuntime;
+
+    // staminaRegen se suma cada este tiempo, en segundos
+    private const float StaminaRegenInterval = 0.1f;
+    public float StaminaPerSecond => staminaRegen.Current / StaminaRegenInterval;
 
     private float staminaRegenTimer;
 
@@ -91,6 +96,7 @@ public class PlayerStats : MonoBehaviour
     private void Start()
     {
         PlayerHUD.Create(this);
+        StatsPanel.Create(this);
     }
 
     /*
@@ -162,6 +168,7 @@ public class PlayerStats : MonoBehaviour
         // Focus
         maxFocus = new StatValue(data.maxFocus);
         focusRegen = new StatValue(data.focusRegen);
+        focusGain = new StatValue(data.focusGain);
         currentFocus = maxFocus.Base;
 
         // Progresión
@@ -233,11 +240,11 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
-     * Da focus sin pasar del máximo.
+     * Da focus, multiplicado por la ganancia del jugador, sin pasar del máximo.
      */
     public void GainFocus(float amount)
     {
-        currentFocus = Mathf.Min(currentFocus + amount, maxFocus.Current);
+        currentFocus = Mathf.Min(currentFocus + (amount * focusGain.Current), maxFocus.Current);
     }
 
     /*
@@ -284,7 +291,7 @@ public class PlayerStats : MonoBehaviour
 
         staminaRegenTimer += Time.deltaTime;
 
-        if (staminaRegenTimer >= 0.1f)
+        if (staminaRegenTimer >= StaminaRegenInterval)
         {
             currentStamina += staminaRegen.Current;
             currentStamina = Mathf.Min(

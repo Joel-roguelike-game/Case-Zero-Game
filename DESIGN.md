@@ -40,6 +40,7 @@ Bucle de una run:
 | Parry | Ctrl | Mucha energía |
 | Habilidad activa | E | Focus |
 | Interactuar (puertas, vendedor, objetos del lobby) | Espacio | - |
+| Ver estadísticas | TAB | - |
 | Pausa | Escape | - |
 
 En el código, la energía se llama `stamina`.
@@ -71,8 +72,9 @@ En el código, la energía se llama `stamina`.
 
 ### Defensa
 
-- Parry: ventana de 0,35 s y cooldown de 4 s.
-- Esquiva: 0,4 s de invulnerabilidad y cooldown de 1,5 s.
+- Parry: ventana de 0,35 s.
+- Esquiva: 0,4 s de invulnerabilidad.
+- Parry y esquiva comparten un cooldown de 1 s: usar uno bloquea también el otro (Joel, 24-12-2026). La energía ya limita su uso, y son difíciles de usar.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
 - Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden (Caela).
 
@@ -374,8 +376,6 @@ Todos los jefes comparten fases:
 
 | Tema | Diseño | Código actual |
 |---|---|---|
-| Cooldown de parry | 4 s | 2,85 s |
-| Cooldown de esquiva | 1,5 s | 2,5 s en el prefab |
 | Parry y estabilidad | Doble rotura en el siguiente golpe | No implementado |
 | Señal de ataque enemigo | En todos | Falta en disparos, embestidas e invocaciones |
 | Levee, daño a distancia | 15 | 10 |
@@ -423,7 +423,7 @@ Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de
 ## 10. Decisiones pendientes
 
 1. **Focus:** resuelto (sección 2, Habilidades). Queda decidir si el parry también da focus.
-2. **Parry:** ventana resuelta: 0,35 s. Queda decidir el cooldown: 4 s o los 2,85 s actuales, más permisivos.
+2. **Parry:** resuelto (sección 2, Defensa).
 3. **Levee:** si el daño final va al siguiente ataque o a toda la sala. Propuesta: al siguiente ataque, porque es una clase de objetivo único.
 4. **Bloqueo:** si existe aparte del parry. Propuesta: no; solo parry.
 5. **Cooldowns de activas:** eliminarlos cuando el focus funcione, salvo un margen para no repetir la activa en curso.

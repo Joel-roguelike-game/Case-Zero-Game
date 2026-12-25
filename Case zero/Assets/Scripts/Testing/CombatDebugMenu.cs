@@ -34,10 +34,10 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 40f;
-    private const float ButtonHeight = 36f;
+    private const float RowHeight = 38f;
+    private const float ButtonHeight = 34f;
     private const float FirstRow = 310f;
-    private const int TestsPerColumn = 20;
+    private const int TestsPerColumn = 21;
     private const float ColumnWidth = 540f;
     private const float ColumnSpacing = 560f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
@@ -50,6 +50,10 @@ public static partial class CombatDebug
     // Las de Zhex y las armas van delante: están en CombatDebugZhex.cs y CombatDebugWeapons.cs
     private static readonly List<MenuTest> menuTests = new(System.Linq.Enumerable.Concat(CreateZhexTests(), CreateWeaponTests()))
     {
+        new MenuTest { name = CaseStatsPanel, prepare = PrepareStatsPanel,
+            help = "Pulsa TAB y mira el panel 2 segundos: cambian 3 números y vuelven. Después, TAB otra vez." },
+        new MenuTest { name = CaseDefense, prepare = PrepareDefense,
+            help = "Automática: dash y parry, y después al revés. Espera 6 segundos sin tocar nada." },
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
@@ -71,7 +75,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
             help = "Rompe una caja de un golpe melee: suelta munición y oro." },
         new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
-            help = "Rompe una caja y pasa por encima del oro. Míralo arriba a la izquierda." },
+            help = "Rompe una caja y pasa por encima del oro. Míralo abajo a la derecha." },
         new MenuTest { name = CaseGold, prepare = PrepareGold,
             help = "Automática: mata a 3 enemigos. Solo el que debe soltar oro lo deja en el suelo." },
         new MenuTest { name = CaseNoReward, prepare = PrepareNoReward,
@@ -254,6 +258,19 @@ public static partial class CombatDebug
             Fail($"No se encuentra la clase {className}");
         else
             player.LoadClass(wanted);
+    }
+
+    private static void PrepareStatsPanel()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestStatsPanel());
+    }
+
+    private static void PrepareDefense()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        runner.StartCoroutine(TestDefense());
     }
 
     private static void PrepareLevee()
