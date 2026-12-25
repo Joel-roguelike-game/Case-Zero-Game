@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -47,8 +48,9 @@ public static partial class CombatDebug
     private static readonly string[] enemyNames =
         { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
 
-    // Las del jefe, Zhex y las armas van delante: están en CombatDebugBoss.cs, CombatDebugZhex.cs y CombatDebugWeapons.cs
-    private static readonly List<MenuTest> menuTests = new(System.Linq.Enumerable.Concat(CreateBossTests(), System.Linq.Enumerable.Concat(CreateZhexTests(), CreateWeaponTests())))
+    // Las de progresión, el jefe, Zhex y las armas van delante, cada una en su archivo CombatDebug*.cs
+    private static readonly List<MenuTest> menuTests = new(
+        CreateProgressTests().Concat(CreateBossTests()).Concat(CreateZhexTests()).Concat(CreateWeaponTests()))
     {
         new MenuTest { name = CaseFloors, prepare = PrepareFloors,
             help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una." },
@@ -509,6 +511,9 @@ public static partial class CombatDebug
         RoomCombat.ClearInteractables();
         BossVolley.Clear();
         RemoveEnemies();
+
+        // Los niveles y las pistas de otra prueba cambiarían los daños esperados
+        player.LoadClass(player.pClass);
         ResetWeapons();
         RefillPlayer();
 

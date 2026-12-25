@@ -84,6 +84,7 @@ Estadísticas:
 También contiene:
 - level
 - xP
+- PendingClues (pistas sin elegir)
 - currentHp
 - gold
 - currentStamina
@@ -92,6 +93,8 @@ También contiene:
 
 Además gestiona:
 - LoadClass(): limpia las habilidades de la clase anterior, carga estadísticas y armas y activa la nueva pasiva.
+- GainXp(): suma experiencia y sube los niveles que correspondan. Cada uno llama a ApplyLevel(), que cambia la Base de vida y daños, y deja una pista en PendingClues.
+- ApplyClue() y GetStat(ClueStat): aplican una pista y dan la estadística que mejora.
 - ConsumeStamina() y ConsumeFocus().
 - GainFocus() y GainAmmo(): no pasan del máximo. El de munición es weaponRanged.maxAmmo; si ya está llena, GainAmmo() devuelve false.
 - RegenerateStamina(): suma staminaRegen cada 0,1 s si el jugador no ataca, no hace dash ni parry.
@@ -112,6 +115,8 @@ Cada modificador pertenece a un origen (el efecto que lo aplica):
 - SetFlat(origen, valor) y SetPercent(origen, valor): añaden el modificador o sustituyen el anterior del mismo origen.
 - SetFixed(origen, valor): fija el resultado e ignora los demás modificadores mientras dure (bloqueo de Caela).
 - RemoveModifiers(origen): quita solo lo que aplicó ese origen.
+- SetBase(valor): cambia la Base y conserva los modificadores. Solo lo usa la subida de nivel.
+- Preview(plano, porcentaje): cuánto valdría Current con ese modificador de más, sin aplicarlo.
 
 Las pasivas y el parry usan `this` como origen. Las activas de Caela, Xeno y Blade crean uno por lanzamiento, para no pisarse a sí mismas.
 
@@ -128,6 +133,17 @@ ScriptableObject que define:
 - ScriptableObject de pasiva (passive) y de activa (active).
 
 Los assets están en Resources/Classes. GameMenu ofrece todos los que haya en esa carpeta.
+
+### Niveles y pistas: SOProgression, Clue y ClueScreen
+
+Están en la carpeta Progression.
+- **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, mejora por nivel, rarezas y valores de las pistas. SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
+- **Clue:** una pista ya sorteada. Roll(nivel) saca las de una elección. El propio objeto es el origen de su modificador en StatValue, así que dos iguales se suman.
+- **ClueScreen:** dibuja las cartas. La abre GameMenu.
+
+Recorrido: OnEnemyKilled -> RunManager llama a GainXp() -> el nivel desde el que se sube entra en PendingClues -> Cleared -> RunManager.ChooseClues() espera clueDelay y a que no haya otro menú -> GameMenu.OpenClues() ofrece una elección por cada pendiente -> OpenDoors().
+
+LoadClass() borra niveles y pistas. Una estadística nueva en las pistas necesita su valor en ClueStat, su línea en PlayerStats.GetStat(), sus tramos en SOProgression y un icono con el mismo nombre en Resources/StatIcons.
 
 ### SOClassPassive
 
@@ -462,20 +478,12 @@ Contiene:
 - baseStability
 - moveSpeed
 - focusOnKill
+- xpBase y xpPerLevel (XpReward es la suma según su nivel)
 - currentHealth
 - currentStability
 - stabilityBroken
 
-Escalado por nivel:
-
-Vida:
-1 + (level - 1) * 0.3
-
-Daño:
-1 + (level - 1) * 0.25
-
-Estabilidad:
-1 + (level - 1) * 0.2
+InitializeFromLevel(nivel) escala vida, daño y estabilidad con los números de SOProgression y lo deja con la vida llena. Parte siempre de los valores del prefab, que guarda en Awake: llamarla varias veces no acumula. El nivel lo ponen RoomCombat y quien invoca.
 
 ### EnemyCombat
 
@@ -662,10 +670,10 @@ placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOdd
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos con el nivel de RunManager.GetEnemyLevel(). Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
 - SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
-- KillAll(): mata a todos sin dar focus ni bajas.
+- KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() lanza el evento Cleared.
 
 - Lo crea RunManager, que le asigna cada sala.
@@ -699,10 +707,13 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
-- Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Al recibir Cleared, si hay pistas pendientes se eligen primero (sección 3, Niveles y pistas). Tras el último jefe no se eligen.
+- Después crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
+- GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.
+- Experiencia: OnEnemyKilled da XpReward al jugador, salvo si es un invocado.
 - Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards).
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
 - DamageDealt suma todo el daño del jugador con OnDamageDealt. Es el daño de los números en pantalla: cuenta también lo que sobra al matar.
@@ -737,7 +748,7 @@ Funcionamiento:
 - PlayerStats lo crea en Start con PlayerHUD.Create(). Todo se construye por código: no hay prefab ni objetos en la escena. El círculo y el reborde usan sprites generados.
 - Usa un Canvas Overlay con CanvasScaler (referencia 1920 x 1080), que lo adapta a la ventana.
 - En cada LateUpdate lee los valores de PlayerStats. SlantedBar.Ratio es la fracción valor actual / máximo de cada barra.
-- La experiencia por nivel (PlayerStats.XpToNextLevel, 100 x nivel) es provisional. El juego aún no da experiencia ni sube de nivel.
+- En el nivel máximo, la barra de experiencia se queda llena y pone "Nivel máximo". Sobre las barras se lee cuántas pistas quedan por elegir.
 
 ### BossBar
 
@@ -751,15 +762,16 @@ Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y d
 
 Panel derecho con 11 estadísticas de PlayerStats, que TAB (acción Stats del mapa Gameplay) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build() y un icono en Resources/StatIcons (32 x 32 píxeles).
 
-PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale 1 en todas las clases y nada lo cambia todavía.
+PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale 1 en todas las clases y lo suben las pistas.
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
 - Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
+- OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de archivo y de personaje. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
@@ -873,7 +885,7 @@ Durante un parry exitoso:
 | OnDash | PlayerMovement | BladePassive, ClaymorePassive |
 | OnParry | PlayerMovement | ClaymorePassive |
 | OnDashEvade | Nadie | Nadie |
-| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas y oro), ZhexPassive |
+| OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas, experiencia y oro), ZhexPassive |
 | OnDamageDealt | EnemyCombat.ReceiveHit | RunManager (daño total) |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
@@ -937,10 +949,8 @@ C. **Estado y limpieza de habilidades** (corregido)
    - Revisar limpieza de Rigidbody y estado de ataque.
    - La referencia a SpriteRenderer debería comprobarse antes de utilizarla.
 
-7. **EnemyStats**
-   - ApplyLevelScaling modifica directamente las estadísticas base.
-   - Si se llama varias veces sobre la misma instancia, puede acumular escalado.
-   - InitializeFromLevel debe evitar escalados duplicados.
+7. **EnemyStats** (corregido)
+   - Cambiar de nivel varias veces acumulaba el escalado. Ahora parte siempre de los valores del prefab.
 
 8. **PlayerInputController**
    - Los callbacks lambda se registran en OnEnable sin desuscribirse individualmente.
@@ -964,7 +974,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 - El movimiento de varios enemigos modifica transform.position directamente en lugar de utilizar Rigidbody2D.
 - focusRegen no tiene efecto: el focus solo se recupera combatiendo.
 - PlayerStats.maxAmmo está declarado, pero no se usa: el máximo está en el arma.
-- No existe todavía una arquitectura completa de recompensas y progresión.
+- baseCaCDmgRuntime y baseDistDmgRuntime de PlayerStats no los usa nadie.
 - Assets/_Recovery/0.unity es una copia de recuperación de Unity y está en git.
 
 ---

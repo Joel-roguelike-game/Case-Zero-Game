@@ -11,13 +11,13 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | 1. Base estable | Combate y habilidades fiables antes de añadir sistemas | Terminada el 23-12-2026 | Las tareas de "Ahora" y "Siguiente" están probadas con las 4 clases, sin `MAL` ni errores en consola |
 | 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | En curso. Hechos el HUD, las barras de los enemigos, la muerte, el reinicio, el menú, la pausa, la precisión, los golpes canalizados, las salas de combate y supervivencia, las puertas, el focus, los bloques con munición y la elección de personaje | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, al morir se puede reiniciar, y funcionan la precisión variable y los golpes canalizados |
 | 3. Core | Comprobar que evolucionar un arma es divertido | Terminada el 24-12-2026: Joel da el visto bueno al core. 10 evoluciones, que se equipan con F3 y F4 | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
-| 4. Progresión | Hacerse más fuerte durante la run | Pendiente | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
+| 4. Progresión | Hacerse más fuerte durante la run | En curso. Experiencia, niveles, pistas de nivel y nivel de los enemigos por piso, programados y pendientes de probar | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
 | 5. Run completa | Una partida de principio a fin | Empezada por el jefe, a petición de Joel. Hechos Nhoi, los 8 pisos y el final de la run | Se completan los 8 pisos con herrero, objetos y un jefe |
 | 6. Contenido | Ampliar lo que ya funciona | Pendiente | El resto de evoluciones previstas y la segunda facción son jugables |
 
 ## 2. Ahora
 
-1. Niveles y pistas: decidir el diseño. Joel ha pedido una propuesta antes de programar nada.
+1. Niveles y pistas (DESIGN.md, secciones 5 y 6). **Pendiente de probar:** compila, pero no se ha ejecutado en Unity. Son las 6 primeras pruebas de F1, y "jefe: pelea completa", que ahora es como la del piso 2.
 
 ## 3. Siguiente
 
@@ -26,8 +26,8 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 ## 4. Más adelante
 
 **Fase 4**
-- Experiencia al matar, a partir de `OnEnemyKilled`.
-- Subida de nivel y elección de pistas.
+- Ajustar los números de la progresión jugando. Todos están en `Resources/Progression`.
+- Pistas clave: 4 mejoras de pasiva y 4 de activa por clase.
 
 **Fase 5**
 - Evolucionar en el herrero: requisitos y elección entre las dos de cada arma. `PlayerStats.EquipWeapon` ya cambia el arma.
@@ -36,7 +36,6 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 - Pociones que se recargan en las salas de descanso (DESIGN.md, sección 5).
 - Sala de maletín y objetos.
 - Más jefes: hoy los de los cuatro pisos pares son Nhoi.
-- Dificultad por piso: hoy los enemigos y el jefe son siempre de nivel 1.
 - Arte de Nhoi y esbirros propios de los Ángeles Caídos.
 
 **Fase 6**
@@ -56,7 +55,6 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 - Ticks reales en el charco tóxico.
 - Un charco cuyo Trapper ha muerto se bloquea, pero no cuenta como parry.
 - Fin del dash de Abomination.
-- Escalado de nivel duplicado en enemigos.
 - Suscripciones de input sin limpiar.
 - `DotDamageTextSpawner` y su prefab `DamageTextDot` ya no se usan. Propuesta de Claude: borrarlos.
 - Otros puntos de mejora (ARCHITECTURE.md, sección 13).
@@ -71,10 +69,9 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
 | Equilibrio de las evoluciones y valores que puso Claude | Nada. Joel los da por buenos el 25-12-2026 y los ajustará jugando | DESIGN.md, sección 4 |
 | Qué recompensa da la supervivencia mejorada | Nada. Joel: de momento, ninguna, hasta que haya objetos y progresión | DESIGN.md, sección 6 |
-| Cuánto sube el nivel de enemigos y jefes en cada piso | Dificultad por piso | Sin propuesta todavía |
+| Reglas que puso Claude en las pistas | Nada | DESIGN.md, sección 5 |
 | Valores que puso Claude en Nhoi | Nada | DESIGN.md, sección 6 |
 | Valores que puso Claude en Zhex | Nada | DESIGN.md, sección 3 |
-| Experiencia necesaria por nivel | Experiencia de la fase 4 | Provisional: 100 x nivel (`PlayerStats.XpToNextLevel`) |
 | Si se retiran los cooldowns de las activas | Ajuste de las activas | DESIGN.md, sección 10, punto 5 |
 | Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
@@ -84,10 +81,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-25
-- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más.
-- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`.
-- **Commits:** `4095b87` (interfaz de partida y cooldown común), y "feature: jefe Nhoi, 8 pisos y supervivencia mejorada", sin subir.
-- **Siguiente paso:** decidir el diseño de niveles y pistas.
+- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más.
+- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`. Niveles y pistas, sin probar.
+- **Commits:** `4095b87` (interfaz de partida y cooldown común) y `bca0ab0` (jefe y pisos), sin subir. Niveles y pistas, sin commit.
+- **Siguiente paso:** probar niveles y pistas.
 
 ### 2026-12-24
 - **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma. Tras probarlas, los ajustes de la tarea 1 y las municiones máximas de Joel. Zhex completo, sin mejoras de pistas: semillas, plaga, devorar, ritual y parálisis. Munición de Zhex a 50 y nuevas probabilidades de cajas, hasta 6. Interfaz durante la partida; tras la primera prueba, barras que no se dibujaban, iconos del panel y cooldown común de esquiva y parry.

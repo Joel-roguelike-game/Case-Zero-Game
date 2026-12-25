@@ -17,7 +17,8 @@ using static UIBuilder;
  * - Tras el último jefe, la puerta termina la run.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
- * - Algunos enemigos sueltan oro al morir.
+ * - Los enemigos dan experiencia al morir, y algunos sueltan oro.
+ * - Al completar una sala, si hay pistas pendientes, se eligen antes de abrir las puertas.
  * - Al terminar la run convierte el oro conseguido en conocimiento y lo guarda junto
  *   al tiempo. El oro se pierde.
  *
@@ -41,6 +42,9 @@ public class RunManager : MonoBehaviour
 
     public int minDoors = 2;
     public int maxDoors = 3;
+
+    [Tooltip("Desde que se completa la sala hasta que salen las pistas.")]
+    public float clueDelay = 0.8f;
 
     [Header("Monedas")]
     [Tooltip("Oro conseguido en la run por cada punto de conocimiento.")]
@@ -69,6 +73,7 @@ public class RunManager : MonoBehaviour
     private BoxCollider2D room;
     private SORoom firstRoom;
     private SORoom lobbyRoom;
+    private Coroutine clueRoutine;
     private Image fade;
 
     private readonly List<SORoom> rooms = new();
@@ -117,7 +122,7 @@ public class RunManager : MonoBehaviour
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
         run.Combat.room = lobby;
         run.Combat.area = run.room;
-        run.Combat.Cleared += run.OpenDoors;
+        run.Combat.Cleared += run.OnRoomCleared;
 
         // El lobby y la sala inicial no salen en las puertas de la run
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
@@ -148,11 +153,12 @@ public class RunManager : MonoBehaviour
     {
         Kills++;
 
-        // Los invocados no dan nada: si no, un Necromancer sería oro infinito
+        // Los invocados no dan nada: si no, un Necromancer sería oro y experiencia infinitos
         if (!enemy.givesRewards)
             return;
 
         EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
+        source.GainXp(enemyStats.XpReward);
 
         if (Random.value < enemyStats.goldDropChance)
             GoldPickup.Create(enemy.transform.position, source, Random.Range(enemyStats.minGold, enemyStats.maxGold + 1));
@@ -274,6 +280,13 @@ public class RunManager : MonoBehaviour
         return floor % 2 == 0 ? RoomPlacement.EndOfEvenFloor : RoomPlacement.EndOfOddFloor;
     }
 
+    // El de los enemigos de la sala actual
+    public int GetEnemyLevel(bool isBoss)
+    {
+        int floor = GetFloor(RoomNumber, out int roomInFloor);
+        return SOProgression.Current.GetEnemyLevel(floor, (float)roomInFloor / FloorSizes[floor - 1], isBoss);
+    }
+
 #if UNITY_EDITOR
     // Para las pruebas: llegar al último piso jugando llevaría 87 salas
     public void SetRoomNumber(int roomNumber)
@@ -285,6 +298,31 @@ public class RunManager : MonoBehaviour
     // =========================
     // PUERTAS
     // =========================
+
+    private void OnRoomCleared()
+    {
+        // Tras el último jefe ya no servirían para nada
+        if (stats.PendingClues.Count > 0 && !IsRunComplete)
+            clueRoutine = StartCoroutine(ChooseClues());
+        else
+            OpenDoors();
+    }
+
+    /*
+     * Espera un momento para que se vea morir al último enemigo. Si el jugador abre la
+     * pausa entretanto, espera a que la cierre.
+     */
+    private IEnumerator ChooseClues()
+    {
+        yield return new WaitForSeconds(clueDelay);
+
+        while (GameMenu.Instance.Current != GameMenu.MenuScreen.None)
+            yield return null;
+
+        // Un charco o una bala que quede en la sala todavía puede matarlo
+        if (!player.IsDead)
+            GameMenu.Instance.OpenClues(stats, OpenDoors);
+    }
 
     private void OpenDoors()
     {
@@ -335,6 +373,11 @@ public class RunManager : MonoBehaviour
 
     public void CloseDoors()
     {
+        if (clueRoutine != null)
+            StopCoroutine(clueRoutine);
+
+        clueRoutine = null;
+
         foreach (RoomDoor door in doors)
             if (door != null)
                 Destroy(door.gameObject);

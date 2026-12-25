@@ -26,6 +26,7 @@ using Object = UnityEngine.Object;
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
  * - El jefe Nhoi (CombatDebugBoss.cs).
+ * - La experiencia, los niveles, los enemigos por piso y las pistas (CombatDebugProgress.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -33,7 +34,7 @@ using Object = UnityEngine.Object;
  * - F1: menú de pruebas. F2: prepara la siguiente prueba (CombatDebugMenu.cs).
  * - F3 y F4: siguiente arma melee y a distancia.
  * - F5: recarga la escena con la misma clase. F6: cambia de clase.
- * - F7: da 25 de experiencia, para probar la barra. Matar aún no la da (fase 4).
+ * - F7: da 25 de experiencia.
  * - F8: quita un tercio de la vida; si queda 1, la rellena.
  * - F9: quita 5 de focus. F10: da 5 de focus, sin pasar del máximo.
  * - F11: el jugador recibe un golpe mortal.
@@ -1219,6 +1220,13 @@ public static partial class CombatDebug
                     PassCase(CasePause, "1 s sin que cambie nada y con los controles bloqueados");
                 break;
 
+            case GameMenu.MenuScreen.ClueSelect:
+                if (Time.timeScale != 0f)
+                    error = "el juego no está en pausa";
+                else if (IsInputActive())
+                    error = "los controles del jugador siguen activos";
+                break;
+
             case GameMenu.MenuScreen.RunEnd:
                 if (changed)
                 {
@@ -1381,19 +1389,9 @@ public static partial class CombatDebug
     // HUD
     // =========================
 
-    /*
-     * Solo para la prueba: subir de nivel de verdad, con sus mejoras, es de la fase 4.
-     */
     private static void GiveXp(float amount)
     {
-        player.xP += amount;
-
-        while (player.xP >= player.XpToNextLevel)
-        {
-            player.xP -= player.XpToNextLevel;
-            player.level++;
-        }
-
+        player.GainXp(amount);
         Info($"+{amount:F0} de experiencia: nivel {player.level}, {player.xP:F0}/{player.XpToNextLevel:F0}");
     }
 
@@ -1418,11 +1416,10 @@ public static partial class CombatDebug
         {
             CheckBar(hud, "Health", player.currentHp, player.maxHP.Current, ref error);
             CheckBar(hud, "Stamina", player.currentStamina, player.maxStamina.Current, ref error);
-            CheckBar(hud, "Experience", player.xP, player.XpToNextLevel, ref error);
+            CheckExperience(hud, ref error);
             CheckText(hud, "Level", $"{player.level}", ref error);
             CheckText(hud, "Gold", $"{(InRun ? player.gold : SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}", ref error);
             CheckText(hud, "Ammo", $"{player.currentAmmo}/{player.weaponRanged.maxAmmo}", ref error);
-            CheckText(hud, "Experience/Text", $"{Mathf.Floor(player.xP)}/{player.XpToNextLevel}", ref error);
             CheckText(hud, "Health/Text", $"{Mathf.Ceil(player.currentHp)}/{Mathf.Ceil(player.maxHP.Current)}", ref error);
             CheckText(hud, "Stamina/Text", $"{Mathf.Floor(player.currentStamina)}", ref error);
             CheckText(hud, "FocusText", $"Focus:{Mathf.Floor(player.currentFocus)}/{GetFocusCost()}", ref error);
@@ -1466,6 +1463,14 @@ public static partial class CombatDebug
         }
 
         return null;
+    }
+
+    // En el nivel máximo no hay siguiente: barra llena
+    private static void CheckExperience(PlayerHUD hud, ref string error)
+    {
+        bool isMax = player.level >= 30;
+        CheckBar(hud, "Experience", isMax ? 1f : player.xP, isMax ? 1f : player.XpToNextLevel, ref error);
+        CheckText(hud, "Experience/Text", isMax ? "Nivelmáximo" : $"{Mathf.Floor(player.xP)}/{player.XpToNextLevel}", ref error);
     }
 
     private static void CheckBar(PlayerHUD hud, string barName, float current, float max, ref string error)

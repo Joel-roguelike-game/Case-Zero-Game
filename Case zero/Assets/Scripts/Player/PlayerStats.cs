@@ -60,8 +60,11 @@ public class PlayerStats : MonoBehaviour
     // Todo el oro conseguido en la run: gastarlo no lo baja
     public int goldEarned;
 
-    // Provisional: la curva de experiencia se decide en la fase 4
-    public float XpToNextLevel => 100f * level;
+    // 0 en el nivel máximo
+    public float XpToNextLevel => SOProgression.Current.GetXpToNextLevel(level);
+
+    // Pistas sin elegir. Cada una guarda el nivel desde el que se subió: de él salen sus rarezas
+    public Queue<int> PendingClues { get; } = new();
 
     // === RUNTIME ===
     public float currentHp;
@@ -176,7 +179,8 @@ public class PlayerStats : MonoBehaviour
         xP = data.xP;
         gold = data.gold;
         goldEarned = 0;
-        
+        PendingClues.Clear();
+        ApplyLevel();
 
         // Vida / stamina inicial
         currentHp = maxHP.Base;
@@ -195,6 +199,78 @@ public class PlayerStats : MonoBehaviour
         // Activar pasiva de clase
         if (classPassive != null)
             classPassive.Activate(this);
+    }
+
+    // =========================
+    // NIVELES Y PISTAS
+    // =========================
+
+    /*
+     * Da experiencia. Lo que sobra al subir pasa al siguiente nivel, y una cantidad grande
+     * puede dar varios.
+     */
+    public void GainXp(float amount)
+    {
+        if (currentHp <= 0f)
+            return;
+
+        xP += amount;
+
+        while (level < SOProgression.Current.maxLevel && xP >= XpToNextLevel)
+        {
+            xP -= XpToNextLevel;
+            PendingClues.Enqueue(level);
+            level++;
+
+            float before = maxHP.Current;
+            ApplyLevel();
+            currentHp += maxHP.Current - before;
+        }
+
+        if (level >= SOProgression.Current.maxLevel)
+            xP = 0f;
+    }
+
+    // Siempre desde los valores de la clase: cada nivel suma lo mismo
+    private void ApplyLevel()
+    {
+        float growth = 1f + (SOProgression.Current.statsPerLevel * (level - 1));
+        maxHP.SetBase(pClass.maxHP * growth);
+        caCDmg.SetBase(pClass.caCDmg * growth);
+        distDmg.SetBase(pClass.distDmg * growth);
+    }
+
+    /*
+     * Aplica una pista. La vida y la energía ganadas llegan llenas, como al subir de nivel.
+     */
+    public void ApplyClue(Clue clue)
+    {
+        float healthBefore = maxHP.Current;
+        float staminaBefore = maxStamina.Current;
+
+        clue.ApplyTo(GetStat(clue.Data.stat));
+
+        currentHp += maxHP.Current - healthBefore;
+        currentStamina += maxStamina.Current - staminaBefore;
+    }
+
+    public StatValue GetStat(ClueStat stat)
+    {
+        return stat switch
+        {
+            ClueStat.MaxHealth => maxHP,
+            ClueStat.MeleeDamage => caCDmg,
+            ClueStat.RangedDamage => distDmg,
+            ClueStat.MaxStamina => maxStamina,
+            ClueStat.StaminaRegen => staminaRegen,
+            ClueStat.MeleeSpeed => atkSpeedCaC,
+            ClueStat.RangedSpeed => atkSpeedDist,
+            ClueStat.CritChance => critChance,
+            ClueStat.CritDamage => critDamage,
+            ClueStat.MoveSpeed => moveSpeed,
+            ClueStat.FocusGain => focusGain,
+            _ => throw new ArgumentOutOfRangeException(nameof(stat))
+        };
     }
 
     /*

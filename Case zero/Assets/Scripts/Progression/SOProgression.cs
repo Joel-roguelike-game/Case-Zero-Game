@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum ClueRarity { Common, Rare, Unique, Legendary, Relic }
+
+public enum ClueStat
+{
+    MaxHealth, MeleeDamage, RangedDamage, MaxStamina, StaminaRegen, MeleeSpeed,
+    RangedSpeed, CritChance, CritDamage, MoveSpeed, FocusGain
+}
+
+/*
+ * SOProgression
+ *
+ * Todos los números de la progresión, en un solo asset (Resources/Progression): enemigos
+ * por piso, niveles del jugador y pistas. Se cambian en el Inspector.
+ *
+ * No guarda nada de la partida: el nivel y las pistas del jugador están en PlayerStats.
+ */
+[CreateAssetMenu(fileName = "Progression", menuName = "Progression")]
+public class SOProgression : ScriptableObject
+{
+    private const string AssetName = "Progression";
+
+    [Serializable]
+    public class ClueData
+    {
+        public ClueStat stat;
+        public string label;
+
+        [Tooltip("Suma puntos en lugar de un porcentaje. Para el crítico, que ya se mide en %.")]
+        public bool addsPoints;
+
+        [Tooltip("De la estadística interna a lo que lee el jugador: la velocidad 1 se muestra como 100 %.")]
+        public float shownScale = 1f;
+        public string shownUnit = "";
+
+        [Tooltip("Valor mínimo (X) y máximo (Y) de cada rareza, de común a reliquia.")]
+        public Vector2[] ranges;
+
+        public ClueData(ClueStat stat, string label, Vector2[] ranges)
+        {
+            this.stat = stat;
+            this.label = label;
+            this.ranges = ranges;
+        }
+    }
+
+    [Header("Enemigos")]
+    [Tooltip("Desactivado, todos son de nivel 1. Para comparar.")]
+    public bool scaleEnemies = true;
+    [Tooltip("Nivel de los enemigos al acabar cada piso. Suben poco a poco, sala a sala.")]
+    public int[] floorLevels = { 3, 5, 7, 9, 11, 13, 15, 17 };
+    [Tooltip("Niveles del jefe por encima de los enemigos de su piso.")]
+    public int bossExtraLevels = 2;
+
+    [Header("Vida enemiga: cada nivel multiplica la del anterior")]
+    public float firstHealthStep = 1.3f;
+    [Tooltip("Último nivel que usa el primer multiplicador.")]
+    public int firstHealthStepUntil = 5;
+    [Tooltip("Multiplicador del nivel siguiente. Desde ahí baja en cada nivel hasta el mínimo.")]
+    public float secondHealthStep = 1.28f;
+    public float healthStepDrop = 0.02f;
+    public float minHealthStep = 1.08f;
+
+    [Header("Daño y estabilidad enemigos: parte de la base por nivel")]
+    public float enemyDamagePerLevel = 0.12f;
+    public float enemyStabilityPerLevel = 0.03f;
+
+    [Header("Jugador")]
+    public int maxLevel = 30;
+    [Tooltip("Vida y los dos daños: parte de la base de la clase que suma cada nivel.")]
+    public float statsPerLevel = 0.07f;
+    [Tooltip("Experiencia para pasar del nivel 1 al 2.")]
+    public float firstLevelXp = 200f;
+    [Tooltip("Cada nivel cuesta lo del anterior, más esto, más lo siguiente por el nivel actual.")]
+    public float extraXp = 30f;
+    public float extraXpPerLevel = 12f;
+
+    [Header("Pistas")]
+    public int cluesOffered = 3;
+    [Tooltip("Probabilidad de cada rareza a nivel 1, de común a reliquia, en %.")]
+    public float[] firstChances = { 75f, 18f, 5f, 1.5f, 0.5f };
+    [Tooltip("La misma, en el último nivel desde el que se puede subir.")]
+    public float[] lastChances = { 10f, 30f, 40f, 15f, 5f };
+
+    public List<ClueData> clues = new()
+    {
+        new ClueData(ClueStat.MaxHealth, "Vida máxima", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f)),
+        new ClueData(ClueStat.MeleeDamage, "Daño cuerpo a cuerpo", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)),
+        new ClueData(ClueStat.RangedDamage, "Daño a distancia", Ranges(5f, 6.9f, 7f, 8.9f, 9f, 10.9f, 11f, 13.9f, 14f)),
+        new ClueData(ClueStat.MaxStamina, "Energía máxima", Ranges(7f, 9.9f, 10f, 12.9f, 13f, 15.9f, 16f, 19.9f, 20f)),
+        new ClueData(ClueStat.StaminaRegen, "Regeneración de energía", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)) { shownScale = 10f, shownUnit = " /s" },
+        new ClueData(ClueStat.MeleeSpeed, "Vel. de ataque CaC", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(ClueStat.RangedSpeed, "Vel. de ataque a distancia", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(ClueStat.CritChance, "Probabilidad de crítico", Ranges(3f, 4.9f, 5f, 6.9f, 7f, 8.9f, 9f, 11.9f, 12f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(ClueStat.CritDamage, "Daño crítico", Ranges(10f, 14.9f, 15f, 19.9f, 20f, 24.9f, 25f, 31.9f, 32f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(ClueStat.MoveSpeed, "Velocidad de movimiento", Ranges(1.5f, 2.4f, 2.5f, 3.4f, 3.5f, 4.4f, 4.5f, 5.9f, 6f)),
+        new ClueData(ClueStat.FocusGain, "Ganancia de focus", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f))
+    };
+
+    private static SOProgression current;
+
+    public static SOProgression Current
+    {
+        get
+        {
+            if (current == null)
+                current = Resources.Load<SOProgression>(AssetName);
+
+            return current;
+        }
+    }
+
+    // La reliquia es fija: su mínimo y su máximo son el mismo
+    private static Vector2[] Ranges(float commonMin, float commonMax, float rareMin, float rareMax,
+        float uniqueMin, float uniqueMax, float legendaryMin, float legendaryMax, float relic)
+    {
+        return new[]
+        {
+            new Vector2(commonMin, commonMax), new Vector2(rareMin, rareMax), new Vector2(uniqueMin, uniqueMax),
+            new Vector2(legendaryMin, legendaryMax), new Vector2(relic, relic)
+        };
+    }
+
+    // =========================
+    // ENEMIGOS
+    // =========================
+
+    /*
+     * progress va de 0, al empezar el piso, a 1, en su última sala.
+     */
+    public int GetEnemyLevel(int floor, float progress, bool isBoss)
+    {
+        if (!scaleEnemies)
+            return 1;
+
+        int start = floor > 1 ? floorLevels[floor - 2] : 1;
+        int end = floorLevels[floor - 1];
+        int level = Mathf.FloorToInt(Mathf.Lerp(start, end, progress) + 0.5f);
+        return isBoss ? level + bossExtraLevels : level;
+    }
+
+    // Por cuánto se multiplica la vida de nivel 1
+    public float GetHealthMultiplier(int level)
+    {
+        float multiplier = 1f;
+
+        for (int i = 2; i <= level; i++)
+            multiplier *= GetHealthStep(i);
+
+        return multiplier;
+    }
+
+    private float GetHealthStep(int level)
+    {
+        if (level <= firstHealthStepUntil)
+            return firstHealthStep;
+
+        return Mathf.Max(minHealthStep, secondHealthStep - (healthStepDrop * (level - firstHealthStepUntil - 1)));
+    }
+
+    // =========================
+    // JUGADOR
+    // =========================
+
+    // Lo que cuesta pasar de ese nivel al siguiente. 0 en el máximo
+    public float GetXpToNextLevel(int level)
+    {
+        if (level >= maxLevel)
+            return 0f;
+
+        float cost = firstLevelXp;
+
+        for (int i = 2; i <= level; i++)
+            cost += extraXp + (extraXpPerLevel * i);
+
+        return cost;
+    }
+
+    // Probabilidad de cada rareza al subir desde ese nivel
+    public float GetChance(ClueRarity rarity, int level)
+    {
+        float progress = (level - 1f) / (maxLevel - 2f);
+        return Mathf.Lerp(firstChances[(int)rarity], lastChances[(int)rarity], progress);
+    }
+}

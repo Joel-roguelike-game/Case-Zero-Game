@@ -8,7 +8,8 @@ using static UIBuilder;
  *
  * Interfaz del jugador, fija en la pantalla:
  * - Abajo a la izquierda: nivel en un rombo y, a su derecha, tres barras que siguen su
- *   forma: stamina, vida (cambia de color según lo que queda) y experiencia.
+ *   forma: stamina, vida (cambia de color según lo que queda) y experiencia. Encima, las
+ *   pistas pendientes de elegir.
  * - Abajo a la derecha: círculo de focus y, a su izquierda, munición y oro.
  *
  * El círculo se llena hasta el coste de la habilidad activa. Si el focus lo supera, un
@@ -96,6 +97,7 @@ public class PlayerHUD : MonoBehaviour
     private TextMeshProUGUI experienceText;
     private TextMeshProUGUI focusText;
     private TextMeshProUGUI levelText;
+    private TextMeshProUGUI cluesText;
     private TextMeshProUGUI ammoText;
 
     private Image coin;
@@ -131,16 +133,36 @@ public class PlayerHUD : MonoBehaviour
         healthFill.color = GetHealthColor(healthRatio);
 
         staminaFill.Ratio = Ratio(stats.currentStamina, stats.maxStamina.Current);
-        experienceFill.Ratio = Ratio(stats.xP, stats.XpToNextLevel);
+        UpdateExperience();
         UpdateFocus();
 
         // SetText no crea una cadena nueva en cada frame.
         // La vida se redondea hacia arriba, para no mostrar 0 mientras quede algo
         healthText.SetText("{0} / {1}", Mathf.Ceil(stats.currentHp), Mathf.Ceil(stats.maxHP.Current));
         staminaText.SetText("{0}", Mathf.Floor(stats.currentStamina));
-        experienceText.SetText("{0} / {1}", Mathf.Floor(stats.xP), stats.XpToNextLevel);
         levelText.SetText("{0}", stats.level);
         UpdateCounters();
+    }
+
+    // En el nivel máximo no hay siguiente: la barra se queda llena
+    private void UpdateExperience()
+    {
+        float needed = stats.XpToNextLevel;
+        int clues = stats.PendingClues.Count;
+        cluesText.enabled = clues > 0;
+
+        if (clues > 0)
+            cluesText.SetText(clues == 1 ? "+{0} pista" : "+{0} pistas", clues);
+
+        if (needed <= 0f)
+        {
+            experienceFill.Ratio = 1f;
+            experienceText.SetText("Nivel máximo");
+            return;
+        }
+
+        experienceFill.Ratio = Ratio(stats.xP, needed);
+        experienceText.SetText("{0} / {1}", Mathf.Floor(stats.xP), needed);
     }
 
     /*
@@ -252,6 +274,11 @@ public class PlayerHUD : MonoBehaviour
         staminaText = CreateBarText(staminaFill, 34f, 16f);
         healthText = CreateBarText(healthFill, 40f, 30f);
         experienceText = CreateBarText(experienceFill, 40f, 16f);
+
+        RectTransform clues = CreateRect("Clues", transform);
+        Place(clues, BottomLeft, new Vector2(Margin, 172f), new Vector2(400f, 40f));
+        cluesText = AddText(clues, 30f, TextAlignmentOptions.Left);
+        cluesText.color = goldColor;
     }
 
     /*

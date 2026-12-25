@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -17,6 +18,7 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él.
  * - Configuración.
+ * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
  * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
  * - Final de la run, por muerte, desde la pausa o por completarla: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
@@ -26,7 +28,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect }
 
     public static GameMenu Instance { get; private set; }
 
@@ -71,6 +73,8 @@ public class GameMenu : MonoBehaviour
     private RectTransform settingsScreen;
     private RectTransform pauseScreen;
     private RectTransform deathScreen;
+    private RectTransform clueScreen;
+    private ClueScreen clueCards;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
     private TextMeshProUGUI deathTitle;
@@ -94,6 +98,10 @@ public class GameMenu : MonoBehaviour
 
     // La elección de personaje se ha abierto desde el lobby y no desde el menú
     private bool changingClass;
+
+    // Quién elige pistas y qué hacer al terminar
+    private PlayerStats cluePlayer;
+    private Action cluesFinished;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -225,6 +233,45 @@ public class GameMenu : MonoBehaviour
         ClassWasChosen = true;
         player.LoadClass(playerClass);
         Resume();
+    }
+
+    // =========================
+    // PISTAS
+    // =========================
+
+    /*
+     * Una elección por cada nivel subido, seguidas. Al terminar llama a onFinished.
+     */
+    public void OpenClues(PlayerStats player, Action onFinished)
+    {
+        cluePlayer = player;
+        cluesFinished = onFinished;
+        StopGame();
+        ShowNextClue();
+    }
+
+    private void ShowNextClue()
+    {
+        if (cluePlayer.PendingClues.Count == 0)
+        {
+            Resume();
+            cluesFinished();
+            return;
+        }
+
+        // Las rarezas dependen del nivel que tenía al subir, no del actual
+        int level = cluePlayer.PendingClues.Peek();
+        int left = cluePlayer.PendingClues.Count - 1;
+        string more = left == 0 ? "" : left == 1 ? "   Queda 1 más" : $"   Quedan {left} más";
+        clueCards.SetClues(Clue.Roll(level), cluePlayer, $"Nivel {level + 1}{more}");
+        Show(MenuScreen.ClueSelect);
+    }
+
+    private void ChooseClue(Clue clue)
+    {
+        cluePlayer.PendingClues.Dequeue();
+        cluePlayer.ApplyClue(clue);
+        ShowNextClue();
     }
 
     private void Pause()
@@ -390,6 +437,7 @@ public class GameMenu : MonoBehaviour
         settingsScreen.gameObject.SetActive(screen == MenuScreen.Settings);
         pauseScreen.gameObject.SetActive(screen == MenuScreen.Pause);
         deathScreen.gameObject.SetActive(screen is MenuScreen.Death or MenuScreen.RunEnd);
+        clueScreen.gameObject.SetActive(screen == MenuScreen.ClueSelect);
 
         if (screen == MenuScreen.Main)
         {
@@ -544,6 +592,9 @@ public class GameMenu : MonoBehaviour
         Place(deathInfo.rectTransform, Center, new Vector2(0f, 50f), new Vector2(1000f, 200f));
         CreateButton(deathScreen, "Lobby", "Volver al lobby (R)", -110f, ReturnToLobby);
         CreateButton(deathScreen, "MainMenu", "Menú principal", -200f, ReturnToMainMenu);
+
+        clueScreen = CreateScreen("ClueSelect", "Elige una pista", pauseBackground);
+        clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue);
     }
 
     private void BuildSaveScreen()

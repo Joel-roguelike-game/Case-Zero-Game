@@ -1,0 +1,380 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+/*
+ * CombatDebugProgress (TEMPORAL)
+ *
+ * Pruebas de niveles, experiencia, enemigos por piso y pistas, solo en el editor. Los
+ * números esperados están copiados del diseño, no leídos de SOProgression.
+ */
+public static partial class CombatDebug
+{
+    private const string CaseLevels = "subir de nivel";
+    private const string CaseEnemyLevels = "nivel de los enemigos por piso";
+    private const string CaseEnemyXp = "experiencia de cada enemigo";
+    private const string CaseClueChances = "rarezas y valores de las pistas";
+    private const string CaseClueEffects = "efecto de cada pista";
+    private const string CaseChooseClues = "elegir pistas al completar la sala";
+
+    // De común a reliquia: el mínimo de cada rareza. Su máximo es una décima menos que el siguiente
+    private static readonly Dictionary<ClueStat, float[]> clueMinimums = new()
+    {
+        [ClueStat.MaxHealth] = new[] { 3f, 6f, 10f, 11.5f, 15f },
+        [ClueStat.MeleeDamage] = new[] { 4f, 6f, 8f, 10f, 13f },
+        [ClueStat.RangedDamage] = new[] { 5f, 7f, 9f, 11f, 14f },
+        [ClueStat.MaxStamina] = new[] { 7f, 10f, 13f, 16f, 20f },
+        [ClueStat.StaminaRegen] = new[] { 4f, 6f, 8f, 10f, 13f },
+        [ClueStat.MeleeSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
+        [ClueStat.RangedSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
+        [ClueStat.CritChance] = new[] { 3f, 5f, 7f, 9f, 12f },
+        [ClueStat.CritDamage] = new[] { 10f, 15f, 20f, 25f, 32f },
+        [ClueStat.MoveSpeed] = new[] { 1.5f, 2.5f, 3.5f, 4.5f, 6f },
+        [ClueStat.FocusGain] = new[] { 3f, 6f, 10f, 11.5f, 15f }
+    };
+
+    private static List<MenuTest> CreateProgressTests() => new()
+    {
+        new MenuTest { name = CaseLevels, prepare = PrepareLevels,
+            help = "Automática: sube a Levee al nivel 3 y después al 30. Mira la barra de experiencia." },
+        new MenuTest { name = CaseEnemyLevels, prepare = PrepareEnemyLevels,
+            help = "Automática: nivel, vida, daño y firmeza en los 8 pisos." },
+        new MenuTest { name = CaseEnemyXp, prepare = PrepareEnemyXp,
+            help = "Automática (4 s): mata a un enemigo de cada tipo a nivel 5, y a un invocado." },
+        new MenuTest { name = CaseClueChances, prepare = PrepareClueChances,
+            help = "Automática: sortea 30 000 elecciones y cuenta las rarezas." },
+        new MenuTest { name = CaseClueEffects, prepare = PrepareClueEffects,
+            help = "Automática: aplica una reliquia de cada tipo y mira cuánto cambia." },
+        new MenuTest { name = CaseChooseClues, prepare = PrepareChooseClues,
+            help = "Has subido 2 niveles. Elige una carta en cada pantalla: después se abren las puertas." }
+    };
+
+    // =========================
+    // NIVELES
+    // =========================
+
+    private static float ExpectedXpCost(int level)
+    {
+        float cost = 200f;
+
+        for (int i = 2; i <= level; i++)
+            cost += 30f + (12f * i);
+
+        return cost;
+    }
+
+    private static void PrepareLevels()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        string error = null;
+
+        // Del 1 al 3 cuesta 200 + 254, y sobran 10. Con 60 de vida perdida
+        player.currentHp = 40f;
+        player.GainXp(464f);
+
+        if (player.level != 3 || !Same(player.xP, 10f))
+            error = $"con 464 de experiencia queda a nivel {player.level} con {player.xP:F0}, y debería ser el 3 con 10";
+        else if (!Same(player.maxHP.Current, 114f) || !Same(player.caCDmg.Current, 11.4f) || !Same(player.distDmg.Current, 11.4f))
+            error = $"a nivel 3 tiene {player.maxHP.Current:F1} de vida y {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 114, 11,4 y 11,4";
+        else if (!Same(player.currentHp, 54f))
+            error = $"tenía 40 de vida y tiene {player.currentHp:F1}: debería curarse solo los 14 ganados";
+        else if (player.PendingClues.Count != 2)
+            error = $"hay {player.PendingClues.Count} pistas pendientes y deberían ser 2";
+
+        for (int level = 3; level < 30; level++)
+        {
+            if (!Same(player.XpToNextLevel, ExpectedXpCost(level)))
+                error ??= $"el nivel {level} cuesta {player.XpToNextLevel:F0} y debería costar {ExpectedXpCost(level):F0}";
+
+            player.GainXp(player.XpToNextLevel - player.xP);
+
+            if (player.level != level + 1)
+                error ??= $"con la experiencia justa no pasa del nivel {level}";
+        }
+
+        player.GainXp(100000f);
+
+        if (player.level != 30 || player.xP != 0f || !Same(player.maxHP.Current, 303f))
+            error ??= $"en el máximo queda a nivel {player.level}, con {player.xP:F0} de experiencia y {player.maxHP.Current:F0} de vida";
+
+        Report(CaseLevels, error, "7 % de la base por nivel, la experiencia sobrante se conserva y el máximo es 30");
+    }
+
+    // =========================
+    // ENEMIGOS
+    // =========================
+
+    private static void PrepareEnemyLevels()
+    {
+        // Al acabar cada piso
+        int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
+        float[] bruiserHealth = { 135f, 228f, 369f, 557f, 789f, 1044f, 1286f, 1500f };
+        Dictionary<int, float> bossHealth = new() { [7] = 6909f, [11] = 14801f, [15] = 24114f, [19] = 32806f };
+
+        PrepareRoom();
+        RunManager run = RunManager.Instance;
+        string error = run.GetEnemyLevel(false) != 1 ? $"la run empieza con enemigos de nivel {run.GetEnemyLevel(false)}" : null;
+        int previous = 1;
+
+        for (int number = 1; number <= floorEnds[^1]; number++)
+        {
+            SetRoomNumber(number);
+            int level = run.GetEnemyLevel(false);
+
+            if (level < previous || level > previous + 1)
+                error ??= $"de la sala {number - 1} a la {number} pasan del nivel {previous} al {level}";
+
+            previous = level;
+        }
+
+        EnemyStats bruiser = SpawnStillEnemy("Bruiser").GetComponent<EnemyStats>();
+
+        for (int i = 0; i < levels.Length; i++)
+        {
+            SetRoomNumber(floorEnds[i]);
+            int level = run.GetEnemyLevel(false);
+            bruiser.InitializeFromLevel(level);
+
+            // 10 de daño y 50 de firmeza a nivel 1
+            float damage = 10f * (1f + (0.12f * (level - 1)));
+            float stability = 50f * (1f + (0.03f * (level - 1)));
+
+            if (level != levels[i] || run.GetEnemyLevel(true) != level + 2)
+                error ??= $"al acabar el piso {i + 1} son de nivel {level} y el jefe, {run.GetEnemyLevel(true)}. Deberían ser {levels[i]} y {levels[i] + 2}";
+            else if (Mathf.Abs(bruiser.baseHealth - bruiserHealth[i]) > 1f)
+                error ??= $"el Bruiser de nivel {level} tiene {bruiser.baseHealth:F0} de vida y debería tener {bruiserHealth[i]:F0}";
+            else if (!Same(bruiser.baseDamage, damage) || !Same(bruiser.baseStability, stability))
+                error ??= $"el Bruiser de nivel {level} tiene {bruiser.baseDamage:F1} de daño y {bruiser.baseStability:F1} de firmeza, y deberían ser {damage:F1} y {stability:F1}";
+        }
+
+        foreach (KeyValuePair<int, float> expected in bossHealth)
+        {
+            float health = 1500f * SOProgression.Current.GetHealthMultiplier(expected.Key);
+
+            if (Mathf.Abs(health - expected.Value) > 1f)
+                error ??= $"Nhoi a nivel {expected.Key} tendría {health:F0} de vida y debería tener {expected.Value:F0}";
+        }
+
+        SetRoomNumber(1);
+        RemoveEnemies();
+        Report(CaseEnemyLevels, error, "de nivel 1 a 17, y los jefes, 2 más");
+    }
+
+    private static void PrepareEnemyXp()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        runner.StartCoroutine(TestEnemyXp());
+    }
+
+    private static IEnumerator TestEnemyXp()
+    {
+        // A nivel 5
+        Dictionary<string, float> expected = new()
+        {
+            ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f
+        };
+        string error = null;
+
+        foreach (string enemyName in enemyNames)
+        {
+            float gained = KillForXp(enemyName, true);
+
+            if (!Same(gained, expected[enemyName]))
+                error ??= $"{enemyName} da {gained:F0} y debería dar {expected[enemyName]:F0}";
+
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        float summoned = KillForXp("Bruiser", false);
+
+        if (summoned != 0f)
+            error ??= $"un invocado da {summoned:F0}";
+
+        GameObject nhoi = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(NhoiPath);
+        EnemyStats boss = nhoi.GetComponent<EnemyStats>();
+
+        if (boss.xpBase != 250f || boss.xpPerLevel != 50f)
+            error ??= $"Nhoi da {boss.xpBase:F0} + {boss.xpPerLevel:F0} x nivel, y debería ser 250 + 50 x nivel";
+
+        Report(CaseEnemyXp, error, "los 6 tipos dan lo suyo y los invocados, nada");
+    }
+
+    private static float KillForXp(string enemyName, bool givesRewards)
+    {
+        GameObject enemy = SpawnStillEnemy(enemyName);
+        EnemyCombat combat = enemy.GetComponent<EnemyCombat>();
+        combat.givesRewards = givesRewards;
+        enemy.GetComponent<EnemyStats>().InitializeFromLevel(5);
+
+        // El comprobador de focus reconoce a los invocados por su nombre
+        if (!givesRewards)
+            enemy.name += "(Clone)";
+
+        float before = GetTotalXp();
+        DamageContext ctx = DamageCalculator.CreatePureDamage(player, 99999f, false);
+        ctx.triggersOnHit = false;
+        combat.ReceiveHit(ctx, 0f, 1f);
+        return GetTotalXp() - before;
+    }
+
+    // Toda la conseguida, también la gastada en subir
+    private static float GetTotalXp()
+    {
+        float total = player.xP;
+
+        for (int level = 1; level < player.level; level++)
+            total += ExpectedXpCost(level);
+
+        return total;
+    }
+
+    // =========================
+    // PISTAS
+    // =========================
+
+    private static void PrepareClueChances()
+    {
+        const int rolls = 10000;
+        PrepareRoom();
+        string error = null;
+        Dictionary<int, float[]> chances = new()
+        {
+            [1] = new[] { 75f, 18f, 5f, 1.5f, 0.5f },
+            [15] = new[] { 42.5f, 24f, 22.5f, 8.25f, 2.75f },
+            [29] = new[] { 10f, 30f, 40f, 15f, 5f }
+        };
+
+        foreach (KeyValuePair<int, float[]> expected in chances)
+        {
+            float[] real = new float[5];
+
+            for (int i = 0; i < rolls; i++)
+            {
+                List<Clue> clues = Clue.Roll(expected.Key);
+                HashSet<ClueStat> stats = new();
+
+                foreach (Clue clue in clues)
+                {
+                    real[(int)clue.Rarity] += 100f / (rolls * 3f);
+                    stats.Add(clue.Data.stat);
+                    error ??= CheckClueValue(clue);
+                }
+
+                if (clues.Count != 3 || stats.Count != 3)
+                    error ??= $"salen {clues.Count} cartas de {stats.Count} estadísticas y deberían ser 3 distintas";
+            }
+
+            for (int i = 0; i < real.Length; i++)
+                if (Mathf.Abs(real[i] - expected.Value[i]) > 1.5f)
+                    error ??= $"a nivel {expected.Key} salen {ToText(real)} % y deberían ser {ToText(expected.Value)} %";
+        }
+
+        Report(CaseClueChances, error, "3 cartas distintas, y rarezas correctas a nivel 1, 15 y 29");
+    }
+
+    private static string CheckClueValue(Clue clue)
+    {
+        float[] minimums = clueMinimums[clue.Data.stat];
+        int rarity = (int)clue.Rarity;
+        float max = rarity == 4 ? minimums[4] : minimums[rarity + 1] - 0.1f;
+
+        // Las legendarias acaban una décima antes de la reliquia, como las demás
+        return clue.Value < minimums[rarity] - 0.01f || clue.Value > max + 0.01f
+            ? $"{clue.Data.label}, rareza {clue.Rarity}, vale {clue.Value} y debería estar entre {minimums[rarity]} y {max}"
+            : null;
+    }
+
+    private static void PrepareClueEffects()
+    {
+        PrepareRoom();
+
+        // La pasiva de Caela no cambia nada hasta hacer un parry
+        UseClass("Class_Caela");
+        string error = null;
+
+        foreach (SOProgression.ClueData data in SOProgression.Current.clues)
+        {
+            float value = clueMinimums[data.stat][4];
+            StatValue stat = player.GetStat(data.stat);
+            float before = stat.Current;
+            bool isCrit = data.stat is ClueStat.CritChance or ClueStat.CritDamage;
+
+            // Dos veces: deben sumarse, no sustituirse ni multiplicarse
+            player.ApplyClue(new Clue(data, ClueRarity.Relic, value));
+            player.ApplyClue(new Clue(data, ClueRarity.Relic, value));
+            float expected = isCrit ? before + (value * 2f) : before * (1f + (value * 2f / 100f));
+
+            if (Mathf.Abs(stat.Current - expected) > 0.01f)
+                error ??= $"{data.label}: con dos de {value} pasa de {before} a {stat.Current} y debería ser {expected}";
+        }
+
+        if (!Same(player.currentHp, player.maxHP.Current) || !Same(player.currentStamina, player.maxStamina.Current))
+            error ??= "la vida o la energía ganadas no llegan llenas";
+
+        player.LoadClass(player.pClass);
+
+        if (!Same(player.maxHP.Current, 80f))
+            error ??= "las pistas siguen puestas en la run siguiente";
+
+        Report(CaseClueEffects, error, "las 11 estadísticas mejoran lo que dice la carta");
+    }
+
+    private static void PrepareChooseClues()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        player.GainXp(454f);
+        runner.StartCoroutine(TestChooseClues());
+    }
+
+    private static IEnumerator TestChooseClues()
+    {
+        // Las puertas de otra prueba desaparecen al final del frame
+        yield return null;
+        CompleteRoom();
+        string error = Object.FindFirstObjectByType<RoomDoor>() != null ? "las puertas se abren antes de elegir" : null;
+        float[] before = GetClueStats();
+        float limit = Time.unscaledTime + 3f;
+
+        while (GameMenu.Instance.Current != GameMenu.MenuScreen.ClueSelect && Time.unscaledTime < limit)
+            yield return null;
+
+        if (GameMenu.Instance.Current != GameMenu.MenuScreen.ClueSelect)
+        {
+            Report(CaseChooseClues, "no sale la pantalla de pistas", "");
+            yield break;
+        }
+
+        while (GameMenu.Instance.Current == GameMenu.MenuScreen.ClueSelect)
+            yield return null;
+
+        float[] after = GetClueStats();
+        int changed = 0;
+
+        for (int i = 0; i < before.Length; i++)
+            if (after[i] > before[i])
+                changed++;
+
+        // Las dos elecciones pueden ser de la misma estadística
+        if (player.PendingClues.Count > 0)
+            error ??= $"quedan {player.PendingClues.Count} pistas sin elegir";
+        else if (changed is < 1 or > 2)
+            error ??= $"cambian {changed} estadísticas con 2 pistas";
+        else if (Object.FindObjectsByType<RoomDoor>(FindObjectsSortMode.None).Length < 2)
+            error ??= "no se abren las puertas al terminar";
+
+        Report(CaseChooseClues, error, "2 elecciones seguidas y después se abren las puertas");
+    }
+
+    private static float[] GetClueStats()
+    {
+        List<ClueStat> stats = new(clueMinimums.Keys);
+        return stats.ConvertAll(stat => player.GetStat(stat).Current).ToArray();
+    }
+}
+#endif

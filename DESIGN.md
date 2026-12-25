@@ -249,11 +249,95 @@ Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
 
 ### Pistas
 
-- **De nivel:** una elección entre 3 por cada nivel ganado, al terminar la sala. Mejoran estadísticas y tienen rareza.
+- **De nivel:** una elección entre 3 por cada nivel ganado, al terminar la sala. Mejoran estadísticas y tienen rareza (más abajo, "Pistas de nivel").
 - **Clave:** mejoran la pasiva o la activa. Las dan los jefes y eventos especiales.
 - **De pacto:** un beneficio fuerte y una penalización fuerte. Solo en salas de pacto.
 
-Subir de nivel aumenta también la vida y ambos daños. Nivel máximo estimadotanto para jugador como enemigos o jefes: 30.
+### Niveles del jugador (aprobado por Joel el 25-12-2026)
+
+- Nivel máximo: 30. Dura lo que la run.
+- Cada nivel suma un 7 % **de la base de la clase** en vida máxima, daño cuerpo a cuerpo y daño a distancia: siempre la misma cantidad. A nivel 30, x3,03.
+- Se aplica al momento, y cura la vida ganada.
+
+| Clase | Vida por nivel | Daño CaC | Daño a distancia | Vida a nivel 10 / 20 / 30 |
+|---|---|---|---|---|
+| Levee | 7 | 0,7 | 0,7 | 163 / 233 / 303 |
+| Xeno | 10,5 | 0,35 | 0,35 | 245 / 350 / 455 |
+| Blade | 5,6 | 0,91 | 0,77 | 130 / 186 / 242 |
+| Caela | 5,6 | 1,05 | 1,05 | 130 / 186 / 242 |
+| Zhex | 5,6 | 0,56 | 0,7 | 130 / 186 / 242 |
+
+### Experiencia (aprobado por Joel el 25-12-2026)
+
+Pasar del nivel 1 al 2 cuesta 200. Cada nivel siguiente cuesta lo del anterior + 30 + 12 x el nivel actual. Al subir, la barra vuelve a 0 y lo que sobra pasa al siguiente nivel.
+
+| Nivel actual | 1 | 2 | 3 | 5 | 10 | 15 | 20 | 25 | 29 |
+|---|---|---|---|---|---|---|---|---|---|
+| Cuesta | 200 | 254 | 320 | 488 | 1118 | 2048 | 3278 | 4808 | 6248 |
+
+Lo que da cada enemigo, siendo n su nivel. Los invocados y los que mueren al acabarse el tiempo no dan nada.
+
+| Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination | Jefe |
+|---|---|---|---|---|---|---|
+| 12 + 3n | 11 + 5n | 11 + 5n | 14 + 8n | 18 + 10n | 40 + 15n | 250 + 50n |
+
+Nivel esperado del jugador al acabar cada piso (estimación, sin comprobar jugando). Una run floja acabaría en el 22 y una buena, en el 25. Llegar al 30 debe ser excepcional.
+
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Nivel | 5 | 8 | 11 | 14 | 16 | 19 | 21 | 24 |
+
+### Pistas de nivel (aprobado por Joel el 25-12-2026)
+
+- Una por cada nivel subido. Se eligen al completar la sala, antes de que se abran las puertas.
+- Cada elección ofrece 3 cartas de estadísticas distintas. Cada carta sortea su rareza por separado.
+- Duran toda la run, y no hay más límite que el nivel máximo.
+- Los porcentajes de varias pistas se suman entre sí y se aplican sobre la base ya aumentada por el nivel. El crítico suma puntos.
+
+La probabilidad de cada rareza cambia de forma lineal según el nivel desde el que se sube. Con estos valores deberían salir 1 o 2 reliquias por run.
+
+| Nivel | Común | Rara | Única | Legendaria | Reliquia |
+|---|---|---|---|---|---|
+| 1 | 75 % | 18 % | 5 % | 1,5 % | 0,5 % |
+| 10 | 54,1 % | 21,9 % | 16,2 % | 5,8 % | 1,9 % |
+| 15 | 42,5 % | 24 % | 22,5 % | 8,2 % | 2,8 % |
+| 20 | 30,9 % | 26,1 % | 28,8 % | 10,7 % | 3,6 % |
+| 25 | 19,3 % | 28,3 % | 35 % | 13,1 % | 4,4 % |
+| 29 | 10 % | 30 % | 40 % | 15 % | 5 % |
+
+El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia es fija.
+
+| Estadística | Común | Rara | Única | Legendaria | Reliquia |
+|---|---|---|---|---|---|
+| Vida máxima (%) | 3-5,9 | 6-9,9 | 10-11,4 | 11,5-14,9 | 15 |
+| Daño cuerpo a cuerpo (%) | 4-5,9 | 6-7,9 | 8-9,9 | 10-12,9 | 13 |
+| Daño a distancia (%) | 5-6,9 | 7-8,9 | 9-10,9 | 11-13,9 | 14 |
+| Energía máxima (%) | 7-9,9 | 10-12,9 | 13-15,9 | 16-19,9 | 20 |
+| Regeneración de energía (%) | 4-5,9 | 6-7,9 | 8-9,9 | 10-12,9 | 13 |
+| Velocidad de ataque CaC (%) | 2-3,4 | 3,5-4,9 | 5-6,4 | 6,5-8,9 | 9 |
+| Velocidad de ataque a distancia (%) | 2-3,4 | 3,5-4,9 | 5-6,4 | 6,5-8,9 | 9 |
+| Probabilidad de crítico (puntos) | 3-4,9 | 5-6,9 | 7-8,9 | 9-11,9 | 12 |
+| Daño crítico (puntos) | 10-14,9 | 15-19,9 | 20-24,9 | 25-31,9 | 32 |
+| Velocidad de movimiento (%) | 1,5-2,4 | 2,5-3,4 | 3,5-4,4 | 4,5-5,9 | 6 |
+| Ganancia de focus (%) | 3-5,9 | 6-9,9 | 10-11,4 | 11,5-14,9 | 15 |
+
+Los valores se pueden ajustar mientras los tramos sean seguidos, no se solapen y la reliquia sea fija.
+
+**Reglas que puso Claude al programarlo, por confirmar:**
+- La vida y la energía ganadas con una pista llegan llenas, como al subir de nivel.
+- Tras el último jefe no se eligen pistas: la run ya ha terminado.
+- Las cartas no responden durante el primer medio segundo, para no elegir una sin querer.
+
+### Objetivo de poder
+
+Estimación con pistas, sin evoluciones ni objetos. Es cuántos golpes más que a nivel 1 aguanta un enemigo, si el jugador lleva el nivel esperado:
+
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Enemigo normal | x1,3 | x1,7 | x2,2 | x2,9 | x3,5 | x4,1 | x4,6 | x5 |
+| Jefe | - | x2,8 | - | x4,1 | - | x5 | - | x5,8 |
+
+El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos, y los objetos: los 6 juntos deberían dar algo más de x3. Joel quiere que los objetos sean fuertes. Hasta que existan, del piso 4 en adelante las peleas serán largas.
 
 ### Objetos
 
@@ -366,7 +450,30 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 - Seis tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer y Trapper.
 - Las facciones reutilizan estos tipos con otro aspecto y pequeñas variantes.
-- Vida y daño escalan con el nivel de forma no lineal.
+- Su nivel y cuánto escalan están en el apartado siguiente.
+
+### Nivel de los enemigos (aprobado por Joel el 25-12-2026)
+
+Suben poco a poco dentro de cada piso, sala a sala, desde el nivel 1. El jefe tiene 2 niveles más que los enemigos de su piso, y sus esbirros, el del jefe.
+
+| Al acabar el piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Enemigos | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
+| Jefe | - | 7 | - | 11 | - | 15 | - | 19 |
+
+- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,30. El 6, x1,28, y desde ahí 0,02 menos por nivel hasta x1,08, que se mantiene desde el 16.
+- **Daño:** 12 % de la base por nivel.
+- **Firmeza:** 3 % de la base por nivel.
+
+| Vida a nivel | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
+|---|---|---|---|---|---|---|---|---|---|
+| Respecto al 1 | x1 | x1,69 | x2,86 | x4,61 | x6,97 | x9,87 | x13,05 | x16,08 | x18,75 |
+| Squishy | 30 | 51 | 86 | 138 | 209 | 296 | 391 | 482 | 563 |
+| Necromancer | 50 | 85 | 143 | 230 | 348 | 493 | 652 | 804 | 938 |
+| Shooter | 70 | 118 | 200 | 322 | 488 | 691 | 913 | 1125 | 1313 |
+| Bruiser | 80 | 135 | 228 | 369 | 557 | 789 | 1044 | 1286 | 1500 |
+| Trapper | 100 | 169 | 286 | 461 | 697 | 987 | 1305 | 1608 | 1875 |
+| Abomination | 200 | 338 | 571 | 921 | 1394 | 1973 | 2610 | 3215 | 3750 |
 
 ### Facciones y jefes
 
@@ -382,7 +489,14 @@ Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierd
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
-Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 1500 de vida y 300 de firmeza, y hace 30 de daño con las cuchillas y 25 con el cuerpo.
+Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 1500 de vida y 300 de firmeza, y hace 30 de daño con las cuchillas y 25 con el cuerpo. En cada piso, antes del 50 % más de daño del último umbral:
+
+| Piso | Nivel | Vida | Cuchilla | Cuerpo | Firmeza |
+|---|---|---|---|---|---|
+| 2 | 7 | 6909 | 52 | 43 | 354 |
+| 4 | 11 | 14801 | 66 | 55 | 390 |
+| 6 | 15 | 24114 | 80 | 67 | 426 |
+| 8 | 19 | 32806 | 95 | 79 | 462 |
 
 | Ataque | Cuándo | Qué hace |
 |---|---|---|
@@ -431,7 +545,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Facciones | 1 | 5 más |
 | Jefes | 1, Nhoi. Se aprobó con 2 fases y Joel lo ha pedido con 4 umbrales | Resto |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
-| Pistas | De nivel, 3 rarezas | Clave y pacto |
+| Pistas | De nivel, 5 rarezas (Joel, 25-12-2026; se aprobaron 3) | Clave y pacto |
 | Objetos | Unos 10, solo estadísticas | 74 y efectos especiales |
 
 Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, misiones, salas secretas y objetos entre runs.

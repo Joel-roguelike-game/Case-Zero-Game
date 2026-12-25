@@ -626,3 +626,88 @@ AddAttack(Fall, (distance, last) => distance > fallDistance, FallRoutine);
 **Probar lo que nadie va a jugar entero.** Una run son 87 salas. La prueba "salas de los 8 pisos" las recorre en 2 segundos y compara las puertas con una lista escrita aparte. Si usara `FloorSizes`, un número mal puesto estaría mal en los dos lados y daría `BIEN`.
 
 **Para practicar.** Haz que la sala anterior a cada jefe sea siempre la de descanso. Pista: un valor más en `RoomPlacement`.
+
+
+## 31. Experiencia: subir varios niveles de golpe
+
+**Dónde:** `PlayerStats.GainXp` y `SOProgression.GetXpToNextLevel`.
+
+**Restar en lugar de poner a 0.** Si al subir se hiciera `xP = 0`, se perdería lo que sobra. Restando el coste, lo que queda ya es la experiencia del nivel siguiente.
+
+**Por qué `while` y no `if`.** Un jefe da cientos de experiencia. Con `if` se subiría un nivel y la barra se quedaría por encima del 100 % hasta la siguiente muerte. El `while` sigue mientras quede para otro. Ejemplo a nivel 1 con 464:
+
+| Vuelta | Nivel | Tiene | Cuesta | Queda |
+|---|---|---|---|---|
+| 1 | 1 -> 2 | 464 | 200 | 264 |
+| 2 | 2 -> 3 | 264 | 254 | 10 |
+| 3 | 3 | 10 | 320 | No llega: termina |
+
+**Cuidado con el máximo.** Al nivel 30 el coste es 0, y `xP >= 0` siempre se cumple: el bucle no acabaría nunca y Unity se quedaría colgado. Por eso la condición comprueba antes el nivel máximo.
+
+**Sumar siempre lo mismo.** `ApplyLevel` no hace `vida *= 1.07`, que crecería cada vez más. Calcula desde la clase: `base * (1 + 0.07 * (nivel - 1))`. Cambia la `Base` del `StatValue`, así que las pistas y las pasivas se aplican encima sin tocarlas.
+
+**Para practicar.** Calcula a mano a qué nivel llega Levee con 1000 de experiencia y compruébalo con F7, que da 25 cada vez.
+
+## 32. Escalar enemigos sin acumular
+
+**Dónde:** `EnemyStats` y `SOProgression.GetHealthMultiplier`.
+
+**Problema.** `Awake` ya escalaba al enemigo y después `InitializeFromLevel` lo escalaba otra vez, sobre el resultado. Con todos a nivel 1 no se notaba, porque multiplicar por 1 no cambia nada.
+
+**Idea.** Guardar los valores del prefab (`firstHealth`...) y calcular siempre desde ellos. Llamarlo una vez o diez da lo mismo. Esa propiedad se llama **idempotencia**.
+
+**Lineal o exponencial.** El daño suma un 12 % de la base en cada nivel. La vida multiplica la del nivel anterior, y por eso crece mucho más:
+
+| Nivel | Daño | Vida |
+|---|---|---|
+| 5 | x1,48 | x2,86 |
+| 11 | x2,2 | x9,87 |
+| 17 | x2,92 | x18,75 |
+
+Con x1,30 hasta el final, a nivel 17 sería x66. Bajar el multiplicador poco a poco evita ese disparo.
+
+**Redondear una sola vez.** Se redondea la vida final. Redondear en cada nivel arrastraría el error de todos los anteriores.
+
+**El nivel sale de la sala.** `Mathf.Lerp(inicio, fin, progreso)` da un punto entre dos números. En la sala 4 de 8 del piso 1 el progreso es 0,5: a mitad de camino entre 1 y 3, nivel 2.
+
+**Para practicar.** En `Resources/Progression`, desactiva `scaleEnemies` y compara la misma sala. Después cambia `firstHealthStep` a 1,2 y mira cuánta vida tiene un Bruiser en el piso 4.
+
+## 33. Sortear con probabilidades distintas
+
+**Dónde:** `Clue.RollRarity`, `Clue.RollValue` y `Clue.Roll`.
+
+**Tramos en una regla.** Imagina una regla de 0 a 100. Común ocupa los primeros 75, rara los 18 siguientes, y así. Se saca un número y se mira en qué tramo cae. El código no guarda los límites: resta el tramo que no ha tocado y compara con el siguiente. Con un 80: no es menor que 75, queda 5; 5 es menor que 18, así que es rara.
+
+**La última no se comprueba.** Si no ha salido ninguna, es reliquia. Los decimales podrían sumar 99,9999, y así siempre hay resultado.
+
+**Decimales con enteros.** Para un valor entre 3 y 5,9 con un decimal se sortea un entero de 30 a 59 y se divide entre 10. `Random.Range` con enteros **no incluye el máximo**, de ahí el `+ 1`. Redondear un decimal al azar haría que los extremos salieran la mitad de veces.
+
+**Tres distintas.** Se copia la lista de estadísticas y cada una que sale se quita. La alternativa, repetir hasta que no coincida, no tiene un final asegurado.
+
+**Cómo se prueba el azar.** Una tirada no demuestra nada. "rarezas y valores de las pistas" saca 30 000 cartas por nivel y admite 1,5 puntos de diferencia.
+
+**Para practicar.** Añade una regla: si las 3 cartas son comunes, la última pasa a ser rara. ¿Dónde la pondrías? ¿Qué prueba dejaría de dar `BIEN`, y por qué es correcto?
+
+## 34. Una pista que es su propio origen
+
+**Dónde:** `Clue.ApplyTo`, `StatValue` y `PlayerStats.ApplyClue`.
+
+`StatValue` guarda un modificador por origen, y repetir origen lo sustituye. Es lo que se quiere en una pasiva que se renueva. Si las pistas usaran como origen el jugador, la segunda de vida borraría la primera.
+
+Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunque tengan los mismos datos. Se pasa a sí misma, `stat.SetPercent(this, ...)`, y las dos se suman sin ninguna lista aparte.
+
+**Para practicar.** Haz una tecla de prueba que quite la última pista elegida. Pista: necesitas guardarla, y `RemoveModifiers`.
+
+## 35. Esperar a que el jugador elija
+
+**Dónde:** `RunManager.ChooseClues`, `GameMenu.OpenClues` y `ClueScreen`.
+
+**Problema.** Las puertas deben abrirse después de elegir, pero `GameMenu` no sabe nada de puertas, y no conviene que lo sepa.
+
+**Idea: pasar una función.** `OpenClues(stats, OpenDoors)`, sin paréntesis en `OpenDoors`, no la ejecuta: la entrega. `GameMenu` la guarda en un `Action` y la llama al terminar. Mañana el herrero podría usar la misma pantalla con otra función.
+
+**Una cola.** `PendingClues` es un `Queue<int>`: el primero que entra es el primero que sale. Guarda desde qué nivel se subió, porque de él dependen las rarezas. Si se mirara el nivel actual, subir 3 de golpe daría las 3 elecciones con las probabilidades del último.
+
+**Tiempo parado.** Con `Time.timeScale` a 0, `Time.time` no avanza. El medio segundo en que las cartas no responden usa `Time.unscaledTime`, que sigue el reloj real.
+
+**Para practicar.** Añade un botón "Otras cartas" que vuelva a sortear una vez por sala. Pista: `ShowNextClue` ya sortea; te falta saber si se ha gastado.

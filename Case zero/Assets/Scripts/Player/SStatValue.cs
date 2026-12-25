@@ -32,6 +32,19 @@ public class StatValue
         Recalculate();
     }
 
+    // Cambia el valor inicial, como al subir de nivel. Los modificadores siguen puestos
+    public void SetBase(float value)
+    {
+        Base = value;
+        Recalculate();
+    }
+
+    // Cuánto valdría con un modificador más, sin ponerlo
+    public float Preview(float flat, float percent)
+    {
+        return (Base + FlatBonus + flat) * Mathf.Max(0f, 1f + PercentBonus + percent);
+    }
+
     /*
      * Suma una cantidad fija. Sustituye la anterior del mismo origen.
      */

@@ -30,7 +30,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateBossTests() => new()
     {
         new MenuTest { name = CaseBossFight, prepare = PrepareBossFight,
-            help = "Mata al jefe. Mira su barra, los avisos y si se puede esquivar todo." },
+            help = "Como al final del piso 2: jefe de nivel 7, y tú de nivel 7 con 6 pistas al azar." },
         new MenuTest { name = CaseBossPull, prepare = () => PrepareBoss(5f, TestBossPull),
             help = "Automática: no te muevas. Te golpea en línea recta y te acerca." },
         new MenuTest { name = CaseBossCage, prepare = () => PrepareBoss(12f, TestBossCage),
@@ -50,6 +50,14 @@ public static partial class CombatDebug
     private static void PrepareBossFight()
     {
         PrepareRoom();
+        SetRoomNumber(floorEnds[1]);
+
+        while (player.level < 7)
+            player.GainXp(player.XpToNextLevel - player.xP);
+
+        while (player.PendingClues.Count > 0)
+            player.ApplyClue(Clue.Roll(player.PendingClues.Dequeue())[0]);
+
         StartRoom("Room_Nhoi");
     }
 

@@ -24,6 +24,9 @@ public class EnemyStats : MonoBehaviour
     [Header("Reward")]
     [Tooltip("Focus que recibe el jugador al matarlo.")]
     public float focusOnKill = 2f;
+    [Tooltip("Experiencia al matarlo: una parte fija y otra por cada nivel suyo.")]
+    public float xpBase = 11f;
+    public float xpPerLevel = 5f;
     [Tooltip("Probabilidad de soltar oro al morir. 0: nunca. 1: siempre.")]
     [Range(0f, 1f)] public float goldDropChance = 0.3f;
     public int minGold = 5;
@@ -40,30 +43,40 @@ public class EnemyStats : MonoBehaviour
     [Header("Stability State")]
     public bool stabilityBroken;
 
+    public float XpReward => xpBase + (xpPerLevel * level);
+
+    // Las del prefab. Se escala siempre desde ellas: cambiar de nivel dos veces no acumula
+    private float firstHealth;
+    private float firstDamage;
+    private float firstStability;
+
     /*
      * Aplica el escalado inicial por nivel
      * y configura los valores runtime.
      */
     private void Awake()
     {
-        ApplyLevelScaling();
-        currentHealth = baseHealth;
-        currentStability = baseStability;
+        firstHealth = baseHealth;
+        firstDamage = baseDamage;
+        firstStability = baseStability;
+        InitializeFromLevel(level);
     }
 
     /*
-     * Escala las estadísticas base según el nivel del enemigo.
+     * Escala las estadísticas base según el nivel del enemigo. Los números están en
+     * SOProgression.
      */
     private void ApplyLevelScaling()
     {
-        baseHealth *= 1f + (level - 1) * 0.3f;
-        baseDamage *= 1f + (level - 1) * 0.25f;
-        baseStability *= 1f + (level - 1) * 0.2f;
+        SOProgression progression = SOProgression.Current;
+        baseHealth = Mathf.Round(firstHealth * progression.GetHealthMultiplier(level));
+        baseDamage = firstDamage * (1f + ((level - 1) * progression.enemyDamagePerLevel));
+        baseStability = firstStability * (1f + ((level - 1) * progression.enemyStabilityPerLevel));
     }
     
     /*
-     * Inicializa las estadísticas del enemigo a partir de un nivel dado.
-     * Usado principalmente por enemigos invocados.
+     * Le pone un nivel y lo deja con la vida llena. La llaman RoomCombat, con el nivel de
+     * la sala, y quien invoca, con el suyo.
      */
     public void InitializeFromLevel(int lvl)
     {

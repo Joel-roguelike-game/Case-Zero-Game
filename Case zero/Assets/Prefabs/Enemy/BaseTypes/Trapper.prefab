@@ -214,6 +214,8 @@ MonoBehaviour:
   baseStability: 60
   moveSpeed: 5
   focusOnKill: 5
+  xpBase: 14
+  xpPerLevel: 8
   currentHealth: 0
   currentStability: 0
   stabilityBroken: 0

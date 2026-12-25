@@ -224,8 +224,9 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Marca el sitio de cada enemigo, espera warningTime y los crea. Con summonedLevel son
-     * invocados de un jefe: tienen ese nivel y no dan nada, como los del Necromancer.
+     * Marca el sitio de cada enemigo, espera warningTime y los crea con el nivel de la sala.
+     * Con summonedLevel son invocados de un jefe: tienen ese nivel y no dan nada, como los
+     * del Necromancer.
      */
     public IEnumerator SpawnGroup(List<GameObject> prefabs, int summonedLevel = 0)
     {
@@ -251,14 +252,18 @@ public class RoomCombat : MonoBehaviour
         {
             GameObject enemy = Instantiate(prefabs[i], positions[i], Quaternion.identity);
 
+            EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
+
             if (summonedLevel == 0)
             {
                 enemy.name = prefabs[i].name;
+                bool isBoss = enemy.GetComponent<Boss>() != null;
+                enemyStats.InitializeFromLevel(RunManager.Instance.GetEnemyLevel(isBoss));
                 continue;
             }
 
             enemy.GetComponent<EnemyCombat>().givesRewards = false;
-            enemy.GetComponent<EnemyStats>().InitializeFromLevel(summonedLevel);
+            enemyStats.InitializeFromLevel(summonedLevel);
         }
 
         CombatDebug.GroupSpawned();
