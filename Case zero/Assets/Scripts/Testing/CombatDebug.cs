@@ -25,6 +25,7 @@ using Object = UnityEngine.Object;
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
+ * - El jefe Nhoi (CombatDebugBoss.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -268,6 +269,14 @@ public static partial class CombatDebug
     }
 
     [Conditional("UNITY_EDITOR")]
+    public static void BossAttacked(Boss boss)
+    {
+#if UNITY_EDITOR
+        bossAttackTimes.Add(Time.time);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
     public static void PlayerDamaged(EnemyCombat enemy)
     {
 #if UNITY_EDITOR
@@ -285,6 +294,7 @@ public static partial class CombatDebug
 #if UNITY_EDITOR
         killsCounted++;
         WatchDeath(enemy);
+        CheckBossKilled(enemy);
 #endif
     }
 
@@ -333,6 +343,10 @@ public static partial class CombatDebug
     private const string CaseRunSaved = "guardar la run al terminarla";
     private const string CaseBlockMelee = "romper una caja de un golpe";
 
+    private const string CaseFloors = "salas de los 8 pisos";
+    private const string CaseSurvivalPlus = "supervivencia mejorada";
+    private const string CaseBossDoor = "puerta al jefe en el piso 2";
+    private const string CaseRunComplete = "terminar la run tras el último jefe";
     private const string CaseNextRoom = "pasar a la sala elegida";
     private const string CaseVendor = "gastar 50 de oro en el vendedor";
     private const string CaseRunInfo = "datos de la run en la pausa";
@@ -402,6 +416,10 @@ public static partial class CombatDebug
     // Cuentas propias, para compararlas con las de RunManager
     private static int killsCounted;
     private static int roomsCounted;
+    private static bool doorsFailed;
+
+    // Número en la run de la última sala de cada piso: 8, 8, 10, 10, 12, 12, 12 y 15 salas
+    private static readonly int[] floorEnds = { 8, 16, 26, 36, 48, 60, 72, 87 };
     private static float timeCounted;
     private static SORoom chosenRoom;
     private static int roomLeft;
@@ -676,14 +694,16 @@ public static partial class CombatDebug
             if (!enemy.health.isDead)
                 alive++;
 
-        if (duration != 30f && duration != 45f && duration != 60f)
+        bool isUpgraded = RunManager.Instance.Combat.room.placement == RoomPlacement.EndOfOddFloor;
+
+        if (isUpgraded ? duration is not (45f or 60f or 90f) : duration is not (30f or 45f or 60f))
             Fail($"Supervivencia: dura {duration:F0} s");
         else if (Mathf.Abs(elapsed - duration) > 0.4f)
             Fail($"Supervivencia: termina a los {elapsed:F1} s y son {duration:F0}");
         else if (alive > 0 || EnemyCombat.Alive.Count > 0)
             Fail($"Supervivencia: quedan {alive} enemigos vivos al terminar");
         else
-            PassCase(CaseSurvivalEnd, $"{duration:F0} s, {survivalGroups} grupos y ningún enemigo vivo");
+            PassCase(isUpgraded ? CaseSurvivalPlus : CaseSurvivalEnd, $"{duration:F0} s, {survivalGroups} grupos y ningún enemigo vivo");
     }
 
     // =========================
@@ -889,7 +909,16 @@ public static partial class CombatDebug
             return;
         }
 
-        if (doors.Count < 2)
+        // Impar: jefe, porque la lista empieza en 0 con el piso 1
+        int floorEnd = System.Array.IndexOf(floorEnds, run.RoomNumber + 1);
+        string onlyRoom = floorEnd < 0 ? null : floorEnd % 2 == 1 ? "Jefe" : "Supervivencia mejorada";
+
+        if (run.RoomNumber == floorEnds[^1])
+            onlyRoom = "Lobby";
+
+        if (onlyRoom != null && (doors.Count != 1 || doors[0].Room.roomName != onlyRoom))
+            error = $"tras la sala {run.RoomNumber} solo debería haber una, a {onlyRoom}, y hay {doors.Count}";
+        else if (onlyRoom == null && doors.Count < 2)
             error = $"hay {doors.Count} y debería haber varias";
 
         foreach (RoomDoor door in doors)
@@ -900,14 +929,24 @@ public static partial class CombatDebug
                 error = $"{door.Room.roomName} está repetida";
             else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
-            else if (door.Room.roomName is not ("Combate" or "Supervivencia" or "Descanso"))
-                error = $"{door.Room.roomName} no es un tipo de sala";
+            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Descanso"))
+                error = $"{door.Room.roomName} no puede salir tras la sala {run.RoomNumber}";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
         }
 
-        if (error != null)
+        doorsFailed = error != null;
+
+        if (doorsFailed)
             Fail($"Puertas: {error}");
+    }
+
+    // "Piso: 2 de 8" y "Sala: 3 de 8", con las cuentas propias
+    private static string GetExpectedPlace(int roomNumber)
+    {
+        int index = System.Array.FindIndex(floorEnds, end => roomNumber <= end);
+        int before = index > 0 ? floorEnds[index - 1] : 0;
+        return $"Piso: {index + 1} de 8\nSala: {roomNumber - before} de {floorEnds[index] - before}\n";
     }
 
     private static void CheckRoomEntered(RunManager run)
@@ -940,6 +979,8 @@ public static partial class CombatDebug
             Fail($"Cambio de sala: {error}");
         else if (begins)
             CheckInitialValues(CaseBeginRun);
+        else if (run.RoomNumber == 16 && run.Combat.room is SORoomBoss)
+            PassCase(CaseBossDoor, "la sala 8 del piso 2 es la del jefe");
         else
             PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.roomName}. {GetPlayerValues()}");
     }
@@ -965,8 +1006,8 @@ public static partial class CombatDebug
             error = "el tiempo no se ve";
         else if (!text.Contains($"Bajas: {killsCounted}\n"))
             error = $"las bajas no son {killsCounted}";
-        else if (!text.Contains($"Sala: {roomsCounted}\n"))
-            error = $"la sala no es la {roomsCounted}";
+        else if (!text.Contains(GetExpectedPlace(roomsCounted)))
+            error = $"en la sala {roomsCounted} de la run debería leerse {GetExpectedPlace(roomsCounted).Replace("\n", " ")}";
 
         string shown = text.Replace("\n", ", ");
 
@@ -1180,7 +1221,12 @@ public static partial class CombatDebug
 
             case GameMenu.MenuScreen.RunEnd:
                 if (changed)
+                {
                     CheckRunEnd(menu);
+
+                    if (menu.RunEndTitle == "Run completada" && RunManager.Instance.RoomNumber == floorEnds[^1])
+                        PassCase(CaseRunComplete, "la puerta termina la run y salen las estadísticas");
+                }
 
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";

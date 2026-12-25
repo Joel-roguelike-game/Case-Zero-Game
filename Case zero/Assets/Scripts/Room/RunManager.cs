@@ -12,6 +12,9 @@ using static UIBuilder;
  * - En el lobby hay una sola puerta. Al cruzarla empieza la run: hasta entonces no
  *   cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
+ * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
+ *   mejorada en los pisos impares y jefe en los pares.
+ * - Tras el último jefe, la puerta termina la run.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
  * - Algunos enemigos sueltan oro al morir.
@@ -31,6 +34,9 @@ public class RunManager : MonoBehaviour
     private const int FadeOrder = 60;
     private const float FadeTime = 0.3f;
 
+    // Salas de cada piso. La primera del piso 1 es la inicial
+    private static readonly int[] FloorSizes = { 8, 8, 10, 10, 12, 12, 12, 15 };
+
     public static RunManager Instance { get; private set; }
 
     public int minDoors = 2;
@@ -43,8 +49,9 @@ public class RunManager : MonoBehaviour
     // false en el lobby
     public bool RunStarted { get; private set; }
 
-    // 0 en el lobby
+    // Contando las de todos los pisos. 0 en el lobby
     public int RoomNumber { get; private set; }
+    public bool IsRunComplete => RunStarted && Combat.IsCleared && IsLastRoom(RoomNumber);
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
     public float DamageDealt { get; private set; }
@@ -61,6 +68,7 @@ public class RunManager : MonoBehaviour
     private PlayerStats stats;
     private BoxCollider2D room;
     private SORoom firstRoom;
+    private SORoom lobbyRoom;
     private Image fade;
 
     private readonly List<SORoom> rooms = new();
@@ -104,6 +112,7 @@ public class RunManager : MonoBehaviour
         run.stats = movement.GetComponent<PlayerStats>();
         run.room = movement.roomCollider;
         run.firstRoom = first;
+        run.lobbyRoom = lobby;
 
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
         run.Combat.room = lobby;
@@ -204,7 +213,9 @@ public class RunManager : MonoBehaviour
         if (!RunStarted)
             return $"{Combat.room.roomName}\n{SaveSystem.KnowledgeName}: {(SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}";
 
-        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nSala: {RoomNumber}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
+        int floor = GetFloor(RoomNumber, out int roomInFloor);
+        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nPiso: {floor} de {FloorSizes.Length}\n" +
+               $"Sala: {roomInFloor} de {FloorSizes[floor - 1]}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
     }
 
     /*
@@ -225,6 +236,53 @@ public class RunManager : MonoBehaviour
     }
 
     // =========================
+    // PISOS
+    // =========================
+
+    /*
+     * Piso de una sala, a partir de su número en la run. Le va quitando las salas de cada
+     * piso hasta que cabe en uno: la 10 es la 2 del piso 2, porque el primero tiene 8.
+     */
+    private static int GetFloor(int roomNumber, out int roomInFloor)
+    {
+        int floor = 1;
+        roomInFloor = roomNumber;
+
+        while (floor < FloorSizes.Length && roomInFloor > FloorSizes[floor - 1])
+        {
+            roomInFloor -= FloorSizes[floor - 1];
+            floor++;
+        }
+
+        return floor;
+    }
+
+    private static bool IsLastRoom(int roomNumber)
+    {
+        int floor = GetFloor(roomNumber, out int roomInFloor);
+        return floor == FloorSizes.Length && roomInFloor >= FloorSizes[floor - 1];
+    }
+
+    // Qué salas puede haber en ese número
+    private static RoomPlacement GetPlacement(int roomNumber)
+    {
+        int floor = GetFloor(roomNumber, out int roomInFloor);
+
+        if (roomInFloor < FloorSizes[floor - 1])
+            return RoomPlacement.Anywhere;
+
+        return floor % 2 == 0 ? RoomPlacement.EndOfEvenFloor : RoomPlacement.EndOfOddFloor;
+    }
+
+#if UNITY_EDITOR
+    // Para las pruebas: llegar al último piso jugando llevaría 87 salas
+    public void SetRoomNumber(int roomNumber)
+    {
+        RoomNumber = roomNumber;
+    }
+#endif
+
+    // =========================
     // PUERTAS
     // =========================
 
@@ -239,11 +297,22 @@ public class RunManager : MonoBehaviour
             return;
         }
 
+        // Una puerta, y no terminar al momento: así se puede recoger el oro del jefe
+        if (IsRunComplete)
+        {
+            AddDoor(lobbyRoom, "Terminar run", 0.5f);
+            CombatDebug.DoorsOpened(this, doors);
+            return;
+        }
+
+        RoomPlacement placement = GetPlacement(RoomNumber + 1);
+
         // Se saca cada opción de la lista para no repetir sala
-        List<SORoom> options = new(rooms);
+        List<SORoom> options = rooms.FindAll(option => option.placement == placement);
         options.Remove(Combat.room);
 
-        int count = Mathf.Min(Random.Range(minDoors, maxDoors + 1), options.Count);
+        int wanted = placement == RoomPlacement.Anywhere ? Random.Range(minDoors, maxDoors + 1) : 1;
+        int count = Mathf.Min(wanted, options.Count);
 
         for (int i = 0; i < count; i++)
         {
@@ -275,7 +344,12 @@ public class RunManager : MonoBehaviour
 
     private void EnterDoor(RoomDoor door)
     {
-        if (!IsChangingRoom && !player.IsDead)
+        if (IsChangingRoom || player.IsDead)
+            return;
+
+        if (IsRunComplete)
+            GameMenu.Instance.CompleteRun();
+        else
             StartCoroutine(ChangeRoom(door.Room));
     }
 

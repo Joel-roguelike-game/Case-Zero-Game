@@ -241,6 +241,8 @@ Al recibir un ataque, TakeDamage comprueba en este orden:
 
 Cada ataque cuenta una sola vez por parry. Un proyectil se identifica por sí mismo; el resto de ataques, por su enemigo. Durante un bloqueo largo (Caela), el mismo enemigo vuelve a contar cada 0,9 s (parryRepeatInterval).
 
+TakeDamage() devuelve si ha quitado vida. El tirón de Nhoi lo usa para no atraer a quien lo evita.
+
 Cuando cuenta un parry:
 - Marca al enemigo mediante EnemyCombat.SetParryAffected().
 - Lanza CombatEvents.OnParrySuccess.
@@ -490,10 +492,10 @@ Centraliza:
 
 ReceiveHit():
 
-1. Comprueba que el enemigo no esté muerto.
+1. Comprueba que el enemigo no esté muerto ni sea un jefe invulnerable.
 2. Reduce estabilidad.
 3. Comprueba si se ha roto.
-4. Multiplica el daño por los modificadores de daño recibido.
+4. Multiplica el daño por los modificadores de daño recibido. A un jefe se lo limita hasta su siguiente umbral.
 5. Aplica daño mediante EnemyHealth.
 6. Genera o acumula DamageText y muestra las barras.
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
@@ -633,17 +635,34 @@ Dos ataques:
 
 Alterna aleatoriamente ambos ataques y utiliza attackCooldown.
 
+### Jefes: Boss y NhoiAI
+
+Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada uno hereda de ella y añade sus ataques. Diseño y valores en DESIGN.md, sección 6.
+- **Ataques:** AddAttack(nombre, canUse, run) registra uno. canUse recibe la distancia al jugador y el nombre del ataque anterior; run es su corrutina. Se elige al azar entre los posibles, sin repetir el anterior si hay otro.
+- **Ritmo:** wait es lo que falta para atacar. No baja mientras el jefe está aturdido, porque el script está apagado.
+- **Umbrales:** EnemyCombat.ReceiveHit llama a Boss.LimitDamage() antes del daño, para que un golpe no se salte ninguno, y a OnDamaged() después. PassGate() sube Phase (de 0 a 4), aturde al jefe y lo hace invulnerable. Mientras lo es, ReceiveHit no hace nada.
+- **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
+- Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
+- NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
+
+BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
+
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms.
+
 ### Salas: SORoom y RoomCombat
 
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
 - **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente.
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll().
 - **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor.
+- **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
+
+placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par.
 
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
 - SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus ni bajas.
@@ -680,7 +699,9 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
-- Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual.
+- Al recibir Cleared, crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
+- Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards).
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
@@ -709,7 +730,6 @@ Interfaz fija en la pantalla:
 - Abajo a la izquierda: nivel en un rombo y, a su derecha, stamina, vida (de verde a rojo, pasando por amarillo y naranja) y experiencia. La de experiencia toca el rombo.
 - Abajo a la derecha: círculo de focus, con el texto focus actual / coste. A su izquierda, munición actual / máxima con un icono de bala provisional y, debajo, una moneda dorada con el oro o, en el lobby, una gris con el conocimiento del archivo en uso.
 - Arriba a la derecha, el objetivo actual: lo muestra RoomCombat (SetStatus y SORoom.ClearedText).
-- Arriba en el centro no hay nada: está reservado para la barra del jefe.
 
 El círculo se llena hasta focusCost de la activa. El focus que lo supera se muestra en un reborde, sobre maxFocus - focusCost.
 
@@ -719,9 +739,13 @@ Funcionamiento:
 - En cada LateUpdate lee los valores de PlayerStats. SlantedBar.Ratio es la fracción valor actual / máximo de cada barra.
 - La experiencia por nivel (PlayerStats.XpToNextLevel, 100 x nivel) es provisional. El juego aún no da experiencia ni sube de nivel.
 
+### BossBar
+
+Barra del jefe, arriba a la izquierda. La crea Boss en Start y se destruye con él. En cada LateUpdate lee EnemyStats, Boss y EnemyCombat. Las marcas salen de Boss.Gates, y las superadas se apagan. La vida es celeste mientras el jefe es invulnerable; el resto de colores son los de EnemyBars, que los jefes no tienen.
+
 ### SlantedBar
 
-Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y dibuja sus triángulos en OnPopulateMesh. offsets da la forma, y con border dibuja solo el reborde. Exige CanvasRenderer: sin él, Unity no la dibuja y no avisa. Se crea con UIBuilder.AddSlanted().
+Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y dibuja sus triángulos en OnPopulateMesh. offsets da la forma, y con border dibuja solo el reborde. Exige CanvasRenderer: sin él, Unity no la dibuja y no avisa. Se crea con UIBuilder.AddSlanted(), o con CreateSlantedBar(), que añade el fondo y el reborde.
 
 ### StatsPanel
 
@@ -862,9 +886,9 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 - StatusDot: quemadura, sangrado o semillas de Zhex (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración. Las semillas suman hasta 3 acumulaciones (Stacks), con una sola duración. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
 - EnemyBolts: virotes de la Destrozadora. Cambia EnemyStats.speedMultiplier y el daño que recibe el enemigo. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
 
-### Parálisis
+### Parálisis y aturdimiento
 
-EnemyCombat.Paralyze() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
+EnemyCombat.Paralyze() es la parálisis de las habilidades del jugador, y no afecta a los jefes. Usa Stun(), que los jefes también se aplican a sí mismos. Stun() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
 
 ---
 

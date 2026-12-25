@@ -175,7 +175,7 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /*
-     * Desplazamiento corto de un ataque. No gasta la esquiva ni lanza OnDash.
+     * Desplazamiento corto de un ataque, propio o de un jefe que lo atrae. No gasta la esquiva ni lanza OnDash.
      */
     public void Lunge(Vector2 direction, float distance, float duration)
     {

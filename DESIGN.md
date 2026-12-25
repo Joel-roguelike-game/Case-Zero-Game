@@ -335,7 +335,14 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 ### Pisos y salas
 
-- 8 pisos generados en cada run, de 8 salas (piso 1) a 15 (piso 8).
+- 8 pisos en cada run, de momento (Joel, 25-12-2026). La última sala de cada uno es obligatoria, y no puede salir antes:
+
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Salas | 8 | 8 | 10 | 10 | 12 | 12 | 12 | 15 |
+| Última | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe |
+
+- Reglas de Claude, por confirmar: la sala inicial cuenta como la primera del piso 1; la supervivencia normal sigue saliendo al azar en cualquier piso; tras el último jefe aparece una puerta que termina la run. Mientras no haya más jefes, todos son Nhoi.
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
@@ -350,6 +357,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 | 45 s | 8 s | 3 |
 | 60 s | 10 s | 2 |
 
+- **Supervivencia mejorada:** la misma sala con más enemigos, y puede salir la Abomination. Valores propuestos por Claude: 45 s con 5 enemigos cada 8 s, 60 s con 4 cada 8 s, o 90 s con 3 cada 10 s.
 - Al limpiar una sala aparecen varias puertas en la pared superior, cada una a una sala distinta. El jugador elige por cuál seguir.
 - **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Máximos: escopeta 80, pistola 200, ballesta 50, subfusil 400 y rifle 100. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Las 4 primeras van a las esquinas; la quinta y la sexta, a la mitad de las paredes laterales (propuesta de Claude: solo hay 4 esquinas).
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
@@ -364,11 +372,34 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 Chupasangre, Infectados, Psicópatas, Secta Negra, Corruptos y Ángeles Caídos, con 4 jefes previstos en cada una.
 
-Todos los jefes comparten fases:
-- 80 % de vida: nuevo movimiento.
-- 60 %: debuff de facción y esbirros.
-- 40 %: más velocidad.
-- 20 %: más daño y esbirros.
+Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los del GDD):
+- 80 %: esbirros de su facción, melee y a distancia.
+- 60 %: nuevo movimiento, o mejora de los que ya tiene.
+- 40 %: 25 % más de velocidad de movimiento, de proyectiles y de carga de los ataques.
+- 20 %: un 50 % más de daño y esbirros.
+
+Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3, descansa de 3 a 5 s.
+
+### Ángel Caído: Nhoi (Joel, 25-12-2026)
+
+Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 1500 de vida y 300 de firmeza, y hace 30 de daño con las cuchillas y 25 con el cuerpo.
+
+| Ataque | Cuándo | Qué hace |
+|---|---|---|
+| Tirón | A 6 o menos | Quieto, golpea en línea recta con 8 de alcance. Si acierta, atrae al jugador hasta dejarlo a 1 de distancia |
+| Jaula | Tras el tirón, o a 10 o más | 6 cuchillas rodean al jugador, a 5 de su centro. A los 0,75 s se lanzan al centro y desaparecen al chocar. Dañan desde que aparecen, y siempre se puede salir entre ellas. Con el 60 % de vida o menos son 8 |
+| Cruz | Tras el tirón, o a 4 o más | Carga 0,5 s y se lanza hacia el jugador. Dos cuchillas, una por cada lado, se cruzan en ese punto |
+| Caída | A más de 8 | Carga 0,75 s y se lanza a donde estaba el jugador al empezar. Al llegar queda 2 s paralizado |
+| Arco | A más de 8 | 8 cuchillas en círculo salen a los 0,5 s hasta los bordes, una de ellas hacia el jugador. Con el 60 % de vida o menos, tres arcos seguidos |
+
+**Valores y reglas que puso Claude, por confirmar:**
+- Esbirros: un Bruiser y un Shooter cada vez, sin recompensa. Aún no hay enemigos propios de la facción. Mueren con el jefe.
+- Un golpe no puede saltarse un umbral: el daño que sobra se pierde.
+- Las distancias se miden entre centros, salvo el 1 del tirón, que es la separación entre los bordes.
+- Tirón: 0,6 s de carga, 2 de ancho, y deja de girar 0,2 s antes de golpear. El parry y el dash evitan también que atraiga.
+- Cruz: el destino se fija al terminar la carga.
+- Velocidad: 5 al andar, 28 y 32 en las embestidas, 22 las cuchillas de la jaula y 28 las demás.
+- Recompensa: 20 de focus y de 80 a 120 de oro.
 
 ---
 
@@ -394,11 +425,11 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
 | Clases | Las 4 actuales y Zhex | Las otras 7 |
-| Pisos | 3, con 5 o 6 salas | 8 |
+| Pisos | 8, de 8 a 15 salas (Joel, 25-12-2026; se aprobaron 3) | - |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), maletín, descanso y jefe | Pacto |
 | Facciones | 1 | 5 más |
-| Jefes | 1 con 2 fases | Resto, con 4 fases |
+| Jefes | 1, Nhoi. Se aprobó con 2 fases y Joel lo ha pedido con 4 umbrales | Resto |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
 | Pistas | De nivel, 3 rarezas | Clave y pacto |
 | Objetos | Unos 10, solo estadísticas | 74 y efectos especiales |
@@ -413,7 +444,7 @@ Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, mi
 2. **Bucle mínimo:** muerte del jugador, HUD, oleadas, sala completada y siguiente sala.
 3. **Core:** una evolución melee y otra a distancia, activables con una tecla de prueba.
 4. **Progresión:** experiencia, niveles, pistas y munición.
-5. **Run completa:** herrero, objetos, 3 pisos y un jefe.
+5. **Run completa:** herrero, objetos, 8 pisos y un jefe.
 6. **Contenido:** más evoluciones y la segunda facción.
 
 Tras el paso 3 hay que responder a una pregunta: ¿evolucionar un arma cambia de verdad cómo se juega? Si no, conviene rediseñar el core antes de añadir contenido.

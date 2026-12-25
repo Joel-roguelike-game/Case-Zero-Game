@@ -38,8 +38,8 @@ public static partial class CombatDebug
     private const float ButtonHeight = 34f;
     private const float FirstRow = 310f;
     private const int TestsPerColumn = 21;
-    private const float ColumnWidth = 540f;
-    private const float ColumnSpacing = 560f;
+    private const float ColumnWidth = 445f;
+    private const float ColumnSpacing = 460f;
     private const string EnemyFolder = "Assets/Prefabs/Enemy/BaseTypes/";
 
     private static readonly Vector2 MenuCenter = new Vector2(0.5f, 0.5f);
@@ -47,9 +47,17 @@ public static partial class CombatDebug
     private static readonly string[] enemyNames =
         { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
 
-    // Las de Zhex y las armas van delante: están en CombatDebugZhex.cs y CombatDebugWeapons.cs
-    private static readonly List<MenuTest> menuTests = new(System.Linq.Enumerable.Concat(CreateZhexTests(), CreateWeaponTests()))
+    // Las del jefe, Zhex y las armas van delante: están en CombatDebugBoss.cs, CombatDebugZhex.cs y CombatDebugWeapons.cs
+    private static readonly List<MenuTest> menuTests = new(System.Linq.Enumerable.Concat(CreateBossTests(), System.Linq.Enumerable.Concat(CreateZhexTests(), CreateWeaponTests())))
     {
+        new MenuTest { name = CaseFloors, prepare = PrepareFloors,
+            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una." },
+        new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(15),
+            help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
+        new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
+            help = "Aguanta hasta que el contador llegue a 0. F1 permite rellenar la vida." },
+        new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(87),
+            help = "Hay una sola puerta, Terminar run. Acércate y pulsa Espacio. La run se guarda." },
         new MenuTest { name = CaseStatsPanel, prepare = PrepareStatsPanel,
             help = "Pulsa TAB y mira el panel 2 segundos: cambian 3 números y vuelven. Después, TAB otra vez." },
         new MenuTest { name = CaseDefense, prepare = PrepareDefense,
@@ -366,6 +374,56 @@ public static partial class CombatDebug
         StartRoom("Room_Survival");
     }
 
+    private static void PrepareSurvivalPlus()
+    {
+        PrepareRoom();
+        SetRoomNumber(8);
+        StartRoom("Room_SurvivalPlus");
+    }
+
+    // Abre las puertas como si se acabara de completar esa sala de la run
+    private static void PrepareDoorsAt(int roomNumber)
+    {
+        PrepareRoom();
+        SetRoomNumber(roomNumber);
+        CompleteRoom();
+    }
+
+    private static void SetRoomNumber(int roomNumber)
+    {
+        RunManager.Instance.SetRoomNumber(roomNumber);
+        roomsCounted = roomNumber;
+    }
+
+    private static void PrepareFloors()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestFloors());
+    }
+
+    // CheckDoors mira las puertas de cada sala, y GetSummary da el piso
+    private static IEnumerator TestFloors()
+    {
+        string error = null;
+
+        for (int number = 1; number <= floorEnds[^1]; number++)
+        {
+            SetRoomNumber(number);
+            CompleteRoom();
+
+            if (doorsFailed)
+                error ??= $"puertas mal tras la sala {number}";
+            else if (!RunManager.Instance.GetSummary().Contains(GetExpectedPlace(number)))
+                error ??= $"la sala {number} no se lee como {GetExpectedPlace(number).Replace("\n", " ")}";
+
+            yield return null;
+        }
+
+        SetRoomNumber(1);
+        CompleteRoom();
+        Report(CaseFloors, error, "87 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
+    }
+
     private static void PrepareEnemy(string enemyName)
     {
         PrepareRoom();
@@ -442,12 +500,14 @@ public static partial class CombatDebug
         if (!InRun)
         {
             RunManager.Instance.BeginRun();
-            roomsCounted = 1;
         }
 
+        // Otra prueba puede haberlo dejado en el último piso
+        SetRoomNumber(1);
         RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
         StopRoom();
         RoomCombat.ClearInteractables();
+        BossVolley.Clear();
         RemoveEnemies();
         ResetWeapons();
         RefillPlayer();
@@ -883,20 +943,20 @@ public static partial class CombatDebug
         AddImage(screen, new Color(0.05f, 0.05f, 0.07f, 0.92f)).raycastTarget = true;
         testMenu = screen.gameObject;
 
-        AddTitle(screen, "Pruebas", -ColumnSpacing);
-        AddTitle(screen, "Acciones", ColumnSpacing);
+        AddTitle(screen, "Pruebas", GetColumn(0));
+        AddTitle(screen, "Acciones", GetColumn(3));
 
         for (int i = 0; i < menuTests.Count; i++)
         {
             MenuTest test = menuTests[i];
-            float x = ColumnSpacing * (i / TestsPerColumn - 1);
+            float x = GetColumn(i / TestsPerColumn);
             Button button = AddMenuButton(screen, test.name, x, FirstRow - (i % TestsPerColumn * RowHeight), () => StartTest(test));
             test.label = button.GetComponentInChildren<TextMeshProUGUI>();
         }
 
         float lastRow = FirstRow - (TestsPerColumn * RowHeight) - 20f;
-        AddMenuButton(screen, "Siguiente prueba pendiente (F2)", -ColumnSpacing, lastRow, StartNextTest);
-        AddMenuButton(screen, "Repetir todas", 0f, lastRow, ResetTests);
+        AddMenuButton(screen, "Siguiente prueba pendiente (F2)", GetColumn(0), lastRow, StartNextTest);
+        AddMenuButton(screen, "Repetir todas", GetColumn(1), lastRow, ResetTests);
 
         float y = FirstRow;
 
@@ -941,6 +1001,9 @@ public static partial class CombatDebug
         testMenu.SetActive(false);
     }
 
+    // Cuatro columnas: tres de pruebas y una de acciones
+    private static float GetColumn(int column) => ColumnSpacing * (column - 1.5f);
+
     private static void AddTitle(RectTransform screen, string text, float x)
     {
         RectTransform rect = CreateRect("Title", screen);
@@ -950,7 +1013,7 @@ public static partial class CombatDebug
 
     private static void AddAction(RectTransform screen, string text, ref float y, UnityEngine.Events.UnityAction onClick)
     {
-        AddMenuButton(screen, text, ColumnSpacing, y, onClick);
+        AddMenuButton(screen, text, GetColumn(3), y, onClick);
         y -= RowHeight;
     }
 

@@ -6,13 +6,16 @@ using UnityEngine.UI;
 /*
  * UIBuilder
  *
- * Piezas comunes para crear interfaz por código. Las usan PlayerHUD, StatsPanel, RoomCombat
- * y GameMenu.
+ * Piezas comunes para crear interfaz por código. Las usan PlayerHUD, BossBar, StatsPanel,
+ * RoomCombat y GameMenu.
  */
 public static class UIBuilder
 {
     // Las medidas de la interfaz son para esta pantalla; el Canvas las adapta al resto
     private static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
+
+    // Grosor del reborde de las barras
+    private const float BarBorder = 3f;
 
     /*
      * Canvas fijo en la pantalla que crece o encoge con la ventana.
@@ -74,6 +77,39 @@ public static class UIBuilder
         bar.raycastTarget = false;
         bar.SetShape(offsets, border);
         return bar;
+    }
+
+    /*
+     * Barra con fondo, relleno y reborde ("Border"), los tres con la misma forma. area se
+     * mide desde corner. Devuelve el relleno.
+     */
+    public static SlantedBar CreateSlantedBar(Transform parent, string barName, Vector2 corner, Rect area, float[] shape, Color color, Color background)
+    {
+        RectTransform bar = CreateRect(barName, parent);
+        Place(bar, corner, area.position, area.size);
+        AddSlanted(bar, background, shape);
+
+        RectTransform fillRect = CreateRect("Fill", bar);
+        Stretch(fillRect);
+        SlantedBar fill = AddSlanted(fillRect, color, shape);
+
+        RectTransform border = CreateRect("Border", bar);
+        Stretch(border);
+        AddSlanted(border, Color.white, shape, BarBorder);
+        return fill;
+    }
+
+    /*
+     * Cuadrado colocado por su centro. Girado 45 grados es un rombo, y su ancho es la
+     * diagonal del cuadrado.
+     */
+    public static void CreateSquare(Transform parent, string squareName, Vector2 corner, Vector2 center, float side, float angle, Color color)
+    {
+        RectTransform square = CreateRect(squareName, parent);
+        Place(square, corner, center, new Vector2(side, side));
+        square.pivot = new Vector2(0.5f, 0.5f);
+        square.localRotation = Quaternion.Euler(0f, 0f, angle);
+        AddImage(square, color);
     }
 
     public static Button AddButton(RectTransform rect, string text, float fontSize, Color color, UnityAction onClick)

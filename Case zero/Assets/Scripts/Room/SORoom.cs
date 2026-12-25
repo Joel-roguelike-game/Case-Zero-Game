@@ -1,11 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
+// En qué parte de un piso puede salir una sala
+public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor }
+
 /*
  * SORoom
  *
  * Datos comunes a todos los tipos de sala. Cada tipo hereda de esta clase y escribe en
- * Run cómo se juega: SORoomWaves (combate), SORoomSurvival (supervivencia) y SORoomSafe
+ * Run cómo se juega: SORoomWaves (combate), SORoomSurvival (supervivencia), SORoomBoss
+ * (jefe) y SORoomSafe
  * (sin enemigos: inicial, lobby y descanso).
  *
  * Un ScriptableObject no guarda nada de la partida: lo que cambia (enemigos, texto,
@@ -17,6 +21,8 @@ public abstract class SORoom : ScriptableObject
     [Tooltip("Tipo de sala que lee el jugador.")]
     public string roomName = "Sala";
     public Color doorColor = Color.gray;
+    [Tooltip("Anywhere sale al azar. Las otras dos, solo como última sala de su piso.")]
+    public RoomPlacement placement = RoomPlacement.Anywhere;
 
     [Header("Aparición de enemigos")]
     [Tooltip("Espera desde que se entra en la sala hasta los primeros enemigos.")]

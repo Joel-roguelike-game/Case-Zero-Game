@@ -18,7 +18,7 @@ using static UIBuilder;
  * - Elección de personaje, antes de entrar en el lobby y dentro de él.
  * - Configuración.
  * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
- * - Final de la run, por muerte o desde la pausa: estadísticas, volver al lobby o al
+ * - Final de la run, por muerte, desde la pausa o por completarla: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
  *
  * Se muestran sobre la escena de juego, en pausa. El menú se crea solo al abrir el
@@ -165,6 +165,7 @@ public class GameMenu : MonoBehaviour
     // Lo que se está viendo en la pausa, para el comprobador
     public string RunInfoText => runInfo.text;
     public string RunEndText => deathInfo.text;
+    public string RunEndTitle => deathTitle.text;
 
     // =========================
     // PASO ENTRE PANTALLAS
@@ -287,6 +288,18 @@ public class GameMenu : MonoBehaviour
             return;
         }
 
+        ShowRunEnd();
+    }
+
+    // La llama la puerta que aparece tras el último jefe
+    public void CompleteRun()
+    {
+        StopGame();
+        ShowRunEnd();
+    }
+
+    private void ShowRunEnd()
+    {
         EndRun();
         deathGroup.alpha = 1f;
         deathGroup.interactable = true;
@@ -392,7 +405,7 @@ public class GameMenu : MonoBehaviour
         }
         else if (screen is MenuScreen.Death or MenuScreen.RunEnd)
         {
-            deathTitle.text = screen == MenuScreen.Death ? "Has muerto" : "Fin de la run";
+            deathTitle.text = GetEndTitle(screen);
             deathInfo.text = RunManager.Instance != null ? RunManager.Instance.GetStatistics() : "";
         }
         else if (screen == MenuScreen.ClassSelect)
@@ -412,6 +425,15 @@ public class GameMenu : MonoBehaviour
             RefreshSettings();
             SelectFirstButton(settingsScreen);
         }
+    }
+
+    private static string GetEndTitle(MenuScreen screen)
+    {
+        if (screen == MenuScreen.Death)
+            return "Has muerto";
+
+        bool complete = RunManager.Instance != null && RunManager.Instance.IsRunComplete;
+        return complete ? "Run completada" : "Fin de la run";
     }
 
     // Permite usar los menús también con el teclado

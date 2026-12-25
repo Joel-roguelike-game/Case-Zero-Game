@@ -14,8 +14,8 @@ using static UIBuilder;
  * El círculo se llena hasta el coste de la habilidad activa. Si el focus lo supera, un
  * reborde exterior muestra cuánto sobra respecto al máximo.
  *
- * El objetivo de la sala lo muestra RoomCombat, y las estadísticas, StatsPanel. Arriba en
- * el centro no hay nada: es el sitio de la barra del jefe.
+ * El objetivo de la sala lo muestra RoomCombat, y las estadísticas, StatsPanel. La
+ * barra del jefe, arriba a la izquierda, es BossBar.
  *
  * Lo crea PlayerStats al empezar. En cada frame lee los valores del jugador, así que
  * ningún otro sistema tiene que avisarle de los cambios.
@@ -35,7 +35,6 @@ public class PlayerHUD : MonoBehaviour
     public Color extraFocusColor = new Color(0.65f, 0.9f, 1f);
     public Color diamondColor = new Color(0.1f, 0.1f, 0.14f);
     public Color diamondBorderColor = new Color(0.8f, 0.8f, 0.85f);
-    public Color borderColor = Color.white;
     public Color bulletCaseColor = new Color(0.8f, 0.6f, 0.2f);
     public Color bulletTipColor = new Color(0.75f, 0.42f, 0.25f);
     public Color backgroundColor = new Color(0f, 0f, 0f, 0.7f);
@@ -246,32 +245,13 @@ public class PlayerHUD : MonoBehaviour
 
     private void BuildBars()
     {
-        staminaFill = CreateBar("Stamina", StaminaRect, StaminaShape, staminaColor);
-        healthFill = CreateBar("Health", HealthRect, HealthShape, healthFull);
-        experienceFill = CreateBar("Experience", ExperienceRect, ExperienceShape, experienceColor);
+        staminaFill = CreateSlantedBar(transform, "Stamina", BottomLeft, StaminaRect, StaminaShape, staminaColor, backgroundColor);
+        healthFill = CreateSlantedBar(transform, "Health", BottomLeft, HealthRect, HealthShape, healthFull, backgroundColor);
+        experienceFill = CreateSlantedBar(transform, "Experience", BottomLeft, ExperienceRect, ExperienceShape, experienceColor, backgroundColor);
 
         staminaText = CreateBarText(staminaFill, 34f, 16f);
         healthText = CreateBarText(healthFill, 40f, 30f);
         experienceText = CreateBarText(experienceFill, 40f, 16f);
-    }
-
-    /*
-     * Barra con fondo, relleno y reborde, los tres con la misma forma. Devuelve el relleno.
-     */
-    private SlantedBar CreateBar(string barName, Rect area, float[] shape, Color color)
-    {
-        RectTransform bar = CreateRect(barName, transform);
-        Place(bar, BottomLeft, area.position, area.size);
-        AddSlanted(bar, backgroundColor, shape);
-
-        RectTransform fillRect = CreateRect("Fill", bar);
-        Stretch(fillRect);
-        SlantedBar fill = AddSlanted(fillRect, color, shape);
-
-        RectTransform border = CreateRect("Border", bar);
-        Stretch(border);
-        AddSlanted(border, borderColor, shape, BorderThickness);
-        return fill;
     }
 
     /*
@@ -293,8 +273,8 @@ public class PlayerHUD : MonoBehaviour
     private void BuildLevel()
     {
         float side = DiamondRadius * Mathf.Sqrt(2f);
-        CreateDiamond("Diamond", side, diamondBorderColor);
-        CreateDiamond("DiamondInside", side - (BorderThickness * 2f), diamondColor);
+        CreateSquare(transform, "Diamond", BottomLeft, DiamondCenter, side, 45f, diamondBorderColor);
+        CreateSquare(transform, "DiamondInside", BottomLeft, DiamondCenter, side - (BorderThickness * 2f), 45f, diamondColor);
 
         // El texto va aparte para que no gire con el rombo
         RectTransform label = CreateRect("Level", transform);
@@ -377,15 +357,6 @@ public class PlayerHUD : MonoBehaviour
         tip.fillMethod = Image.FillMethod.Vertical;
         tip.fillOrigin = (int)Image.OriginVertical.Top;
         tip.fillAmount = 0.5f;
-    }
-
-    private void CreateDiamond(string diamondName, float side, Color color)
-    {
-        RectTransform diamond = CreateRect(diamondName, transform);
-        Place(diamond, BottomLeft, DiamondCenter, new Vector2(side, side));
-        diamond.pivot = Center;
-        diamond.localRotation = Quaternion.Euler(0f, 0f, 45f);
-        AddImage(diamond, color);
     }
 
     private Image CreateRound(string roundName, Vector2 center, float diameter, Sprite sprite, Color color)

@@ -86,12 +86,14 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Necromancer: invocación de enemigos y golpe canalizado.
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
+- Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
 
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
 - Sala de descanso, con un vendedor provisional que cobra 50 de oro y no da nada.
-- Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior.
+- 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
+- Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior. A la última sala del piso lleva una sola.
 - Interacción con Espacio para puertas, vendedor y cambio de personaje.
 - Focus al herir y matar enemigos, salvo a los invocados.
 - Bloques destruibles que a veces aparecen junto a las paredes de las salas y pueden soltar munición, oro, las dos cosas o nada.
@@ -113,7 +115,7 @@ NOTA: Se puede avanzar de sala en sala y recuperar focus y munición, pero el re
 - Menú principal, elección de personaje, configuración básica, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, el robo de vida y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -125,7 +127,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 
 ### Pendiente de implementar o completar
 
-- Tipos de sala: maletín, pacto y jefe.
+- Tipos de sala: maletín y pacto.
 - Herrero y objetos del vendedor en la sala de descanso.
 - Recompensas, obtención de XP y uso del oro.
 - Uso de la moneda permanente en el lobby.
@@ -136,7 +138,7 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 - Sonido y efectos visuales.
 - Desafíos y desbloqueos entre runs (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
-- Jefes y encuentros especiales.
+- Resto de jefes y encuentros especiales.
 - Señales visuales antes de los ataques enemigos (las tienen el AOE de Abomination y los golpes canalizados).
 - Doble daño a la estabilidad en el golpe posterior a un parry.
 - Mejoras de pasiva y activa de cada clase.

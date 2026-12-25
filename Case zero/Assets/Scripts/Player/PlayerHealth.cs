@@ -98,12 +98,12 @@ public class PlayerHealth : MonoBehaviour
      * - En otro caso, aplica el daño.
      *
      * attack identifica ataques sueltos, como un proyectil. Sin él, el ataque
-     * se identifica por el enemigo.
+     * se identifica por el enemigo. Devuelve si ha quitado vida.
      */
-    public void TakeDamage(float dmg, EnemyCombat source = null, Object attack = null)
+    public bool TakeDamage(float dmg, EnemyCombat source = null, Object attack = null)
     {
         if (IsDead)
-            return;
+            return false;
 
         Object attackKey = attack != null ? attack : source;
 
@@ -115,7 +115,11 @@ public class PlayerHealth : MonoBehaviour
 
             if (source != null)
                 source.OnPlayerDamaged();
+
+            return true;
         }
+
+        return false;
     }
 
     private void ApplyDamage(float dmg)

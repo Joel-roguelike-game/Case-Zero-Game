@@ -12,7 +12,7 @@ using System.Collections.Generic;
  * - Interacción con parry
  * - Textos de daño
  * - Focus para el jugador por herirlo y matarlo
- * - Parálisis
+ * - Parálisis y aturdimiento
  */
 public class EnemyCombat : MonoBehaviour
 {
@@ -24,6 +24,9 @@ public class EnemyCombat : MonoBehaviour
 
     private DamageText activeDamageText;
     private EnemyBars bars;
+
+    // null en los enemigos normales
+    private Boss boss;
     private Dictionary<object, float> damageTakenModifiers =
         new Dictionary<object, float>();
     [Header("Stability")]
@@ -65,6 +68,7 @@ public class EnemyCombat : MonoBehaviour
     {
         stats = GetComponent<EnemyStats>();
         health = GetComponent<EnemyHealth>();
+        boss = GetComponent<Boss>();
     }
 
     private void OnEnable()
@@ -100,10 +104,19 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * No se mueve ni ataca, tampoco por contacto. Si estaba atacando, pierde ese ataque.
-     * Repetirla la alarga. Cuando haya jefes, deben quedar fuera (DESIGN.md, sección 3).
+     * Parálisis de una habilidad del jugador. A los jefes no les afecta.
      */
     public void Paralyze(float seconds)
+    {
+        if (boss == null)
+            Stun(seconds);
+    }
+
+    /*
+     * No se mueve ni ataca, tampoco por contacto. Si estaba atacando, pierde ese ataque.
+     * Repetirlo lo alarga. Los jefes lo usan consigo mismos.
+     */
+    public void Stun(float seconds)
     {
         if (health.isDead)
             return;
@@ -174,7 +187,7 @@ public class EnemyCombat : MonoBehaviour
         float playerStabilityMultiplier
     )
     {
-        if (health == null || health.isDead)
+        if (health == null || health.isDead || (boss != null && boss.IsInvulnerable))
             return;
 
         HandleStability(stabilityBreak);
@@ -182,11 +195,17 @@ public class EnemyCombat : MonoBehaviour
         float damageMultiplier = GetDamageTakenMultiplier();
         float finalDamage = ctx.damage * damageMultiplier;
 
+        if (boss != null)
+            finalDamage = boss.LimitDamage(finalDamage);
+
         // Copia con el daño final: el contexto original no se modifica
         DamageContext finalCtx = ctx.ResolveFor(this, finalDamage);
 
         float healthBefore = stats.currentHealth;
         health.TakeDamage(finalCtx);
+
+        if (boss != null)
+            boss.OnDamaged();
 
         // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
         bool killed = health.isDead;
@@ -376,10 +395,14 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Barras de vida y estabilidad. Se crean con el primer golpe o parry
+     * Barras de vida y estabilidad. Se crean con el primer golpe o parry. Los jefes tienen
+     * la suya arriba (BossBar)
      */
     private void ShowBars()
     {
+        if (boss != null)
+            return;
+
         if (bars == null)
             bars = EnemyBars.Create(stats);
 

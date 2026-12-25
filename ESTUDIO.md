@@ -540,3 +540,89 @@ Antes había dos variables, `canDash` y `canParry`, y cada acción miraba la suy
 **Devolver si ha salido.** `TryDash` y `TryParry` devuelven `true` si la acción empieza. El teclado ignora la respuesta, pero la prueba la usa: intenta la segunda acción en cada frame y mide cuánto tarda en salir.
 
 **Para practicar.** Haz que un parry con éxito deje `defenseReady` en `true` al momento. Pista: `CombatEvents.OnParrySuccess`. Cuidado con la corrutina que sigue esperando.
+
+## 26. Un jefe separado en dos clases
+
+**Dónde:** `Boss` y `NhoiAI`.
+
+**Problema.** Los umbrales, el ritmo de ataques y la barra serán iguales en todos los jefes. Escritos dentro de Nhoi, habría que copiarlos en el siguiente.
+
+**Idea.** `Boss` es una clase abstracta: sabe **cuándo** atacar. `NhoiAI` hereda de ella y sabe **qué** ataques hay. Cada uno se registra en `Awake` con tres datos:
+
+```csharp
+AddAttack(Fall, (distance, last) => distance > fallDistance, FallRoutine);
+```
+
+- El nombre.
+- Una condición. Es una función guardada como dato (`Func<float, string, bool>`): recibe la distancia y el ataque anterior, y responde si se puede usar. Así "después del tirón, o a 10 o más" es una sola línea.
+- La corrutina del ataque.
+
+`TryChooseAttack` pregunta a todos, se queda con los posibles y elige uno al azar. No sabe nada de Nhoi.
+
+**El ritmo es un solo número.** `wait` son los segundos que faltan para atacar. Empieza en 1,5 con cada ataque y, tras el tercero, pasa a valer entre 3 y 5. Se resta en `Update`, que no se ejecuta con el script apagado: el aturdimiento no gasta el descanso.
+
+**Para practicar.** Cambia la condición de la Cruz para que nunca salga dos veces en la misma tanda de 3.
+
+## 27. Umbrales que no se pueden saltar
+
+**Dónde:** `Boss.LimitDamage`, `Boss.OnDamaged` y `EnemyCombat.ReceiveHit`.
+
+**Problema.** Una Claymore cargada puede quitar más de un 20 % de la vida. Con un simple `if (vida <= 80 %)`, el jefe pasaría dos umbrales de golpe.
+
+**Idea.** Recortar el daño **antes** de aplicarlo: con 1250 de vida y el umbral en 1200, un golpe de 400 quita 50. Después del golpe, `OnDamaged` ve que ha llegado al umbral y ejecuta `PassGate`.
+
+**Interrumpir un ataque.** `Stun` es la parálisis de Zhex (apartado 22) con otro nombre: apaga el script y detiene sus corrutinas. Una corrutina detenida no ejecuta las líneas que le quedaban, así que nadie quitaría la marca del suelo. Por eso la limpieza no va al final del ataque, sino en `ClearAttack`, que se ejecuta tanto si termina como si se interrumpe.
+
+**Dos puertas para lo mismo.** `Paralyze` es la que usan las habilidades, y no afecta a los jefes. `Stun` es la que usa el propio jefe.
+
+**Para practicar.** Añade un quinto umbral al 10 %. ¿Qué partes se adaptan solas y cuáles no?
+
+## 28. Cuchillas que siempre dejan un hueco
+
+**Dónde:** `BossVolley` y `NhoiAI.CageRoutine`.
+
+**Repartir en círculo.** Con `count` cuchillas, la número `i` va en el ángulo `360 * i / count`. El coseno y el seno de ese ángulo dan su dirección, y multiplicarla por el radio da su posición.
+
+**Que quepa el jugador.** Mide 1 x 1, así que cada hueco debe ser mayor. El hueco es el espacio entre dos puntas vecinas, `2 * radio * seno(180 / count)`, menos el ancho de una cuchilla (0,3):
+
+| Cuchillas | Radio 2,5 | Radio 5 |
+|---|---|---|
+| 6 | 2,2 | 4,7 |
+| 8 | 1,6 | 3,5 |
+
+**Caber no es lo mismo que esquivar.** La primera versión tenía radio 2,5, y el jugador cabía. Pero el jugador recorre 10 unidades por segundo: si ya se movía hacia una cuchilla, la tocaba en 0,2 s, menos de lo que se tarda en reaccionar. Con radio 5 tiene unos 0,45 s y huecos el doble de anchos.
+
+**Un parry para todas.** `PlayerHealth` recuerda qué ataques ha contado ya. Si cada cuchilla se identificara a sí misma, parar la jaula contaría como 6 parrys. Todas pasan el mismo objeto, el grupo.
+
+**No atravesar al jugador.** A 28 por segundo, una cuchilla avanza menos de media unidad en cada frame a 60 FPS, y mide 1,6: no puede saltárselo.
+
+**Para practicar.** Pon `cageBladesUpgraded` a 12 y calcula el hueco antes de probarlo.
+
+## 29. La barra del jefe
+
+**Dónde:** `BossBar` y `UIBuilder.CreateSlantedBar`.
+
+- **Reutilizar.** Las barras del jugador ya eran un fondo, un relleno y un reborde. Ese código ha salido de `PlayerHUD` a `UIBuilder`, y lo usan los dos.
+- **Pinchos del rombo.** Son las esquinas de un cuadrado del mismo tamaño sin girar, dibujado detrás.
+- **Las marcas.** Son `SlantedBar` muy estrechas, con la inclinación de la barra. Si fueran verticales, el borde del relleno no coincidiría con ellas.
+- **Un solo dato.** Las marcas y los umbrales leen la misma lista, `Boss.Gates`. Cambiarla mueve las dos cosas.
+
+**Para practicar.** Haz que la barra parpadee en blanco un instante al pasar un umbral. Pista: guarda la `Phase` del frame anterior y compárala.
+
+## 30. Pisos a partir de un solo número
+
+**Dónde:** `RunManager.GetFloor`, `GetPlacement` y `OpenDoors`, y `SORoom.placement`.
+
+**Un dato, no tres.** Se podrían guardar el piso, la sala del piso y la sala de la run, y subirlos en cada puerta. Si un sitio olvida subir uno, dejan de cuadrar. Aquí solo se guarda `RoomNumber`, y lo demás se calcula: `GetFloor` le va restando las salas de cada piso hasta que cabe en uno. La sala 20 es: 20 - 8 = 12, 12 - 8 = 4, así que piso 3, sala 4.
+
+**Cambiar la distribución es cambiar una lista.** `FloorSizes` tiene los 8 tamaños. Añadir un piso es añadir un número.
+
+**La sala dice dónde puede salir.** Cada `SORoom` tiene `placement`. `OpenDoors` mira qué toca en la siguiente sala y se queda con las que lo cumplen. No pregunta "¿es un jefe?", así que un segundo jefe solo necesita su asset con `EndOfEvenFloor`. Y como los jefes no son `Anywhere`, no pueden aparecer antes.
+
+**Par o impar.** `floor % 2` es el resto de dividir entre 2: 0 en los pares.
+
+**Devolver dos valores.** `GetFloor` devuelve el piso, y la sala sale por el parámetro `out roomInFloor`.
+
+**Probar lo que nadie va a jugar entero.** Una run son 87 salas. La prueba "salas de los 8 pisos" las recorre en 2 segundos y compara las puertas con una lista escrita aparte. Si usara `FloorSizes`, un número mal puesto estaría mal en los dos lados y daría `BIEN`.
+
+**Para practicar.** Haz que la sala anterior a cada jefe sea siempre la de descanso. Pista: un valor más en `RoomPlacement`.
