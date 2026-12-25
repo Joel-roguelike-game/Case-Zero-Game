@@ -8,7 +8,7 @@ using UnityEngine;
  * - Beber tarda drinkTime. Mientras tanto va más lento y no puede atacar, hacer parry ni
  *   usar su habilidad. Recibir daño no lo interrumpe, pero puede morir.
  * - Al terminar cura healAmount poco a poco, durante healTime.
- * - Se recargan al entrar en una sala de descanso y al empezar la run.
+ * - Las recarga el doctor de las salas de descanso (Doctor), y se empieza la run con todas.
  *
  * La crea PlayerStats, que también la limpia al cambiar de clase y al morir.
  */
@@ -18,7 +18,7 @@ public class PlayerPotions : MonoBehaviour
     public float healAmount = 100f;
     public float drinkTime = 1.5f;
     public float healTime = 3f;
-    [Range(0f, 1f)] public float moveSlow = 0.3f;
+    [Range(0f, 1f)] public float moveSlow = 0.66f;
 
     private static readonly Color BarColor = new Color(0.9f, 0.2f, 0.3f);
     private static readonly Color BarBackground = new Color(0f, 0f, 0f, 0.8f);
@@ -28,6 +28,7 @@ public class PlayerPotions : MonoBehaviour
 
     public int Count { get; private set; }
     public bool IsDrinking { get; private set; }
+    public bool IsFull => Count >= maxPotions;
 
     private PlayerStats stats;
     private PlayerHealth health;

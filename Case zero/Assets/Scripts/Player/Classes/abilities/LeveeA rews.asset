@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1cc4ccf9585dca43b42b2b7df0594be, type: 3}
   m_Name: LeveeA rews
   m_EditorClassIdentifier: Assembly-CSharp::LeveeActive
+  abilityName: "Hiperconcentraci\xF3n"
+  description: "Marca al enemigo m\xE1s cercano al cursor durante 8 s: recibe un 20 % m\xE1s de da\xF1o, y algo m\xE1s cuanto m\xE1s r\xE1pido vaya Levee. Si muere marcado, da 125 de focus y un 20 % de probabilidad de cr\xEDtico durante 10 s."
   focusCost: 250
   cooldown: 8
   duration: 8

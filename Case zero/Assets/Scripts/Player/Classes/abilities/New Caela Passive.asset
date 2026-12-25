@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bb358f7872bf4f4f80ede86851570e0, type: 3}
   m_Name: New Caela Passive
   m_EditorClassIdentifier: Assembly-CSharp::CaelaPassive
+  abilityName: "Esp\xEDritu luchador"
+  description: "El parry cuesta la mitad y est\xE1 listo un 20 % antes. Cada parry con \xE9xito da una carga de 6 s, hasta 3. Cada carga suma un 30 % de da\xF1o cuerpo a cuerpo, un 25 % a distancia y un 2,5 % de robo de vida, y acorta otro 10 % la espera del parry."
   baseParryCooldownReduction: 0.2
   baseParryCostReduction: 0.5
   maxCharges: 3

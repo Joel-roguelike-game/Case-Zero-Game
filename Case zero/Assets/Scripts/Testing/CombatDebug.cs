@@ -26,6 +26,7 @@ using Object = UnityEngine.Object;
  * - Que la run se guarda en su archivo al terminar.
  * - Las activas de Levee y Caela.
  * - El jefe Nhoi (CombatDebugBoss.cs).
+ * - El doctor, la tienda, el focus de los jefes y la ficha de personaje (CombatDebugRest.cs).
  * - Las pociones, los cooldowns de las habilidades y la munición (CombatDebugPotions.cs).
  * - La experiencia, los niveles, los enemigos por piso y las pistas (CombatDebugProgress.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
@@ -231,17 +232,19 @@ public static partial class CombatDebug
 #endif
     }
 
-    // El vendedor avisa después de cobrar o de negarse
     [Conditional("UNITY_EDITOR")]
-    public static void GoldSpent(PlayerStats owner, int before, int cost, bool paid)
+    public static void AmmoBought(PlayerStats owner, int goldBefore, int price, int ammoBefore, int amount)
     {
 #if UNITY_EDITOR
-        int expected = before >= cost ? before - cost : before;
+        CheckAmmoBought(goldBefore, price, ammoBefore, amount);
+#endif
+    }
 
-        if (owner.gold != expected || paid != before >= cost)
-            Fail($"Vendedor: con {before} de oro cobra {cost} y quedan {owner.gold}. Deberían quedar {expected}");
-        else if (paid)
-            PassCase(CaseVendor, $"{before} -> {owner.gold}");
+    [Conditional("UNITY_EDITOR")]
+    public static void PotionsRefilled(PlayerStats owner)
+    {
+#if UNITY_EDITOR
+        CheckPotionsRefilled();
 #endif
     }
 
@@ -350,7 +353,6 @@ public static partial class CombatDebug
     private const string CaseBossDoor = "puerta al jefe en el piso 2";
     private const string CaseRunComplete = "terminar la run tras el último jefe";
     private const string CaseNextRoom = "pasar a la sala elegida";
-    private const string CaseVendor = "gastar 50 de oro en el vendedor";
     private const string CaseRunInfo = "datos de la run en la pausa";
 
     private const float ExpectedWarning = 1.3f;
@@ -722,13 +724,13 @@ public static partial class CombatDebug
     {
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
         string enemyName = enemy.name.Replace("(Clone)", "");
-        int quarters = CountQuarters(stats.currentHealth, stats.baseHealth) - CountQuarters(healthBefore, stats.baseHealth);
+        int quarters = CountParts(stats.currentHealth, stats.baseHealth, 4) - CountParts(healthBefore, stats.baseHealth, 4);
         float expected = quarters * 5f;
 
         // RoomCombat quita "(Clone)" del nombre a los suyos: si lo tiene, es un invocado
         bool summoned = enemy.name.EndsWith("(Clone)");
 
-        if (killed)
+        if (killed && !enemy.TryGetComponent(out Boss _))
         {
             if (!expectedKillFocus.TryGetValue(enemyName, out float killFocus))
                 return;
@@ -741,6 +743,13 @@ public static partial class CombatDebug
 
         // Las pistas lo aumentan
         expected *= owner.focusGain.Current;
+
+        // Cada 1 % de un jefe se sortea: solo se puede comprobar que esté entre dos valores
+        if (enemy.TryGetComponent(out Boss _))
+        {
+            CheckBossFocus(stats, owner, killed, healthBefore, focusBefore);
+            return;
+        }
 
         // Con el focus casi lleno solo cabe una parte
         float expectedFocus = Mathf.Min(focusBefore + expected, owner.maxFocus.Current);
@@ -757,6 +766,18 @@ public static partial class CombatDebug
             PassCase(CaseFocusKill, detail);
         else
             PassCase(CaseFocusHit, detail);
+    }
+
+    private static void CheckBossFocus(EnemyStats stats, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
+    {
+        int percents = CountParts(stats.currentHealth, stats.baseHealth, 100) - CountParts(healthBefore, stats.baseHealth, 100);
+        float onKill = killed ? 100f : 0f;
+        float gain = owner.focusGain.Current;
+        float min = Mathf.Min(focusBefore + (((percents * 2f) + onKill) * gain), owner.maxFocus.Current);
+        float max = Mathf.Min(focusBefore + (((percents * 10f) + onKill) * gain), owner.maxFocus.Current);
+
+        if (owner.currentFocus < min - 0.01f || owner.currentFocus > max + 0.01f)
+            Fail($"Focus: quitar un {percents} % al jefe lo deja en {owner.currentFocus:F0} y debería estar entre {min:F0} y {max:F0}");
     }
 
     // =========================
@@ -879,9 +900,9 @@ public static partial class CombatDebug
             Fail($"Munición: {before} + {amount} da {owner.currentAmmo} y debería ser {expected}");
     }
 
-    private static int CountQuarters(float health, float max)
+    private static int CountParts(float health, float max, int parts)
     {
-        return Mathf.Clamp(Mathf.FloorToInt((1f - (health / max)) * 4f + 0.0001f), 0, 4);
+        return Mathf.Clamp(Mathf.FloorToInt(((1f - (health / max)) * parts) + 0.0001f), 0, parts);
     }
 
     // =========================
@@ -1184,7 +1205,7 @@ public static partial class CombatDebug
                 // Tras F5 en pausa el jugador es otro: no es la misma partida
                 if (changed && previous == GameMenu.MenuScreen.Pause && player == pausedPlayer)
                     CheckResume();
-                else if (changed && previous == GameMenu.MenuScreen.ClassSelect && menu.ClassWasChosen)
+                else if (changed && previous == GameMenu.MenuScreen.ClassDetails && menu.ClassWasChosen)
                 {
                     CheckInitialValues(GetLobbyCase());
                     CheckClassChosen(menu);
@@ -1198,7 +1219,8 @@ public static partial class CombatDebug
                 if (changed && screen == GameMenu.MenuScreen.Settings)
                     settingsBefore = GetSettings();
 
-                if (changed)
+                // Volver de una ficha no cambia desde dónde se abrió la elección
+                if (changed && previous != GameMenu.MenuScreen.ClassDetails)
                     screenBeforeMain = previous;
 
                 if (Time.timeScale != 0f)
@@ -1231,6 +1253,8 @@ public static partial class CombatDebug
                 break;
 
             case GameMenu.MenuScreen.ClueSelect:
+            case GameMenu.MenuScreen.ClassDetails:
+            case GameMenu.MenuScreen.Shop:
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";
                 else if (IsInputActive())

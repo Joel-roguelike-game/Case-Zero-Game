@@ -97,6 +97,7 @@ En el código, la energía se llama `stamina`.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
   - Costes, máximos y ganancias se multiplicaron por 5 el 25-12-2026 (Joel), para que se noten los porcentajes bajos de ganancia de focus.
   - Quitar a un enemigo un 25 % de su vida máxima da 5. Cada enemigo puede dar 20.
+  - En los jefes, cada 1 % de vida quitado da de 2 a 10, al azar (Joel, 25-12-2026). Sustituye a los cuartos. Son unos 600 por jefe, además de los 100 por matarlo.
   - Los enemigos invocados no dan focus.
   - Matarlo da de 10 a 50, según el tipo. Joel fijó los extremos y el 50 de Abomination; el resto son propuestas de Claude:
 
@@ -131,7 +132,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 - Activa: durante 10 s, +30 % de vida máxima, cura un 4 % por segundo y +50 % de rango melee. Cada golpe recibido da otro 5 % de vida máxima, hasta 6 veces. La vida extra dura 8 s más despues de terminar la activa.
 
 **Blade: ecos y movilidad**
-- Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Máximo, 2 ecos.
+- Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
 - Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y **rompe la estabilidad al instante**. Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y cargas**
@@ -365,8 +366,8 @@ Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % dej
 
 ### Pociones (Joel, 25-12-2026)
 
-- 3 pociones, que se recargan al entrar en una sala de descanso.
-- Beber tarda 1,5 s. Mientras tanto, el jugador va un 30 % más lento y no puede atacar, bloquear ni hacer parry.
+- 3 pociones. Las recarga gratis el doctor de las salas de descanso.
+- Beber tarda 1,5 s. Mientras tanto, el jugador va un 66 % más lento y no puede atacar, bloquear ni hacer parry.
 - Nada interrumpe la bebida, pero el jugador puede recibir daño y morir.
 - Al terminar de beber cura 100 de vida a lo largo de 3 s.
 
@@ -387,10 +388,13 @@ El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variabl
 | Caja con oro | 30 % | 20-50 |
 | Caja con las dos cosas | 15 % | Las dos anteriores |
 | Enemigo al morir | 30 %, igual en todos los tipos | 5-15 |
+| Enemigo al morir, munición (Joel, 25-12-2026) | 10 % | 1,25-5 % del máximo del arma, como las cajas |
 
 La munición de las cajas es la mitad de balas que antes (Joel, 25-12-2026). Como el máximo se dobló a la vez, el porcentaje queda en la cuarta parte. La munición con la que empieza cada clase no cambia.
 
 Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redondea hacia abajo.
+
+**Vendedor (Joel, 25-12-2026).** De momento solo vende munición: un 20 % de la máxima por 100 de oro. El precio se duplica con cada compra (200, 400...) hasta salir de la sala. Con la munición llena no vende.
 
 ### Progresión entre runs y guardado
 
@@ -406,7 +410,7 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 Decidido por Joel el 23-12-2026:
 - Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
 - Tiene una sola puerta, "Comenzar run", que lleva a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
-- Allí se puede cambiar de personaje.
+- Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa y estadísticas base, y se confirma o se vuelve atrás.
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
@@ -447,7 +451,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, maletín, supervivencia, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
-- **Descanso:** sin enemigos. Recarga las pociones. Tendrá un herrero y un vendedor, y Joel pensará qué más. Sale solo al principio y a mitad de cada piso (Joel, 25-12-2026), con una sola puerta que lleva a ella. El piso 1 empieza en la sala inicial, así que solo tiene la de la mitad. Salas de cada piso (Claude, por confirmar): la 1 y la 5 en los de 8, la 1 y la 6 en los de 10, la 1 y la 7 en los de 12, y la 1 y la 8 en el de 15.
+- **Descanso:** sin enemigos. Tiene un vendedor y un doctor (sección 5). Tendrá un herrero, y Joel pensará qué más. Sale solo al principio y a mitad de cada piso (Joel, 25-12-2026), con una sola puerta que lleva a ella. El piso 1 empieza en la sala inicial, así que solo tiene la de la mitad. Salas de cada piso (Claude, por confirmar): la 1 y la 5 en los de 8, la 1 y la 6 en los de 10, la 1 y la 7 en los de 12, y la 1 y la 8 en el de 15.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
 - **Combate:** varias oleadas; hay que eliminarlas todas.
 - **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:

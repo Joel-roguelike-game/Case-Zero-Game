@@ -161,8 +161,14 @@ public class RunManager : MonoBehaviour
         EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
         source.GainXp(enemyStats.XpReward);
 
+        Vector2 position = enemy.transform.position;
+
         if (Random.value < enemyStats.goldDropChance)
-            GoldPickup.Create(enemy.transform.position, source, Random.Range(enemyStats.minGold, enemyStats.maxGold + 1));
+            GoldPickup.Create(position, source, Random.Range(enemyStats.minGold, enemyStats.maxGold + 1));
+
+        // A un lado, por si también suelta oro
+        if (Random.value < enemyStats.ammoDropChance)
+            AmmoPickup.Create(position + (Vector2.left * 1.5f), source, BreakableBlock.RollAmmo(source.weaponRanged.maxAmmo));
     }
 
     // El mismo daño que muestran los números, aunque al enemigo le quedara menos vida

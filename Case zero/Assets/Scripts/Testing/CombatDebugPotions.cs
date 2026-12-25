@@ -14,7 +14,6 @@ public static partial class CombatDebug
 {
     private const string CasePotion = "beber una poción";
     private const string CasePotionHit = "beber recibiendo daño";
-    private const string CaseRest = "el descanso recarga las pociones";
     private const string CaseCooldowns = "cooldown de las 5 habilidades";
     private const string CaseRitualDeath = "morir en el ritual también cura";
     private const string CaseAmmo = "munición máxima y de las cajas";
@@ -37,9 +36,7 @@ public static partial class CombatDebug
         new MenuTest { name = CasePotion, prepare = () => PreparePotions(TestPotion),
             help = "Automática (6 s): no toques nada. Mira la barra sobre el jugador, el contador y la vida." },
         new MenuTest { name = CasePotionHit, prepare = () => PreparePotions(TestPotionHit),
-            help = "Automática (5 s): no toques nada. Un golpe a mitad no corta la poción." },
-        new MenuTest { name = CaseRest, prepare = () => PreparePotions(TestRest),
-            help = "Automática (2 s): gasta una poción y entra en una sala de descanso." }
+            help = "Automática (5 s): no toques nada. Un golpe a mitad no corta la poción." }
     };
 
     private static MenuTest CreateCooldownTest() => new MenuTest { name = CaseCooldowns, prepare = PrepareCooldowns,
@@ -86,8 +83,8 @@ public static partial class CombatDebug
 
         yield return new WaitForSeconds(0.5f);
 
-        if (!Same(player.moveSpeed.Current, speed * 0.7f))
-            error ??= $"va a {player.moveSpeed.Current:F2} y debería ir a {speed * 0.7f:F2}";
+        if (!Same(player.moveSpeed.Current, speed * 0.34f))
+            error ??= $"va a {player.moveSpeed.Current:F2} y debería ir a {speed * 0.34f:F2}";
 
         if (movement.TryParry() || Handler.TryMelee(Vector2.right) || Handler.TryShoot(Vector2.right))
             error ??= "puede atacar o hacer parry mientras bebe";
@@ -125,7 +122,7 @@ public static partial class CombatDebug
         if (!Same(player.currentHp, 120f))
             error ??= $"de 20 de vida pasa a {player.currentHp:F1} y debería pasar a 120";
 
-        Report(CasePotion, error, "1,5 s bebiendo, un 30 % más lento, y 100 de vida en 3 s");
+        Report(CasePotion, error, "1,5 s bebiendo, un 66 % más lento, y 100 de vida en 3 s");
     }
 
     private static IEnumerator TestPotionHit()
@@ -150,18 +147,6 @@ public static partial class CombatDebug
             error ??= $"después tiene {player.currentHp:F1} de vida y debería tener 120";
 
         Report(CasePotionHit, error, "recibe 10 de daño, sigue bebiendo y cura 100");
-    }
-
-    private static IEnumerator TestRest()
-    {
-        player.currentHp = 30f;
-        player.Potions.TryDrink();
-        yield return new WaitForSeconds(0.5f);
-        int before = player.Potions.Count;
-        StartRoom("Room_Rest");
-        yield return null;
-        int after = player.Potions.Count;
-        Report(CaseRest, before != 2 || after != 3 ? $"pasa de {before} a {after} y debería pasar de 2 a 3" : null, "de 2 a 3");
     }
 
     // =========================
@@ -206,8 +191,13 @@ public static partial class CombatDebug
             yield return new WaitForSeconds(0.2f);
             player.currentFocus = player.maxFocus.Current;
 
+            // Otro eco sin esperar sus 5 s: lo que debe impedirlo es el cooldown de la activa
             if (expected.Key == "Class_Blade")
+            {
+                player.classPassive.Deactivate(player);
+                player.classPassive.Activate(player);
                 CombatEvents.OnDash?.Invoke(player);
+            }
 
             player.TryActivate();
 

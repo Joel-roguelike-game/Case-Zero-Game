@@ -16,7 +16,9 @@ using static UIBuilder;
  * Pantallas del juego y paso de una a otra:
  * - Menú principal: jugar, abrir la configuración o cerrar el juego.
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
- * - Elección de personaje, antes de entrar en el lobby y dentro de él.
+ * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
+ *   su ficha, donde se confirma o se vuelve atrás.
+ * - Tienda del vendedor.
  * - Configuración.
  * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
  * - Pausa (Escape): continuar o terminar la run. Muestra sus datos.
@@ -28,7 +30,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop }
 
     public static GameMenu Instance { get; private set; }
 
@@ -63,9 +65,8 @@ public class GameMenu : MonoBehaviour
     private static readonly Vector2 ClassCardSize = new Vector2(310f, 400f);
     private const float ClassCardSpacing = 325f;
 
-    // Carpeta dentro de Resources y principio del nombre de sus assets
+    // Carpeta dentro de Resources
     private const string ClassFolder = "Classes";
-    private const string ClassPrefix = "Class_";
 
     private RectTransform mainScreen;
     private RectTransform saveScreen;
@@ -75,6 +76,10 @@ public class GameMenu : MonoBehaviour
     private RectTransform deathScreen;
     private RectTransform clueScreen;
     private ClueScreen clueCards;
+    private RectTransform detailsScreen;
+    private ClassDetails classDetails;
+    private RectTransform shopScreen;
+    private ShopScreen shop;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
     private TextMeshProUGUI deathTitle;
@@ -98,6 +103,9 @@ public class GameMenu : MonoBehaviour
 
     // La elección de personaje se ha abierto desde el lobby y no desde el menú
     private bool changingClass;
+
+    // El de la ficha abierta, sin confirmar
+    private SOPlayerClass viewedClass;
 
     // Quién elige pistas y qué hacer al terminar
     private PlayerStats cluePlayer;
@@ -159,8 +167,16 @@ public class GameMenu : MonoBehaviour
                 Resume();
                 break;
 
+            case MenuScreen.Shop:
+                Resume();
+                break;
+
             case MenuScreen.ClassSelect:
                 CloseClassScreen();
+                break;
+
+            case MenuScreen.ClassDetails:
+                Show(MenuScreen.ClassSelect);
                 break;
 
             case MenuScreen.SaveSelect:
@@ -218,6 +234,13 @@ public class GameMenu : MonoBehaviour
             Show(MenuScreen.Main);
     }
 
+    private void ViewClass(SOPlayerClass playerClass)
+    {
+        viewedClass = playerClass;
+        classDetails.Open(playerClass);
+        Show(MenuScreen.ClassDetails);
+    }
+
     /*
      * Entra en el lobby con ese personaje. Carga la clase aunque sea la que ya tiene la
      * escena: así todo empieza de cero.
@@ -233,6 +256,14 @@ public class GameMenu : MonoBehaviour
         ClassWasChosen = true;
         player.LoadClass(playerClass);
         Resume();
+    }
+
+    // Lo abre el vendedor. Al cerrar, la partida sigue
+    public void OpenShop(Vendor vendor)
+    {
+        StopGame();
+        shop.Open(vendor);
+        Show(MenuScreen.Shop);
     }
 
     // =========================
@@ -445,6 +476,8 @@ public class GameMenu : MonoBehaviour
         pauseScreen.gameObject.SetActive(screen == MenuScreen.Pause);
         deathScreen.gameObject.SetActive(screen is MenuScreen.Death or MenuScreen.RunEnd);
         clueScreen.gameObject.SetActive(screen == MenuScreen.ClueSelect);
+        detailsScreen.gameObject.SetActive(screen == MenuScreen.ClassDetails);
+        shopScreen.gameObject.SetActive(screen == MenuScreen.Shop);
 
         if (screen == MenuScreen.Main)
         {
@@ -468,6 +501,10 @@ public class GameMenu : MonoBehaviour
             ClassWasChosen = false;
             SelectFirstButton(classScreen);
         }
+        else if (screen == MenuScreen.ClassDetails)
+            SelectFirstButton(detailsScreen);
+        else if (screen == MenuScreen.Shop)
+            SelectFirstButton(shopScreen);
         else if (screen == MenuScreen.Pause)
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
@@ -602,6 +639,12 @@ public class GameMenu : MonoBehaviour
 
         clueScreen = CreateScreen("ClueSelect", "Elige una pista", pauseBackground);
         clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
+
+        detailsScreen = CreateScreen("ClassDetails", "", menuBackground);
+        classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect));
+
+        shopScreen = CreateScreen("Shop", "Vendedor", pauseBackground);
+        shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
     }
 
     private void BuildSaveScreen()
@@ -648,7 +691,7 @@ public class GameMenu : MonoBehaviour
             SOPlayerClass playerClass = Classes[i];
             RectTransform card = CreateRect(playerClass.name, classScreen);
             Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), -60f), ClassCardSize);
-            AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ChooseClass(playerClass));
+            AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ViewClass(playerClass));
         }
 
         CreateButton(classScreen, "Back", "Volver", -340f, CloseClassScreen);
@@ -657,7 +700,7 @@ public class GameMenu : MonoBehaviour
     // Los datos salen del asset: si cambian, la tarjeta también
     private static string GetClassText(SOPlayerClass c)
     {
-        return $"<size=48>{c.name.Replace(ClassPrefix, "")}</size>\n\n" +
+        return $"<size=48>{c.DisplayName}</size>\n\n" +
                $"{c.weaponMelee.weaponName} y {c.weaponRanged.weaponName.ToLower()}\n\n" +
                $"Vida: {c.maxHP}\n" +
                $"Stamina: {c.maxStamina}\n" +

@@ -159,6 +159,7 @@ Métodos:
 
 ScriptableObject abstracto para activas.
 - focusCost.
+- abilityName y description: textos de la ficha. La pasiva tiene los mismos.
 - cooldown: segundos desde que se usa. Cada activa comprueba IsActiveReady() y, tras gastar el focus, llama a SetActiveCooldown(this, cooldown).
 - Activar(PlayerStats stats).
 - Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive y CaelaActive.
@@ -240,7 +241,7 @@ Pociones del jugador. La crea PlayerStats, así que no está en el prefab: los v
 - TryDrink(): gasta una y empieza a beber. Devuelve false si no puede.
 - IsDrinking: la consultan WeaponHandler.CanAttack, PlayerMovement.TryParry y PlayerStats.TryActivate para no actuar. La lentitud es un modificador de moveSpeed.
 - Al terminar de beber, otra corrutina cura con PlayerHealth.Heal() un poco en cada frame.
-- Refill(): la llaman SORoomRest al crear la sala y LoadClass().
+- Refill(): la llaman Doctor y LoadClass().
 - Cancel(): corta la bebida y la cura. La llama DeactivateClass(), al morir y al cambiar de clase.
 
 ### PlayerHealth
@@ -522,7 +523,7 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled.
 
-Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
+Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). En los jefes, las partes son de un 1 %, y cada una sortea de 2 a 10. Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
 
 EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque recompensa la muerte sin usar OnEnemyKilled.
 
@@ -676,7 +677,7 @@ Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORo
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
 - **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente.
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll().
-- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor.
+- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor y el doctor.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
 placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; StartAndMiddle, solo como primera y en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
@@ -708,8 +709,9 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Objetos con los que se interactúa: Interactable
 
-Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor y ClassChanger. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade "[Espacio]" al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
-- Vendor: cobra 50 de oro con PlayerStats.SpendGold(), que no quita nada si no llega. No reduce goldEarned.
+Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor y ClassChanger. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade "[Espacio]" al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
+- Vendor: abre GameMenu.OpenShop(). Tiene el precio y la compra (BuyAmmo); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que el precio vuelve al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
+- Doctor: llama a PlayerPotions.Refill().
 - ClassChanger: abre GameMenu.OpenClassChange().
 - RoomCombat.ClearInteractables() los quita al cambiar de sala, salvo las puertas, que son de RunManager.
 
@@ -728,7 +730,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.
 - Experiencia: OnEnemyKilled da XpReward al jugador, salvo si es un invocado.
-- Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards).
+- Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards). Con ammoDropChance suelta además un AmmoPickup, con la cantidad de BreakableBlock.RollAmmo().
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
 - DamageDealt suma todo el daño del jugador con OnDamageDealt. Es el daño de los números en pantalla: cuenta también lo que sobra al matar.
 - EndRun() guarda la run en SaveSystem, una sola vez. La llama GameMenu al morir el jugador y al terminarla desde la pausa, y RunManager al cerrar el juego.
@@ -780,14 +782,14 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Al elegir, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha, que lee los textos de SOPlayerClass.description y de sus habilidades. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
-- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración y la elección de archivo y de personaje. Con la pantalla de muerte no hace nada.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, la elección de archivo y de personaje, la ficha y la tienda. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
 - La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary(). En el lobby no hay run que terminar: el botón lleva al menú principal.
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
@@ -883,7 +885,7 @@ Durante un parry exitoso:
 |---|---|---|---|
 | Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 250 / 250 |
 | Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 425 / 425 |
-| Blade | El dash deja ecos que imitan los ataques | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
+| Blade | El dash deja un eco que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 225 / 225 |
 | Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan; si lo tocó el ritual (ZhexRitualZone.HasTouched), curan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 300 / 400 |
 

@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29f8719767e4b17478f2a21575e8c26b, type: 3}
   m_Name: New Caela Active
   m_EditorClassIdentifier: Assembly-CSharp::CaelaActive
+  abilityName: "La vigilante de Ephidra"
+  description: "Bloquea durante 3 s, a la mitad de velocidad. Cada golpe bloqueado cuenta como un parry. El siguiente golpe suma, por cada carga, un 50 % del da\xF1o cuerpo a cuerpo o un 40 % del da\xF1o a distancia."
   focusCost: 225
   cooldown: 15
   duration: 3

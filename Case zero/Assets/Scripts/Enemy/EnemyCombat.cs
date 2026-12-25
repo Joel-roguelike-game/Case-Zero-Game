@@ -56,10 +56,14 @@ public class EnemyCombat : MonoBehaviour
     // Los que ha apagado la parálisis, para encender solo esos
     private readonly List<MonoBehaviour> pausedBehaviours = new();
 
-    // Cada cuarto de la vida máxima perdido da focus, una sola vez
+    // Cada parte de la vida máxima perdida da focus, una sola vez: un cuarto en los enemigos
+    // normales y un 1 % en los jefes
     private const int HealthQuarters = 4;
     private const float FocusPerQuarter = 5f;
-    private int quartersLost;
+    private const int BossHealthParts = 100;
+    private const int MinBossFocus = 2;
+    private const int MaxBossFocus = 10;
+    private int partsLost;
 
     // El Necromancer lo desactiva en los enemigos que invoca
     [HideInInspector] public bool givesRewards = true;
@@ -241,17 +245,21 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Un golpe fuerte puede quitar varios cuartos de una vez, y los da todos. El último
+     * Un golpe fuerte puede quitar varias partes de una vez, y las da todas. La última
      * se da al morir, junto al focus propio de cada enemigo.
      */
     private void GiveFocus(PlayerStats player, bool killed, float healthBefore)
     {
         float lost = 1f - (stats.currentHealth / stats.baseHealth);
+        int parts = boss != null ? BossHealthParts : HealthQuarters;
 
         // Margen: 0,25 exacto puede quedar en 0,2499999
-        int quarters = Mathf.Clamp(Mathf.FloorToInt((lost * HealthQuarters) + 0.0001f), 0, HealthQuarters);
-        float amount = Mathf.Max(0, quarters - quartersLost) * FocusPerQuarter;
-        quartersLost = Mathf.Max(quartersLost, quarters);
+        int nowLost = Mathf.Clamp(Mathf.FloorToInt((lost * parts) + 0.0001f), 0, parts);
+        float amount = 0f;
+
+        // Un jefe sortea cada 1 % por separado. Con enteros, Random.Range no incluye el máximo
+        for (; partsLost < nowLost; partsLost++)
+            amount += boss != null ? Random.Range(MinBossFocus, MaxBossFocus + 1) : FocusPerQuarter;
 
         if (killed)
             amount += stats.focusOnKill;

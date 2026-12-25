@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2305475cd84e7f74898a4f7b37edc762, type: 3}
   m_Name: XenoP rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoPassive
+  abilityName: "El Fortalecido"
+  description: "Suma a su da\xF1o una parte de su vida m\xE1xima: un 10 % con m\xE1s del 66 % de la vida, un 12,5 % por debajo de eso y un 15 % por debajo del 33 %."
   highHpPercent: 0.1
   midHpPercent: 0.125
   lowHpPercent: 0.15

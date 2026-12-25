@@ -755,7 +755,7 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 
 **Que no te interrumpan es no hacer nada.** Recibir daño no toca la corrutina. Lo que sí hace falta es cortarla al morir: `DeactivateClass` llama a `Cancel`.
 
-**La lentitud** usa `moveSpeed.SetPercent(this, -0.3f)`. Al quitarla con `RemoveModifiers(this)` no se pierde la velocidad de otros efectos.
+**La lentitud** usa `moveSpeed.SetPercent(this, -0.66f)`. Al quitarla con `RemoveModifiers(this)` no se pierde la velocidad de otros efectos.
 
 **Para practicar.** Haz que la esquiva cancele la bebida sin devolver la poción. Pista: `CombatEvents.OnDash` y `Cancel`, pero cuidado: `Cancel` también corta la cura de la anterior.
 
@@ -816,3 +816,49 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 **El orden de los `static`.** Los campos estáticos de un archivo se rellenan de arriba abajo. `testGroups` tiene que estar antes que `menuTests`, que lo lee; al revés, sería `null`.
 
 **Para practicar.** Añade un botón "Repetir este apartado". Pista: `ResetTests` ya lo hace con todas.
+
+## 44. Un precio que olvida la sala
+
+**Dónde:** `Vendor` y `ShopScreen`.
+
+**Dos clases, dos trabajos.** `Vendor` sabe cuánto cuesta y qué da. `ShopScreen` solo dibuja y avisa del clic. Por eso la prueba automática puede comprar sin abrir ninguna pantalla.
+
+**Volver a 100 sin escribirlo.** El precio es un campo del vendedor. Al salir de la sala se destruye, y la siguiente crea otro, que empieza en 100. El precio de las cartas (apartado 36) está en `PlayerStats` porque tiene que durar más que una sala. Decidir **dónde vive un dato** es decidir cuánto dura.
+
+**Preguntar antes de cobrar.** `CanBuyAmmo` mira el oro y si cabe munición. Lo usan el botón, para apagarse, y `BuyAmmo`, para no cobrar. Con la regla en un solo sitio no pueden contradecirse.
+
+**Para practicar.** Añade un botón que compre una poción por 150 de oro. Pista: en `PlayerPotions` te falta un método que sume una.
+
+## 45. Pasar por una pantalla intermedia
+
+**Dónde:** `GameMenu.ViewClass`, `ChooseClass` y `ClassDetails`.
+
+**Mirar no es elegir.** Antes, pulsar una tarjeta llamaba a `ChooseClass`, que carga el personaje. Ahora llama a `ViewClass`, que solo lo guarda en `viewedClass` y abre la ficha. "Confirmar" llama a `ChooseClass` con él. "Volver" no tiene nada que deshacer.
+
+**`() => ChooseClass(viewedClass)`.** El botón se crea una vez, al abrir el juego, cuando `viewedClass` aún es `null`. Funciona porque la función lee la variable **al pulsar**, no al crearse.
+
+**Los textos, en los assets.** Cada habilidad tiene `abilityName` y `description`. El coste y el cooldown se leen de sus campos, así que siempre son los reales. Los números de dentro de la descripción están escritos a mano: si cambias uno en el asset, cambia también el texto.
+
+**Para practicar.** Añade a la ficha la energía que cuesta cada golpe. Pista: 15 dividido entre `weaponMelee.attackSpeed`.
+
+## 46. Un sorteo por cada 1 %
+
+**Dónde:** `EnemyCombat.GiveFocus`.
+
+**Contar partes, no golpes.** Blade pega muchas veces y poco; Xeno, al revés. Si cada golpe diera focus, Blade ganaría mucho más. Se cuenta cuánta vida se ha perdido en total y se paga cada parte nueva, sin importar en cuántos golpes.
+
+**`partsLost` guarda lo ya pagado.** Dos golpes del 0,5 % no dan nada el primero y pagan el segundo. No se pierde nada por el camino.
+
+**Un bucle y no una multiplicación.** Un golpe del 4 % podría ser `4 * Random.Range(2, 11)`, pero sería un solo sorteo: o todo alto o todo bajo. El `for` sortea cada parte, y el total queda más cerca de la media, 24.
+
+**Para practicar.** Haz que por debajo del 20 % de vida cada parte dé siempre 10. Pista: mira `boss.Phase`.
+
+## 47. Un cooldown dentro de una pasiva
+
+**Dónde:** `BladePassive.OnDash`.
+
+`nextEchoTime` guarda **cuándo** podrá dejar otro eco, por jugador, porque el asset es compartido y no debe guardar datos de la partida. Es la misma idea que el apartado 39.
+
+Fíjate en dos números que se cruzan: el eco dura 5 s y el siguiente tarda 5 s. Cuando aparece el segundo, el primero ya se ha ido, así que `maxEchos = 2` no llega a usarse.
+
+**Para practicar.** Pon `lifetime` a 8 en el prefab del eco y calcula cuántos segundos de cada 5 habrá dos.

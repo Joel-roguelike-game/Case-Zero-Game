@@ -31,7 +31,7 @@ Nada pendiente de probar.
 
 **Fase 5**
 - Evolucionar en el herrero: requisitos y elección entre las dos de cada arma. `PlayerStats.EquipWeapon` ya cambia el arma.
-- Herrero y vendedor con objetos en la sala de descanso: el vendedor actual solo cobra.
+- Herrero y vendedor con objetos en la sala de descanso: el vendedor actual solo vende munición.
 - Sala de maletín y objetos.
 - Más jefes: hoy los de los cuatro pisos pares son Nhoi.
 - Arte de Nhoi y esbirros propios de los Ángeles Caídos.
@@ -79,10 +79,10 @@ Nada pendiente de probar.
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-25
-- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más. Después, focus x5, cambio de cartas por oro y nivel en las barras, con 2 pruebas más. Por último, pociones, descansos fijos, cooldowns, munición y niveles variados, con 7 pruebas más y el menú por apartados.
-- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`. Niveles y pistas, dados por buenos. Lo último, todo `BIEN`.
-- **Commits:** `4095b87` (interfaz de partida y cooldown común) y `bca0ab0` (jefe y pisos), `4a49225` (niveles y pistas) y "feature: pociones, cooldowns, descansos fijos y focus x5", sin subir.
-- **Siguiente paso:** los cambios que pida Joel.
+- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más. Después, focus x5, cambio de cartas por oro y nivel en las barras, con 2 pruebas más. Por último, pociones, descansos fijos, cooldowns, munición y niveles variados, con 7 pruebas más y el menú por apartados. Tras probarlo, doctor, tienda, munición de enemigos, focus de jefes, ficha de personaje y eco de Blade cada 5 s, con 7 pruebas nuevas o rehechas.
+- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`. Niveles y pistas, dados por buenos. Pociones, descansos, doctor, tienda y ficha de personaje, todo `BIEN`.
+- **Commits:** `4095b87` (interfaz de partida y cooldown común) y `bca0ab0` (jefe y pisos), `4a49225` (niveles y pistas) y "feature: pociones, cooldowns, descansos fijos y focus x5" y "feature: doctor, tienda, ficha de personaje y focus de jefes", sin subir.
+- **Siguiente paso:** los cambios de Blade y los menús que pide Joel.
 
 ### 2026-12-24
 - **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma. Tras probarlas, los ajustes de la tarea 1 y las municiones máximas de Joel. Zhex completo, sin mejoras de pistas: semillas, plaga, devorar, ritual y parálisis. Munición de Zhex a 50 y nuevas probabilidades de cajas, hasta 6. Interfaz durante la partida; tras la primera prueba, barras que no se dibujaban, iconos del panel y cooldown común de esquiva y parry.

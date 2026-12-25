@@ -8,6 +8,11 @@ using UnityEngine;
  */
 public abstract class SOClassActive : ScriptableObject
 {
+    [Header("Ficha")]
+    public string abilityName;
+    [TextArea(2, 8)] public string description;
+
+    [Header("Coste")]
     public float focusCost = 500f; // coste base
     [Tooltip("Segundos hasta poder repetirla, desde que se activa.")]
     public float cooldown = 10f;

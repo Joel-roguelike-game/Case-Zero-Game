@@ -69,14 +69,14 @@ public static partial class CombatDebug
     // Cada apartado del menú. F2 sigue este mismo orden
     private static readonly List<TestGroup> testGroups = new()
     {
-        new TestGroup("Pociones y descanso", CreatePotionTests()),
-        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests())),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
-        new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateBossTests())),
+        new TestGroup("Enemigos y jefe", CreateEnemyTests().Append(CreateBossFocusTest()).Concat(CreateBossTests())),
         new TestGroup("Salas y puertas", CreateRoomTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
-        new TestGroup("Lobby, run y guardado", CreateRunTests())
+        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateClassInfoTest()))
     };
 
     private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();
@@ -280,9 +280,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
             help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
         new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
-            help = "Acércate a una de las puertas y pulsa Espacio." },
-        new MenuTest { name = CaseVendor, prepare = PrepareVendor,
-            help = "Tienes 120 de oro. Acércate al vendedor y pulsa Espacio: quedan 70." }
+            help = "Acércate a una de las puertas y pulsa Espacio." }
     };
 
     private static List<MenuTest> CreateBlockTests() => new()
@@ -304,7 +302,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseStatsPanel, prepare = PrepareStatsPanel,
             help = "Pulsa TAB y mira el panel 2 segundos: cambian 3 números y vuelven. Después, TAB otra vez." },
         new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
-            help = "Acércate al cubo morado, pulsa Espacio y elige otro personaje." },
+            help = "Acércate al cubo morado, pulsa Espacio, elige otro personaje, mira su ficha y pulsa Confirmar." },
         new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
             help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
         new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
@@ -517,13 +515,6 @@ public static partial class CombatDebug
         keepTestOnLoad = true;
         classAfterReload = player.pClass;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    private static void PrepareVendor()
-    {
-        PrepareRoom();
-        player.gold = 120;
-        StartRoom("Room_Rest");
     }
 
     private static void PrepareDoors()

@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18a660ee984d95e499756a1db1297f51, type: 3}
   m_Name: XenoA rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoActive
+  abilityName: "El Imperecedero"
+  description: "Durante 10 s tiene un 30 % m\xE1s de vida m\xE1xima, se cura un 4 % por segundo y golpea un 50 % m\xE1s lejos. Cada golpe que recibe suma otro 5 % de vida m\xE1xima, hasta 6 veces. La vida extra dura 8 s m\xE1s."
   focusCost: 425
   cooldown: 30
   duration: 10

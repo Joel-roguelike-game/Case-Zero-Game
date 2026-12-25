@@ -12,5 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a24174083566cd14c8830c68f373ee6d, type: 3}
   m_Name: New Blade Passive
   m_EditorClassIdentifier: Assembly-CSharp::BladePassive
+  abilityName: "Fantasma de las sombras"
+  description: "Al esquivar deja un eco de 5 s que imita sus ataques con un 25 % m\xE1s de da\xF1o. Solo puede dejar uno cada 5 s."
   echoPrefab: {fileID: 562801672222779424, guid: 884313d8498354246b3ef9a38efe127b, type: 3}
   maxEchos: 2
+  echoCooldown: 5

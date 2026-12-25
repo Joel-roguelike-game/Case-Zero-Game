@@ -3,19 +3,25 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Pasiva de Blade
-/// Genera ecos al hacer dash y hace que imiten ataques del jugador
+/// Genera ecos al hacer dash, uno cada echoCooldown, y hace que imiten ataques del jugador
 /// </summary>
 [CreateAssetMenu(menuName = "Classes/Passives/BladePassive")]
 public class BladePassive : SOClassPassive
 {
     public BladeEcho echoPrefab;
     public int maxEchos = 2;
+    [Tooltip("Segundos entre un eco y el siguiente, desde que se coloca.")]
+    public float echoCooldown = 5f;
 
     private readonly Dictionary<PlayerStats, List<BladeEcho>> echoes = new();
+
+    // Cuándo podrá dejar otro
+    private readonly Dictionary<PlayerStats, float> nextEchoTime = new();
 
     public override void Activate(PlayerStats stats)
     {
         echoes[stats] = new List<BladeEcho>();
+        nextEchoTime[stats] = 0f;
         CombatEvents.OnDash += OnDash;
         CombatEvents.OnPlayerAttack += OnPlayerAttack;
     }
@@ -32,14 +38,18 @@ public class BladePassive : SOClassPassive
         }
 
         echoes.Remove(stats);
+        nextEchoTime.Remove(stats);
     }
 
     /// <summary>
-    /// Genera un eco al hacer dash
+    /// Genera un eco al hacer dash, si ha pasado el tiempo desde el anterior
     /// </summary>
     private void OnDash(PlayerStats stats)
     {
         if (!echoes.TryGetValue(stats, out var list)) return;
+        if (Time.time < nextEchoTime[stats]) return;
+
+        nextEchoTime[stats] = Time.time + echoCooldown;
 
         while (list.Count >= maxEchos)
         {

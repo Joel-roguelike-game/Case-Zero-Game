@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d7aab661a60ae64894bb0ad25df74bb, type: 3}
   m_Name: New Blade Active
   m_EditorClassIdentifier: Assembly-CSharp::BladeActive
+  abilityName: "Cambio de alma"
+  description: "Se teletransporta a su eco, que explota y da\xF1a a los enemigos cercanos. Es invulnerable durante 0,5 s y va un 30 % m\xE1s r\xE1pido durante 1 s."
   focusCost: 100
   cooldown: 3
   moveSpeedBonus: 0.3

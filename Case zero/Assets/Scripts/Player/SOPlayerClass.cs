@@ -4,6 +4,13 @@ using UnityEngine;
 /*Crea las estadisticas del jugador en un ScriptableObject*/
 public class SOPlayerClass : ScriptableObject
 {
+    private const string NamePrefix = "Class_";
+
+    // El del asset, sin el principio
+    public string DisplayName => name.Replace(NamePrefix, "");
+
+    [TextArea(2, 5)] public string description;
+
     [Header("Stats Base")]
     public SOWeapon weaponMelee;
     public SOWeapon weaponRanged;

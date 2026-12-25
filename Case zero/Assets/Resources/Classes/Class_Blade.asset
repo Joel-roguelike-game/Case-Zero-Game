@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Blade
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
+  description: "R\xE1pido y fr\xE1gil. Deja ecos de s\xED mismo que luchan a su lado."
   weaponMelee: {fileID: 11400000, guid: cc9011355fa34ce4ca81c88ebc72c22d, type: 2}
   weaponRanged: {fileID: 11400000, guid: e32a3d08d8f32e44f98e1253684ea82c, type: 2}
   maxHP: 80

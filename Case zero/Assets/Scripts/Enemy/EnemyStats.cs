@@ -31,6 +31,8 @@ public class EnemyStats : MonoBehaviour
     [Range(0f, 1f)] public float goldDropChance = 0.3f;
     public int minGold = 5;
     public int maxGold = 15;
+    [Tooltip("Probabilidad de soltar munición al morir. La cantidad es la de las cajas.")]
+    [Range(0f, 1f)] public float ammoDropChance = 0.1f;
 
     [Header("Runtime")]
     public float currentHealth;

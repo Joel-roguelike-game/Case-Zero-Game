@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa860100f68b15d499d3a5adbf869817, type: 3}
   m_Name: LeveeP rew
   m_EditorClassIdentifier: Assembly-CSharp::LeveePassive
+  abilityName: "Deductor"
+  description: "Suma un 10 % de probabilidad de cr\xEDtico y un 50 % de da\xF1o cr\xEDtico. Un cr\xEDtico da un 15 % de velocidad durante 2 s y cura un 2 % de la vida. Cada cr\xEDtico m\xE1s suma otro 5 % de velocidad, hasta 5 veces. Al terminar, da\xF1a a los enemigos con un 20 % del da\xF1o cr\xEDtico acumulado. Se puede repetir cada 5 s."
   critChanceBonus: 10
   critDamageBonus: 50
   windowDuration: 2

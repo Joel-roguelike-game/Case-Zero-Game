@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b46234c43fb54e040853d28841751866, type: 3}
   m_Name: Zhex Active
   m_EditorClassIdentifier: Assembly-CSharp::ZhexActive
+  abilityName: "Ritual"
+  description: "Crea durante 3 s una zona en el cursor. Los enemigos que la tocan reciben 3 semillas y quedan paralizados, salvo los jefes. Al acabar, las devora todas. Si alguno muere antes, cura igual."
   focusCost: 300
   cooldown: 20
   duration: 3
