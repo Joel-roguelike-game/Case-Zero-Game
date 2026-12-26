@@ -18,6 +18,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     private Transform player;
     private EnemyStats stats;
     private EnemyCombat source;
+    private AttackFlash flash;
 
     private Rigidbody2D rb;
 
@@ -37,6 +38,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
         stats = GetComponent<EnemyStats>();
         source = GetComponent<EnemyCombat>();
         rb = GetComponent<Rigidbody2D>();
+        flash = AttackFlash.Get(gameObject);
     }
 
     /*
@@ -83,13 +85,14 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 
     /*
      * Ataque de dash:
-     * - Carga
+     * - Carga, con el destello que avisa
      * - Calcula dirección fija
      * - Activa el dash
      */
     private IEnumerator DashAttack()
     {
         attacking = true;
+        flash.Play(chargeTime);
 
         yield return new WaitForSeconds(chargeTime);
 
@@ -142,5 +145,6 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     {
         isDashing = false;
         attacking = false;
+        flash.Stop();
     }
 }

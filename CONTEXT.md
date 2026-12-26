@@ -35,7 +35,7 @@ La intención es construir una experiencia de acción con profundidad mecánica 
 7. Mejora sus estadísticas, armas y habilidades.
 8. Avanza hacia nuevos encuentros y desafíos.
 
-NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel, elegir pistas y conseguir objetos. Faltan las pistas clave y evolucionar armas en la run.
+NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel, elegir pistas y conseguir objetos. Un herrero evoluciona las armas en las salas de descanso. Faltan las pistas clave.
 
 ## 3. Estado actual del proyecto
 
@@ -96,9 +96,11 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Una puerta puede llevar a un despacho, sin enemigos.
 - 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
-- Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior. A la última sala del piso y a las de descanso lleva una sola.
-- Interacción con Espacio para puertas, vendedor, doctor y cambio de personaje.
-- Focus al herir y matar enemigos, salvo a los invocados. Los jefes dan más.
+- Herrero en las salas de descanso, solo cuando se puede evolucionar un arma: una desde el piso 3 y el nivel 10, y otra desde el piso 6 y el nivel 20.
+- Paso entre salas eligiendo entre 1 y 3 puertas de la pared superior, de tipos distintos. A la última sala del piso y a las de descanso lleva una sola.
+- Interacción con Espacio para puertas, vendedor, doctor, herrero y cambio de personaje.
+- Focus al herir y matar enemigos, salvo a los invocados. Los jefes dan más, y se reduce con varios enemigos en la sala.
+- Los enemigos se apartan entre sí para no solaparse, y un destello amarillo avisa de sus golpes, embestidas y disparos.
 - Munición que sueltan a veces los enemigos.
 - Bloques destruibles que a veces aparecen junto a las paredes de las salas y pueden soltar munición, oro, las dos cosas o nada.
 - Oro de la run: sale de cajas y de algunos enemigos, y se pierde al terminar. Se gasta en munición y en cambiar cartas.
@@ -107,7 +109,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Tiempo, bajas, sala actual y moneda ganada en el menú de pausa.
 - Estadísticas mediante ScriptableObjects.
 - Estadísticas runtime mediante StatValue, con modificadores identificados por origen.
-- Nivel de enemigos y jefes según el piso, con hasta 2 niveles de diferencia dentro de una sala y con vida, daño y estabilidad escalados.
+- Nivel de enemigos y jefes según el piso, con 1 nivel de diferencia como máximo dentro de una sala y con vida, daño y estabilidad escalados.
 - Experiencia al matar y subida de nivel del jugador, hasta el 30: más vida y daño.
 - Pistas de nivel: al completar la sala se elige una mejora entre 3 por cada nivel subido, con 5 rarezas. Las cartas se pueden cambiar por oro.
 - Sistema de estabilidad, con relleno progresivo tras la rotura.
@@ -117,6 +119,8 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Barras de vida y estabilidad y nivel sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
 - HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro (en el lobby, conocimiento), munición, pociones y cooldown de la activa.
 - Borde rojo en la pantalla, más intenso cuanta menos vida queda.
+- Doble daño a la estabilidad en el golpe posterior a un parry.
+- Barra de la pasiva sobre los huecos de objetos, para Levee, Xeno y Blade.
 - Panel de estadísticas del jugador en tiempo real, con TAB.
 - Huecos de los objetos, panel con sus datos al poner el ratón encima, y ventajas y desventajas con su tiempo.
 - Objetivo actual de cada sala.
@@ -124,7 +128,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, los objetos, los maletines, el robo de vida, las pociones, los cooldowns, el aturdimiento, la pasiva de Xeno, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, el robo de vida, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee y Xeno, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
@@ -136,17 +140,15 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 ### Pendiente de implementar o completar
 
 - Tipo de sala: pacto.
-- Herrero y objetos del vendedor en la sala de descanso.
+- Objetos del vendedor en la sala de descanso.
 - Más usos del oro.
 - Uso de la moneda permanente en el lobby.
-- Evolucionar armas durante la run, en el herrero.
 - Resto de la interfaz de usuario.
 - Sonido y efectos visuales.
 - Desafíos y desbloqueos entre runs (diseño en DESIGN.md, sección 5).
 - Balance general de estadísticas y enemigos.
 - Resto de jefes y encuentros especiales.
-- Señales visuales antes de los ataques enemigos (las tienen el AOE de Abomination y los golpes canalizados).
-- Doble daño a la estabilidad en el golpe posterior a un parry.
+- Señal visual antes de las invocaciones enemigas. Los demás ataques ya la tienen.
 - Mejoras de pasiva y activa de cada clase.
 
 Las tareas en curso están en TASKS.md. El orden de fases está aprobado en DESIGN.md, sección 9.

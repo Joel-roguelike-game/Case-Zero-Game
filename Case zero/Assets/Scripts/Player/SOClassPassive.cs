@@ -14,6 +14,9 @@ public abstract class SOClassPassive : ScriptableObject
      */
     public abstract string GetDetails(SOPlayerClass c);
 
+    // Lo que muestra la barra de la pasiva en el HUD. Sin valor, no hay barra
+    public virtual ClassMeter? GetMeter(PlayerStats stats) => null;
+
     public abstract void Activate(PlayerStats stats);
     public abstract void Deactivate(PlayerStats stats);
 }

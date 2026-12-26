@@ -35,7 +35,7 @@ public static partial class CombatDebug
 
     private static MenuTest CreateBossFocusTest() => new MenuTest { name = CaseBossFocus,
         prepare = () => PrepareBoss(8f, TestBossFocus),
-        help = "Automática (1 s): golpes de un 1 % de su vida. Cada uno da de 2 a 10 de focus." };
+        help = "Automática (1 s): golpes de un 1 % de su vida. Cada uno da de 2 a 8 de focus." };
 
     private static MenuTest CreateEchoTest() => new MenuTest { name = CaseEchoCooldown, prepare = PrepareEcho,
         help = "Automática (6 s): no esquives. Intenta dejar varios ecos seguidos." };
@@ -228,13 +228,13 @@ public static partial class CombatDebug
             max = Mathf.Max(max, gained);
         }
 
-        if (min < 2f || max > 10f || min == max)
-            error ??= $"un 1 % da entre {min:F0} y {max:F0}, y debería variar entre 2 y 10";
+        if (min < 2f || max > 8f || min == max)
+            error ??= $"un 1 % da entre {min:F0} y {max:F0}, y debería variar entre 2 y 8";
 
         float four = FocusFromHit(boss, onePercent * 4f);
 
-        if (four < 8f || four > 40f)
-            error ??= $"un golpe del 4 % da {four:F0} y debería dar de 8 a 40";
+        if (four < 8f || four > 32f)
+            error ??= $"un golpe del 4 % da {four:F0} y debería dar de 8 a 32";
 
         FinishBossTest(boss, CaseBossFocus, error, $"14 golpes del 1 % dan entre {min:F0} y {max:F0}");
         yield break;

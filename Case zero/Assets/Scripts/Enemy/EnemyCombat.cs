@@ -1,6 +1,8 @@
 using UnityEngine;
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using Random = UnityEngine.Random;
 
 /*
  * EnemyCombat
@@ -77,8 +79,18 @@ public class EnemyCombat : MonoBehaviour
     private const float FocusPerQuarter = 5f;
     private const int BossHealthParts = 100;
     private const int MinBossFocus = 2;
-    private const int MaxBossFocus = 10;
+    private const int MaxBossFocus = 8;
     private int partsLost;
+
+    // Cada enemigo de la sala después del primero divide un poco más el focus, hasta el noveno
+    private const float FocusCutPerEnemy = 0.25f;
+    private const int MaxFocusCuts = 8;
+
+    // Sus scripts de moverse y atacar
+    private IEnemyBehaviour[] behaviours;
+
+    // false si está aturdido
+    public bool IsActing => Array.Exists(behaviours, behaviour => ((MonoBehaviour)behaviour).enabled);
 
     // El Necromancer lo desactiva en los enemigos que invoca
     [HideInInspector] public bool givesRewards = true;
@@ -88,6 +100,7 @@ public class EnemyCombat : MonoBehaviour
         stats = GetComponent<EnemyStats>();
         health = GetComponent<EnemyHealth>();
         boss = GetComponent<Boss>();
+        behaviours = GetComponents<IEnemyBehaviour>();
     }
 
     private void OnEnable()
@@ -147,7 +160,7 @@ public class EnemyCombat : MonoBehaviour
         if (alreadyParalyzed)
             return;
 
-        foreach (IEnemyBehaviour behaviour in GetComponents<IEnemyBehaviour>())
+        foreach (IEnemyBehaviour behaviour in behaviours)
         {
             MonoBehaviour script = (MonoBehaviour)behaviour;
 
@@ -275,6 +288,7 @@ public class EnemyCombat : MonoBehaviour
     /*
      * Un golpe fuerte puede quitar varias partes de una vez, y las da todas. La última
      * se da al morir, junto al focus propio de cada enemigo.
+     * Se reparte entre los enemigos de la sala: con 5 vivos es la mitad, y con 9, un tercio.
      */
     private void GiveFocus(PlayerStats player, bool killed, float healthBefore)
     {
@@ -295,9 +309,17 @@ public class EnemyCombat : MonoBehaviour
         if (!givesRewards)
             amount = 0f;
 
+        // El que acaba de morir ya no está en la lista, pero también cuenta
+        amount /= GetFocusDivider(Alive.Count + (killed ? 1 : 0));
+
         float focusBefore = player.currentFocus;
         player.GainFocus(amount);
         CombatDebug.FocusGained(this, player, killed, healthBefore, focusBefore);
+    }
+
+    private static float GetFocusDivider(int enemies)
+    {
+        return 1f + (FocusCutPerEnemy * Mathf.Clamp(enemies - 1, 0, MaxFocusCuts));
     }
 
     /*

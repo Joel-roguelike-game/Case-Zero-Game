@@ -22,6 +22,10 @@ public class ScythePassive : WeaponPassive
     // Un dash prepara un giro como máximo, aunque se gaste antes de que termine
     private bool spinGiven;
 
+    public override string Details =>
+        $"Atravesar enemigos con el dash los hace sangrar: un {bleedPercent:0.#} % del daño cuerpo a cuerpo por segundo durante {bleedDuration:0.#} s. " +
+        "Después, tu siguiente ataque es un giro completo.";
+
     protected override void OnEquip()
     {
         movement = owner.GetComponent<PlayerMovement>();

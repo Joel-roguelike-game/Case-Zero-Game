@@ -19,9 +19,10 @@ public static partial class CombatDebug
     private const string CaseAmmo = "munición máxima y de las cajas";
     private const string CaseLevelSpread = "niveles distintos en la misma sala";
 
+    // El de Xeno es el de los primeros 5 s. El completo se mira en su propia prueba
     private static readonly Dictionary<string, float> expectedCooldowns = new()
     {
-        ["Class_Levee"] = 8f, ["Class_Xeno"] = 30f, ["Class_Blade"] = 3f, ["Class_Caela"] = 15f, ["Class_Zhex"] = 20f
+        ["Class_Levee"] = 15f, ["Class_Xeno"] = 5f, ["Class_Blade"] = 3f, ["Class_Caela"] = 15f, ["Class_Zhex"] = 20f
     };
 
     private static readonly Dictionary<string, int> expectedMaxAmmo = new()
@@ -49,7 +50,7 @@ public static partial class CombatDebug
         help = "Automática: máximos de las 10 armas y 2000 cajas de cada una." };
 
     private static MenuTest CreateLevelSpreadTest() => new MenuTest { name = CaseLevelSpread, prepare = PrepareLevelSpread,
-        help = "Automática (2 s): 6 enemigos del final del piso 4. Deben ser de nivel 7 a 11." };
+        help = "Automática (2 s): 6 enemigos del final del piso 4. Deben ser de nivel 8 a 10." };
 
     // =========================
     // POCIONES
@@ -175,17 +176,7 @@ public static partial class CombatDebug
             if (expected.Key == "Class_Blade")
                 CombatEvents.OnDash?.Invoke(player);
 
-            // Levee marca a quien tenga cerca del cursor: aquí vale en cualquier sitio
-            LeveeActive levee = player.classActive as LeveeActive;
-            float radius = levee != null ? levee.cursorRadius : 0f;
-
-            if (levee != null)
-                levee.cursorRadius = 1000f;
-
             player.TryActivate();
-
-            if (levee != null)
-                levee.cursorRadius = radius;
 
             if (Mathf.Abs(player.ActiveCooldownLeft - expected.Value) > 0.05f)
                 error ??= $"{expected.Key}: el cooldown es de {player.ActiveCooldownLeft:F1} s y debería ser de {expected.Value}";
@@ -208,7 +199,7 @@ public static partial class CombatDebug
         }
 
         UseClass("Class_Levee");
-        Report(CaseCooldowns, error, "Levee 8, Xeno 30, Blade 3, Caela 15 y Zhex 20");
+        Report(CaseCooldowns, error, "Levee 15, Xeno 5 al empezar, Blade 3, Caela 15 y Zhex 20");
     }
 
     private static void PrepareRitualDeath()
@@ -297,7 +288,7 @@ public static partial class CombatDebug
         string error = null;
 
         // Nivel de la sala y cuánto puede variar
-        foreach ((int level, int spread) in new[] { (1, 0), (2, 1), (3, 2), (9, 2), (17, 2) })
+        foreach ((int level, int spread) in new[] { (1, 0), (2, 1), (3, 1), (9, 1), (17, 1) })
         {
             int min = int.MaxValue;
             int max = int.MinValue;
@@ -324,7 +315,7 @@ public static partial class CombatDebug
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
             levels.Add(enemy.GetComponent<EnemyStats>().level);
 
-        if (levels.Count != 6 || levels.Exists(level => level < 7 || level > 11))
+        if (levels.Count != 6 || levels.Exists(level => level < 8 || level > 10))
             error ??= $"aparecen con niveles {ToText(levels)}";
 
         SetRoomNumber(1);

@@ -183,7 +183,7 @@ public class PlayerItems : MonoBehaviour
             items.ForEach(item => item.OnActiveUsed(focus));
     }
 
-    private void OnPlayerDamaged(PlayerStats source)
+    private void OnPlayerDamaged(PlayerStats source, float damage)
     {
         if (IsMine(source))
             items.ForEach(item => item.OnDamaged());

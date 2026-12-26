@@ -70,12 +70,15 @@ public static partial class CombatDebug
     private static readonly List<TestGroup> testGroups = new()
     {
         new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests()).Append(CreateLowHealthTest())),
-        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest()).Append(CreateXenoTest())),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Levee, Xeno y medidor", CreateClassTests()),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
         new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
-        new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
-        new TestGroup("Salas y puertas", CreateRoomTests()),
+        new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateParryStabilityTest()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
+        new TestGroup("Enemigos en grupo y avisos", CreateGroupTests()),
+        new TestGroup("Salas y puertas", CreateRoomTests().Append(CreateSurvivalSkipTest()).Append(CreateDropsTest())),
+        new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
         new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()))
     };
@@ -243,7 +246,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
-            help = "Pon el cursor sobre el enemigo, o un poco al lado, y pulsa E." },
+            help = "Pon el cursor cerca del enemigo y pulsa E: se marca al más cercano. La barra se llena de rojo." },
         new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
             help = "Empiezas sin focus. Dispara al enemigo quieto: +5 por cada cuarto de vida." },
         new MenuTest { name = CaseFocusKill, prepare = () => PrepareFocus("Abomination"),
@@ -742,15 +745,9 @@ public static partial class CombatDebug
     {
         yield return new WaitForSeconds(0.3f);
 
-        // La activa busca cerca del cursor: aquí vale en cualquier sitio. El valor es de
-        // un asset, así que se restaura en el mismo frame
-        LeveeActive active = (LeveeActive)player.classActive;
-        float radius = active.cursorRadius;
-        active.cursorRadius = 1000f;
         player.TryActivate();
-        active.cursorRadius = radius;
 
-        if (!active.IsRunning(player))
+        if (((LeveeActive)player.classActive).GetTarget(player) == null)
         {
             Fail("Sin recompensa: la activa de Levee no marca al enemigo");
             yield break;

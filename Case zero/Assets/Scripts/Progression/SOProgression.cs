@@ -59,7 +59,7 @@ public class SOProgression : ScriptableObject
     [Tooltip("Niveles del jefe por encima de los enemigos de su piso.")]
     public int bossExtraLevels = 2;
     [Tooltip("Cada enemigo puede tener hasta estos niveles más o menos que los de su sala.")]
-    public int levelSpread = 2;
+    public int levelSpread = 1;
 
     [Header("Vida enemiga: cada nivel multiplica la del anterior")]
     public float firstHealthStep = 1.3f;
@@ -68,10 +68,10 @@ public class SOProgression : ScriptableObject
     [Tooltip("Multiplicador del nivel siguiente. Desde ahí baja en cada nivel hasta el mínimo.")]
     public float secondHealthStep = 1.28f;
     public float healthStepDrop = 0.02f;
-    public float minHealthStep = 1.08f;
+    public float minHealthStep = 1.2f;
 
     [Header("Daño y estabilidad enemigos: parte de la base por nivel")]
-    public float enemyDamagePerLevel = 0.07f;
+    public float enemyDamagePerLevel = 0.12f;
     public float enemyStabilityPerLevel = 0.03f;
 
     [Header("Jugador")]
@@ -95,11 +95,19 @@ public class SOProgression : ScriptableObject
     [Tooltip("La misma, en el último nivel desde el que se puede subir.")]
     public float[] lastChances = { 10f, 30f, 40f, 15f, 5f };
 
+    [Header("Herrero: qué hace falta para cada evolución")]
+    [Tooltip("Piso a partir del que aparece para la primera y para la segunda.")]
+    public int[] evolutionFloors = { 3, 6 };
+    [Tooltip("Nivel del jugador que pide cada una.")]
+    public int[] evolutionLevels = { 10, 20 };
+
     [Header("Objetos")]
     [Tooltip("Probabilidad de cada rareza en el piso 1, de común a reliquia, en %.")]
-    public float[] firstItemChances = { 35f, 30f, 29f, 5f, 1f };
+    public float[] firstItemChances = { 35f, 30f, 29f, 2.5f, 0.5f };
     [Tooltip("La misma, en el último piso. En los demás cambia poco a poco.")]
-    public float[] lastItemChances = { 10f, 20f, 45f, 20f, 5f };
+    public float[] lastItemChances = { 10f, 20f, 45f, 10f, 2.5f };
+    [Tooltip("Primer piso en el que puede salir cada rareza.")]
+    public int[] firstItemFloors = { 1, 1, 1, 3, 5 };
 
     public List<ClueData> clues = new()
     {
@@ -212,13 +220,42 @@ public class SOProgression : ScriptableObject
         return Mathf.Lerp(firstChances[(int)rarity], lastChances[(int)rarity], progress);
     }
 
+    // Cuántas armas puede haber evolucionado el jugador en ese piso y con ese nivel
+    public int GetEvolutionsAllowed(int floor, int level)
+    {
+        int allowed = 0;
+
+        for (int i = 0; i < evolutionFloors.Length; i++)
+            if (floor >= evolutionFloors[i] && level >= evolutionLevels[i])
+                allowed++;
+
+        return allowed;
+    }
+
     // =========================
     // OBJETOS
     // =========================
 
-    // Probabilidad de cada rareza en los maletines de ese piso
+    /*
+     * Probabilidad de cada rareza en los maletines de ese piso. Lo que falta hasta 100, por
+     * las que son más raras o todavía no pueden salir, se reparte entre las tres primeras en
+     * proporción a lo que ya tenían.
+     */
     public float GetItemChance(Rarity rarity, int floor)
     {
+        if (rarity >= Rarity.Legendary)
+            return GetBaseItemChance(rarity, floor);
+
+        float high = GetBaseItemChance(Rarity.Legendary, floor) + GetBaseItemChance(Rarity.Relic, floor);
+        float low = GetBaseItemChance(Rarity.Common, floor) + GetBaseItemChance(Rarity.Rare, floor) + GetBaseItemChance(Rarity.Unique, floor);
+        return GetBaseItemChance(rarity, floor) * (100f - high) / low;
+    }
+
+    private float GetBaseItemChance(Rarity rarity, int floor)
+    {
+        if (floor < firstItemFloors[(int)rarity])
+            return 0f;
+
         float progress = (floor - 1f) / (floorLevels.Length - 1f);
         return Mathf.Lerp(firstItemChances[(int)rarity], lastItemChances[(int)rarity], progress);
     }
@@ -230,17 +267,23 @@ public class SOProgression : ScriptableObject
     public static Rarity RollRarity(Func<Rarity, float> getChance)
     {
         float roll = UnityEngine.Random.Range(0f, 100f);
+        Rarity last = Rarity.Common;
 
-        for (Rarity rarity = Rarity.Common; rarity < Rarity.Relic; rarity++)
+        for (Rarity rarity = Rarity.Common; rarity <= Rarity.Relic; rarity++)
         {
             float chance = getChance(rarity);
+
+            if (chance <= 0f)
+                continue;
 
             if (roll < chance)
                 return rarity;
 
             roll -= chance;
+            last = rarity;
         }
 
-        return Rarity.Relic;
+        // Por los decimales la suma puede quedarse un poco por debajo de 100
+        return last;
     }
 }

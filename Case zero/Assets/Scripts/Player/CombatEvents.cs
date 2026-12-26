@@ -22,8 +22,8 @@ public static class CombatEvents
     public static Action<PlayerStats, EnemyCombat> OnStabilityBroken;
     // Al lanzar la habilidad activa, con el focus que ha costado
     public static Action<PlayerStats, float> OnActiveUsed;
-    // Al perder vida por un ataque y seguir vivo
-    public static Action<PlayerStats> OnPlayerDamaged;
+    // Al perder vida por un ataque y seguir vivo, con el daño recibido
+    public static Action<PlayerStats, float> OnPlayerDamaged;
     // Al empezar cualquier sala, también las que no tienen enemigos
     public static Action OnRoomStarted;
     public static Action<PlayerStats> OnPlayerDeath;

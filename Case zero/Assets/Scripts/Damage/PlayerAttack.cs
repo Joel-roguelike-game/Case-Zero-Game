@@ -6,7 +6,7 @@ using UnityEngine;
  *
  * Único punto por el que los ataques del jugador golpean a un enemigo.
  * Lo usan el melee, los proyectiles, los ecos de Blade y su explosión.
- * - Gasta la marca de parry del enemigo.
+ * - Gasta la marca de parry del enemigo: ese golpe hace más daño y quita más estabilidad.
  * - Calcula el daño con DamageCalculator.
  * - Aplica el golpe mediante EnemyCombat.ReceiveHit.
  * - Intenta el robo de vida.
@@ -15,6 +15,9 @@ using UnityEngine;
  */
 public static class PlayerAttack
 {
+    // Estabilidad que quita el golpe posterior a un parry. Ninguna mejora lo cambia
+    public const float ParryStabilityMultiplier = 2f;
+
     /*
      * Golpe con el arma melee o a distancia equipada.
      * damageMultiplier: por ejemplo, 1.25 en los ecos de Blade.
@@ -88,6 +91,9 @@ public static class PlayerAttack
 
         ctx.damage *= damageMultiplier;
         ctx.attackType = type;
+
+        if (isParry)
+            stabilityBreak *= ParryStabilityMultiplier;
 
         enemy.ReceiveHit(ctx, stabilityBreak, owner.stabilityMultiplier.Current);
 

@@ -15,6 +15,10 @@ public class AutoShotgunPassive : WeaponPassive
     public float burnPercent = 50f;
     public float burnDuration = 3f;
 
+    public override string Details =>
+        $"Se abre {spread:0.#} grados. Si {pelletsToBurn} perdigones o más dan al mismo enemigo, lo queman: " +
+        $"un {burnPercent:0.#} % del daño a distancia por segundo durante {burnDuration:0.#} s.";
+
     public override void PrepareShot(Shot shot)
     {
         shot.spread = spread;

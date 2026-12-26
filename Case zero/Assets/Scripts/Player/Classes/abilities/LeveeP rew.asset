@@ -13,14 +13,17 @@ MonoBehaviour:
   m_Name: LeveeP rew
   m_EditorClassIdentifier: Assembly-CSharp::LeveePassive
   abilityName: "Deductor"
-  description: "Sus cr\xEDticos lo curan, lo aceleran y, poco despu\xE9s, da\xF1an a todos los enemigos de la sala."
+  description: "Sus cr\xEDticos llenan una barra que lo acelera. Llena, el siguiente disparo es demoledor y, si es cr\xEDtico, da\xF1a a toda la sala."
   critChanceBonus: 10
   critDamageBonus: 50
-  windowDuration: 2
-  healPercent: 0.02
-  baseMoveSpeedPercent: 0.15
-  extraMoveSpeedPerStack: 0.05
-  maxStacks: 5
-  storedDamagePercent: 0.2
-  cooldown: 5
-  leveeActive: {fileID: 11400000, guid: 5eed879374551354ab0ecf59548d2643, type: 2}
+  critPerExtraSpeed: 5
+  maxStacks: 6
+  speedPerStack: 0.03
+  lossDelay: 10
+  lossInterval: 5
+  stackInterval: 1
+  emptyWait: 12
+  finisherDelay: 1
+  fullDuration: 6
+  finisherPercent: 250
+  roomDamagePart: 0.25

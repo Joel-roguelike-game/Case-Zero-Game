@@ -1,126 +1,125 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
- * XenoActive
+ * XenoActive (Implacable)
  *
- * Activa: El Imperecedero
- * - Estado durante 10s
- * - +30% vida máxima
- * - Cura 4% de vida máxima por segundo
- * - +50% rango CaC
- * - Cada golpe recibido:
- *      +5% vida máxima (max 6 stacks = 30%)
- * - Al terminar:
- *      La vida máxima extra se mantiene 8s más
- * - No se puede reactivar si ya está activa
+ * - Gasta toda la coraza y cura una cantidad fija más una parte de ella.
+ * - Más alcance cuerpo a cuerpo y más daño mientras dura.
+ * - Los primeros segundos son gratis. Después se paga con vida, hasta quedarse en el mínimo o
+ *   hasta volver a pulsar la habilidad. Esa pérdida no puede matar.
+ * - El cooldown completo empieza al terminar.
  */
 [CreateAssetMenu(menuName = "Classes/Actives/XenoActive")]
 public class XenoActive : SOClassActive
 {
-    [Header("Base Effects")]
-    public float duration = 10f;
-    public float bonusMaxHpPercent = 0.30f;
-    public float healPerSecondPercent = 0.04f;
-    public float meleeRangeBonus = 0.50f;
+    // Los iconos del HUD no muestran tiempo mientras no se sabe cuándo acaba
+    private const float Endless = 99999f;
 
-    [Header("On Hit Scaling")]
-    public float bonusMaxHpPerHit = 0.05f;
-    public int maxStacks = 6;
+    [Header("Al usarla")]
+    public float heal = 20f;
+    [Tooltip("Parte de la coraza gastada que también cura.")]
+    public float healPerArmor = 0.5f;
 
-    [Header("After Effect")]
-    public float postDuration = 8f;
+    [Header("Mientras dura (1 es un 100 % más)")]
+    public float meleeRangeBonus = 1f;
+    public float meleeDamageBonus = 0.3f;
+    public float rangedDamageBonus = 0.4f;
+
+    [Header("Precio")]
+    [Tooltip("Segundos sin perder vida. Hasta entonces tampoco se puede terminar a mano.")]
+    public float freeTime = 5f;
+    [Tooltip("Parte de la vida máxima que pierde por segundo.")]
+    public float drainPerSecond = 0.04f;
+    [Tooltip("Parte de la vida máxima en la que se detiene.")]
+    public float minHealth = 0.25f;
+
+    // Jugadores que la tienen en marcha
+    private readonly HashSet<PlayerStats> running = new();
+
+    public bool IsRunning(PlayerStats stats) => running.Contains(stats);
+
+    public override bool CanStop(PlayerStats stats) => IsRunning(stats) && stats.IsActiveReady(this);
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Dura {duration:0.#} s: +{bonusMaxHpPercent * 100f:0.#} % de vida máxima y +{meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo.\n" +
-               $"- Cura un {healPerSecondPercent * 100f:0.#} % de la vida máxima por segundo.\n" +
-               $"- Cada golpe que recibe suma otro {bonusMaxHpPerHit * 100f:0.#} % de vida máxima, hasta {maxStacks} veces: +{(bonusMaxHpPercent + (bonusMaxHpPerHit * maxStacks)) * 100f:0.#} % en total.\n" +
-               $"- Al acabar, la vida máxima extra dura {postDuration:0.#} s más.";
+        return $"- Gasta toda la coraza y cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura no gana más.\n" +
+               $"- +{meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo, +{meleeDamageBonus * 100f:0.#} % de daño cuerpo a cuerpo y +{rangedDamageBonus * 100f:0.#} % a distancia.\n" +
+               $"- A los {freeTime:0.#} s empieza a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. No puede matarlo.\n" +
+               $"- Termina al quedarse con un {minHealth * 100f:0.#} % de la vida, o al pulsar otra vez la habilidad, sin coste. El cooldown empieza entonces.";
     }
 
     public override void Activar(PlayerStats stats)
     {
-        Debug.Log($"[XenoActive] Try activate | Focus:{stats.currentFocus}");
-
         if (!stats.IsActiveReady(this))
-        {
-            Debug.Log("[XenoActive] ❌ En cooldown interno");
             return;
-        }
 
-        if (!stats.ConsumeFocus(focusCost))
+        // Pulsarla otra vez la termina
+        if (IsRunning(stats))
         {
-            Debug.Log("[XenoActive] ❌ Focus insuficiente");
-            return;
+            // Run termina en el siguiente frame, y vuelve a poner este cooldown
+            running.Remove(stats);
+            stats.SetActiveCooldown(this, cooldown);
         }
+        else if (stats.ConsumeFocus(focusCost))
+            stats.StartCoroutine(Run(stats));
+    }
 
-        // Después de gastar el focus: sin focus suficiente no hay cooldown
-        stats.SetActiveCooldown(this, cooldown);
-
-        stats.StartCoroutine(Run(stats));
+    /*
+     * PlayerStats detiene la corrutina justo después. Lo que quita End hay que quitarlo aquí.
+     */
+    public override void Deactivate(PlayerStats stats)
+    {
+        running.Remove(stats);
+        RemoveBonuses(stats);
     }
 
     private IEnumerator Run(PlayerStats stats)
     {
-        Debug.Log("[XenoActive] IMPERECEDERO START");
+        running.Add(stats);
 
-        float baseMaxHpBonus =
-            stats.maxHP.Base * bonusMaxHpPercent;
+        // Este primer cooldown es lo que tarda en poder terminarse a mano
+        stats.SetActiveCooldown(this, freeTime);
 
-        // Cada activación tiene su propio origen
-        object source = new object();
-        stats.maxHP.SetFlat(source, baseMaxHpBonus);
-        stats.caCRange.SetFlat(source, stats.caCRange.Base * meleeRangeBonus);
-        stats.Effects.Add(source, StatType.MaxHealth, duration + postDuration);
+        XenoPassive passive = (XenoPassive)stats.classPassive;
+        float armor = passive.Consume(stats);
+        stats.GetComponent<PlayerHealth>().Heal(heal + (armor * healPerArmor));
 
-        float totalExtraHp = baseMaxHpBonus;
-        int stacks = 0;
+        stats.caCRange.SetPercent(this, meleeRangeBonus);
+        stats.caCDmg.SetPercent(this, meleeDamageBonus);
+        stats.distDmg.SetPercent(this, rangedDamageBonus);
+        ShowEffects(stats, freeTime);
 
-        float previousHp = stats.currentHp;
-        float end = Time.time + duration;
+        yield return new WaitForSeconds(freeTime);
 
-        while (Time.time < end)
+        ShowEffects(stats, Endless);
+        stats.Effects.Add(this, StatType.MaxHealth, Endless, false);
+
+        while (IsRunning(stats) && stats.currentHp > stats.maxHP.Current * minHealth)
         {
-            // Curación por segundo
-            float heal =
-                stats.maxHP.Current * healPerSecondPercent * Time.deltaTime;
-
-            stats.currentHp = Mathf.Min(
-                stats.currentHp + heal,
-                stats.maxHP.Current
-            );
-
-            // Detectar golpe recibido
-            if (stats.currentHp < previousHp && stacks < maxStacks)
-            {
-                stacks++;
-                float bonus =
-                    stats.maxHP.Base * bonusMaxHpPerHit;
-
-                totalExtraHp += bonus;
-                stats.maxHP.SetFlat(source, totalExtraHp);
-
-                Debug.Log($"[XenoActive] Hit stack {stacks}/{maxStacks} | +HP {bonus:F1}");
-            }
-
-            previousHp = stats.currentHp;
+            float lost = stats.maxHP.Current * drainPerSecond * Time.deltaTime;
+            stats.currentHp = Mathf.Max(stats.currentHp - lost, stats.maxHP.Current * minHealth);
             yield return null;
         }
 
-        // Quitamos buffs temporales visuales
-        stats.caCRange.RemoveModifiers(source);
+        running.Remove(stats);
+        RemoveBonuses(stats);
+        stats.Effects.Remove(this);
+        passive.Unblock(stats);
+        stats.SetActiveCooldown(this, cooldown);
+    }
 
-        Debug.Log("[XenoActive] IMPERECEDERO END → Post duration");
+    private void ShowEffects(PlayerStats stats, float duration)
+    {
+        stats.Effects.Add(this, StatType.MeleeDamage, duration);
+        stats.Effects.Add(this, StatType.RangedDamage, duration);
+    }
 
-        yield return new WaitForSeconds(postDuration);
-
-        stats.maxHP.RemoveModifiers(source);
-        stats.currentHp = Mathf.Min(
-            stats.currentHp,
-            stats.maxHP.Current
-        );
-
-        Debug.Log("[XenoActive] IMPERECEDERO FULL END");
+    private void RemoveBonuses(PlayerStats stats)
+    {
+        stats.caCRange.RemoveModifiers(this);
+        stats.caCDmg.RemoveModifiers(this);
+        stats.distDmg.RemoveModifiers(this);
     }
 }

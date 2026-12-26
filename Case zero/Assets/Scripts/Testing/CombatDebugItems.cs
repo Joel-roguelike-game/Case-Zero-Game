@@ -47,7 +47,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseItemData, prepare = PrepareItemData,
             help = "Automática: están los 46, con nombre, icono, estadísticas y pasiva desde los únicos." },
         new MenuTest { name = CaseItemChances, prepare = PrepareItemChances,
-            help = "Automática: sortea 20000 rarezas en los pisos 1, 4 y 8, y nunca sale un objeto que ya llevas." },
+            help = "Automática: sortea 20000 rarezas en los pisos 1, 3, 5 y 8, y nunca sale un objeto que ya llevas." },
         new MenuTest { name = CaseItemStats, prepare = () => PrepareWeapon("Class_Levee", null, TestItemStats),
             help = "Automática (3 s): pone y quita cada objeto. Todo debe volver a como estaba." },
         new MenuTest { name = CaseItemDamage, prepare = () => PrepareWeapon("Class_Levee", null, TestItemDamage),
@@ -172,9 +172,10 @@ public static partial class CombatDebug
         PrepareRoom();
         (int floor, float[] chances)[] expected =
         {
-            (1, new[] { 35f, 30f, 29f, 5f, 1f }),
-            (4, new[] { 24.3f, 25.7f, 35.9f, 11.4f, 2.7f }),
-            (8, new[] { 10f, 20f, 45f, 20f, 5f })
+            (1, new[] { 37.2f, 31.9f, 30.9f, 0f, 0f }),
+            (3, new[] { 30f, 29.2f, 36.1f, 4.6f, 0f }),
+            (5, new[] { 22.8f, 26.7f, 42f, 6.8f, 1.6f }),
+            (8, new[] { 11.7f, 23.3f, 52.5f, 10f, 2.5f })
         };
         string error = null;
         string detail = "";
@@ -189,7 +190,7 @@ public static partial class CombatDebug
             detail += $"piso {floor}: {ToText(real)}. ";
 
             for (int i = 0; i < chances.Length; i++)
-                if (Mathf.Abs(real[i] - chances[i]) > 1.5f)
+                if (Mathf.Abs(real[i] - chances[i]) > 1.5f || (chances[i] == 0f && real[i] > 0f))
                     error ??= $"piso {floor}, {(Rarity)i}: {real[i]:F1} % y debería ser {chances[i]} %";
         }
 
@@ -254,8 +255,8 @@ public static partial class CombatDebug
         if (!player.Items.IsFull || player.Items.TryAdd(LoadItem("StrongCoffee")))
             error ??= "cabe un séptimo";
 
-        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.1f))
-            error ??= $"Hoja afilada: el daño es {player.caCDmg.Current} y debería ser {player.caCDmg.Base * 1.1f}";
+        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.15f))
+            error ??= $"Hoja afilada: el daño es {player.caCDmg.Current} y debería ser {player.caCDmg.Base * 1.15f}";
 
         player.currentHp = player.maxHP.Current;
         player.Items.Clear();
@@ -378,6 +379,11 @@ public static partial class CombatDebug
         EnemyCombat b = targets[1];
         EnemyCombat c = targets[2];
         string error = null;
+
+        // La explosión busca por colliders, y hasta el siguiente paso de física siguen donde
+        // aparecieron los enemigos
+        yield return new WaitForFixedUpdate();
+        yield return null;
 
         HoldOnly("RhakFigurine");
         a.GetComponent<EnemyStats>().currentStability = 1f;
@@ -528,8 +534,8 @@ public static partial class CombatDebug
         for (int i = 0; i < 3; i++)
             adrenaline.OnKill(a);
 
-        if (!Near(player.moveSpeed.Current, player.moveSpeed.Base * 1.25f))
-            error ??= $"Adrenalina: 3 muertes dejan la velocidad en {player.moveSpeed.Current:F2} y debería ser {player.moveSpeed.Base * 1.25f:F2}";
+        if (!Near(player.moveSpeed.Current, player.moveSpeed.Base * 1.28f))
+            error ??= $"Adrenalina: 3 muertes dejan la velocidad en {player.moveSpeed.Current:F2} y debería ser {player.moveSpeed.Base * 1.28f:F2}";
 
         // Con el focus lleno, bajarle la vida a mano no confunde a la comprobación del focus
         RefillPlayer();

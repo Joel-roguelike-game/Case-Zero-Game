@@ -290,11 +290,14 @@ public class PlayerHUD : MonoBehaviour
         extraFocusFill.enabled = hasExtra;
 
         float cooldown = stats.ActiveCooldownLeft;
-        cooldownText.enabled = cooldown > 0f;
+        bool canStop = stats.classActive != null && stats.classActive.CanStop(stats);
+        cooldownText.enabled = cooldown > 0f || canStop;
         focusFill.color = cooldown > 0f ? focusCooldownColor : focusColor;
 
         if (cooldown > 0f)
             cooldownText.SetText("{0} s", Mathf.Ceil(cooldown));
+        else if (canStop)
+            cooldownText.text = "Terminar";
 
         // Focus actual / coste de la habilidad: puede superarlo, como 80/60
         focusText.SetText("Focus:\n{0}/{1}", Mathf.Floor(stats.currentFocus), cost);

@@ -13,12 +13,9 @@ MonoBehaviour:
   m_Name: LeveeA rews
   m_EditorClassIdentifier: Assembly-CSharp::LeveeActive
   abilityName: "Hiperconcentraci\xF3n"
-  description: "Marca a un enemigo para que reciba m\xE1s da\xF1o. Si muere marcado, recupera focus y tiene m\xE1s cr\xEDticos."
-  focusCost: 250
-  cooldown: 8
-  duration: 8
-  baseDamageBonus: 0.2
-  moveSpeedScaling: 0.2
-  focusOnKill: 125
-  critChanceOnKill: 20
-  critBuffDuration: 10
+  description: "Llena la barra de deducci\xF3n y marca a un enemigo: recibe m\xE1s da\xF1o y reparte una parte a los dem\xE1s."
+  focusCost: 300
+  cooldown: 15
+  duration: 5
+  damageBonus: 0.5
+  sharedPart: 0.1

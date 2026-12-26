@@ -50,7 +50,6 @@ public class RunManager : MonoBehaviour
 
     public static RunManager Instance { get; private set; }
 
-    public int minDoors = 2;
     public int maxDoors = 3;
 
     [Tooltip("Si la siguiente sala tiene maletín, probabilidad de que una de las puertas sea un despacho.")]
@@ -147,6 +146,7 @@ public class RunManager : MonoBehaviour
         run.Combat.room = lobby;
         run.Combat.area = run.room;
         run.Combat.Cleared += run.OnRoomCleared;
+        run.gameObject.AddComponent<EnemySeparation>();
 
         // El lobby y la sala inicial no salen en las puertas de la run, y el despacho va aparte
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
@@ -193,9 +193,11 @@ public class RunManager : MonoBehaviour
         if (Random.value < enemyStats.goldDropChance)
             GoldPickup.Create(position, source, Random.Range(enemyStats.minGold, enemyStats.maxGold + 1));
 
-        // A un lado, por si también suelta oro
+        // A un lado, por si también suelta oro, y hacia el centro: así nunca cae en la pared
+        Vector2 side = position.x > room.bounds.center.x ? Vector2.left : Vector2.right;
+
         if (Random.value < enemyStats.ammoDropChance)
-            AmmoPickup.Create(position + (Vector2.left * 1.5f), source, BreakableBlock.RollAmmo(source.weaponRanged.maxAmmo));
+            AmmoPickup.Create(position + (side * 1.5f), source, BreakableBlock.RollAmmo(source.weaponRanged.maxAmmo));
     }
 
     // El mismo daño que muestran los números, aunque al enemigo le quedara menos vida
@@ -465,11 +467,11 @@ public class RunManager : MonoBehaviour
         // Nunca dos seguidos. Sin otra sala a la que pasar el maletín, tampoco se ofrece
         officeOffered = caseRooms.Contains(nextNumber) && Combat.room != officeRoom && Random.value < officeChance && GetRoomsWithoutCase(nextNumber).Count > 0;
 
-        // Se saca cada opción de la lista para no repetir sala
+        // De una a tres puertas, y cada una de un tipo de sala distinto
         List<SORoom> options = rooms.FindAll(option => option.placement == placement);
         options.Remove(Combat.room);
 
-        int wanted = placement == RoomPlacement.Anywhere ? Random.Range(minDoors, maxDoors + 1) : 1;
+        int wanted = placement == RoomPlacement.Anywhere ? maxDoors : 1;
         List<SORoom> chosen = new();
 
         if (officeOffered)
@@ -478,8 +480,11 @@ public class RunManager : MonoBehaviour
         while (chosen.Count < wanted && options.Count > 0)
         {
             int index = Random.Range(0, options.Count);
-            chosen.Add(options[index]);
-            options.RemoveAt(index);
+            SORoom picked = options[index];
+            chosen.Add(picked);
+
+            // Dos salas de combate distintas tienen el mismo nombre: para el jugador son iguales
+            options.RemoveAll(option => option.roomName == picked.roomName);
         }
 
         // En cualquier sitio, para que no sea siempre la misma puerta

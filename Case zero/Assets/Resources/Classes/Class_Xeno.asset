@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Xeno
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
-  description: "Tanque que convierte su vida en da\xF1o. Cuanta m\xE1s vida tiene y m\xE1s cerca est\xE1 de morir, m\xE1s fuerte pega."
+  description: "Tanque que convierte los golpes que recibe en da\xF1o. Cuanto m\xE1s le pegan, m\xE1s fuerte pega."
   weaponMelee: {fileID: 11400000, guid: df75735747e3fc44baf93de6102a640a, type: 2}
   weaponRanged: {fileID: 11400000, guid: 56d4d6bbb49fcd44599fe5310565c847, type: 2}
   maxHP: 120
@@ -25,7 +25,7 @@ MonoBehaviour:
   atkSpeedCaC: 1
   atkSpeedDist: 1
   actualAmmo: 30
-  maxFocus: 425
+  maxFocus: 600
   focusRegen: 0
   parryMultiplier: 3
   stabilityMultiplier: 1.5

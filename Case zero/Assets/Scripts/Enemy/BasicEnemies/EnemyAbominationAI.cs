@@ -36,6 +36,10 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     EnemyCombat source;
     private SpriteRenderer sr;
     private Color baseColor;
+    private AttackFlash flash;
+
+    // Más corto que la carga: avisa de que la embestida es inminente
+    private const float DashFlashTime = 0.5f;
 
     /*
      * Inicializa referencias necesarias:
@@ -52,6 +56,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         source = GetComponent<EnemyCombat>();
         sr = GetComponent<SpriteRenderer>();
         baseColor = sr.color;
+        flash = AttackFlash.Get(gameObject);
     }
 
     /*
@@ -128,11 +133,14 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      * Ataque de embestida.
      * 
      * Espera el tiempo de carga y luego activa el dash
-     * en dirección al jugador.
+     * en dirección al jugador. El destello avisa al final de la carga.
      */
     private IEnumerator DashAttack()
     {
-        yield return new WaitForSeconds(chargeTime);
+        float flashTime = Mathf.Min(DashFlashTime, chargeTime);
+        yield return new WaitForSeconds(chargeTime - flashTime);
+        flash.Play(flashTime);
+        yield return new WaitForSeconds(flashTime);
 
         dashDirection = (player.position - transform.position).normalized;
         nextAttackTime = Time.time + attackCooldown;
@@ -235,6 +243,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         isDashing = false;
         attacking = false;
         sr.color = baseColor;
+        flash.Stop();
     }
 
 

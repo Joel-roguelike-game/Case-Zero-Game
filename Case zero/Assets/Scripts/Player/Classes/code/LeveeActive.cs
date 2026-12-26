@@ -1,204 +1,113 @@
-using UnityEngine;
 using System.Collections;
-using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
+/*
+ * LeveeActive (Hiperconcentración)
+ *
+ * - Llena la barra de deducción.
+ * - Marca al enemigo más cercano al cursor: recibe más daño, y los demás enemigos reciben una
+ *   parte del que recibe él.
+ * - Si muere marcado, Levee se salta la espera para volver a llenar la barra.
+ */
 [CreateAssetMenu(menuName = "Classes/Actives/LeveeActive")]
 public class LeveeActive : SOClassActive
 {
-    [Header("Active Settings")]
-    public float duration = 8f;
+    [Header("Marca")]
+    public float duration = 5f;
+    [Tooltip("Daño de más que recibe el marcado: 0.5 es un 50 %.")]
+    public float damageBonus = 0.5f;
+    [Tooltip("Parte del daño del marcado que reciben los demás.")]
+    public float sharedPart = 0.1f;
 
-    [Tooltip("20% base damage taken")]
-    public float baseDamageBonus = 0.20f;
+    // Enemigo marcado por cada jugador
+    private readonly Dictionary<PlayerStats, EnemyCombat> targets = new();
 
-    [Tooltip("Extra % based on current move speed (relative)")]
-    public float moveSpeedScaling = 0.20f;
-
-    [Tooltip("Distancia máxima entre el cursor y el enemigo que se marca.")]
-    public float cursorRadius = 2.5f;
-
-    [Header("Kill Reward")]
-    public float focusOnKill = 125f;
-    public float critChanceOnKill = 20f;
-    public float critBuffDuration = 10f;
-
-    private class State
-    {
-        // Enemigo marcado mientras la activa está en marcha
-        public EnemyCombat target;
-        public bool running;
-
-        // 🔹 Control del buff de crítico para que no se acumule
-        public Coroutine critBuffRoutine;
-    }
-
-    private readonly Dictionary<PlayerStats, State> states = new();
-
-    public bool IsRunning(PlayerStats stats)
-        => states.TryGetValue(stats, out State state) && state.running;
+    public EnemyCombat GetTarget(PlayerStats stats) => targets.TryGetValue(stats, out EnemyCombat target) ? target : null;
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Marca durante {duration:0.#} s al enemigo más cercano al cursor, a {cursorRadius:0.#} m o menos.\n" +
-               $"- El marcado recibe un {baseDamageBonus * 100f:0.#} % más de daño, y otro {moveSpeedScaling * 10f:0.#} % por cada 10 % de velocidad extra de Levee.\n" +
-               $"- Si muere marcado: {focusOnKill:0.#} de focus, salvo los invocados, y +{critChanceOnKill:0.#} % de probabilidad de crítico durante {critBuffDuration:0.#} s.";
+        return "- Llena la barra de deducción al momento, aunque esté en espera.\n" +
+               $"- Marca durante {duration:0.#} s al enemigo más cercano al cursor. Sin enemigos no se puede usar.\n" +
+               $"- El marcado recibe un {damageBonus * 100f:0.#} % más de daño, y los demás enemigos, un {sharedPart * 100f:0.#} % del que reciba él.\n" +
+               "- Si muere marcado, la barra se puede volver a llenar sin esperar.";
     }
 
     public override void Deactivate(PlayerStats stats)
     {
-        if (!states.TryGetValue(stats, out State state))
-            return;
-
-        if (state.target)
-            state.target.RemoveDamageTakenModifier(this);
-
-        stats.critChance.RemoveModifiers(this);
-        states.Remove(stats);
+        if (targets.ContainsKey(stats))
+            Unmark(stats);
     }
 
     public override void Activar(PlayerStats stats)
     {
-        Debug.Log($"[LeveeActive] Try activate | Focus:{stats.currentFocus}");
-
         if (!stats.IsActiveReady(this))
-        {
-            Debug.Log("[LeveeActive] ❌ En cooldown interno");
             return;
-        }
-
 
         EnemyCombat target = FindEnemyNearCursor();
-        if (!target)
-        {
-            Debug.Log("[LeveeActive] ❌ Sin objetivo");
-            return;
-        }
 
-        if (!stats.ConsumeFocus(focusCost))
-        {
-            Debug.Log("[LeveeActive] ❌ Focus insuficiente");
+        if (target == null || !stats.ConsumeFocus(focusCost))
             return;
-        }
-        
+
         stats.SetActiveCooldown(this, cooldown);
         CombatDebug.LeveeMarked(target);
-
-        if (!states.TryGetValue(stats, out State state))
-            states[stats] = state = new State();
-
-        stats.StartCoroutine(Run(stats, state, target));
+        ((LeveePassive)stats.classPassive).Fill(stats);
+        stats.StartCoroutine(Run(stats, target));
     }
 
-    private IEnumerator Run(PlayerStats stats, State state, EnemyCombat target)
+    private IEnumerator Run(PlayerStats stats, EnemyCombat target)
     {
-        state.target = target;
-        state.running = true;
-        Debug.Log("[LeveeActive] ACTIVA RUNNING");
-
-        float currentBonus = CalculateBonus(stats);
-        target.AddDamageTakenModifier(this, currentBonus);
-
-        Debug.Log($"[LeveeActive] Vulnerability +{currentBonus * 100f:F1}%");
-
-        // Se guarda ahora: al terminar, el enemigo puede haber desaparecido
-        bool givesRewards = target.givesRewards;
+        targets[stats] = target;
+        target.AddDamageTakenModifier(this, damageBonus);
+        CombatEvents.OnDamageDealt += OnDamageDealt;
         float end = Time.time + duration;
-        bool killed = false;
 
-        while (Time.time < end)
-        {
-            if (!target || target.health.isDead)
-            {
-                // Si lo mata la sala o desaparece con ella, no hay recompensa
-                killed = target && !target.health.KilledByRoom;
-                break;
-            }
-
-            // 🔁 Recalcular vulnerabilidad si cambia la MS
-            float newBonus = CalculateBonus(stats);
-            target.AddDamageTakenModifier(this, newBonus);
-
+        while (Time.time < end && target && !target.health.isDead)
             yield return null;
-        }
 
-        if (target)
-            target.RemoveDamageTakenModifier(this);
+        // Si lo mata la sala o desaparece con ella, no hay recompensa
+        if (target && target.health.isDead && !target.health.KilledByRoom)
+            ((LeveePassive)stats.classPassive).SkipWait(stats);
 
-        state.target = null;
-        state.running = false;
-        Debug.Log("[LeveeActive] ACTIVA END");
-
-        if (killed)
-        {
-            if (givesRewards)
-            {
-                stats.GainFocus(focusOnKill);
-                Debug.Log($"[LeveeActive] Kill bonus → +{focusOnKill} Focus");
-            }
-
-            // ✅ Aplicar / refrescar buff de crítico
-            ApplyCritBuff(stats, state);
-        }
+        Unmark(stats);
     }
 
-    private float CalculateBonus(PlayerStats stats)
+    private void Unmark(PlayerStats stats)
     {
-        float baseMS = stats.moveSpeed.Base;
-        float currentMS = stats.moveSpeed.Current;
+        CombatEvents.OnDamageDealt -= OnDamageDealt;
 
-        float relativeSpeed =
-            baseMS > 0f ? (currentMS / baseMS) - 1f : 0f;
+        if (targets[stats])
+            targets[stats].RemoveDamageTakenModifier(this);
 
-        float bonus =
-            baseDamageBonus +
-            (relativeSpeed * moveSpeedScaling);
-
-        return Mathf.Max(0f, bonus);
-    }
-
-    // 🔹 Buff de crítico NO acumulable, refrescable
-    private void ApplyCritBuff(PlayerStats stats, State state)
-    {
-        // Si ya había un buff activo → reiniciar su duración
-        if (state.critBuffRoutine != null)
-        {
-            stats.StopCoroutine(state.critBuffRoutine);
-            Debug.Log("[LeveeActive] Crit buff refrescado");
-        }
-
-        state.critBuffRoutine = stats.StartCoroutine(CritBuff(stats, state));
-    }
-
-    private IEnumerator CritBuff(PlayerStats stats, State state)
-    {
-        Debug.Log($"[LeveeActive] +{critChanceOnKill}% crit for {critBuffDuration}s");
-
-        stats.critChance.SetFlat(this, critChanceOnKill);
-        stats.Effects.Add(this, StatType.CritChance, critBuffDuration);
-
-        yield return new WaitForSeconds(critBuffDuration);
-
-        stats.critChance.RemoveModifiers(this);
-        state.critBuffRoutine = null;
-
-        Debug.Log("[LeveeActive] Crit buff ended");
+        targets.Remove(stats);
     }
 
     /*
-     * Enemigo vivo más cercano al cursor, hasta cursorRadius. Recorre la lista de
-     * enemigos en vez de preguntar a la física, que podía devolver otro collider, como
-     * el de los límites de la sala.
+     * Lo que reciben los demás también lanza OnDamageDealt, pero ninguno es el marcado: no se
+     * repite sin fin. isFinal: ese daño ya llevaba los aumentos del jugador.
      */
-    private EnemyCombat FindEnemyNearCursor()
+    private void OnDamageDealt(PlayerStats stats, DamageContext ctx)
     {
-        Vector3 m = Mouse.current.position.ReadValue();
-        Vector2 cursor = Camera.main.ScreenToWorldPoint(
-            new Vector3(m.x, m.y, 10f)
-        );
+        EnemyCombat target = GetTarget(stats);
 
+        if (target == null || ctx.target != target)
+            return;
+
+        foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
+            if (other != target)
+                PlayerAttack.HitDirect(stats, other, ctx.damage * sharedPart, true);
+    }
+
+    /*
+     * Enemigo vivo más cercano al cursor. Recorre la lista de enemigos en vez de preguntar a
+     * la física, que podía devolver otro collider, como el de los límites de la sala.
+     */
+    private static EnemyCombat FindEnemyNearCursor()
+    {
+        Vector2 cursor = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         EnemyCombat nearest = null;
-        float nearestDistance = cursorRadius;
+        float nearestDistance = float.MaxValue;
 
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
         {
@@ -206,7 +115,7 @@ public class LeveeActive : SOClassActive
             Vector2 edge = enemy.GetComponent<Collider2D>().bounds.ClosestPoint(cursor);
             float distance = Vector2.Distance(cursor, edge);
 
-            if (distance > nearestDistance)
+            if (distance >= nearestDistance)
                 continue;
 
             nearest = enemy;

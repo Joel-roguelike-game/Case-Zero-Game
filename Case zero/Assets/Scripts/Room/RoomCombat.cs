@@ -43,7 +43,12 @@ public class RoomCombat : MonoBehaviour
     // empezarla
     public bool HasExtraCase { get; set; }
 
+    // Hay algún grupo marcado en el suelo que todavía no ha aparecido
+    public bool IsSpawning => groupsSpawning > 0;
+
     public event Action Cleared;
+
+    private int groupsSpawning;
 
     private Transform player;
     private readonly List<SpriteRenderer> marks = new();
@@ -82,20 +87,24 @@ public class RoomCombat : MonoBehaviour
      */
     private void FixedUpdate()
     {
-        Bounds bounds = area.bounds;
-
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
         {
             Vector3 position = enemy.transform.position;
-            Vector3 inside = new Vector3(
-                Mathf.Clamp(position.x, bounds.min.x, bounds.max.x),
-                Mathf.Clamp(position.y, bounds.min.y, bounds.max.y),
-                position.z
-            );
+            Vector2 inside = ClampInside(position, 0f);
 
-            if (inside != position)
-                enemy.transform.position = inside;
+            if (inside != (Vector2)position)
+                enemy.transform.position = new Vector3(inside.x, inside.y, position.z);
         }
+    }
+
+    // El punto de la sala más cercano, separado de las paredes al menos margin
+    public Vector2 ClampInside(Vector2 point, float margin)
+    {
+        Bounds bounds = area.bounds;
+        return new Vector2(
+            Mathf.Clamp(point.x, bounds.min.x + margin, bounds.max.x - margin),
+            Mathf.Clamp(point.y, bounds.min.y + margin, bounds.max.y - margin)
+        );
     }
 
     // =========================
@@ -194,6 +203,7 @@ public class RoomCombat : MonoBehaviour
     public void StopRoom()
     {
         StopAllCoroutines();
+        groupsSpawning = 0;
         ClearMarks();
         BossVolley.Clear();
         SetStatus("");
@@ -246,6 +256,7 @@ public class RoomCombat : MonoBehaviour
         for (int i = 0; i < prefabs.Count; i++)
             positions.Add(FindPosition(positions));
 
+        groupsSpawning++;
         CombatDebug.GroupMarked(this, positions);
 
         float elapsed = 0f;
@@ -278,6 +289,7 @@ public class RoomCombat : MonoBehaviour
             enemyStats.InitializeFromLevel(summonedLevel);
         }
 
+        groupsSpawning = Mathf.Max(0, groupsSpawning - 1);
         CombatDebug.GroupSpawned();
     }
 

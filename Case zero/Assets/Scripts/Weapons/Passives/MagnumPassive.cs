@@ -21,6 +21,10 @@ public class MagnumPassive : WeaponPassive
     private int shotsFired;
     private float readyAt;
 
+    public override string Details =>
+        $"Cada {cylinder} balas recarga durante {reloadTime:0.#} s. La última es dorada: {goldenDamagePercent:0.#} % de daño, crítico seguro y {goldenCritDamage:0.#} % más de daño crítico. " +
+        $"Las demás pueden serlo, con tu probabilidad de crítico dividida entre {critChanceDivider:0.#}.";
+
     public override bool CanShoot => Time.time >= readyAt;
 
     public override void PrepareShot(Shot shot)

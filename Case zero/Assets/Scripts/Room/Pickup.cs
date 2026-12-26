@@ -13,6 +13,9 @@ public abstract class Pickup : MonoBehaviour
     private const float PickupDelay = 0.3f;
     private const int LabelOrder = 61;
 
+    // Separación con las paredes: el jugador no podría coger lo que cae fuera
+    private const float WallMargin = 1f;
+
     private static readonly Vector2 TouchSize = new Vector2(1.4f, 1.4f);
 
     public int Amount { get; private set; }
@@ -30,7 +33,7 @@ public abstract class Pickup : MonoBehaviour
     protected static T Create<T>(Vector2 position, PlayerStats player, int amount) where T : Pickup
     {
         T pickup = new GameObject(typeof(T).Name).AddComponent<T>();
-        pickup.transform.position = position;
+        pickup.transform.position = RunManager.Instance.Combat.ClampInside(position, WallMargin);
         pickup.player = player;
         pickup.playerCollider = player.GetComponent<Collider2D>();
         pickup.Amount = amount;

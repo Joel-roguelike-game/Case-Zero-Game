@@ -26,6 +26,19 @@ public class BladePassive : SOClassPassive
                $"- A distancia dispara un {echoPrefab.fireRateBonus * 100f:0.#} % más rápido que Blade.";
     }
 
+    /*
+     * Se vacía con el tiempo hasta el siguiente eco, que es lo mismo que dura el actual. Si la
+     * activa lo hace explotar antes, sigue contando: todavía no se puede dejar otro.
+     */
+    public override ClassMeter? GetMeter(PlayerStats stats)
+    {
+        if (!nextEchoTime.TryGetValue(stats, out float next))
+            return null;
+
+        float left = Mathf.Max(0f, next - Time.time);
+        return new ClassMeter("Eco", left, echoCooldown, Color.black) { seconds = left, textColor = Color.white };
+    }
+
     public override void Activate(PlayerStats stats)
     {
         echoes[stats] = new List<BladeEcho>();

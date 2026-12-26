@@ -133,7 +133,7 @@ public class PlayerHealth : MonoBehaviour
         if (stats.currentHp <= 0f && !stats.Items.TryPreventDeath())
             Die();
         else
-            CombatEvents.OnPlayerDamaged?.Invoke(stats);
+            CombatEvents.OnPlayerDamaged?.Invoke(stats, dmg);
     }
 
     /*

@@ -12,27 +12,25 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | En curso. Hechos el HUD, las barras de los enemigos, la muerte, el reinicio, el menú, la pausa, la precisión, los golpes canalizados, las salas de combate y supervivencia, las puertas, el focus, los bloques con munición y la elección de personaje | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, al morir se puede reiniciar, y funcionan la precisión variable y los golpes canalizados |
 | 3. Core | Comprobar que evolucionar un arma es divertido | Terminada el 24-12-2026: Joel da el visto bueno al core. 10 evoluciones, que se equipan con F3 y F4 | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | En curso. Experiencia, niveles, pistas de nivel y nivel de los enemigos por piso, hechos. Faltan las pistas clave | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
-| 5. Run completa | Una partida de principio a fin | Empezada por el jefe, a petición de Joel. Hechos Nhoi, los 8 pisos y el final de la run. Objetos y maletines, pendientes de probar. Falta el herrero | Se completan los 8 pisos con herrero, objetos y un jefe |
+| 5. Run completa | Una partida de principio a fin | Empezada por el jefe, a petición de Joel. Hechos Nhoi, los 8 pisos y el final de la run. Objetos, maletines y herrero, hechos | Se completan los 8 pisos con herrero, objetos y un jefe |
 | 6. Contenido | Ampliar lo que ya funciona | Pendiente | El resto de evoluciones previstas y la segunda facción son jugables |
 
 ## 2. Ahora
 
-1. **Objetos y maletines.** Pendiente de probar: apartado "Objetos y maletines" de F1, 16 pruebas. Después, decidir los ajustes propuestos (DESIGN.md, sección 5).
-2. **Balance y aturdimientos del 26-12.** Pendiente de probar: 5 pruebas nuevas de F1 ("Enemigos y jefe", "Habilidades" y "Pociones y descanso"), y las de Nhoi con sus números nuevos.
+1. Pistas clave: diseñar las de Levee y Xeno tras su rework.
 
 ## 3. Siguiente
 
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
-- Evolucionar armas en el herrero.
+- Rework de Caela y Zhex, con su barra: cuando Joel los haya probado y diseñado. Blade se queda como está.
 
 ## 4. Más adelante
 
 **Fase 4**
 - Ajustar los números de la progresión jugando. Todos están en `Resources/Progression`.
-- Pistas clave: 4 mejoras de pasiva y 4 de activa por clase.
+- Pistas clave: 4 mejoras de pasiva y 4 de activa por clase. Las de Levee y Xeno están por diseñar tras su rework.
 
 **Fase 5**
-- Evolucionar en el herrero: requisitos y elección entre las dos de cada arma. `PlayerStats.EquipWeapon` ya cambia el arma.
 - Vendedor con objetos en la sala de descanso: el actual solo vende munición.
 - Icono propio de cada objeto: ahora se ve el de su primera estadística.
 - Más jefes: hoy los de los cuatro pisos pares son Nhoi.
@@ -49,8 +47,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 - Borrar un archivo de guardado desde el menú.
 - Pulir el aspecto de los menús: Joel los ve algo toscos, pero de momento se quedan así.
 - Balas y charcos que quedan en la sala siguen haciendo daño después de morir todos los enemigos. Propuesta de Claude: quitarlos al completar la sala.
-- Señales visuales en el resto de ataques enemigos (disparos, embestidas e invocaciones).
-- Doble daño a la estabilidad tras un parry.
+- Señal visual en las invocaciones del Necromancer.
 - Explosión de Blade: daño fijo. Joel cambió la rotura instantánea por el doble de estabilidad.
 - Revisar el resto de diferencias con el diseño (DESIGN.md, sección 7).
 - Ticks reales en el charco tóxico.
@@ -78,7 +75,9 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Valores que puso Claude en Nhoi | Nada | DESIGN.md, sección 6 |
 | Valores que puso Claude en Zhex | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en pociones, cooldowns, descanso y nivel dentro de la sala | Nada | DESIGN.md, secciones 2, 3, 5 y 6 |
-| Final de la pasiva de Levee | Corregir su estallido | DESIGN.md, sección 10, punto 3 |
+| Reglas que puso Claude en Levee y Xeno | Nada | DESIGN.md, sección 3 |
+| Reglas que puso Claude en el herrero, los avisos, la separación de enemigos, el focus y las puertas | Nada | DESIGN.md, secciones 2, 4, 5 y 6 |
+| Si la vida del jefe del piso 8 es demasiada: con el mínimo de x1,20 pasa de 19684 a 38832 | Nada | DESIGN.md, sección 6 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
 
 ## 6. Registro de sesiones
@@ -86,10 +85,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-26
-- **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. 5 pruebas nuevas.
-- **Probado:** los objetos, solo en parte: Joel abrió un maletín, `BIEN`. Lo de hoy compila, sin probar en Unity.
-- **Commits:** ninguno.
-- **Siguiente paso:** que Joel pruebe las tareas 1 y 2.
+- **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. Después, rework de Levee y Xeno, barra de la pasiva (también para el eco de Blade) y doble estabilidad tras un parry. 11 pruebas nuevas. Tras jugarlo Joel: herrero, puertas sin repetir, enemigos que no se pisan, destello en embestidas y disparos, supervivencia que se adelanta, botín dentro de la sala y números nuevos de enemigos, niveles, focus y objetos. 7 pruebas más.
+- **Probado:** los objetos, solo en parte: Joel abrió un maletín, `BIEN`. Joel ejecuta casi todas las pruebas de objetos, balance, Levee y Xeno, `BIEN`. Salieron 2 `MAL`, por errores de las pruebas, ya corregidas y por repetir: "marca y espera" y "objetos de rotura y sangrado". La supervivencia con maletín, dada por buena en partida. El `MAL` del Bruiser a 0,00 era del comprobador: estaba aturdido. Después Joel lo prueba todo, `BIEN`: rework, herrero, enemigos en grupo, supervivencia, puertas y números nuevos.
+- **Commits:** `50aa3ce` (objetos, maletines, aturdimientos y balance), y "feature: herrero, rework de Levee y Xeno, enemigos en grupo y balance", sin subir. En ese commit se quitan dos cambios que Joel no quiso: el daño fijo del arma por nivel y las pistas de daño progresivas.
+- **Siguiente paso:** daño por nivel progresivo y pista del vendedor.
 
 ### 2026-12-25
 - **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más. Después, focus x5, cambio de cartas por oro y nivel en las barras, con 2 pruebas más. Por último, pociones, descansos fijos, cooldowns, munición y niveles variados, con 7 pruebas más y el menú por apartados. Tras probarlo, doctor, tienda, munición de enemigos, focus de jefes, ficha de personaje y eco de Blade cada 5 s, con 7 pruebas nuevas o rehechas. Lo último: cambios del eco de Blade, ficha completa y resumida, tutorial y teclas reasignables, con 2 pruebas nuevas. Después, 46 objetos, maletines, despacho y su interfaz, con 16 pruebas nuevas.

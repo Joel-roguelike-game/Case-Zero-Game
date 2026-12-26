@@ -86,8 +86,8 @@ public static partial class CombatDebug
 
         if (player.level != 3 || !Same(player.xP, 10f))
             error = $"con 464 de experiencia queda a nivel {player.level} con {player.xP:F0}, y debería ser el 3 con 10";
-        else if (!Same(player.maxHP.Current, 114f) || !Same(player.caCDmg.Current, 11.4f) || !Same(player.distDmg.Current, 11.4f))
-            error = $"a nivel 3 tiene {player.maxHP.Current:F1} de vida y {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 114, 11,4 y 11,4";
+        else if (!Same(player.maxHP.Current, 114f) || !Same(player.caCDmg.Current, 11.4f) || !Same(player.distDmg.Current, 17.1f))
+            error = $"a nivel 3 tiene {player.maxHP.Current:F1} de vida y {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 114, 11,4 y 17,1";
         else if (!Same(player.currentHp, 54f))
             error = $"tenía 40 de vida y tiene {player.currentHp:F1}: debería curarse solo los 14 ganados";
         else if (player.PendingClues.Count != 2)
@@ -120,8 +120,8 @@ public static partial class CombatDebug
     {
         // Al acabar cada piso
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
-        float[] bruiserHealth = { 135f, 228f, 369f, 557f, 789f, 1044f, 1286f, 1500f };
-        Dictionary<int, float> bossHealth = new() { [7] = 4145f, [11] = 8881f, [15] = 14468f, [19] = 19684f };
+        float[] bruiserHealth = { 135f, 228f, 369f, 557f, 803f, 1156f, 1665f, 2397f };
+        Dictionary<int, float> bossHealth = new() { [7] = 4145f, [11] = 9031f, [15] = 18727f, [19] = 38832f };
 
         PrepareRoom();
         RunManager run = RunManager.Instance;
@@ -149,7 +149,7 @@ public static partial class CombatDebug
             bruiser.InitializeFromLevel(level);
 
             // 5 de daño y 50 de firmeza a nivel 1
-            float damage = 5f * (1f + (0.07f * (level - 1)));
+            float damage = 5f * (1f + (0.12f * (level - 1)));
             float stability = 50f * (1f + (0.03f * (level - 1)));
 
             if (level != levels[i] || run.GetEnemyLevel(true) != level + 2)

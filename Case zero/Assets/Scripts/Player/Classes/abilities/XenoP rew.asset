@@ -12,8 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2305475cd84e7f74898a4f7b37edc762, type: 3}
   m_Name: XenoP rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoPassive
-  abilityName: "El Fortalecido"
-  description: "Suma a su da\xF1o una parte de su vida m\xE1xima. Cuanto m\xE1s herido est\xE1, mayor es."
-  highHpPercent: 0.05
-  midHpPercent: 0.1
-  lowHpPercent: 0.15
+  abilityName: "El Inmortal"
+  description: "El da\xF1o que recibe se convierte en coraza, y la coraza aumenta su da\xF1o. Sin recibir golpes, la va perdiendo."
+  armorPerDamage: 0.5
+  maxArmorPart: 0.75
+  damagePerArmor: 0.075
+  decayDelay: 15
+  decayPerSecond: 0.1

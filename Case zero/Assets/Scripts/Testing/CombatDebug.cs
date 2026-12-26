@@ -193,6 +193,7 @@ public static partial class CombatDebug
 #if UNITY_EDITOR
         survivalStart = Time.time;
         survivalGroups = 0;
+        survivalSkipped = 0f;
         Info($"Supervivencia de {duration:F0} s");
 #endif
     }
@@ -202,6 +203,41 @@ public static partial class CombatDebug
     {
 #if UNITY_EDITOR
         CheckSurvivalGroup();
+#endif
+    }
+
+    // Al matar al último, el contador salta esos segundos. Para las cuentas de aquí es como si
+    // la sala hubiera empezado antes
+    [Conditional("UNITY_EDITOR")]
+    public static void SurvivalSkipped(float seconds)
+    {
+#if UNITY_EDITOR
+        survivalStart -= seconds;
+        lastGroupTime -= seconds;
+        survivalSkipped += seconds;
+        Info($"Supervivencia: sin enemigos, se saltan {seconds:F1} s");
+#endif
+    }
+
+    // EnemySeparation lo ha apartado: ese movimiento no es suyo
+    [Conditional("UNITY_EDITOR")]
+    public static void EnemySeparated(EnemyCombat enemy, Vector3 moved)
+    {
+#if UNITY_EDITOR
+        if (!enemy.TryGetComponent(out EnemyMeleeAttack attack) || !melees.TryGetValue(attack, out MeleeWatch w))
+            return;
+
+        w.start += moved;
+        w.lastPosition += moved;
+#endif
+    }
+
+    // Blacksmith avisa después de cambiar el arma
+    [Conditional("UNITY_EDITOR")]
+    public static void WeaponEvolved(PlayerStats owner, SOWeapon evolution)
+    {
+#if UNITY_EDITOR
+        CheckWeaponEvolved(owner, evolution);
 #endif
     }
 
@@ -427,6 +463,7 @@ public static partial class CombatDebug
     private static float survivalStart;
     private static float lastGroupTime;
     private static int survivalGroups;
+    private static float survivalSkipped;
     private static bool blocksFailed;
 
     // Focus que debe dar cada enemigo al morir
@@ -766,8 +803,8 @@ public static partial class CombatDebug
         if (summoned)
             expected = 0f;
 
-        // Las pistas lo aumentan
-        expected *= owner.focusGain.Current;
+        // Las pistas lo aumentan, y los demás enemigos de la sala lo reducen
+        expected *= owner.focusGain.Current / ExpectedFocusDivider(killed);
 
         // Cada 1 % de un jefe se sortea: solo se puede comprobar que esté entre dos valores
         if (enemy.TryGetComponent(out Boss _))
@@ -793,13 +830,20 @@ public static partial class CombatDebug
             PassCase(CaseFocusHit, detail);
     }
 
+    // Un 25 % por cada enemigo después del primero, hasta 9. El muerto ya no está en la lista
+    private static float ExpectedFocusDivider(bool killed)
+    {
+        int others = EnemyCombat.Alive.Count - (killed ? 0 : 1);
+        return 1f + (0.25f * Mathf.Min(others, 8));
+    }
+
     private static void CheckBossFocus(EnemyStats stats, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
     {
         int percents = CountParts(stats.currentHealth, stats.baseHealth, 100) - CountParts(healthBefore, stats.baseHealth, 100);
-        float onKill = killed ? 100f : 0f;
-        float gain = owner.focusGain.Current;
+        float onKill = killed ? 75f : 0f;
+        float gain = owner.focusGain.Current / ExpectedFocusDivider(killed);
         float min = Mathf.Min(focusBefore + (((percents * 2f) + onKill) * gain), owner.maxFocus.Current);
-        float max = Mathf.Min(focusBefore + (((percents * 10f) + onKill) * gain), owner.maxFocus.Current);
+        float max = Mathf.Min(focusBefore + (((percents * 8f) + onKill) * gain), owner.maxFocus.Current);
 
         if (owner.currentFocus < min - 0.01f || owner.currentFocus > max + 0.01f)
             Fail($"Focus: quitar un {percents} % al jefe lo deja en {owner.currentFocus:F0} y debería estar entre {min:F0} y {max:F0}");
@@ -952,7 +996,7 @@ public static partial class CombatDebug
     private static void CheckDoors(RunManager run, List<RoomDoor> doors)
     {
         Bounds bounds = run.Combat.area.bounds;
-        HashSet<SORoom> options = new();
+        HashSet<string> options = new();
         string error = null;
 
         if (!run.RunStarted)
@@ -975,14 +1019,15 @@ public static partial class CombatDebug
 
         if (onlyRoom != null && (doors.Count != 1 || doors[0].Room.roomName != onlyRoom))
             error = $"tras la sala {run.RoomNumber} solo debería haber una, a {onlyRoom}, y hay {doors.Count}";
-        else if (onlyRoom == null && doors.Count < 2)
-            error = $"hay {doors.Count} y debería haber varias";
+        else if (onlyRoom == null && doors.Count is < 1 or > 3)
+            error = $"hay {doors.Count} y deberían ser de 1 a 3";
 
         foreach (RoomDoor door in doors)
         {
             Vector3 position = door.transform.position;
 
-            if (!options.Add(door.Room))
+            // Por el nombre: dos salas de combate distintas también cuentan como repetidas
+            if (!options.Add(door.Room.roomName))
                 error = $"{door.Room.roomName} está repetida";
             else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
@@ -1174,11 +1219,16 @@ public static partial class CombatDebug
 
         foreach (EnemyMeleeAttack attack in Object.FindObjectsByType<EnemyMeleeAttack>(FindObjectsSortMode.None))
         {
-            // El Necromancer no se mueve
-            if (!attack.enabled || attack.GetComponent<EnemyNecromancerAI>() != null)
-                continue;
-
             MeleeWatch w = GetMeleeWatch(attack);
+
+            // El Necromancer no se mueve. Un aturdido tampoco, pero hay que saber dónde está al
+            // despertar: el jugador puede haberse puesto a su lado
+            if (!attack.enabled || attack.GetComponent<EnemyNecromancerAI>() != null)
+            {
+                w.lastPosition = attack.transform.position;
+                continue;
+            }
+
             bool moved = Vector3.Distance(attack.transform.position, w.lastPosition) > 0.001f;
             float gap = attack.GetGap();
             w.lastPosition = attack.transform.position;
@@ -1287,6 +1337,7 @@ public static partial class CombatDebug
             case GameMenu.MenuScreen.Controls:
             case GameMenu.MenuScreen.Tutorial:
             case GameMenu.MenuScreen.ItemReplace:
+            case GameMenu.MenuScreen.Smith:
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";
                 else if (IsInputActive())

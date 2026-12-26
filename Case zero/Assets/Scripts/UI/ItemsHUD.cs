@@ -9,7 +9,8 @@ using static UIBuilder;
  *
  * Parte del HUD de los objetos:
  * - Abajo en el centro, los 6 huecos.
- * - Encima, las ventajas y desventajas con duración (PlayerEffects): el icono de la
+ * - Encima, la barra de la pasiva (PassiveMeter), si el personaje tiene.
+ * - Más arriba, las ventajas y desventajas con duración (PlayerEffects): el icono de la
  *   estadística, una sombra que avanza como un reloj y una flecha, blanca hacia arriba en
  *   las ventajas y roja hacia abajo en las desventajas.
  * - El panel de un objeto, al poner el ratón encima sin atacar: al momento en uno del suelo,
@@ -42,7 +43,11 @@ public class ItemsHUD : MonoBehaviour
     private const float SlotsY = 74f;
     private const float EffectSize = 46f;
     private const float EffectSpacing = 54f;
+    private const float MeterY = 120f;
+
+    // Con la barra de la pasiva suben, para dejarle sitio
     private const float EffectsY = 150f;
+    private const float EffectsWithMeterY = 192f;
     private const float ArrowSize = 18f;
 
     private static readonly Vector2 BottomCenter = new Vector2(0.5f, 0f);
@@ -55,6 +60,7 @@ public class ItemsHUD : MonoBehaviour
     private WeaponHandler weapons;
     private ItemBar bar;
     private ItemPanel panel;
+    private PassiveMeter meter;
     private readonly List<EffectView> effectViews = new();
 
     private SOItem hovered;
@@ -67,6 +73,7 @@ public class ItemsHUD : MonoBehaviour
         hud.weapons = player.GetComponent<WeaponHandler>();
         AddCanvas(hud.gameObject, SortingOrder);
         hud.bar = ItemBar.Create(hud.transform, BottomCenter, new Vector2(0f, SlotsY), SlotSize, SlotSpacing);
+        hud.meter = PassiveMeter.Create(hud.transform, new Vector2(0f, MeterY), ItemBar.GetWidth(SlotSize, SlotSpacing));
 
         GameObject panelCanvas = new GameObject("ItemPanelCanvas");
         AddCanvas(panelCanvas, PanelOrder);
@@ -80,7 +87,7 @@ public class ItemsHUD : MonoBehaviour
             return;
 
         bar.Refresh(stats.Items);
-        UpdateEffects();
+        UpdateEffects(meter.Refresh(stats) ? EffectsWithMeterY : EffectsY);
         UpdateHover();
     }
 
@@ -134,7 +141,7 @@ public class ItemsHUD : MonoBehaviour
     // EFECTOS
     // =========================
 
-    private void UpdateEffects()
+    private void UpdateEffects(float y)
     {
         IReadOnlyList<PlayerEffects.Effect> effects = stats.Effects.Active;
 
@@ -146,8 +153,12 @@ public class ItemsHUD : MonoBehaviour
             bool used = i < effects.Count;
             effectViews[i].root.SetActive(used);
 
-            if (used)
-                Fill(effectViews[i], effects[i]);
+            if (!used)
+                continue;
+
+            RectTransform rect = (RectTransform)effectViews[i].root.transform;
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y);
+            Fill(effectViews[i], effects[i]);
         }
     }
 

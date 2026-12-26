@@ -17,9 +17,9 @@ MonoBehaviour:
   rarity: 2
   stats:
   - stat: 1
-    value: 30
+    value: 36
   - stat: 10
-    value: 22.5
+    value: 27
   boostedStat: 9
   boost: 20
   duration: 3

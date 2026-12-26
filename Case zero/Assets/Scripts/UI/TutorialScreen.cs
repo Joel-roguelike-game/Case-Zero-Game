@@ -109,11 +109,11 @@ public class TutorialScreen : MonoBehaviour
             Title("Parry") +
             $"- {Key(GameControl.Parry)} justo antes de que te golpeen: bloquea los ataques durante {movement.parryInvulnerability:0.##} s.\n" +
             $"- Cuesta {movement.parryStaminaCost:0.#} de energía.\n" +
-            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n\n" +
+            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño y quita x{PlayerAttack.ParryStabilityMultiplier:0.##} de estabilidad, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n\n" +
             Title("Ten en cuenta") +
             "- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante cerca de 1 s.\n" +
             "- Tocar a un enemigo hace daño.\n" +
-            "- Un destello amarillo sobre un enemigo avisa de que va a golpear.\n" +
+            "- Un destello amarillo sobre un enemigo avisa de que va a golpear, embestir o disparar.\n" +
             "- El daño de un parry y el de la estabilidad rota no se suman: cuenta el mayor.";
     }
 
@@ -125,6 +125,7 @@ public class TutorialScreen : MonoBehaviour
         "- Es el círculo de abajo a la derecha. La activa está lista cuando se llena.\n" +
         "- Se gana al herir y al matar enemigos. Los más peligrosos dan más.\n" +
         "- Los jefes dan focus por cada 1 % de vida que les quitas.\n" +
+        "- Cuantos más enemigos hay en la sala, menos da cada uno.\n" +
         "- Los enemigos invocados por otros no dan nada.";
 
     private static string GetSupplies()
@@ -151,11 +152,18 @@ public class TutorialScreen : MonoBehaviour
         "- Los enemigos son más fuertes en cada piso.\n\n" +
         Title("Salas") +
         "- Combate: elimina todas las oleadas. Una marca en el suelo avisa de dónde va a aparecer cada enemigo.\n" +
-        "- Supervivencia: aguanta hasta que se acabe el tiempo.\n" +
+        "- Supervivencia: aguanta hasta que se acabe el tiempo. Si matas a todos, los siguientes llegan antes y queda menos.\n" +
         "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una al principio y otra a mitad de cada piso; el primero solo tiene la segunda.\n" +
+        $"- Herrero: aparece en los descansos cuando puedes evolucionar un arma. {GetEvolutions()}\n" +
         "- Final de piso: una supervivencia más dura en los impares y un jefe en los pares.\n\n" +
         Title("Jefes") +
         "Cambian al bajar del 80, 60, 40 y 20 % de vida: llaman a ayudantes, mejoran sus ataques o van más rápido.";
+
+    private static string GetEvolutions()
+    {
+        SOProgression progression = SOProgression.Current;
+        return $"La primera, desde el piso {progression.evolutionFloors[0]} y el nivel {progression.evolutionLevels[0]}; la segunda, desde el piso {progression.evolutionFloors[1]} y el nivel {progression.evolutionLevels[1]}.";
+    }
 
     private static string GetProgress()
     {
@@ -180,9 +188,10 @@ public class TutorialScreen : MonoBehaviour
 
         foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
         {
-            float first = progression.firstItemChances[(int)rarity];
-            float last = progression.lastItemChances[(int)rarity];
-            chances += $"- {RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity)}: {first:0.#} % en el primer piso y {last:0.#} % en el último.\n";
+            int from = progression.firstItemFloors[(int)rarity];
+            float first = progression.GetItemChance(rarity, from);
+            float last = progression.GetItemChance(rarity, progression.floorLevels.Length);
+            chances += $"- {RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity)}: {first:0.#} % en el piso {from} y {last:0.#} % en el último.\n";
         }
 
         return Title("Maletines") +

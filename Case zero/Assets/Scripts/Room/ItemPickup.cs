@@ -18,13 +18,17 @@ public class ItemPickup : Interactable
     // El ratón no tiene que estar justo encima
     private const float HoverMargin = 0.3f;
     private const int IconOrder = 87;
+
+    // Separación con las paredes
+    private const float WallMargin = 1f;
     private static readonly Color InsideColor = new Color(0.1f, 0.1f, 0.14f);
 
     public SOItem Item { get; private set; }
 
     public static ItemPickup Create(SOItem item, Vector2 position)
     {
-        ItemPickup pickup = Create<ItemPickup>(position, Vector2.one * Side, RarityInfo.GetColor(item.rarity), RarityInfo.Paint(item.itemName, item.rarity));
+        Vector2 inside = RunManager.Instance.Combat.ClampInside(position, WallMargin);
+        ItemPickup pickup = Create<ItemPickup>(inside, Vector2.one * Side, RarityInfo.GetColor(item.rarity), RarityInfo.Paint(item.itemName, item.rarity));
         pickup.Item = item;
         pickup.BuildIcon();
         return pickup;

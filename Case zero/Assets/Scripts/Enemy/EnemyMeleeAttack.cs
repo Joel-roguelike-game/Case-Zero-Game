@@ -35,7 +35,6 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
     [Header("Visual")]
     public Color hitboxColor = new Color(1f, 0.15f, 0.1f);
-    public Color starColor = new Color(1f, 0.85f, 0.1f);
     public float starTime = 0.3f;
     public float starSize = 1.6f;
     public float strikeFlashTime = 0.1f;
@@ -61,12 +60,13 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     private float nextAttackTime;
 
     private SpriteRenderer hitbox;
-    private SpriteRenderer star;
+    private AttackFlash flash;
 
     private void Awake()
     {
         stats = GetComponent<EnemyStats>();
         combat = GetComponent<EnemyCombat>();
+        flash = AttackFlash.Get(gameObject);
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerCollider = player.GetComponent<Collider2D>();
     }
@@ -125,6 +125,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         IsAttacking = true;
         attackDirection = Vector2.right;
 
+        flash.Play(starTime, starSize);
         CombatDebug.EnemyWindup(this);
 
         float start = Time.time;
@@ -141,7 +142,6 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
             float elapsed = Time.time - start;
             AimAtPlayer();
             ShowHitbox(Mathf.Lerp(0.12f, 0.4f, elapsed / windupTime));
-            ShowStar(elapsed / Mathf.Max(starTime, 0.01f));
             yield return null;
         }
 
@@ -218,20 +218,6 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         hitbox.enabled = true;
     }
 
-    /*
-     * progress va de 0 a 1 durante starTime: la estrella crece y luego encoge.
-     */
-    private void ShowStar(float progress)
-    {
-        if (star == null)
-            star = AttackVisuals.CreateStar(transform);
-
-        star.enabled = progress < 1f;
-        float size = starSize * Mathf.Sin(Mathf.Clamp01(progress) * Mathf.PI);
-        AttackVisuals.Place(star, transform.position, Vector2.one * size, 0f);
-        star.color = starColor;
-    }
-
     private void EndAttack()
     {
         IsAttacking = false;
@@ -240,8 +226,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         if (hitbox != null)
             hitbox.enabled = false;
 
-        if (star != null)
-            star.enabled = false;
+        flash.Stop();
     }
 
     // Al morir, EnemyHealth detiene las corrutinas y desactiva este script

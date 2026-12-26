@@ -18,7 +18,7 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
  *   su ficha, donde se confirma o se vuelve atrás.
- * - Tienda del vendedor.
+ * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
  * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
@@ -33,7 +33,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith }
 
     public static GameMenu Instance { get; private set; }
 
@@ -89,6 +89,8 @@ public class GameMenu : MonoBehaviour
     private TutorialScreen tutorial;
     private RectTransform replaceScreen;
     private ReplaceScreen replace;
+    private RectTransform smithScreen;
+    private SmithScreen smith;
     private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
@@ -183,6 +185,7 @@ public class GameMenu : MonoBehaviour
 
             case MenuScreen.Shop:
             case MenuScreen.ItemReplace:
+            case MenuScreen.Smith:
                 Resume();
                 break;
 
@@ -287,6 +290,14 @@ public class GameMenu : MonoBehaviour
         StopGame();
         shop.Open(vendor);
         Show(MenuScreen.Shop);
+    }
+
+    // Lo abre el herrero. Cerrarla sin elegir deja el arma como está
+    public void OpenSmith(Blacksmith blacksmith)
+    {
+        StopGame();
+        smith.Open(blacksmith);
+        Show(MenuScreen.Smith);
     }
 
     // Al coger un objeto sin huecos libres. Cerrarla sin elegir lo deja en el suelo
@@ -512,6 +523,7 @@ public class GameMenu : MonoBehaviour
         controlsScreen.gameObject.SetActive(screen == MenuScreen.Controls);
         tutorialScreen.gameObject.SetActive(screen == MenuScreen.Tutorial);
         replaceScreen.gameObject.SetActive(screen == MenuScreen.ItemReplace);
+        smithScreen.gameObject.SetActive(screen == MenuScreen.Smith);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -704,6 +716,9 @@ public class GameMenu : MonoBehaviour
 
         replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", pauseBackground);
         replace = ReplaceScreen.Create(replaceScreen, buttonColor, Resume);
+
+        smithScreen = CreateScreen("Smith", "Elige una evolución", pauseBackground);
+        smith = SmithScreen.Create(smithScreen, buttonColor, Resume);
     }
 
     private void BuildSaveScreen()

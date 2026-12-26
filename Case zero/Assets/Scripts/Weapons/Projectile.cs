@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -91,6 +92,15 @@ public class Projectile : MonoBehaviour
         if (shot == null)
         {
             PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
+            return;
+        }
+
+        if (shot.firstImpact != null)
+        {
+            Action<EnemyCombat> impact = shot.firstImpact;
+            shot.firstImpact = null;
+            impact(enemy);
+            shot.CountHit(enemy);
             return;
         }
 

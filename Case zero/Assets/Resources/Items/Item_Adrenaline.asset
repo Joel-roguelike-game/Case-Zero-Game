@@ -17,9 +17,9 @@ MonoBehaviour:
   rarity: 2
   stats:
   - stat: 6
-    value: 15
+    value: 18
   - stat: 9
-    value: 15
+    value: 18
   moveSpeed: 5
   duration: 6
   maxStacks: 2

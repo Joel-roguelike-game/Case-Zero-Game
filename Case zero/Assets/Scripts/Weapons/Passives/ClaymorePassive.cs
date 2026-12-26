@@ -25,6 +25,10 @@ public class ClaymorePassive : WeaponPassive
     public float maxReachMultiplier = 2f;
     public float thrustWidth = 1.5f;
 
+    public override string Details =>
+        $"Mantén el ataque para cargar una estocada de {minCharge:0.#} a {maxCharge:0.#} s, con un {moveSlow * 100f:0.#} % menos de velocidad. " +
+        $"Con toda la carga: {maxDamagePercent:0.#} % de daño y x{maxReachMultiplier:0.#} de alcance. Esquivar o bloquear la cancela.";
+
     private bool charging;
     private bool waitingRelease;
     private float chargeStart;

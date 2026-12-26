@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18a660ee984d95e499756a1db1297f51, type: 3}
   m_Name: XenoA rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoActive
-  abilityName: "El Imperecedero"
-  description: "Durante unos segundos tiene m\xE1s vida m\xE1xima, se cura y golpea m\xE1s lejos. Recibir golpes le da a\xFAn m\xE1s vida."
-  focusCost: 425
-  cooldown: 30
-  duration: 10
-  bonusMaxHpPercent: 0.3
-  healPerSecondPercent: 0.04
-  meleeRangeBonus: 0.5
-  bonusMaxHpPerHit: 0.05
-  maxStacks: 6
-  postDuration: 8
+  abilityName: "Implacable"
+  description: "Gasta la coraza para curarse, golpear m\xE1s lejos y hacer m\xE1s da\xF1o. A los pocos segundos empieza a costarle vida, hasta que la termines."
+  focusCost: 500
+  cooldown: 20
+  heal: 20
+  healPerArmor: 0.5
+  meleeRangeBonus: 1
+  meleeDamageBonus: 0.3
+  rangedDamageBonus: 0.4
+  freeTime: 5
+  drainPerSecond: 0.04
+  minHealth: 0.25

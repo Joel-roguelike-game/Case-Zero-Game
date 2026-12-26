@@ -26,6 +26,10 @@ public abstract class WeaponPassive : MonoBehaviour
 
     protected virtual void OnEquip() { }
 
+    // Lo que lee el jugador en el herrero. También se llama en el prefab, sin equipar: solo
+    // puede usar los números de la propia pasiva
+    public abstract string Details { get; }
+
     // Mientras sea true, el jugador no puede atacar con ninguna de sus armas
     public virtual bool BlocksAttacks => false;
 

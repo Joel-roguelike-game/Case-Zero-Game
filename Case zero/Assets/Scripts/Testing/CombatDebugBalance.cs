@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 /*
  * CombatDebugBalance (TEMPORAL)
  *
- * Pruebas del aturdimiento de los enemigos (rotura y parry), de la pasiva de Xeno y del
+ * Pruebas del aturdimiento de los enemigos (rotura y parry), de su daño base y del
  * borde rojo con poca vida, solo en el editor.
  */
 public static partial class CombatDebug
@@ -16,7 +16,6 @@ public static partial class CombatDebug
     private const string CaseBreakStun = "romper la estabilidad aturde 2 s";
     private const string CaseParryStun = "un parry aturde 1 s";
     private const string CaseBaseDamage = "daño base de los enemigos";
-    private const string CaseXeno = "vida y pasiva de Xeno";
     private const string CaseLowHealth = "borde rojo con poca vida";
 
     private static List<MenuTest> CreateStunTests() => new()
@@ -28,10 +27,6 @@ public static partial class CombatDebug
         new MenuTest { name = CaseBaseDamage, prepare = PrepareBaseDamage,
             help = "Automática: los 6 tipos hacen la mitad de daño que antes, y Nhoi, 15." }
     };
-
-    private static MenuTest CreateXenoTest() => new MenuTest { name = CaseXeno,
-        prepare = () => PrepareWeapon("Class_Xeno", null, TestXeno),
-        help = "Automática: 120 de vida, y un 5, 10 o 15 % de ella como daño según la que le quede." };
 
     private static MenuTest CreateLowHealthTest() => new MenuTest { name = CaseLowHealth,
         prepare = () => PrepareWeapon("Class_Levee", null, TestLowHealth),
@@ -139,25 +134,6 @@ public static partial class CombatDebug
             error ??= $"Nhoi hace {boss:F1} y debería hacer {BossBody:F1}";
 
         Report(CaseBaseDamage, error, "los 6 tipos y Nhoi, a nivel 1");
-    }
-
-    private static IEnumerator TestXeno()
-    {
-        (float health, float damage)[] expected = { (1f, 11f), (0.5f, 17f), (0.2f, 23f) };
-        string error = Same(player.maxHP.Current, 120f) ? null : $"tiene {player.maxHP.Current:F0} de vida y deberían ser 120";
-
-        foreach (var (health, damage) in expected)
-        {
-            SetHealthPart(health);
-            yield return null;
-            yield return null;
-
-            if (!Same(player.caCDmg.Current, damage) || !Same(player.distDmg.Current, damage))
-                error ??= $"con el {health * 100f:F0} % de la vida hace {player.caCDmg.Current:F1} y {player.distDmg.Current:F1}, y deberían ser {damage:F0}";
-        }
-
-        SetHealthPart(1f);
-        Report(CaseXeno, error, "120 de vida, y 11, 17 y 23 de daño a nivel 1");
     }
 
     private static IEnumerator TestLowHealth()

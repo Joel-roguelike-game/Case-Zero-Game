@@ -741,7 +741,7 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 
 **Un número escrito aparte.** El comprobador tiene su propia tabla de focus. Al cambiar los prefabs sin tocarla habría dado `MAL`, y eso es lo que debe hacer.
 
-**Para practicar.** Levee necesita 250. Calcula cuántos Bruisers son sin mejoras (15 al morir, más 20 por los cuatro cuartos) y cuántos con un 30 % de ganancia.
+**Para practicar.** Levee necesita 300. Calcula cuántos Bruisers son sin mejoras (15 al morir, más 20 por los cuatro cuartos) y cuántos con un 30 % de ganancia.
 
 ## 38. Una poción en dos corrutinas
 
@@ -892,12 +892,12 @@ En total, 7 por cada 4: justo un 75 % más.
 
 **Dónde:** `GetDetails` en cada pasiva y activa, y `ClassDetails`.
 
-**El problema.** Un número escrito en dos sitios acaba siendo distinto en cada uno. Si subes `healPercent` en el asset, un texto a mano seguiría diciendo 2 %.
+**El problema.** Un número escrito en dos sitios acaba siendo distinto en cada uno. Si subes `heal` en el asset de Xeno, un texto a mano seguiría diciendo 20.
 
 **El texto lee el dato.** `GetDetails` escribe la frase con el propio campo:
 
 ```csharp
-$"cura un {healPercent * 100f:0.#} % de la vida máxima"
+$"cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza"
 ```
 
 `:0.#` muestra como mucho un decimal, y ninguno si no hace falta: 2,5 y 2.
@@ -905,8 +905,6 @@ $"cura un {healPercent * 100f:0.#} % de la vida máxima"
 **`abstract`.** `SOClassPassive` declara el método sin escribirlo. Una pasiva nueva sin `GetDetails` no compila, así que no se te puede olvidar.
 
 **La versión resumida sí está a mano**, pero sin números: no puede quedarse vieja por un cambio de balance.
-
-**Calcular enseña cosas.** La velocidad de Levee parece 15 + 5 x 4 = 35 %. El bucle de su `GetDetails` da 49 %, porque cada crítico se aplica sobre la velocidad ya aumentada.
 
 **Para practicar.** Añade a la ficha el daño por segundo de cada arma. Pista: en `ShowWeapons`, daño por golpe x golpes por segundo.
 
@@ -1083,3 +1081,148 @@ public override float ExtraBrokenTime => extraSeconds;
 **El número, escrito aparte.** La prueba de niveles tiene su propio 0,07 en vez de leer `enemyDamagePerLevel`. Si leyera el del juego, un 0,7 puesto por error estaría mal en los dos lados y daría `BIEN`. A cambio, si cambias el valor a propósito, hay que cambiarlo también en la prueba.
 
 **Para practicar.** Pon `enemyDamagePerLevel` en 0,08 y pasa la prueba de niveles. ¿Qué dice el `MAL`? Después, déjalo como estaba.
+
+## 61. Cargas que se pierden de una en una
+
+**Dónde:** `LeveePassive.OnHit`, `Tick` y `Empty`.
+
+**Una sola hora.** No hace falta guardar cuándo caduca cada carga. Basta con cuántas hay (`stacks`) y la hora de la próxima pérdida (`nextLossTime`):
+
+- Ganar una carga pone esa hora a 10 s.
+- Perder una la pone a 5 s.
+
+Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poco a poco.
+
+**Dos formas de llegar a 0.** Perder las cargas una a una solo resta. Vaciar la barra roja pasa por `Empty`, y solo ahí empieza la espera de 12 s. Separarlas hace que la regla "sin conseguir cargas no hay espera" no necesite ningún `if`.
+
+**Velocidad que da crítico.** `ApplyCritChance` se ejecuta en cada frame, porque la velocidad también cambia por objetos o al beber. `Mathf.Max(0, ...)` evita que ir más lento reste crítico.
+
+**Para practicar.** Haz que las pérdidas se aceleren: 5 s, 4 s, 3 s... Pista: `lossInterval` tendría que depender de cuántas van.
+
+## 62. Cambiar un solo impacto del disparo
+
+**Dónde:** `Shot.firstImpact`, `Projectile.HitEnemy` y `LeveePassive.Finish`.
+
+**La bala no conoce a Levee.** `Shot` tiene un hueco, `firstImpact`: "si alguien pone aquí una función, el primer impacto la ejecuta en vez del golpe normal". Levee pone la suya en `OnPlayerShot`. Otra clase podría usar el mismo hueco sin tocar `Projectile`.
+
+**Se vacía antes de llamarla.** Los perdigones comparten el `Shot`. Al ponerlo a `null` antes de ejecutar la función, solo el primero la usa.
+
+**Saber si ha sido crítico.** `PlayerAttack.Hit` no devuelve nada, pero avisa por `OnPlayerHit` con el resultado, y lo hace **durante** la llamada. Por eso `Finish` marca `finishing = true` justo antes, `OnHit` guarda el golpe, y al volver ya se sabe el daño real.
+
+**Repartir daño sin bucles infinitos.** El marcado reparte el 10 % de lo que recibe. Ese 10 % también es daño y vuelve a avisar, pero lo recibe otro enemigo, y la condición `ctx.target != target` corta la cadena.
+
+**Para practicar.** Haz que el disparo definitivo atraviese enemigos. Pista: `Shot.pierces`.
+
+## 63. Una habilidad con dos finales y dos cooldowns
+
+**Dónde:** `XenoActive`.
+
+**La misma tecla, dos cosas.** `Activar` mira si la habilidad ya está en marcha: si lo está, la termina; si no, gasta focus y empieza. `running` es un `HashSet`: una lista donde solo importa si alguien está o no.
+
+**Un cooldown reutilizado.** El primero, de 5 s, no impide repetirla: impide **terminarla**. Como el código ya comprobaba `IsActiveReady` antes de nada, no hizo falta otro reloj. Al acabar se pone el de verdad, de 20 s.
+
+**Un final para todos.** El bucle `while` se rompe por dos motivos: quedar al 25 % de vida o dejar de estar en `running`. Lo que hay debajo se ejecuta en los dos casos, así que el daño extra no se puede quedar puesto.
+
+**Perder vida no es recibir daño.** Si usara `TakeDamage`, daría invulnerabilidad, y un parry pararía el desgaste. Por eso resta de `currentHp` directamente.
+
+**Para practicar.** Haz que terminarla a mano devuelva 5 s de cooldown por cada 10 % de vida que te quede por encima del 25 %.
+
+## 64. Una barra para todas las pasivas
+
+**Dónde:** `ClassMeter`, `SOClassPassive.GetMeter`, `PassiveMeter`.
+
+**Quién sabe qué.** La pasiva sabe cuántas cargas hay, pero no de píxeles. `PassiveMeter` sabe dibujar, pero no qué es la coraza. Entre los dos viaja `ClassMeter`, unos pocos datos: nombre, valor, máximo y color.
+
+**`virtual`, no `abstract`.** `GetMeter` ya devuelve `null` en la clase base. Caela y Zhex no escriben nada y no tienen barra. El día que la tengan, basta con un `override`.
+
+**`struct` en vez de `class`.** Se crea uno en cada frame. Un `struct` no deja basura en memoria que Unity tenga que limpiar después. `ClassMeter?`, con interrogación, permite además que valga "nada".
+
+**Negro sobre oscuro.** La barra de Blade no se vería sobre el fondo de la partida. El hueco de la barra es gris claro, y su texto, blanco.
+
+**Para practicar.** Pon a Zhex una barra con los disparos que faltan para la bala de sangre. Pista: `shotCounts`.
+
+## 65. Dos pruebas que fallaban solas
+
+**Dónde:** `TestItemStatus` y `TestMark`.
+
+**Un collider que llega tarde.** La prueba creaba enemigos a 7 m, los movía a 3 m y los hacía explotar en el mismo frame. Mover `transform.position` cambia el dibujo al momento, pero la física no se entera hasta su siguiente paso. La explosión buscaba a los enemigos donde ya no estaban y no daba a nadie. `yield return new WaitForFixedUpdate()` espera ese paso. En partida no pasa: nadie muere en el mismo frame en que aparece.
+
+**Un atajo imposible.** La otra prueba bajaba la vida de 100000 a 1 a mano. El juego vio que faltaba casi toda la vida y dio el focus de los cuatro cuartos; el comprobador, que solo mira el último golpe, esperaba el de ninguno. Los dos tenían razón: ese salto no existe en una partida.
+
+**Para practicar.** Quita el `WaitForFixedUpdate` y mira qué dice el `MAL`.
+
+## 66. Enemigos que no se pisan
+
+**Dónde:** `EnemySeparation`, `EnemyCombat.IsActing`.
+
+**El problema.** Todos caminan en línea recta hacia ti, así que acaban en el mismo punto. No chocan entre ellos porque sus colliders son triggers: avisan, pero no empujan.
+
+**La idea.** Cuando ya se han movido todos, se mira cada pareja. Si la distancia entre centros es menor que la suma de sus radios, se pisan, y lo que falta es justo lo que hay que apartarlos.
+
+**Quién cede.** Siempre el más lejano a ti, y en dirección contraria al otro. Con eso salen dos cosas gratis: nadie es empujado hacia ti, y los de detrás resbalan hacia los lados hasta rodearte. No hay ninguna línea de código que diga "rodea al jugador".
+
+**Por qué en `LateUpdate`.** Unity ejecuta todos los `Update`, después todos los `LateUpdate` y después dibuja. Las IA mueven en `Update`; la corrección llega antes de dibujar. En `Update` se vería temblar: pisado, separado, pisado...
+
+**Recorrer parejas sin repetir.** El segundo bucle empieza en `i + 1`. Así se mira A con B, pero no B con A, ni A consigo mismo.
+
+**Para practicar.** Pon `gap` a 1 en el Inspector con la partida en marcha (objeto RunManager) y mira cómo cambia un grupo de Bruisers.
+
+## 67. Un destello para todos los ataques
+
+**Dónde:** `AttackFlash`, `EnemySquishyAI`, `EnemyAbominationAI`, `EnemyShooterAI`.
+
+**De método a componente.** La estrella estaba dentro de `EnemyMeleeAttack`. Para usarla en tres enemigos más se podía copiar o sacarla a su propio script. Ahora cada IA solo dice `flash.Play(0.4f)` y no sabe nada de dibujar.
+
+**El disparo no se retrasa.** Si el Shooter esperase 3 s, avisara 0,4 y disparase, tiraría cada 3,4 s. Por eso empieza a apuntar en `nextShootTime - warningTime`: el aviso ocupa el final de la espera.
+
+**Comprobar dos veces.** Entre el aviso y el disparo pasan cosas. `CanAttack` se mira al empezar a apuntar y otra vez al disparar.
+
+**Aturdidos.** Al aturdirlo se apaga su script, y Unity llama a `OnDisable`. Ahí se hace `flash.Stop()`. Sin eso, la estrella avisaría de un ataque que ya no llega.
+
+**Para practicar.** Pon destello a la invocación del Necromancer. Es el único ataque que no lo tiene.
+
+## 68. El herrero
+
+**Dónde:** `Blacksmith`, `SmithScreen`, `SOProgression.GetEvolutionsAllowed`, `WeaponPassive.Details`.
+
+**No se guarda nada.** Se podría tener un contador de evoluciones, pero habría que ponerlo a cero en cada run y no olvidarlo nunca. En su lugar se calcula: cuántas permiten tu piso y tu nivel, y cuántas armas de las que llevas tienen `isEvolution`. Si la primera cuenta es mayor, hay herrero.
+
+**Dos arrays en paralelo.** `evolutionFloors` es {3, 6} y `evolutionLevels`, {10, 20}. La posición 0 de los dos habla de la primera evolución. Una tercera sería un número más en cada uno, sin tocar código.
+
+**Textos que no mienten.** Cada pasiva escribe `Details` con sus propios campos. Si cambias la Katana de 270 a 300 en el prefab, la carta dice 300. Es `abstract`: una evolución nueva sin texto no compila.
+
+**Leer de un prefab.** La carta enseña armas que no llevas, así que no existe su pasiva en la escena. `evolutionPassivePrefab.GetComponent<WeaponPassive>()` lee la del prefab. Tiene un límite: ahí `owner` es `null`, porque nadie la ha equipado.
+
+**Para practicar.** Haz que evolucionar cueste 200 de oro. Pista: `PlayerStats.SpendGold` devuelve `false` si no llega.
+
+## 70. Quitar probabilidad a unos es dársela a otros
+
+**Dónde:** `SOProgression.GetItemChance` y `RollRarity`.
+
+**Siempre suman 100.** Si en el piso 1 no hay legendarios ni reliquias, ese hueco tiene que ir a algún sitio. Se reparte entre las otras tres **en proporción**: cada una se multiplica por lo mismo, así que la que era más probable lo sigue siendo.
+
+**El error que no se vería.** Antes, `RollRarity` devolvía "reliquia" si ninguna otra salía. Con 100 repartido en decimales, la suma puede quedar en 99,99999, y una vez entre millones saldría una reliquia en el piso 1. Ahora devuelve la última rareza que sí podía salir.
+
+**Para practicar.** Haz que los comunes dejen de salir en el piso 8. Pista: `firstItemFloors` dice desde cuándo salen; faltaría un hasta cuándo.
+
+## 71. Adelantar el reloj de la supervivencia
+
+**Dónde:** `SORoomSurvival.Run`, `RoomCombat.IsSpawning`.
+
+**Saltar, no acelerar.** El contador es una variable, `elapsed`. Con la sala vacía se le da directamente el valor del siguiente grupo. El tiempo que queda baja lo mismo, porque se calcula de `elapsed`.
+
+**"Sin enemigos" no es "sala vacía".** Durante los 1,3 s en que las marcas están en el suelo no hay nadie vivo. Sin `IsSpawning`, el reloj saltaría otra vez, y otra, y saldrían todos los grupos a la vez.
+
+**`continue`.** Vuelve al principio del bucle sin esperar al siguiente frame. Con el reloj ya adelantado, el grupo sale en ese mismo momento.
+
+**Para practicar.** Da 10 de oro por cada grupo eliminado antes de tiempo. Pista: ese `if` es justo ese momento.
+
+## 72. Arreglos cortos
+
+**Puertas repetidas** (`RunManager.OpenDoors`). Ya se quitaba de la lista la sala elegida, pero hay cinco salas distintas que se llaman "Combate". Ahora se quitan todas las que tienen el mismo nombre, con `RemoveAll`.
+
+**Botín en la pared** (`RoomCombat.ClampInside`). `Mathf.Clamp` deja un número entre un mínimo y un máximo. Aplicado a la x y a la y, mete el punto en la sala. La munición de los enemigos sale ahora hacia el centro: hacia la pared, al recortarla caería encima del oro.
+
+**Focus con muchos enemigos** (`EnemyCombat.GetFocusDivider`). El que acaba de morir ya no está en `Alive`, y hay que sumarlo a mano. Si no, el último de la sala contaría como cero enemigos.
+
+**El `MAL` del Bruiser a 0,00** (`CheckEnemyGap`). El comprobador no miraba a los aturdidos, tampoco para apuntar dónde estaban. Al despertar comparaba con una posición antigua y creía que se había movido él, cuando te habías acercado tú.

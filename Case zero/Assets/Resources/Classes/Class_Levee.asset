@@ -18,14 +18,14 @@ MonoBehaviour:
   maxHP: 100
   maxStamina: 50
   caCDmg: 10
-  distDmg: 10
+  distDmg: 15
   critChance: 10
   critDamage: 150
   moveSpeed: 10
   atkSpeedCaC: 1
   atkSpeedDist: 1
   actualAmmo: 100
-  maxFocus: 250
+  maxFocus: 450
   focusRegen: 0
   parryMultiplier: 3
   stabilityMultiplier: 1.5

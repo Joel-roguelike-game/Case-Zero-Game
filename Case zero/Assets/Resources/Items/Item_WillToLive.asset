@@ -17,8 +17,8 @@ MonoBehaviour:
   rarity: 2
   stats:
   - stat: 0
-    value: 16
+    value: 19.2
   - stat: 2
-    value: 30
+    value: 36
   healthPercent: 50
   damage: 12

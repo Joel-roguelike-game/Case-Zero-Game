@@ -1,174 +1,255 @@
-using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
+/*
+ * LeveePassive (Deductor)
+ *
+ * - Más probabilidad y daño de crítico. La velocidad por encima de la base también se
+ *   convierte en probabilidad de crítico.
+ * - Los críticos dan acumulaciones de deducción, una por segundo como mucho. Cada una da
+ *   velocidad. Tras un rato sin ganar ninguna, se pierden de una en una.
+ * - Con todas, la barra se pone roja y ya no se pierden. Tras un momento, el siguiente disparo es
+ *   el definitivo: hace mucho más daño y, si es crítico, daña también al resto de la sala.
+ * - Cuando la barra llena se gasta, o se vacía sin gastarse, no se puede llenar durante un
+ *   tiempo. Perder las cargas poco a poco no tiene espera.
+ *
+ * LeveeActive usa Fill y SkipWait.
+ */
 [CreateAssetMenu(menuName = "Classes/Passives/LeveePassive")]
 public class LeveePassive : SOClassPassive
 {
-    [Header("Base Crit Bonuses")]
+    private static readonly Color MeterColor = new Color(0.68f, 0.3f, 0.85f);
+    private static readonly Color FullColor = new Color(0.95f, 0.15f, 0.15f);
+
+    [Header("Críticos")]
     public float critChanceBonus = 10f;
     public float critDamageBonus = 50f;
+    [Tooltip("Puntos de probabilidad de crítico por cada punto de velocidad por encima de la base: 5 es un 500 %.")]
+    public float critPerExtraSpeed = 5f;
 
-    [Header("Deductor Settings")]
-    public float windowDuration = 2f;
-    public float healPercent = 0.02f;
-    public float baseMoveSpeedPercent = 0.15f;
-    public float extraMoveSpeedPerStack = 0.05f;
-    public int maxStacks = 5;
-    public float storedDamagePercent = 0.20f;
-    public float cooldown = 5f;
+    [Header("Deducción")]
+    public int maxStacks = 6;
+    public float speedPerStack = 0.03f;
+    [Tooltip("Segundos sin ganar ninguna antes de perder la primera.")]
+    public float lossDelay = 10f;
+    [Tooltip("Segundos entre una pérdida y la siguiente.")]
+    public float lossInterval = 5f;
+    [Tooltip("Tiempo mínimo entre una acumulación y la siguiente.")]
+    public float stackInterval = 1f;
+    [Tooltip("Segundos sin poder llenar la barra después de gastarla o de no gastarla a tiempo.")]
+    public float emptyWait = 12f;
 
-    public LeveeActive leveeActive;
+    [Header("Disparo definitivo")]
+    [Tooltip("Desde que la barra se llena hasta que se puede usar.")]
+    public float finisherDelay = 1f;
+    [Tooltip("Lo que aguanta la barra llena sin gastarse.")]
+    public float fullDuration = 6f;
+    [Tooltip("Sobre el daño normal de ese disparo.")]
+    public float finisherPercent = 250f;
+    [Tooltip("Parte de ese daño que reciben los demás si es crítico.")]
+    public float roomDamagePart = 0.25f;
 
     private class State
     {
-        public float windowEnd;
-        public float storedCritDamage;
         public int stacks;
-        public bool healUsed;
-        public Coroutine routine;
+        public float nextStackTime;
+        public float nextLossTime;
+
+        public bool full;
+        public float fullSince;
+
+        public float lockedUntil;
+        public bool skipNextWait;
+
+        // El golpe del disparo definitivo, mientras se aplica
+        public bool finishing;
+        public DamageContext finisherHit;
     }
 
     private readonly Dictionary<PlayerStats, State> states = new();
 
     public override string GetDetails(SOPlayerClass c)
     {
-        // Cada crítico se calcula sobre la velocidad que ya tenía, así que crece más que la suma
-        float speed = 0f;
-
-        for (int i = 0; i < maxStacks; i++)
-            speed = (1f + speed) * (baseMoveSpeedPercent + (extraMoveSpeedPerStack * i));
-
         return $"- Siempre: +{critChanceBonus:0.#} % de probabilidad de crítico y +{critDamageBonus:0.#} % de daño crítico.\n" +
-               $"- Un crítico abre una ventana de {windowDuration:0.#} s: cura un {healPercent * 100f:0.#} % de la vida máxima y da un {baseMoveSpeedPercent * 100f:0.#} % de velocidad.\n" +
-               $"- Cada crítico más dentro de la ventana sube la velocidad, hasta {maxStacks} críticos: +{speed * 100f:0} % en total.\n" +
-               $"- Al cerrarse, todos los enemigos de la sala reciben un {storedDamagePercent * 100f:0.#} % del daño crítico hecho en la ventana.\n" +
-               $"- Después hay que esperar {cooldown:0.#} s para abrir otra.\n" +
-               "- Con la activa en marcha, cada crítico alarga la ventana.";
+               $"- Cada punto de velocidad por encima de la inicial da un {critPerExtraSpeed:0.#} % de probabilidad de crítico.\n" +
+               $"- Un crítico da 1 de deducción, como mucho cada {stackInterval:0.#} s. Cada una da un {speedPerStack * 100f:0.#} % de velocidad.\n" +
+               $"- Tras {lossDelay:0.#} s sin ganar ninguna, pierde una cada {lossInterval:0.#} s.\n" +
+               $"- Con {maxStacks} dejan de perderse. {finisherDelay:0.#} s después, tu siguiente disparo hace un {finisherPercent:0.#} % de su daño y vacía la barra. Si es crítico, los demás enemigos reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
+               $"- Sin gastarla, la barra llena se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.";
+    }
+
+    public override ClassMeter? GetMeter(PlayerStats stats)
+    {
+        if (!states.TryGetValue(stats, out State state))
+            return null;
+
+        float wait = state.lockedUntil - Time.time;
+        ClassMeter meter = new ClassMeter("Deducción", state.stacks, maxStacks, state.full ? FullColor : MeterColor);
+
+        if (wait > 0f)
+            meter.seconds = wait;
+
+        return meter;
     }
 
     public override void Activate(PlayerStats stats)
     {
-        Debug.Log("[LeveePassive] ACTIVADA");
-
-        stats.critChance.SetFlat(this, critChanceBonus);
+        State state = states[stats] = new State();
         stats.critDamage.SetFlat(this, critDamageBonus);
         CombatEvents.OnPlayerHit += OnHit;
+        CombatEvents.OnPlayerShot += OnShot;
+        stats.StartCoroutine(Tick(stats, state));
     }
 
     public override void Deactivate(PlayerStats stats)
     {
-        Debug.Log("[LeveePassive] DESACTIVADA");
-
+        CombatEvents.OnPlayerHit -= OnHit;
+        CombatEvents.OnPlayerShot -= OnShot;
         stats.critChance.RemoveModifiers(this);
         stats.critDamage.RemoveModifiers(this);
         stats.moveSpeed.RemoveModifiers(this);
-        CombatEvents.OnPlayerHit -= OnHit;
         states.Remove(stats);
+    }
+
+    // =========================
+    // BARRA
+    // =========================
+
+    /*
+     * La velocidad puede cambiar por cualquier otra cosa, así que el crítico que sale de ella
+     * se recalcula en cada frame.
+     */
+    private IEnumerator Tick(PlayerStats stats, State state)
+    {
+        while (true)
+        {
+            if (state.full && Time.time >= state.fullSince + fullDuration)
+                Empty(stats, state);
+            else if (!state.full && state.stacks > 0 && Time.time >= state.nextLossTime)
+            {
+                state.stacks--;
+                state.nextLossTime = Time.time + lossInterval;
+                ApplySpeed(stats, state);
+            }
+
+            ApplyCritChance(stats);
+            yield return null;
+        }
     }
 
     private void OnHit(PlayerStats stats, DamageContext ctx)
     {
-        if (!ctx.isCrit)
+        if (!states.TryGetValue(stats, out State state))
             return;
 
-        if (!states.TryGetValue(stats, out State s))
-            states[stats] = s = new State();
+        if (state.finishing)
+            state.finisherHit = ctx;
 
-        // 🔹 Cooldown interno en PlayerStats
-        if (!stats.IsPassiveReady(this))
+        if (!ctx.isCrit || state.full || Time.time < state.lockedUntil || Time.time < state.nextStackTime)
             return;
 
-        bool activeRefresh = leveeActive && leveeActive.IsRunning(stats);
+        state.nextStackTime = Time.time + stackInterval;
+        state.nextLossTime = Time.time + lossDelay;
+        state.stacks++;
 
-        // ───────────────
-        // Ventana de 2s
-        // ───────────────
-        if (Time.time > s.windowEnd)
-        {
-            Reset(stats, s);
-            s.windowEnd = Time.time + windowDuration;
-            stats.Effects.Add(this, StatType.MoveSpeed, windowDuration);
-        }
-        else if (activeRefresh)
-        {
-            // Refresca ventana si la activa está corriendo
-            s.windowEnd = Time.time + windowDuration;
-            stats.Effects.Add(this, StatType.MoveSpeed, windowDuration);
-        }
+        if (state.stacks >= maxStacks)
+            SetFull(state);
 
-        // ───────────────
-        // Acumulación de daño y MS
-        // ───────────────
-        s.storedCritDamage += ctx.damage;
-
-        if (!s.healUsed)
-        {
-            float heal = stats.maxHP.Current * healPercent;
-            stats.currentHp = Mathf.Min(stats.currentHp + heal, stats.maxHP.Current);
-            s.healUsed = true;
-        }
-
-        s.stacks = Mathf.Min(s.stacks + 1, maxStacks);
-
-        float percent = baseMoveSpeedPercent + (s.stacks - 1) * extraMoveSpeedPerStack;
-        float flat = stats.moveSpeed.Current * percent;
-
-        stats.moveSpeed.SetFlat(this, flat);
-
-        // Reinicia coroutine de fin de ventana
-        if (s.routine != null)
-            stats.StopCoroutine(s.routine);
-
-        s.routine = stats.StartCoroutine(WindowEnd(stats, s));
+        ApplySpeed(stats, state);
     }
 
-    private IEnumerator WindowEnd(PlayerStats stats, State s)
+    /*
+     * La activa llena la barra de golpe, aunque estuviera en espera.
+     */
+    public void Fill(PlayerStats stats)
     {
-        yield return new WaitUntil(() => Time.time >= s.windowEnd);
+        if (!states.TryGetValue(stats, out State state))
+            return;
 
-        // Quitar velocidad aplicada
-        stats.moveSpeed.RemoveModifiers(this);
-
-        // Daño adicional equivalente al 20% del daño crítico acumulado
-        float aoe = s.storedCritDamage * storedDamagePercent;
-        Debug.Log($"[LeveePassive] AOE → {aoe}");
-
-        EnemyCombat[] enemies = Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None);
-        foreach (EnemyCombat e in enemies)
-        {
-            if (!e || e.health.isDead)
-                continue;
-
-            DamageContext ctx = new DamageContext
-            {
-                damage = aoe,
-                isCrit = false,
-                source = stats,
-                triggersOnHit = false,
-
-                // Los críticos guardados ya llevaban los aumentos de daño
-                isFinal = true
-            };
-
-            e.ReceiveHit(ctx, 0f, 1f);
-        }
-
-        // 🔹 Activar cooldown interno de 5s
-        stats.SetPassiveCooldown(this, cooldown);
-
-        // Limpiar datos de la ventana
-        s.storedCritDamage = 0f;
-        s.stacks = 0;
-        s.healUsed = false;
-        s.routine = null;
+        state.stacks = maxStacks;
+        state.lockedUntil = 0f;
+        state.skipNextWait = false;
+        SetFull(state);
+        ApplySpeed(stats, state);
     }
 
-    private void Reset(PlayerStats stats, State s)
+    // Quita la espera en marcha o, si la barra aún está llena, la que vendrá al vaciarse
+    public void SkipWait(PlayerStats stats)
     {
-        stats.moveSpeed.RemoveModifiers(this);
-        s.storedCritDamage = 0f;
-        s.stacks = 0;
-        s.healUsed = false;
+        if (!states.TryGetValue(stats, out State state))
+            return;
+
+        if (state.full)
+            state.skipNextWait = true;
+        else
+            state.lockedUntil = 0f;
+    }
+
+    private static void SetFull(State state)
+    {
+        state.full = true;
+        state.fullSince = Time.time;
+    }
+
+    // Solo para la barra llena: es lo que empieza la espera
+    private void Empty(PlayerStats stats, State state)
+    {
+        state.stacks = 0;
+        state.full = false;
+        state.lockedUntil = state.skipNextWait ? 0f : Time.time + emptyWait;
+        state.skipNextWait = false;
+        ApplySpeed(stats, state);
+    }
+
+    private void ApplySpeed(PlayerStats stats, State state)
+    {
+        stats.moveSpeed.SetPercent(this, speedPerStack * state.stacks);
+        ApplyCritChance(stats);
+    }
+
+    // Ir más lento de lo normal no quita probabilidad de crítico
+    private void ApplyCritChance(PlayerStats stats)
+    {
+        float extraSpeed = Mathf.Max(0f, stats.moveSpeed.Current - stats.moveSpeed.Base);
+        stats.critChance.SetFlat(this, critChanceBonus + (extraSpeed * critPerExtraSpeed));
+    }
+
+    // =========================
+    // DISPARO DEFINITIVO
+    // =========================
+
+    /*
+     * La barra se gasta al disparar, acierte o no.
+     */
+    private void OnShot(PlayerStats stats, Shot shot)
+    {
+        if (!states.TryGetValue(stats, out State state) || !state.full || Time.time < state.fullSince + finisherDelay)
+            return;
+
+        shot.color = FullColor;
+        shot.firstImpact = enemy => Finish(stats, state, shot, enemy);
+        Empty(stats, state);
+    }
+
+    /*
+     * Sustituye al primer impacto del disparo: el mismo golpe, con más daño. Así crece con
+     * cualquier arma y con lo que le haya cambiado su evolución.
+     */
+    private void Finish(PlayerStats stats, State state, Shot shot, EnemyCombat enemy)
+    {
+        // OnHit guarda el golpe ya resuelto: hace falta saber si es crítico y cuánto ha hecho
+        state.finisherHit = null;
+        state.finishing = true;
+        PlayerAttack.HitWithWeapon(stats, enemy, AttackType.Ranged, finisherPercent / 100f, shot.damage, shot.damagePercent, shot.forceCrit, shot.extraCritDamage);
+        state.finishing = false;
+
+        if (state.finisherHit == null || !state.finisherHit.isCrit)
+            return;
+
+        // Copia: los que mueren salen de Alive. isFinal: ese daño ya llevaba los aumentos
+        foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
+            if (other != enemy)
+                PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * roomDamagePart, true);
     }
 }

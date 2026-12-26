@@ -121,7 +121,7 @@ Cada modificador pertenece a un origen (el efecto que lo aplica):
 - SetBase(valor): cambia la Base y conserva los modificadores. Solo lo usa la subida de nivel.
 - Preview(plano, porcentaje): cuánto valdría Current con ese modificador de más, sin aplicarlo.
 
-Las pasivas y el parry usan `this` como origen. Las activas de Caela, Xeno y Blade crean uno por lanzamiento, para no pisarse a sí mismas.
+Las pasivas y el parry usan `this` como origen. Las activas de Caela y Blade crean uno por lanzamiento, para no pisarse a sí mismas.
 
 ### SOPlayerClass
 
@@ -140,7 +140,7 @@ Los assets están en Resources/Classes. GameMenu ofrece todos los que haya en es
 ### Niveles y pistas: SOProgression, Clue y ClueScreen
 
 Están en la carpeta Progression.
-- **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, mejora por nivel, rarezas y valores de las pistas y rareza de los objetos por piso (GetItemChance). SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
+- **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, mejora por nivel, rarezas y valores de las pistas, rareza de los objetos por piso (GetItemChance) y requisitos del herrero (GetEvolutionsAllowed). SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
 - **Clue:** una pista ya sorteada. Roll(nivel) saca las de una elección. El propio objeto es el origen de su modificador en StatValue, así que dos iguales se suman.
 - **ClueScreen:** dibuja las cartas y el botón de cambiarlas. La abre GameMenu.
 - **Cambiar las cartas:** GameMenu.RerollClues() llama a PlayerStats.PayReroll(), que cobra RerollCost y lo encarece, y vuelve a sortear la misma elección. ApplyClue() y LoadClass() devuelven el precio al inicial (rerollCost y rerollCostGrowth en SOProgression).
@@ -168,6 +168,7 @@ ScriptableObject abstracto para pasivas de personaje.
 Métodos:
 - Activate(PlayerStats stats).
 - Deactivate(PlayerStats stats).
+- GetMeter(PlayerStats stats): opcional. Devuelve un ClassMeter con lo que muestra la barra de la pasiva: nombre, valor, máximo, color y, si procede, segundos. Sin valor, no hay barra.
 
 ### SOClassActive
 
@@ -176,7 +177,8 @@ ScriptableObject abstracto para activas.
 - abilityName y description: textos de la ficha. La pasiva tiene los mismos.
 - cooldown: segundos desde que se usa. Cada activa comprueba IsActiveReady() y, tras gastar el focus, llama a SetActiveCooldown(this, cooldown).
 - Activar(PlayerStats stats).
-- Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive y CaelaActive.
+- Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive, XenoActive y CaelaActive.
+- CanStop(PlayerStats stats): opcional. Si pulsar otra vez la termina, como la de Xeno. PlayerHUD muestra entonces "Terminar".
 
 PlayerStats llama a Deactivate de la activa y de la pasiva, detiene sus corrutinas y reinicia sus cooldowns al cambiar de clase y al destruir al jugador. El estado de una habilidad se guarda por jugador en un diccionario y se borra en Deactivate.
 
@@ -273,7 +275,7 @@ Controla:
 - Regeneración de vida: hpRegen cada segundo, si ha pasado 1 s sin recibir daño.
 - Robo de vida: TryApplyLifesteal(), con cooldown de 1 s. Un golpe sin robo de vida no lo gasta. lifestealPercent va en porcentaje (2.5 = 2,5 %).
 
-Al perder vida lanza OnPlayerDamaged. Si llega a 0, antes pregunta a PlayerItems.TryPreventDeath().
+Al perder vida lanza OnPlayerDamaged, con el daño recibido. Si llega a 0, antes pregunta a PlayerItems.TryPreventDeath().
 
 Muerte (Die), al llegar a 0 de vida:
 1. Marca IsDead: ya no recibe daño ni curación.
@@ -357,6 +359,7 @@ Contiene:
 - evolveOptionB
 - componentA
 - componentB
+- evolveOptionA y evolveOptionB: las dos evoluciones de un arma base. Las ofrece el herrero.
 - evolutionPassivePrefab: prefab con el WeaponPassive de la evolución
 
 Categorías:
@@ -366,6 +369,8 @@ Categorías:
 ### WeaponPassive
 
 Base abstracta de las pasivas de las evoluciones (carpeta Weapons/Passives). Cada una está en un prefab de Prefabs/WeaponPassives, donde se ajustan sus números. WeaponHandler crea una copia como hija del jugador al cambiar el arma, y la destruye al quitarla o al morir.
+
+Details es el texto que se lee en el herrero. Se pide al prefab, sin equipar: solo puede usar los campos de la pasiva.
 
 | Método | Cuándo se llama | Quién lo usa |
 |---|---|---|
@@ -451,7 +456,7 @@ Clase estática por la que pasan todos los ataques del jugador: MeleeSlash, Mele
 - Hit(): golpe con valores propios. Lo usa la explosión de Blade, que combina las dos armas.
 - HitDirect() y Explode(): daño de los objetos, a uno o a los que toque un círculo. No es un golpe: sin crítico, ni parry, ni estabilidad, ni OnPlayerHit. Así una pasiva no se activa a sí misma sin fin.
 
-En cada golpe: consume la marca de parry, calcula el daño con DamageCalculator, llama a EnemyCombat.ReceiveHit e intenta el robo de vida.
+En cada golpe: consume la marca de parry (que dobla la estabilidad que quita, ParryStabilityMultiplier), calcula el daño con DamageCalculator, llama a EnemyCombat.ReceiveHit e intenta el robo de vida.
 
 ### DamageCalculator
 
@@ -495,7 +500,7 @@ Devuelve DamageContext (clase, no struct):
 - target: enemigo golpeado. Lo rellena EnemyCombat.ReceiveHit.
 - attackType: Melee o Ranged en los golpes con un arma; null en el resto.
 - isFinal: ya lleva los aumentos de daño de los objetos, y no se le vuelven a aplicar.
-- triggersOnHit: true por defecto. Con false, el golpe no lanza OnPlayerHit (lo usa el daño en área de LeveePassive).
+- triggersOnHit: true por defecto. Con false, el golpe no lanza OnPlayerHit (lo usa HitDirect, para el daño de los objetos y el que Levee reparte a la sala).
 
 DamageCalculator solo calcula: no lanza eventos.
 
@@ -550,9 +555,9 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled, y si le ha roto la estabilidad, OnStabilityBroken.
 
-Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). En los jefes, las partes son de un 1 %, y cada una sortea de 2 a 10. Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
+Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). En los jefes, las partes son de un 1 %, y cada una sortea de 2 a 8. El total se divide según los enemigos vivos (GetFocusDivider). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
 
-EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque recompensa la muerte sin usar OnEnemyKilled.
+EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque premia la muerte sin usar OnEnemyKilled.
 
 El focus y los eventos solo se dan si el DamageContext tiene source.
 
@@ -582,6 +587,11 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 - Al terminar, daña al jugador si alguna parte de él está dentro: se comprueban su centro, sus esquinas y su punto más cercano.
 - Si hace daño por contacto mientras canaliza, pierde el golpe.
 - Entre dos golpes espera al menos recoveryTime (0,5 s), aunque falle.
+
+### AttackFlash y EnemySeparation
+
+- **AttackFlash:** la estrella amarilla que avisa de un ataque. AttackFlash.Get() da la del enemigo, y la crea si no la tiene. Cada script de ataque llama a Play(segundos) antes de atacar y a Stop() en OnDisable, por si lo aturden.
+- **EnemySeparation:** uno para toda la sala, en el objeto de RunManager. En LateUpdate, después de moverse todos, aparta de cada pareja que se pisa al más lejano al jugador. No mueve a jefes, a quien no actúa (EnemyCombat.IsActing) ni a los que embisten, que son los únicos con velocidad en el Rigidbody.
 
 ### AttackVisuals
 
@@ -627,7 +637,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - Se acerca al jugador.
 - Se detiene a stopDistance.
-- Dispara periódicamente.
+- Dispara periódicamente. Empieza a apuntar warningTime (0,4 s) antes de que acabe el cooldown, con el destello y sin moverse.
 - Utiliza EnemyProjectile.
 
 ### EnemyProjectile
@@ -641,7 +651,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - Persigue al jugador.
 - Entra en rango de ataque.
-- Espera chargeTime.
+- Espera chargeTime, con el destello.
 - Ejecuta dash hacia el jugador.
 - Al impactar aplica daño.
 - Al terminar guarda en nextAttackTime cuándo puede volver a moverse y atacar. No es una corrutina, porque un parry las corta.
@@ -671,7 +681,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 Dos ataques:
 
 1. Dash:
-   - Espera chargeTime.
+   - Espera chargeTime. El destello sale en el último medio segundo.
    - Calcula dirección hacia el jugador.
    - Aplica velocidad multiplicada.
    - Se detiene al tocar MapBoundary.
@@ -703,8 +713,8 @@ Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORo
 
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
 - **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Con HasExtraCase son wavesWithCase (5): GetWave() repite las de la sala.
-- **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll(). Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
-- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor y el doctor. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
+- **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll(). Sin enemigos vivos ni grupos por aparecer (RoomCombat.IsSpawning), el contador salta al siguiente grupo o al final. Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
+- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
 placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; StartAndMiddle, solo como primera y en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
@@ -712,8 +722,9 @@ placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOdd
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (2) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
+- ClampInside(punto, margen): el punto de la sala más cercano. Lo usan los enemigos, EnemySeparation y lo que cae al suelo.
 - SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() crea el maletín, si toca, y lanza el evento Cleared. Toca si la sala lo tiene siempre (SORoom.alwaysHasCase) o si RunManager puso HasExtraCase antes de empezarla. El oro es SORoom.caseGold.
@@ -730,23 +741,24 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 ### Bloques y lo que sueltan: BreakableBlock, Pickup y AmmoVisuals
 
 - BreakableBlock: caja con un collider trigger, que no estorba. RollContent() sortea su contenido (BlockContent: nada, munición, oro o las dos cosas). Break() la llaman MeleeArea y Projectile; la munición sale de RollAmmo(), entre MinAmmo y MaxAmmo de weaponRanged.maxAmmo, y el oro, entre MinGold y MaxGold. Los disparos enemigos no la rompen.
-- Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como Interactable. Cada tipo escribe Collect().
+- Pickup (abstracta): algo en el suelo que se recoge al tocarlo, comparando rectángulos como Interactable. Cada tipo escribe Collect(). Create() lo coloca a 1 unidad de las paredes como mínimo; ItemPickup hace lo mismo.
 - AmmoPickup: munición. Con la munición llena no se gasta. GoldPickup: oro.
 - AmmoVisuals: genera por código los tres dibujos, provisionales. Usan AttackVisuals.GetMaterial(), que da un material por textura con el shader Sprite-Unlit-Default de URP. No usar Sprites/Default con varias texturas: el SRP Batcher puede dibujarlas todas iguales.
 - Duran hasta cambiar de sala: RoomCombat.ClearBlocks().
 
 ### Objetos con los que se interactúa: Interactable
 
-Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor, ClassChanger, Briefcase e ItemPickup. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade la tecla de interactuar al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
+Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor, Blacksmith, ClassChanger, Briefcase e ItemPickup. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade la tecla de interactuar al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
 - Vendor: abre GameMenu.OpenShop(). Tiene el precio y la compra (BuyAmmo); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que el precio vuelve al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
 - Doctor: llama a PlayerPotions.Refill().
+- Blacksmith (herrero): abre GameMenu.OpenSmith(). CanEvolve() compara las evoluciones que se llevan (SOWeapon.isEvolution) con las que permite SOProgression; no se guarda ninguna cuenta. Evolve() llama a PlayerStats.EquipWeapon(). SmithScreen dibuja las cartas.
 - ClassChanger: abre GameMenu.OpenClassChange().
 - Briefcase (maletín): Open() da el oro y crea un ItemPickup al lado, con la rareza del piso. Abierto, CanInteract es false.
 - ItemPickup: un objeto en el suelo. Take() lo recoge o, sin huecos, abre GameMenu.OpenReplace(). SwapWith() deja en su sitio el que sale.
 - Con varios a su alcance responde solo el más cercano al jugador. All son todos los de la sala.
 - RoomCombat.ClearInteractables() los quita al cambiar de sala, salvo las puertas, que son de RunManager.
 
-Para añadir otro, como el herrero, basta con heredar de Interactable y crearlo en CreateContent() de su sala.
+Para añadir otro basta con heredar de Interactable y crearlo en CreateContent() de su sala.
 
 ### Run: RunManager y RoomDoor
 
@@ -755,7 +767,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero (sección 3, Niveles y pistas). Tras el último jefe no se eligen.
-- Después crea 2 o 3 puertas (RoomDoor) en la pared superior, a salas distintas entre sí y de la actual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
@@ -803,6 +815,7 @@ Funcionamiento:
 ### ItemsHUD, ItemBar e ItemPanel
 
 - ItemsHUD, con su propio Canvas, lo crea PlayerStats en Start. Dibuja los 6 huecos (ItemBar), los efectos de PlayerEffects y el panel de un objeto (ItemPanel) al poner el ratón encima sin atacar: al momento en el suelo y tras 1 s en un hueco, en tiempo real.
+- PassiveMeter, también creado por ItemsHUD, dibuja en cada frame el GetMeter() de la pasiva. Si hay barra, los efectos suben para dejarle sitio.
 - ItemPanel.ShowAt() lo coloca junto al ratón, en el lado en el que quepa.
 - PauseItems (en la pausa) y ReplaceScreen (cambiar un objeto) usan los mismos ItemBar e ItemPanel.
 - RarityInfo da el nombre y el color de cada rareza, para objetos y pistas.
@@ -823,7 +836,7 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
 - Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
@@ -833,7 +846,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.
 - ControlsScreen cambia las teclas con ControlBindings. Mientras espera una (IsListening), GameMenu no hace caso a Escape.
-- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, los controles, el tutorial, la elección de archivo y de personaje, la ficha y la tienda. Con la pantalla de muerte no hace nada.
+- Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, los controles, el tutorial, la elección de archivo y de personaje, la ficha, la tienda y el herrero. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
 - La pausa muestra a la derecha tiempo, bajas, sala y conocimiento ganado, de RunManager.GetSummary(). En el lobby no hay run que terminar: el botón lleva al menú principal.
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
@@ -927,8 +940,8 @@ Durante un parry exitoso:
 
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
-| Levee | Bonus de crítico; los críticos abren una ventana que da velocidad, cura y acaba en daño a todos los enemigos | Marca al enemigo más cercano al cursor (hasta 2,5) y aumenta el daño que recibe; si muere, da focus (salvo un invocado) y crítico | 250 / 250 |
-| Xeno | El daño escala con la vida máxima y aumenta con poca vida | Más vida máxima, curación y rango melee; gana vida máxima al recibir golpes | 425 / 425 |
+| Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere, LeveePassive.SkipWait | 300 / 450 |
+| Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 500 / 600 |
 | Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
 | Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 225 / 225 |
 | Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan; si lo tocó el ritual (ZhexRitualZone.HasTouched), curan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 300 / 400 |
@@ -938,7 +951,7 @@ Durante un parry exitoso:
 | Evento | Quién lo lanza | Quién lo escucha |
 |---|---|---|
 | OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive |
-| OnPlayerShot | WeaponHandler, una vez por disparo y antes de crear los proyectiles. Se puede cambiar el Shot | ZhexPassive |
+| OnPlayerShot | WeaponHandler, una vez por disparo y antes de crear los proyectiles. Se puede cambiar el Shot | ZhexPassive, LeveePassive |
 | OnMeleeHit | MeleeArea, por cada enemigo y después del daño | ZhexPassive |
 | OnPlayerHit | EnemyCombat.ReceiveHit | LeveePassive, CaelaActive, PlayerItems |
 | OnParrySuccess | PlayerHealth | CaelaPassive, PlayerItems |
@@ -947,10 +960,10 @@ Durante un parry exitoso:
 | OnPotion | PlayerPotions, al empezar a beber | ClaymorePassive |
 | OnDashEvade | Nadie | Nadie |
 | OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas, experiencia y oro), ZhexPassive, PlayerItems |
-| OnDamageDealt | EnemyCombat.ReceiveHit | RunManager (daño total), PlayerItems |
+| OnDamageDealt | EnemyCombat.ReceiveHit | RunManager (daño total), PlayerItems, LeveeActive |
 | OnStabilityBroken | EnemyCombat.ReceiveHit | PlayerItems |
 | OnActiveUsed | PlayerStats.ConsumeFocus, con el focus gastado | PlayerItems |
-| OnPlayerDamaged | PlayerHealth, si sigue vivo | PlayerItems |
+| OnPlayerDamaged | PlayerHealth, si sigue vivo, con el daño | PlayerItems, XenoPassive |
 | OnRoomStarted | RoomCombat.StartRoom | PlayerItems |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
@@ -1048,7 +1061,7 @@ C. **Estado y limpieza de habilidades** (corregido)
 
 - No duplicar el cálculo de daño fuera de DamageCalculator. Los ataques nuevos del jugador deben usar PlayerAttack.
 - No implementar daño directo al enemigo ignorando EnemyCombat.
-- No modificar vida del jugador fuera de PlayerHealth salvo inicialización. XenoActive y LeveePassive ya incumplen esta regla.
+- No modificar vida del jugador fuera de PlayerHealth salvo inicialización. XenoActive ya incumple esta regla: quita vida sin pasar por TakeDamage, porque no es un golpe.
 - No modificar estadísticas base para aplicar buffs runtime.
 - Mantener los ScriptableObjects como configuración de datos.
 - Mantener las IA separadas por tipo de enemigo.

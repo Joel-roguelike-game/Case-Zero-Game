@@ -26,6 +26,9 @@ public class Shot
 
     // Para efectos de la clase: una vez por enemigo, aunque reciba varios perdigones
     public Action<EnemyCombat> onFirstHit;
+
+    // Sustituye al primer impacto del disparo entero, como el disparo definitivo de Levee
+    public Action<EnemyCombat> firstImpact;
     public readonly SharedDamage damage = new();
 
     // Perdigones que ha recibido cada enemigo
