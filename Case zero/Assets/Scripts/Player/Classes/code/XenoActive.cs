@@ -44,10 +44,10 @@ public class XenoActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Gasta toda la coraza y cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura, los golpes recibidos no dan más.\n" +
-               $"- +{meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo, +{meleeDamageBonus * 100f:0.#} % de daño cuerpo a cuerpo y +{rangedDamageBonus * 100f:0.#} % a distancia.\n" +
-               $"- A los {freeTime:0.#} s empieza a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. No puede matarlo, y le da coraza como si fuera un golpe.\n" +
-               $"- Termina al quedarse con un {minHealth * 100f:0.#} % de la vida, o al pulsar otra vez la habilidad, sin coste. El cooldown empieza entonces.";
+        return $"Gasta toda la coraza y te cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura, los golpes recibidos no otorgan coraza.\n" +
+               $"Obtienes {meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo, {meleeDamageBonus * 100f:0.#} % de daño cuerpo a cuerpo y {rangedDamageBonus * 100f:0.#} % de daño a distancia.\n" +
+               $"A los {freeTime:0.#} s empiezas a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. Esa pérdida no puede matarte y te da coraza, como si fuera un golpe.\n" +
+               $"Termina al quedarte con un {minHealth * 100f:0.#} % de la vida, o al pulsar otra vez la habilidad, sin coste. El cooldown empieza entonces.";
     }
 
     public override void Activar(PlayerStats stats)

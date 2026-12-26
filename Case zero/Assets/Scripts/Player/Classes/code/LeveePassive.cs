@@ -71,12 +71,12 @@ public class LeveePassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Siempre: +{critChanceBonus:0.#} % de probabilidad de crítico y +{critDamageBonus:0.#} % de daño crítico.\n" +
-               $"- Cada punto de velocidad por encima de la inicial da un {critPerExtraSpeed:0.#} % de probabilidad de crítico.\n" +
-               $"- Un crítico da 1 de deducción, como mucho cada {stackInterval:0.#} s. Cada una da un {speedPerStack * 100f:0.#} % de velocidad.\n" +
-               $"- Tras {lossDelay:0.#} s sin ganar ninguna, pierde una cada {lossInterval:0.#} s.\n" +
-               $"- Con {maxStacks} dejan de perderse. {finisherDelay:0.#} s después, tu siguiente disparo hace un {finisherPercent:0.#} % de su daño y vacía la barra. Si es crítico, los demás enemigos reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
-               $"- Sin gastarla, la barra llena se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.";
+        return $"Obtienes {critChanceBonus:0.#} % de probabilidad de crítico y +{critDamageBonus:0.#} % de daño crítico permanentes.\n" +
+               $"Cada punto de velocidad por encima de la inicial da un {critPerExtraSpeed:0.#} % de probabilidad de crítico.\n" +
+               $"Un crítico da 1 de deducción cada {stackInterval:0.#} s. Cada una aumenta la velocidad en un {speedPerStack * 100f:0.#} %.\n" +
+               $"Tras {lossDelay:0.#} s sin ganar deducción, pierde una carga cada {lossInterval:0.#} s.\n" +
+               $"Con {maxStacks} dejan de perderse y {finisherDelay:0.#} s después, tu siguiente disparo es un disparo deductor. Este hace un {finisherPercent:0.#} % de su daño y pierdes todas las cargas. Si es crítico, los demás enemigos en la sala reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
+               $"Si no usas el disparo deductor, Deducción se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.";
     }
 
     public override ClassMeter? GetMeter(PlayerStats stats)

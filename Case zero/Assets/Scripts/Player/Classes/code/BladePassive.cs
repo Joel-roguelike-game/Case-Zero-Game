@@ -20,10 +20,10 @@ public class BladePassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Al esquivar deja un eco que dura {echoPrefab.lifetime:0.#} s. Solo puede dejar uno cada {echoCooldown:0.#} s.\n" +
-               $"- Imita los ataques de Blade con un {(echoPrefab.echoDamageMultiplier - 1f) * 100f:0.#} % más de daño, sin gastar energía ni munición.\n" +
-               "- Cuerpo a cuerpo golpea a su alrededor, en 360 grados.\n" +
-               $"- A distancia dispara un {echoPrefab.fireRateBonus * 100f:0.#} % más rápido que Blade.";
+        return $"Al esquivar dejas un eco que dura {echoPrefab.lifetime:0.#} s. Solo puedes dejar uno cada {echoCooldown:0.#} s.\n" +
+               $"El eco imita tus ataques con un {(echoPrefab.echoDamageMultiplier - 1f) * 100f:0.#} % más de daño, sin gastar energía ni munición.\n" +
+               "Cuerpo a cuerpo, el eco golpea a su alrededor, en 360 grados.\n" +
+               $"A distancia, dispara un {echoPrefab.fireRateBonus * 100f:0.#} % más rápido que tú.";
     }
 
     /*

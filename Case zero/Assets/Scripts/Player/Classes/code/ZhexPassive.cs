@@ -46,10 +46,10 @@ public class ZhexPassive : SOClassPassive
         SOWeapon weapon = c.weaponRanged;
         float seed = (weapon.flatDamage + (c.distDmg * weapon.damagePercent / 100f)) * weapon.pellets * seedPercent / 100f;
 
-        return $"- Bala de sangre: tras {shotsBeforeBlood} disparos, acierten o no, el siguiente planta una semilla.\n" +
-               $"- Semilla: un {seedPercent:0.#} % del daño de un disparo por segundo, durante {seedDuration:0.#} s ({seed:0.#} por segundo a nivel 1). Hasta {maxSeeds} por enemigo, y plantar otra renueva la duración de todas.\n" +
-               $"- Devorar: golpear cuerpo a cuerpo a un enemigo con {seedsToDevour} semillas o más las gasta. Hace de golpe un {devourPercent:0.#} % del daño que les quedaba, sin crítico, y cura un {devourHeal * 100f:0.#} % de la vida máxima.\n" +
-               $"- Plaga: si un enemigo muere con semillas, el más cercano a {plagueRange:0.#} m o menos recibe una.";
+        return $"Tras {shotsBeforeBlood} disparos, acierten o no, el siguiente es una bala de sangre, que planta una semilla.\n" +
+               $"La semilla hace un {seedPercent:0.#} % del daño de un disparo por segundo, durante {seedDuration:0.#} s ({seed:0.#} por segundo a nivel 1). Puedes plantar hasta {maxSeeds} por enemigo, y plantar otra renueva la duración de todas.\n" +
+               $"Si golpeas cuerpo a cuerpo a un enemigo con {seedsToDevour} semillas o más, las devoras. Eso hace de golpe un {devourPercent:0.#} % del daño que les quedaba, sin crítico, y te cura un {devourHeal * 100f:0.#} % de la vida máxima.\n" +
+               $"Si un enemigo muere con semillas, el más cercano a {plagueRange:0.#} m o menos recibe una.";
     }
 
     public override void Activate(PlayerStats stats)

@@ -28,10 +28,10 @@ public class LeveeActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return "- Llena la barra de deducción al momento, aunque esté en espera.\n" +
-               $"- Marca durante {duration:0.#} s al enemigo más cercano al cursor. Sin enemigos no se puede usar.\n" +
-               $"- El marcado recibe un {damageBonus * 100f:0.#} % más de daño, y los demás enemigos, un {sharedPart * 100f:0.#} % del que reciba él.\n" +
-               "- Si muere marcado, la barra se puede volver a llenar sin esperar.";
+        return "Obtienes el máximo de deducción al momento, esto se salta la espera.\n" +
+               $"Después, marca durante {duration:0.#} s al enemigo más cercano al cursor. Sin enemigos vivos no se puede usar.\n" +
+               $"El enemigo marcado recibe un {damageBonus * 100f:0.#} % más de daño, y los demás enemigos, un {sharedPart * 100f:0.#} % del que reciba él.\n" +
+               "Si muere el enemigo marcado, se salta la espera para volver a ganar deducción.";
     }
 
     public override void Deactivate(PlayerStats stats)

@@ -37,10 +37,10 @@ public class XenoPassive : SOClassPassive
     {
         float max = c.maxHP * maxArmorPart;
 
-        return $"- Al recibir daño, gana un {armorPerDamage * 100f:0.#} % como coraza. No reduce el daño recibido.\n" +
-               $"- Máximo: un {maxArmorPart * 100f:0.#} % de la vida máxima ({max:0.#} a nivel 1).\n" +
-               $"- Suma un {damagePerArmor * 100f:0.#} % de la coraza al daño cuerpo a cuerpo y al daño a distancia (hasta +{max * damagePerArmor:0.##} a nivel 1).\n" +
-               "- No se pierde con el tiempo: dura hasta usar la activa.";
+        return $"Al recibir daño, obtienes un {armorPerDamage * 100f:0.#} % como coraza. No reduce el daño recibido.\n" +
+               $"El máximo de coraza es un {maxArmorPart * 100f:0.#} % de la vida máxima ({max:0.#} a nivel 1).\n" +
+               $"Suma un {damagePerArmor * 100f:0.#} % de la coraza al daño cuerpo a cuerpo y al daño a distancia (hasta +{max * damagePerArmor:0.##} a nivel 1).\n" +
+               "La coraza no se pierde con el tiempo.";
     }
 
     public override ClassMeter? GetMeter(PlayerStats stats)

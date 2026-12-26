@@ -25,11 +25,11 @@ public class BladeActive : SOClassActive
         float damage = melee.flatDamage + ranged.flatDamage + ((c.caCDmg + c.distDmg) * echo.explosionDamage * percent / 100f);
         float stability = (melee.stabilityBreak + ranged.stabilityBreak) * echo.explosionStability;
 
-        return "- Se teletransporta a su eco. Sin eco no se puede usar.\n" +
-               $"- El eco explota y daña a los enemigos a {echo.explosionRadius:0.#} m o menos.\n" +
-               $"- Daño: un {echo.explosionDamage * 100f:0.#} % del daño cuerpo a cuerpo y otro tanto del daño a distancia, por el % de las dos armas juntas ({percent:0.#} %), más un {(echo.echoDamageMultiplier - 1f) * 100f:0.#} %. A nivel 1: {damage * echo.echoDamageMultiplier:0}.\n" +
-               $"- Quita {stability:0.#} de estabilidad: {echo.explosionStability:0.#} veces la de las dos armas.\n" +
-               $"- Al llegar es invulnerable {invulnerableDuration:0.#} s y va un {moveSpeedBonus * 100f:0.#} % más rápido durante {moveSpeedDuration:0.#} s.";
+        return "Te teletransportas a tu eco. Sin eco no se puede usar.\n" +
+               $"El eco explota y daña a los enemigos a {echo.explosionRadius:0.#} m o menos.\n" +
+               $"La explosión hace un {echo.explosionDamage * 100f:0.#} % del daño cuerpo a cuerpo y otro tanto del daño a distancia, por el % de las dos armas juntas ({percent:0.#} %), más un {(echo.echoDamageMultiplier - 1f) * 100f:0.#} %. A nivel 1: {damage * echo.echoDamageMultiplier:0}.\n" +
+               $"También quita {stability:0.#} de estabilidad: {echo.explosionStability:0.#} veces la de las dos armas.\n" +
+               $"Al llegar eres invulnerable durante {invulnerableDuration:0.#} s y vas un {moveSpeedBonus * 100f:0.#} % más rápido durante {moveSpeedDuration:0.#} s.";
     }
 
     public override void Activar(PlayerStats stats)
