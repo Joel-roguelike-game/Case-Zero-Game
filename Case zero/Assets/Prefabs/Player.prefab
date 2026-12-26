@@ -252,7 +252,7 @@ MonoBehaviour:
   roomCollider: {fileID: 0}
   dashMultiplier: 2.5
   dashDuration: 0.2
-  dashCooldown: 1
+  dashCooldown: 1.5
   isDashing: 0
   isParrying: 0
 --- !u!114 &1115671501527194898

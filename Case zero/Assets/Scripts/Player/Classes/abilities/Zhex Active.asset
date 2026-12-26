@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Zhex Active
   m_EditorClassIdentifier: Assembly-CSharp::ZhexActive
   abilityName: "Ritual"
-  description: "Crea una zona que planta semillas y paraliza a los enemigos. Al acabar, las devora todas."
+  description: "Creas en el cursor una zona que llena de semillas a los enemigos que la tocan y los deja paralizados, salvo a los jefes. Al acabar, devoras todas las semillas y te curas por cada enemigo alcanzado."
   focusCost: 300
   cooldown: 20
   duration: 3

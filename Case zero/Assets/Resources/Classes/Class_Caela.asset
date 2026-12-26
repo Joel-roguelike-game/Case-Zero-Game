@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Caela
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
-  description: "Vive del parry: cada ataque que detiene la hace m\xE1s fuerte."
+  description: "Vives del parry: cada ataque que detienes te hace m\xE1s fuerte."
   weaponMelee: {fileID: 11400000, guid: ede016a7a52c72448a57bb2c40705e6c, type: 2}
   weaponRanged: {fileID: 11400000, guid: d8367c6c61185bf4db9e3c8ad0b6385a, type: 2}
   maxHP: 80

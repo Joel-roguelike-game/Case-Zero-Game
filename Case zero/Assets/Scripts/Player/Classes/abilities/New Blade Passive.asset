@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: New Blade Passive
   m_EditorClassIdentifier: Assembly-CSharp::BladePassive
   abilityName: "Fantasma de las sombras"
-  description: "Al esquivar deja un eco que imita sus ataques. Golpea en c\xEDrculo y dispara m\xE1s r\xE1pido que Blade."
+  description: "Al esquivar dejas un eco en el sitio, que imita tus ataques y pega m\xE1s fuerte que t\xFA, sin gastar energ\xEDa ni munici\xF3n. De cerca golpea a todo lo que tiene alrededor, y a distancia dispara m\xE1s r\xE1pido."
   echoPrefab: {fileID: 562801672222779424, guid: 884313d8498354246b3ef9a38efe127b, type: 3}
   maxEchos: 2
   echoCooldown: 5

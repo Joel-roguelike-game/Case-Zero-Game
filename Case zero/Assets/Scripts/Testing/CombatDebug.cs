@@ -1716,7 +1716,8 @@ public static partial class CombatDebug
 
     /*
      * Usa el dash e intenta el parry en cada frame hasta que sale, y después al revés. Entre
-     * los dos debe pasar lo que dura el primero más su cooldown.
+     * los dos debe pasar lo que dura el primero más su cooldown. Después mide cuánto protege
+     * cada uno.
      */
     private static IEnumerator TestDefense()
     {
@@ -1726,12 +1727,10 @@ public static partial class CombatDebug
         foreach (bool dashFirst in new[] { true, false })
         {
             string order = dashFirst ? "parry tras el dash" : "dash tras el parry";
-            float expected = dashFirst
-                ? movement.dashDuration + (movement.dashCooldown / player.dodgeSpeed.Current)
-                : PlayerMovement.ParryDuration + movement.parryCooldown;
+            float expected = (dashFirst ? movement.dashDuration : PlayerMovement.ParryDuration) + 1.5f;
 
             // Que no quede cooldown de antes
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(2f);
             player.currentStamina = player.maxStamina.Current;
 
             if (!(dashFirst ? movement.TryDash(Vector2.right) : movement.TryParry()))
@@ -1756,10 +1755,42 @@ public static partial class CombatDebug
                 error ??= $"{order}: disponible a los {waited:F2} s y debería a los {expected:F2} s";
         }
 
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+
+        foreach (bool dash in new[] { true, false })
+        {
+            string move = dash ? "el dash" : "el parry";
+            float protection = dash ? 0.5f : 0.3f;
+
+            yield return new WaitForSeconds(2f);
+            player.currentStamina = player.maxStamina.Current;
+
+            if (!(dash ? movement.TryDash(Vector2.left) : movement.TryParry()))
+            {
+                error ??= $"{move} no sale al medir cuánto protege";
+                continue;
+            }
+
+            float end = Time.time + protection;
+
+            while (Time.time < end - 0.05f)
+                yield return null;
+
+            // Un frame lento podría pasarse del final: entonces no se mira
+            if (Time.time < end && health.TakeDamage(1f))
+                error ??= $"{move} protege menos de {protection} s";
+
+            while (Time.time < end + 0.05f)
+                yield return null;
+
+            if (!health.TakeDamage(1f))
+                error ??= $"{move} protege más de {protection} s";
+        }
+
         if (error != null)
             Fail($"{CaseDefense}: {error}");
         else
-            PassCase(CaseDefense, "usar uno bloquea el otro durante 1 s");
+            PassCase(CaseDefense, "usar uno bloquea el otro durante 1,5 s. El dash protege 0,5 s y el parry, 0,3");
     }
 
     /*

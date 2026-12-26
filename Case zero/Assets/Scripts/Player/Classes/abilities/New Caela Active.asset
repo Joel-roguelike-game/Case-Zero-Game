@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: New Caela Active
   m_EditorClassIdentifier: Assembly-CSharp::CaelaActive
   abilityName: "La vigilante de Ephidra"
-  description: "Bloquea todos los ataques durante unos segundos. Despu\xE9s, su siguiente golpe es m\xE1s fuerte."
+  description: "Durante unos segundos te mueves despacio, pero bloqueas todos los ataques. Cada uno cuenta como un parry y te da una carga. Al acabar, tu siguiente golpe es m\xE1s fuerte por cada carga que tengas, si no tardas en darlo."
   focusCost: 225
   cooldown: 15
   duration: 3

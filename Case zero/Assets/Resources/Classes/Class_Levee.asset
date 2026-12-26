@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Levee
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
-  description: "Especialista en cr\xEDticos. Elige un objetivo, lo marca y acaba con \xE9l."
+  description: "Eres especialista en cr\xEDticos. Elige un objetivo, m\xE1rcalo y acaba con \xE9l."
   weaponMelee: {fileID: 11400000, guid: 03ff85db176b39743ab17a8dee2aee57, type: 2}
   weaponRanged: {fileID: 11400000, guid: b57ff3c52d5dcb947a171bc39392e2fd, type: 2}
   maxHP: 100

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: XenoA rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoActive
   abilityName: "Implacable"
-  description: "Gasta la coraza para curarse, golpear m\xE1s lejos y hacer m\xE1s da\xF1o. A los pocos segundos empieza a costarle vida, hasta que la termines."
+  description: "Gastas toda tu coraza para curarte. Mientras dura, tus golpes llegan m\xE1s lejos y haces m\xE1s da\xF1o con las dos armas. A los pocos segundos empieza a costarte vida, que vuelve a darte coraza, hasta que la termines o te quede poca."
   focusCost: 500
   cooldown: 20
   heal: 20

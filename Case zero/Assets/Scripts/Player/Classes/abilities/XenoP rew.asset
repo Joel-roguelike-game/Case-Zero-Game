@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: XenoP rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoPassive
   abilityName: "El Inmortal"
-  description: "El da\xF1o que recibe se convierte en coraza, y la coraza aumenta su da\xF1o. La conserva hasta usar su activa."
+  description: "Una parte del da\xF1o que recibes se convierte en coraza. No te protege de los golpes, pero cuanta m\xE1s tienes, m\xE1s da\xF1o haces de cerca y a distancia. No se pierde con el tiempo: la conservas hasta que uses tu activa."
   armorPerDamage: 0.5
   maxArmorPart: 0.75
   damagePerArmor: 0.075

@@ -86,7 +86,7 @@ skillInvulUntil = Mathf.Max(skillInvulUntil, Time.time + duration);
 - `Mathf.Max` impide que una corta recorte otra más larga.
 - Ser invulnerable es tener activa **cualquiera** de las cuatro, pero solo `IsParrying` cuenta parrys.
 
-**Ventana del parry.** Era un `0.25f` escrito en mitad del código. Ahora es el campo `parryInvulnerability` (0,35), que se ve y se ajusta en el Inspector.
+**Ventana del parry.** Era un `0.25f` escrito en mitad del código. Ahora es el campo `parryInvulnerability` (hoy 0,3), que se ve y se ajusta en el Inspector.
 
 ## 5. Una prueba que fallaba sin que fallara el juego
 
@@ -533,7 +533,7 @@ Antes había dos variables, `canDash` y `canParry`, y cada acción miraba la suy
 2. Termina la acción y la corrutina espera su cooldown.
 3. Vuelve a `true`, y las dos quedan libres a la vez.
 
-**Por qué siguen existiendo `dashCooldown` y `parryCooldown`.** Lo compartido es el bloqueo, no la duración. Caela reduce solo el del parry: tras un parry recupera antes las dos acciones, y tras un dash espera 1 s, como todos.
+**Por qué siguen existiendo `dashCooldown` y `parryCooldown`.** Lo compartido es el bloqueo, no la duración. Caela reduce solo el del parry: tras un parry recupera antes las dos acciones, y tras un dash espera lo mismo que todos.
 
 **El valor del Inspector gana.** En el código, `dashCooldown` ya valía 1, pero el prefab del jugador tenía guardado 2,5 y Unity usa ese. Para cambiar un campo público hay que mirar también el prefab.
 
@@ -1278,3 +1278,17 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 **Una prueba que puede fallar.** Espera 17 s y no 5, porque la versión antigua empezaba a bajar a los 15. Con 5 s habría salido `BIEN` también con el código viejo.
 
 **Para practicar.** Haz que la coraza se pierda a la mitad al cambiar de sala. Pista: busca en `CombatEvents` si algún evento avisa de una sala nueva.
+
+## 75. Un número suelto que ahora es un campo
+
+**Dónde:** `PlayerMovement`, `Player.prefab`, `CombatDebug.TestDefense`.
+
+**De `0.4f` a `dashInvulnerability`.** El tiempo que protege el dash estaba escrito dentro de `DashRoutine`, y otra vez a mano en el tutorial. Al cambiar uno, el otro mentiría. Ahora es un campo: se ajusta en el Inspector y el tutorial lo lee.
+
+**Cambiar el código no basta.** `dashCooldown` está guardado en `Player.prefab`, y ese valor gana. Los del parry no estaban guardados, así que usan el del código. Por eso el dash se ha cambiado en dos sitios y el parry, en uno.
+
+**El cooldown empieza al acabar.** El dash dura 0,2 s y después espera 1,5: entre un dash y el siguiente pasan 1,7 s. La protección, en cambio, cuenta desde que empieza: 0,5 s son los 0,2 de movimiento y 0,3 más.
+
+**La prueba no lee los campos.** Compara con 1,5, 0,5 y 0,3 escritos a mano. Si leyera el campo, un cambio por error saldría `BIEN`.
+
+**Para practicar.** Haz lo mismo con los 20 de energía del dash, que siguen escritos a mano en `TryDash` y en el tutorial. El parry ya lo tiene: `parryStaminaCost`.

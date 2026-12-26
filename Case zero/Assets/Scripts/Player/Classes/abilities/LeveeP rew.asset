@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LeveeP rew
   m_EditorClassIdentifier: Assembly-CSharp::LeveePassive
   abilityName: "Deductor"
-  description: "Sus cr\xEDticos llenan una barra que lo acelera. Llena, el siguiente disparo es demoledor y, si es cr\xEDtico, da\xF1a a toda la sala."
+  description: "Tus cr\xEDticos cargan una barra de deducci\xF3n, y cada carga te hace m\xE1s r\xE1pido. Cuanta m\xE1s velocidad tienes, m\xE1s f\xE1cil es que hagas un cr\xEDtico. Con la barra llena, tu siguiente disparo es demoledor y, si es cr\xEDtico, tambi\xE9n da\xF1a al resto de la sala."
   critChanceBonus: 10
   critDamageBonus: 50
   critPerExtraSpeed: 5

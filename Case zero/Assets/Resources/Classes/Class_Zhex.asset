@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Zhex
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
-  description: "Planta semillas que da\xF1an con el tiempo y las devora para curarse."
+  description: "Plantas semillas que da\xF1an con el tiempo y las devoras para curarte."
   weaponMelee: {fileID: 11400000, guid: c20192b661ac5cc4aa3ff57040e12d56, type: 2}
   weaponRanged: {fileID: 11400000, guid: 407b60f4edbca3d459b2123152a7e619, type: 2}
   maxHP: 80

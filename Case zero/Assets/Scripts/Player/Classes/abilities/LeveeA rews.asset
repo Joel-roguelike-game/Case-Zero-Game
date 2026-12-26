@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LeveeA rews
   m_EditorClassIdentifier: Assembly-CSharp::LeveeActive
   abilityName: "Hiperconcentraci\xF3n"
-  description: "Llena la barra de deducci\xF3n y marca a un enemigo: recibe m\xE1s da\xF1o y reparte una parte a los dem\xE1s."
+  description: "Llenas al momento la barra de deducci\xF3n y marcas al enemigo m\xE1s cercano al cursor. Durante unos segundos recibe m\xE1s da\xF1o y los dem\xE1s enemigos sufren una parte. Si muere marcado, puedes volver a cargar la barra sin esperar."
   focusCost: 300
   cooldown: 15
   duration: 5

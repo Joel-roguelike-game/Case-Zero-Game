@@ -242,7 +242,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateSkillTests() => new()
     {
         new MenuTest { name = CaseDefense, prepare = PrepareDefense,
-            help = "Automática: dash y parry, y después al revés. Espera 6 segundos sin tocar nada." },
+            help = "Automática: dash y parry, al revés, y cuánto protege cada uno. Espera 13 segundos sin tocar nada." },
         new MenuTest { name = CaseCaela, prepare = PrepareCaela,
             help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,

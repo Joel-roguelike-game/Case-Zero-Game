@@ -77,9 +77,9 @@ En el código, la energía se llama `stamina`.
 
 ### Defensa
 
-- Parry: ventana de 0,35 s.
-- Esquiva: 0,4 s de invulnerabilidad.
-- Parry y esquiva comparten un cooldown de 1 s: usar uno bloquea también el otro (Joel, 24-12-2026). La energía ya limita su uso, y son difíciles de usar.
+- Parry: ventana de 0,3 s (Joel, 26-12-2026; antes, 0,35).
+- Esquiva: 0,5 s de invulnerabilidad (Joel, 26-12-2026; antes, 0,4).
+- Parry y esquiva comparten un cooldown de 1,5 s: usar uno bloquea también el otro (Joel, 24-12-2026; el 26-12-2026 lo sube de 1 a 1,5). La energía ya limita su uso, y son difíciles de usar.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
 - Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden (Caela).
 - Un parry deja al enemigo 1 s sin moverse ni atacar (Joel, 26-12-2026).

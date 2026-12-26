@@ -236,10 +236,10 @@ Flujo:
 2. Se comprueba que el dash esté disponible y se consumen 20 de stamina.
 3. Se obtiene la dirección del movimiento.
 4. Se activa isDashing.
-5. Se activa la invulnerabilidad mediante PlayerHealth (0,4 s) y se lanza OnDash.
+5. Se activa la invulnerabilidad mediante PlayerHealth (dashInvulnerability, 0,5 s) y se lanza OnDash.
 6. Se aplica velocidad multiplicada.
 7. Finaliza el dash.
-8. Se aplica el cooldown común: dashCooldown (1 s) / dodgeSpeed.Current.
+8. Se aplica el cooldown común: dashCooldown (1,5 s) / dodgeSpeed.Current.
 
 ### Parry
 
@@ -249,9 +249,9 @@ Flujo:
 2. Se comprueba disponibilidad y se consumen 30 de stamina (parryStaminaCost).
 3. Se activa isParrying.
 4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
-5. PlayerHealth activa una ventana de invulnerabilidad de 0,35 s (parryInvulnerability).
+5. PlayerHealth activa una ventana de invulnerabilidad de 0,3 s (parryInvulnerability).
 6. Se recupera la velocidad.
-7. Se aplica el cooldown común: parryCooldown (1 s; Caela lo reduce).
+7. Se aplica el cooldown común: parryCooldown (1,5 s; Caela lo reduce).
 
 Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
 

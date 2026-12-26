@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d01a31a3ca83947a31e05ac90df193, type: 3}
   m_Name: Class_Xeno
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
-  description: "Tanque que convierte los golpes que recibe en da\xF1o. Cuanto m\xE1s le pegan, m\xE1s fuerte pega."
+  description: "Eres un tanque que convierte los golpes que recibe en da\xF1o. Cuanto m\xE1s te pegan, m\xE1s fuerte pegas."
   weaponMelee: {fileID: 11400000, guid: df75735747e3fc44baf93de6102a640a, type: 2}
   weaponRanged: {fileID: 11400000, guid: 56d4d6bbb49fcd44599fe5310565c847, type: 2}
   maxHP: 120

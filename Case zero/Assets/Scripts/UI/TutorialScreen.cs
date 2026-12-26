@@ -105,13 +105,13 @@ public class TutorialScreen : MonoBehaviour
 
         return Title("Esquivar") +
             $"- {Key(GameControl.Dodge)} mientras te mueves: un impulso rápido en esa dirección.\n" +
-            "- Cuesta 20 de energía. Eres invulnerable durante 0,4 s.\n\n" +
+            $"- Cuesta 20 de energía. Eres invulnerable durante {movement.dashInvulnerability:0.##} s.\n\n" +
             Title("Parry") +
             $"- {Key(GameControl.Parry)} justo antes de que te golpeen: bloquea los ataques durante {movement.parryInvulnerability:0.##} s.\n" +
             $"- Cuesta {movement.parryStaminaCost:0.#} de energía.\n" +
             $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño y quita x{PlayerAttack.ParryStabilityMultiplier:0.##} de estabilidad, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n\n" +
             Title("Ten en cuenta") +
-            "- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante cerca de 1 s.\n" +
+            $"- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante unos {movement.dashCooldown:0.##} s.\n" +
             "- Tocar a un enemigo hace daño.\n" +
             "- Un destello amarillo sobre un enemigo avisa de que va a golpear, embestir o disparar.\n" +
             "- El daño de un parry y el de la estabilidad rota no se suman: cuenta el mayor.";
