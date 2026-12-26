@@ -181,8 +181,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee7608dd419270e40a00dfa894a5f444, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyCombat
+  health: {fileID: 0}
   stabilityRegenDelay: 5
   contactDamageCooldown: 1
+  attackPauseAfterDamage: 1.5
+  givesRewards: 1
 --- !u!114 &2203016053358963719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,9 +211,50 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NhoiAI
   bossName: "\xC1ngel Ca\xEDdo: Nhoi"
+  stopDistance: 3
+  attackInterval: 1.5
+  attacksInARow: 3
+  minRest: 3
+  maxRest: 5
+  gateTime: 2.5
+  fasterMultiplier: 1.25
+  damageMultiplier: 1.5
   minions:
   - {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
   - {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
+  invulnerableColor: {r: 0.6, g: 0.95, b: 1, a: 1}
+  autoAttack: 1
+  bladeDamageRatio: 1.2
+  bladeSize: {x: 1.6, y: 0.3}
+  markColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  pullDistance: 6
+  pullRange: 8
+  pullWidth: 2
+  pullCharge: 0.6
+  pullLockTime: 0.2
+  pullGap: 1
+  pullTime: 0.2
+  cageDistance: 10
+  cageRadius: 5
+  cageCharge: 0.75
+  cageSpeed: 22
+  cageBlades: 6
+  cageBladesUpgraded: 8
+  crossDistance: 4
+  crossCharge: 0.5
+  crossSpeed: 28
+  crossSide: 3.5
+  crossBladeSize: {x: 3, y: 0.5}
+  fallDistance: 8
+  fallCharge: 0.75
+  fallSpeed: 32
+  fallStun: 2
+  arcDistance: 8
+  arcCharge: 0.5
+  arcSpeed: 28
+  arcBlades: 8
+  arcsUpgraded: 3
+  arcRadius: 2.8
 --- !u!114 &2888702597263571748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -224,9 +268,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   level: 1
-  baseHealth: 1500
-  baseDamage: 25
-  baseStability: 300
+  baseHealth: 900
+  baseDamage: 15
+  baseStability: 150
   moveSpeed: 5
   focusOnKill: 100
   xpBase: 250
@@ -234,6 +278,8 @@ MonoBehaviour:
   goldDropChance: 1
   minGold: 80
   maxGold: 120
+  ammoDropChance: 1
   currentHealth: 0
   currentStability: 0
+  speedMultiplier: 1
   stabilityBroken: 0

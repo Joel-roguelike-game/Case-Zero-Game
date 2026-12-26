@@ -130,8 +130,10 @@ public class PlayerHealth : MonoBehaviour
         damageInvulStart = Time.time;
         damageInvulUntil = Time.time + invulDuration;
 
-        if (stats.currentHp <= 0f)
+        if (stats.currentHp <= 0f && !stats.Items.TryPreventDeath())
             Die();
+        else
+            CombatEvents.OnPlayerDamaged?.Invoke(stats);
     }
 
     /*

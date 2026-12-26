@@ -25,19 +25,19 @@ public static partial class CombatDebug
     private const string CaseChooseClues = "elegir pistas al completar la sala";
 
     // De común a reliquia: el mínimo de cada rareza. Su máximo es una décima menos que el siguiente
-    private static readonly Dictionary<ClueStat, float[]> clueMinimums = new()
+    private static readonly Dictionary<StatType, float[]> clueMinimums = new()
     {
-        [ClueStat.MaxHealth] = new[] { 3f, 6f, 10f, 11.5f, 15f },
-        [ClueStat.MeleeDamage] = new[] { 4f, 6f, 8f, 10f, 13f },
-        [ClueStat.RangedDamage] = new[] { 5f, 7f, 9f, 11f, 14f },
-        [ClueStat.MaxStamina] = new[] { 7f, 10f, 13f, 16f, 20f },
-        [ClueStat.StaminaRegen] = new[] { 4f, 6f, 8f, 10f, 13f },
-        [ClueStat.MeleeSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
-        [ClueStat.RangedSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
-        [ClueStat.CritChance] = new[] { 3f, 5f, 7f, 9f, 12f },
-        [ClueStat.CritDamage] = new[] { 10f, 15f, 20f, 25f, 32f },
-        [ClueStat.MoveSpeed] = new[] { 1.5f, 2.5f, 3.5f, 4.5f, 6f },
-        [ClueStat.FocusGain] = new[] { 3f, 6f, 10f, 11.5f, 15f }
+        [StatType.MaxHealth] = new[] { 3f, 6f, 10f, 11.5f, 15f },
+        [StatType.MeleeDamage] = new[] { 4f, 6f, 8f, 10f, 13f },
+        [StatType.RangedDamage] = new[] { 5f, 7f, 9f, 11f, 14f },
+        [StatType.MaxStamina] = new[] { 7f, 10f, 13f, 16f, 20f },
+        [StatType.StaminaRegen] = new[] { 4f, 6f, 8f, 10f, 13f },
+        [StatType.MeleeSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
+        [StatType.RangedSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
+        [StatType.CritChance] = new[] { 3f, 5f, 7f, 9f, 12f },
+        [StatType.CritDamage] = new[] { 10f, 15f, 20f, 25f, 32f },
+        [StatType.MoveSpeed] = new[] { 1.5f, 2.5f, 3.5f, 4.5f, 6f },
+        [StatType.FocusGain] = new[] { 3f, 6f, 10f, 11.5f, 15f }
     };
 
     private static List<MenuTest> CreateProgressTests() => new()
@@ -121,11 +121,12 @@ public static partial class CombatDebug
         // Al acabar cada piso
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
         float[] bruiserHealth = { 135f, 228f, 369f, 557f, 789f, 1044f, 1286f, 1500f };
-        Dictionary<int, float> bossHealth = new() { [7] = 6909f, [11] = 14801f, [15] = 24114f, [19] = 32806f };
+        Dictionary<int, float> bossHealth = new() { [7] = 4145f, [11] = 8881f, [15] = 14468f, [19] = 19684f };
 
         PrepareRoom();
         RunManager run = RunManager.Instance;
         string error = run.GetEnemyLevel(false) != 1 ? $"la run empieza con enemigos de nivel {run.GetEnemyLevel(false)}" : null;
+
         int previous = 1;
 
         for (int number = 1; number <= floorEnds[^1]; number++)
@@ -147,8 +148,8 @@ public static partial class CombatDebug
             int level = run.GetEnemyLevel(false);
             bruiser.InitializeFromLevel(level);
 
-            // 10 de daño y 50 de firmeza a nivel 1
-            float damage = 10f * (1f + (0.12f * (level - 1)));
+            // 5 de daño y 50 de firmeza a nivel 1
+            float damage = 5f * (1f + (0.07f * (level - 1)));
             float stability = 50f * (1f + (0.03f * (level - 1)));
 
             if (level != levels[i] || run.GetEnemyLevel(true) != level + 2)
@@ -161,7 +162,7 @@ public static partial class CombatDebug
 
         foreach (KeyValuePair<int, float> expected in bossHealth)
         {
-            float health = 1500f * SOProgression.Current.GetHealthMultiplier(expected.Key);
+            float health = 900f * SOProgression.Current.GetHealthMultiplier(expected.Key);
 
             if (Mathf.Abs(health - expected.Value) > 1f)
                 error ??= $"Nhoi a nivel {expected.Key} tendría {health:F0} de vida y debería tener {expected.Value:F0}";
@@ -264,7 +265,7 @@ public static partial class CombatDebug
             for (int i = 0; i < rolls; i++)
             {
                 List<Clue> clues = Clue.Roll(expected.Key);
-                HashSet<ClueStat> stats = new();
+                HashSet<StatType> stats = new();
 
                 foreach (Clue clue in clues)
                 {
@@ -310,11 +311,11 @@ public static partial class CombatDebug
             float value = clueMinimums[data.stat][4];
             StatValue stat = player.GetStat(data.stat);
             float before = stat.Current;
-            bool isCrit = data.stat is ClueStat.CritChance or ClueStat.CritDamage;
+            bool isCrit = data.stat is StatType.CritChance or StatType.CritDamage;
 
             // Dos veces: deben sumarse, no sustituirse ni multiplicarse
-            player.ApplyClue(new Clue(data, ClueRarity.Relic, value));
-            player.ApplyClue(new Clue(data, ClueRarity.Relic, value));
+            player.ApplyClue(new Clue(data, Rarity.Relic, value));
+            player.ApplyClue(new Clue(data, Rarity.Relic, value));
             float expected = isCrit ? before + (value * 2f) : before * (1f + (value * 2f / 100f));
 
             if (Mathf.Abs(stat.Current - expected) > 0.01f)
@@ -484,7 +485,7 @@ public static partial class CombatDebug
 
     private static float[] GetClueStats()
     {
-        List<ClueStat> stats = new(clueMinimums.Keys);
+        List<StatType> stats = new(clueMinimums.Keys);
         return stats.ConvertAll(stat => player.GetStat(stat).Current).ToArray();
     }
 }

@@ -51,7 +51,7 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 38f;
+    private const float RowHeight = 36f;
 
     // Las de apartados y pruebas son más grandes: solo se ve un apartado a la vez
     private const float TestRowHeight = 46f;
@@ -69,11 +69,12 @@ public static partial class CombatDebug
     // Cada apartado del menú. F2 sigue este mismo orden
     private static readonly List<TestGroup> testGroups = new()
     {
-        new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests())),
-        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests()).Append(CreateLowHealthTest())),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest()).Append(CreateXenoTest())),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
+        new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
-        new TestGroup("Enemigos y jefe", CreateEnemyTests().Append(CreateBossFocusTest()).Concat(CreateBossTests())),
+        new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
         new TestGroup("Salas y puertas", CreateRoomTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
         new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()))
@@ -566,6 +567,8 @@ public static partial class CombatDebug
         // Otra prueba puede haberlo dejado en el último piso
         SetRoomNumber(1);
         RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
+        RunManager.Instance.Combat.HasExtraCase = false;
+        countingCases = false;
         StopRoom();
         RoomCombat.ClearInteractables();
         BossVolley.Clear();
@@ -1041,6 +1044,17 @@ public static partial class CombatDebug
         AddAction(screen, "Quitar enemigos", ref y, RemoveEnemies);
         AddAction(screen, "Rellenar vida, stamina, focus, munición y pociones", ref y, RefillPlayer);
         AddAction(screen, "Dar 100 de oro", ref y, () => player.gold += 100);
+        AddAction(screen, "Crear un maletín", ref y, () =>
+        {
+            CreateTestCase();
+            CloseTestMenu();
+        });
+        AddAction(screen, "Soltar los 6 objetos siguientes", ref y, () =>
+        {
+            DropNextItems();
+            CloseTestMenu();
+        });
+        AddAction(screen, "Vaciar los objetos", ref y, () => player.Items.Clear());
         AddAction(screen, "Subir un nivel", ref y, () => player.GainXp(player.XpToNextLevel - player.xP));
         AddAction(screen, "Cambiar de clase (F6)", ref y, NextClass);
         AddAction(screen, "Siguiente arma melee (F3)", ref y, () => NextWeapon(WeaponCategory.Melee));

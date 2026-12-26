@@ -101,6 +101,7 @@ public class CaelaActive : SOClassActive
         // Velocidad fija: otros efectos, como el parry, no la cambian durante el bloqueo
         object blockSource = new object();
         stats.moveSpeed.SetFixed(blockSource, stats.moveSpeed.Base * (1f + moveSpeedSlowPercent));
+        stats.Effects.Add(blockSource, StatType.MoveSpeed, duration, false);
         Debug.Log("[CaelaActive] Slow aplicado. MoveSpeed actual: " + stats.moveSpeed.Current);
 
         // === PARRY REAL ===
@@ -142,6 +143,7 @@ public class CaelaActive : SOClassActive
         object bonusSource = new object();
         stats.caCDmg.SetPercent(bonusSource, cacPercent);
         stats.distDmg.SetPercent(bonusSource, distPercent);
+        stats.Effects.Add(bonusSource, StatType.AllDamage, bonusDuration);
 
         Debug.Log(
             $"[CaelaActive] BONUS APLICADO → CaC: {stats.caCDmg.Current} | Dist: {stats.distDmg.Current}"
@@ -162,6 +164,7 @@ public class CaelaActive : SOClassActive
 
             stats.caCDmg.RemoveModifiers(bonusSource);
             stats.distDmg.RemoveModifiers(bonusSource);
+            stats.Effects.Remove(bonusSource);
 
             Debug.Log(
                 $"[CaelaActive] Bonus retirado → CaC: {stats.caCDmg.Current} | Dist: {stats.distDmg.Current}"

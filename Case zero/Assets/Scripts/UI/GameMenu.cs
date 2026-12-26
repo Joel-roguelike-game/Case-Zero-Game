@@ -22,7 +22,9 @@ using static UIBuilder;
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
  * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
- * - Pausa (Escape): continuar, cómo jugar, configuración o terminar la run. Muestra sus datos.
+ * - Cambio de un objeto por otro, al coger uno con los huecos llenos.
+ * - Pausa (Escape): continuar, cómo jugar, configuración o terminar la run. Muestra sus datos
+ *   y los objetos.
  * - Final de la run, por muerte, desde la pausa o por completarla: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
  *
@@ -31,7 +33,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace }
 
     public static GameMenu Instance { get; private set; }
 
@@ -85,6 +87,9 @@ public class GameMenu : MonoBehaviour
     private ControlsScreen controls;
     private RectTransform tutorialScreen;
     private TutorialScreen tutorial;
+    private RectTransform replaceScreen;
+    private ReplaceScreen replace;
+    private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
     private TextMeshProUGUI deathTitle;
@@ -177,6 +182,7 @@ public class GameMenu : MonoBehaviour
                 break;
 
             case MenuScreen.Shop:
+            case MenuScreen.ItemReplace:
                 Resume();
                 break;
 
@@ -281,6 +287,14 @@ public class GameMenu : MonoBehaviour
         StopGame();
         shop.Open(vendor);
         Show(MenuScreen.Shop);
+    }
+
+    // Al coger un objeto sin huecos libres. Cerrarla sin elegir lo deja en el suelo
+    public void OpenReplace(ItemPickup pickup, PlayerStats player)
+    {
+        StopGame();
+        replace.Open(pickup, player);
+        Show(MenuScreen.ItemReplace);
     }
 
     // =========================
@@ -497,6 +511,7 @@ public class GameMenu : MonoBehaviour
         shopScreen.gameObject.SetActive(screen == MenuScreen.Shop);
         controlsScreen.gameObject.SetActive(screen == MenuScreen.Controls);
         tutorialScreen.gameObject.SetActive(screen == MenuScreen.Tutorial);
+        replaceScreen.gameObject.SetActive(screen == MenuScreen.ItemReplace);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -538,6 +553,7 @@ public class GameMenu : MonoBehaviour
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
             runInfo.text = RunManager.Instance != null ? RunManager.Instance.GetSummary() : "";
+            pauseItems.Open(FindFirstObjectByType<PlayerStats>());
             SetButtonText(finishButton, InRun ? "Terminar run" : "Menú principal");
             SelectFirstButton(pauseScreen);
         }
@@ -661,6 +677,7 @@ public class GameMenu : MonoBehaviour
         RectTransform info = CreateRect("RunInfo", pauseScreen);
         Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
         runInfo = AddText(info, 38f, TextAlignmentOptions.Left);
+        pauseItems = PauseItems.Create(pauseScreen);
 
         deathScreen = CreateScreen("Death", "Has muerto", deathBackground);
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
@@ -684,6 +701,9 @@ public class GameMenu : MonoBehaviour
 
         tutorialScreen = CreateScreen("Tutorial", "Cómo jugar", menuBackground);
         tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
+
+        replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", pauseBackground);
+        replace = ReplaceScreen.Create(replaceScreen, buttonColor, Resume);
     }
 
     private void BuildSaveScreen()

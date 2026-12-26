@@ -35,7 +35,7 @@ La intención es construir una experiencia de acción con profundidad mecánica 
 7. Mejora sus estadísticas, armas y habilidades.
 8. Avanza hacia nuevos encuentros y desafíos.
 
-NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel y elegir pistas. Faltan los objetos, las pistas clave y evolucionar armas en la run.
+NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel, elegir pistas y conseguir objetos. Faltan las pistas clave y evolucionar armas en la run.
 
 ## 3. Estado actual del proyecto
 
@@ -92,7 +92,9 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
-- Sala de descanso al principio y a mitad de cada piso, con un doctor y un vendedor, que solo vende munición.
+- Sala de descanso al principio y a mitad de cada piso, con un doctor, un maletín y un vendedor, que solo vende munición.
+- Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Una puerta puede llevar a un despacho, sin enemigos.
+- 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
 - Paso entre salas eligiendo entre 2 o 3 puertas de la pared superior. A la última sala del piso y a las de descanso lleva una sola.
 - Interacción con Espacio para puertas, vendedor, doctor y cambio de personaje.
@@ -109,28 +111,31 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Experiencia al matar y subida de nivel del jugador, hasta el 30: más vida y daño.
 - Pistas de nivel: al completar la sala se elige una mejora entre 3 por cada nivel subido, con 5 rarezas. Las cartas se pueden cambiar por oro.
 - Sistema de estabilidad, con relleno progresivo tras la rotura.
+- Aturdimiento de los enemigos normales al romperles la estabilidad (2 s) o al bloquearlos con un parry (1 s).
 - Sistema de muerte de enemigos.
 - Textos de daño acumulativos.
 - Barras de vida y estabilidad y nivel sobre los enemigos golpeados, con señal visual de estabilidad rota y de parry.
 - HUD del jugador: vida, stamina, focus (con el sobrante sobre el coste), nivel, experiencia, oro (en el lobby, conocimiento), munición, pociones y cooldown de la activa.
+- Borde rojo en la pantalla, más intenso cuanta menos vida queda.
 - Panel de estadísticas del jugador en tiempo real, con TAB.
+- Huecos de los objetos, panel con sus datos al poner el ratón encima, y ventajas y desventajas con su tiempo.
 - Objetivo actual de cada sala.
 - Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, el robo de vida, las pociones, los cooldowns y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, las activas de Levee y Caela, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, los objetos, los maletines, el robo de vida, las pociones, los cooldowns, el aturdimiento, la pasiva de Xeno, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
 - Zhex: pasiva y activa, con daño en el tiempo. Las mejoras de pistas no están hechas.
-- Sistema de progresión y builds: hay niveles y pistas de nivel, pero no objetos ni pistas clave.
+- Sistema de progresión y builds: hay niveles, pistas de nivel y objetos, pero no pistas clave.
 
 Estos elementos tienen estructuras de datos o código, pero no su funcionalidad completa.
 
 ### Pendiente de implementar o completar
 
-- Tipos de sala: maletín y pacto.
+- Tipo de sala: pacto.
 - Herrero y objetos del vendedor en la sala de descanso.
 - Más usos del oro.
 - Uso de la moneda permanente en el lobby.
@@ -172,7 +177,7 @@ Las tareas en curso están en TASKS.md. El orden de fases está aprobado en DESI
 7. EnemyHealth: controla la muerte y desactivación de enemigos.
 8. Sistema de parry: depende de la comunicación entre PlayerHealth, EnemyCombat y PlayerAttack.
 9. SlowMotionController: modifica variables globales de tiempo.
-10. CombatEvents: bus de eventos estático del que dependen las habilidades.
+10. CombatEvents: bus de eventos estático del que dependen las habilidades y los objetos.
 11. SOClassPassive y SOClassActive: base de todas las habilidades de clase.
 
 Antes de modificar estos sistemas:

@@ -9,14 +9,16 @@ using static UIBuilder;
  * Interfaz del jugador, fija en la pantalla:
  * - Abajo a la izquierda: nivel en un rombo y, a su derecha, tres barras que siguen su
  *   forma: stamina, vida (cambia de color según lo que queda) y experiencia. Encima, las
- *   pistas pendientes de elegir.
- * - Abajo a la derecha: círculo de focus y, a su izquierda, pociones, munición y oro. Sobre él,
+ *   pociones y las pistas pendientes de elegir.
+ * - Abajo a la derecha: círculo de focus y, a su izquierda, munición y oro. Sobre él,
  *   los segundos que faltan para repetir la habilidad.
+ * - Un borde rojo alrededor de la pantalla, más intenso cuanta menos vida queda.
  *
  * El círculo se llena hasta el coste de la habilidad activa. Si el focus lo supera, un
  * reborde exterior muestra cuánto sobra respecto al máximo.
  *
- * El objetivo de la sala lo muestra RoomCombat, y las estadísticas, StatsPanel. La
+ * El objetivo de la sala lo muestra RoomCombat; las estadísticas, StatsPanel; y los objetos
+ * y efectos temporales, ItemsHUD. La
  * barra del jefe, arriba a la izquierda, es BossBar.
  *
  * Lo crea PlayerStats al empezar. En cada frame lee los valores del jugador, así que
@@ -29,6 +31,11 @@ public class PlayerHUD : MonoBehaviour
     public Color healthHigh = new Color(0.95f, 0.85f, 0.1f);
     public Color healthLow = new Color(0.95f, 0.5f, 0.1f);
     public Color healthEmpty = new Color(0.8f, 0.1f, 0.1f);
+
+    [Header("Borde de la pantalla")]
+    [Tooltip("Su transparencia es la que tiene sin vida.")]
+    public Color lowHealthColor = new Color(0.8f, 0f, 0f, 0.9f);
+    public float lowHealthThickness = 260f;
 
     [Header("Colors")]
     public Color staminaColor = new Color(0.72f, 0.53f, 0.04f);
@@ -64,9 +71,13 @@ public class PlayerHUD : MonoBehaviour
     private static readonly float[] StaminaShape = { 24f, 0f };
     private static readonly float[] ExperienceShape = { 0f, 24f };
 
-    // Pociones, munición y oro: tres filas con los iconos en la misma columna
+    // Pociones, encima del rombo, y a su derecha las pistas
+    private static readonly Vector2 PotionCenter = new Vector2(Margin + 27f, 197f);
+    private const float PotionTextX = 92f;
+    private const float CluesX = 210f;
+
+    // Munición y oro: dos filas con los iconos en la misma columna
     private const float CountersRight = Margin + ExtraFocusDiameter + 20f;
-    private const float PotionY = 150f;
     private const float AmmoY = 92f;
     private const float GoldY = 34f;
     private const float CounterHeight = 56f;
@@ -89,6 +100,7 @@ public class PlayerHUD : MonoBehaviour
 
     private PlayerStats stats;
 
+    private Image lowHealthBorder;
     private SlantedBar healthFill;
     private SlantedBar staminaFill;
     private SlantedBar experienceFill;
@@ -96,7 +108,6 @@ public class PlayerHUD : MonoBehaviour
     private Image extraFocusBackground;
     private Image extraFocusFill;
     private RectTransform bulletIcon;
-    private RectTransform potionIcon;
     private Image potionBody;
     private TextMeshProUGUI healthText;
     private TextMeshProUGUI staminaText;
@@ -142,6 +153,7 @@ public class PlayerHUD : MonoBehaviour
         float healthRatio = Ratio(stats.currentHp, stats.maxHP.Current);
         healthFill.Ratio = healthRatio;
         healthFill.color = GetHealthColor(healthRatio);
+        UpdateLowHealth(healthRatio);
 
         staminaFill.Ratio = Ratio(stats.currentStamina, stats.maxStamina.Current);
         UpdateExperience();
@@ -153,6 +165,19 @@ public class PlayerHUD : MonoBehaviour
         staminaText.SetText("{0}", Mathf.Floor(stats.currentStamina));
         levelText.SetText("{0}", stats.level);
         UpdateCounters();
+    }
+
+    /*
+     * Al cuadrado: con media vida es un aviso suave (un cuarto de su fuerza), y se dispara al
+     * final.
+     */
+    private void UpdateLowHealth(float ratio)
+    {
+        float missing = 1f - ratio;
+        Color color = lowHealthColor;
+        color.a *= missing * missing;
+        lowHealthBorder.color = color;
+        lowHealthBorder.enabled = missing > 0f;
     }
 
     // En el nivel máximo no hay siguiente: la barra se queda llena
@@ -215,19 +240,17 @@ public class PlayerHUD : MonoBehaviour
     }
 
     /*
-     * Los tres textos empiezan en la misma línea, según el más ancho: así los iconos quedan
+     * Los dos textos empiezan en la misma línea, según el más ancho: así los iconos quedan
      * en columna, tengan las cifras que tengan.
      */
     private void PlaceCounters()
     {
-        float width = Mathf.Max(ammoText.GetPreferredValues().x, goldText.GetPreferredValues().x, potionText.GetPreferredValues().x);
+        float width = Mathf.Max(ammoText.GetPreferredValues().x, goldText.GetPreferredValues().x);
         Vector2 size = new Vector2(width, CounterHeight);
         float iconX = -CountersRight - width - (IconColumn / 2f);
 
         Place(ammoText.rectTransform, BottomRight, new Vector2(-CountersRight, AmmoY), size);
         Place(goldText.rectTransform, BottomRight, new Vector2(-CountersRight, GoldY), size);
-        Place(potionText.rectTransform, BottomRight, new Vector2(-CountersRight, PotionY), size);
-        potionIcon.anchoredPosition = new Vector2(iconX, PotionY + (CounterHeight / 2f));
         bulletIcon.anchoredPosition = new Vector2(iconX, AmmoY + (CounterHeight / 2f));
         coin.rectTransform.anchoredPosition = new Vector2(iconX, GoldY + (CounterHeight / 2f));
     }
@@ -290,6 +313,12 @@ public class PlayerHUD : MonoBehaviour
     {
         AddCanvas(gameObject, 0);
 
+        // El primero, para que quede por detrás de todo lo demás
+        RectTransform border = CreateRect("LowHealth", transform);
+        Stretch(border);
+        lowHealthBorder = AddImage(border, lowHealthColor);
+        SetEdges(lowHealthBorder, lowHealthThickness);
+
         BuildBars();
         BuildLevel();
         BuildFocus();
@@ -307,7 +336,7 @@ public class PlayerHUD : MonoBehaviour
         experienceText = CreateBarText(experienceFill, 40f, 16f);
 
         RectTransform clues = CreateRect("Clues", transform);
-        Place(clues, BottomLeft, new Vector2(Margin, 172f), new Vector2(400f, 40f));
+        Place(clues, BottomLeft, new Vector2(CluesX, PotionCenter.y - 20f), new Vector2(300f, 40f));
         cluesText = AddText(clues, 30f, TextAlignmentOptions.Left);
         cluesText.color = goldColor;
     }
@@ -346,6 +375,7 @@ public class PlayerHUD : MonoBehaviour
         ammoText = CreateCounter("Ammo");
         goldText = CreateCounter("Gold");
         potionText = CreateCounter("Potions");
+        Place(potionText.rectTransform, BottomLeft, new Vector2(PotionTextX, PotionCenter.y - (CounterHeight / 2f)), new Vector2(120f, CounterHeight));
         BuildBullet();
         BuildPotion();
 
@@ -400,8 +430,8 @@ public class PlayerHUD : MonoBehaviour
      */
     private void BuildPotion()
     {
-        potionIcon = CreateRect("Potion", transform);
-        Place(potionIcon, BottomRight, Vector2.zero, new Vector2(38f, 50f));
+        RectTransform potionIcon = CreateRect("Potion", transform);
+        Place(potionIcon, BottomLeft, PotionCenter, new Vector2(38f, 50f));
         potionIcon.pivot = Center;
 
         RectTransform neck = CreateRect("Neck", potionIcon);

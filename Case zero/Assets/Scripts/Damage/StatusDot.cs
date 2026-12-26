@@ -53,10 +53,12 @@ public class StatusDot : BaseDotInstance
         enemy.ReceiveHit(ctx, 0f, 1f);
     }
 
+    public float RemainingDamage => damagePerTick * Stacks * Mathf.Ceil(remainingDuration);
+
     // Devuelve el daño que quedaba por hacer
     public override float Explode()
     {
-        float total = damagePerTick * Stacks * Mathf.Ceil(remainingDuration);
+        float total = RemainingDamage;
         remainingDuration = 0f;
         return total;
     }

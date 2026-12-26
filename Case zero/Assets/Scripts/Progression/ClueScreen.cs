@@ -36,13 +36,6 @@ public class ClueScreen : MonoBehaviour
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
 
-    private static readonly string[] RarityNames = { "Común", "Rara", "Única", "Legendaria", "Reliquia" };
-    private static readonly Color[] RarityColors =
-    {
-        new Color(0.75f, 0.75f, 0.78f), new Color(0.35f, 0.6f, 1f), new Color(0.75f, 0.4f, 1f),
-        new Color(1f, 0.6f, 0.15f), new Color(1f, 0.25f, 0.25f)
-    };
-
     private readonly List<Card> cards = new();
     private List<Clue> clues = new();
     private TextMeshProUGUI info;
@@ -105,9 +98,9 @@ public class ClueScreen : MonoBehaviour
 
     private static void Fill(Card card, Clue clue, PlayerStats player)
     {
-        Color color = RarityColors[(int)clue.Rarity];
+        Color color = RarityInfo.GetColor(clue.Rarity);
         card.stripe.color = color;
-        card.rarity.text = RarityNames[(int)clue.Rarity];
+        card.rarity.text = RarityInfo.GetClueName(clue.Rarity);
         card.rarity.color = color;
         card.icon.sprite = Resources.Load<Sprite>(IconFolder + clue.Data.stat);
         card.value.text = clue.ValueText;

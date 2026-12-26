@@ -46,6 +46,9 @@ public class PlayerStats : MonoBehaviour
     public StatValue lifestealFlat;
     public StatValue caCRange;
 
+    // Multiplica todo el daño del jugador. 1 sin mejoras
+    public StatValue allDamage;
+
     // === FOCUS (HABILIDADES ACTIVAS) ===
     public StatValue maxFocus;
     public StatValue focusRegen;
@@ -91,6 +94,8 @@ public class PlayerStats : MonoBehaviour
     private bool classLoaded;
 
     public PlayerPotions Potions { get; private set; }
+    public PlayerItems Items { get; private set; }
+    public PlayerEffects Effects { get; private set; }
 
     /*
      * Carga la clase asignada al iniciar.
@@ -98,6 +103,8 @@ public class PlayerStats : MonoBehaviour
     private void Awake()
     {
         Potions = gameObject.AddComponent<PlayerPotions>();
+        Items = gameObject.AddComponent<PlayerItems>();
+        Effects = gameObject.AddComponent<PlayerEffects>();
 
         if (pClass != null)
             LoadClass(pClass);
@@ -107,6 +114,7 @@ public class PlayerStats : MonoBehaviour
     {
         PlayerHUD.Create(this);
         StatsPanel.Create(this);
+        ItemsHUD.Create(this);
     }
 
     /*
@@ -137,6 +145,9 @@ public class PlayerStats : MonoBehaviour
         if (Potions != null)
             Potions.Cancel();
 
+        if (Effects != null)
+            Effects.Clear();
+
         // En PlayerStats solo se ejecutan corrutinas de habilidades
         StopAllCoroutines();
 
@@ -153,6 +164,9 @@ public class PlayerStats : MonoBehaviour
     {
         // Limpiar la clase anterior
         DeactivateClass();
+
+        // Antes de crear las estadísticas nuevas: los objetos quitan lo suyo de las actuales
+        Items.Clear();
 
         pClass = data;
 
@@ -178,6 +192,7 @@ public class PlayerStats : MonoBehaviour
         lifestealPercent = new StatValue(data.lifestealPercent);
         lifestealFlat = new StatValue(data.lifestealFlat);
         caCRange = new StatValue(data.caCRange);
+        allDamage = new StatValue(1f);
 
         // Focus
         maxFocus = new StatValue(data.maxFocus);
@@ -281,21 +296,24 @@ public class PlayerStats : MonoBehaviour
         return true;
     }
 
-    public StatValue GetStat(ClueStat stat)
+    public StatValue GetStat(StatType stat)
     {
         return stat switch
         {
-            ClueStat.MaxHealth => maxHP,
-            ClueStat.MeleeDamage => caCDmg,
-            ClueStat.RangedDamage => distDmg,
-            ClueStat.MaxStamina => maxStamina,
-            ClueStat.StaminaRegen => staminaRegen,
-            ClueStat.MeleeSpeed => atkSpeedCaC,
-            ClueStat.RangedSpeed => atkSpeedDist,
-            ClueStat.CritChance => critChance,
-            ClueStat.CritDamage => critDamage,
-            ClueStat.MoveSpeed => moveSpeed,
-            ClueStat.FocusGain => focusGain,
+            StatType.MaxHealth => maxHP,
+            StatType.MeleeDamage => caCDmg,
+            StatType.RangedDamage => distDmg,
+            StatType.MaxStamina => maxStamina,
+            StatType.StaminaRegen => staminaRegen,
+            StatType.MeleeSpeed => atkSpeedCaC,
+            StatType.RangedSpeed => atkSpeedDist,
+            StatType.CritChance => critChance,
+            StatType.CritDamage => critDamage,
+            StatType.MoveSpeed => moveSpeed,
+            StatType.FocusGain => focusGain,
+            StatType.ParryMultiplier => parryMultiplier,
+            StatType.StabilityMultiplier => stabilityMultiplier,
+            StatType.AllDamage => allDamage,
             _ => throw new ArgumentOutOfRangeException(nameof(stat))
         };
     }
@@ -331,7 +349,8 @@ public class PlayerStats : MonoBehaviour
     }
 
     /*
-     * Consume focus si hay suficiente.
+     * Consume focus si hay suficiente. Solo lo gastan las habilidades activas, y justo al
+     * lanzarse: por eso avisa de que se ha usado.
      */
     public bool ConsumeFocus(float amount)
     {
@@ -339,6 +358,7 @@ public class PlayerStats : MonoBehaviour
             return false;
 
         currentFocus -= amount;
+        CombatEvents.OnActiveUsed?.Invoke(this, amount);
         return true;
     }
 
@@ -347,7 +367,13 @@ public class PlayerStats : MonoBehaviour
      */
     public void GainFocus(float amount)
     {
-        currentFocus = Mathf.Min(currentFocus + (amount * focusGain.Current), maxFocus.Current);
+        RestoreFocus(amount * focusGain.Current);
+    }
+
+    // Cantidad exacta, sin la ganancia de focus
+    public void RestoreFocus(float amount)
+    {
+        currentFocus = Mathf.Min(currentFocus + amount, maxFocus.Current);
     }
 
     /*

@@ -72,6 +72,7 @@ public class XenoActive : SOClassActive
         object source = new object();
         stats.maxHP.SetFlat(source, baseMaxHpBonus);
         stats.caCRange.SetFlat(source, stats.caCRange.Base * meleeRangeBonus);
+        stats.Effects.Add(source, StatType.MaxHealth, duration + postDuration);
 
         float totalExtraHp = baseMaxHpBonus;
         int stacks = 0;

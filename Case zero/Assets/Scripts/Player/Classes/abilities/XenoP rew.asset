@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::XenoPassive
   abilityName: "El Fortalecido"
   description: "Suma a su da\xF1o una parte de su vida m\xE1xima. Cuanto m\xE1s herido est\xE1, mayor es."
-  highHpPercent: 0.1
-  midHpPercent: 0.125
+  highHpPercent: 0.05
+  midHpPercent: 0.1
   lowHpPercent: 0.15

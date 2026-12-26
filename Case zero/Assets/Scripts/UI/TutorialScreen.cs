@@ -35,7 +35,8 @@ public class TutorialScreen : MonoBehaviour
         ("Habilidades y focus", GetSkills),
         ("Pociones y munición", GetSupplies),
         ("La run y las salas", GetRun),
-        ("Niveles y pistas", GetProgress)
+        ("Niveles y pistas", GetProgress),
+        ("Objetos y maletines", GetItems)
     };
 
     private readonly TextMeshProUGUI[] buttonTexts = new TextMeshProUGUI[sections.Length];
@@ -92,7 +93,8 @@ public class TutorialScreen : MonoBehaviour
         "- Puedes mantener pulsado el botón para seguir atacando.\n" +
         "- La energía es la segunda barra. Se recupera sola mientras no atacas, esquivas ni bloqueas.\n\n" +
         Title("Estabilidad") +
-        $"Es la barra que hay bajo la vida del enemigo. Cada golpe la baja según el arma. Al vaciarse se rompe durante 5 s, y en ese tiempo recibe x{Player.stabilityMultiplier.Current:0.##} de daño.\n\n" +
+        $"Es la barra que hay bajo la vida del enemigo. Cada golpe la baja según el arma. Al vaciarse se rompe durante 5 s, y en ese tiempo recibe x{Player.stabilityMultiplier.Current:0.##} de daño. " +
+        "Además pierde el ataque que preparaba y no se mueve ni ataca durante 2 s. Los jefes aguantan sin pararse.\n\n" +
         Title("Críticos") +
         "Algunos golpes hacen más daño al azar. La probabilidad y el daño se ven en el panel de estadísticas " +
         $"({Key(GameControl.Stats)}).";
@@ -107,7 +109,7 @@ public class TutorialScreen : MonoBehaviour
             Title("Parry") +
             $"- {Key(GameControl.Parry)} justo antes de que te golpeen: bloquea los ataques durante {movement.parryInvulnerability:0.##} s.\n" +
             $"- Cuesta {movement.parryStaminaCost:0.#} de energía.\n" +
-            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño.\n\n" +
+            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n\n" +
             Title("Ten en cuenta") +
             "- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante cerca de 1 s.\n" +
             "- Tocar a un enemigo hace daño.\n" +
@@ -169,6 +171,29 @@ public class TutorialScreen : MonoBehaviour
             $"- Si no te gustan, puedes cambiarlas por oro. Cuesta {progression.rerollCost} la primera vez y sube cada vez que las cambias. Al elegir una, vuelve al principio.\n\n" +
             Title("Estadísticas") +
             $"{Key(GameControl.Stats)} abre un panel con tus valores actuales, con todas las mejoras.";
+    }
+
+    private static string GetItems()
+    {
+        SOProgression progression = SOProgression.Current;
+        string chances = "";
+
+        foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
+        {
+            float first = progression.firstItemChances[(int)rarity];
+            float last = progression.lastItemChances[(int)rarity];
+            chances += $"- {RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity)}: {first:0.#} % en el primer piso y {last:0.#} % en el último.\n";
+        }
+
+        return Title("Maletines") +
+            $"- Dan oro y un objeto. Se abren con {Key(GameControl.Interact)}.\n" +
+            "- Hay uno en cada sala de descanso, uno al derrotar a cada jefe y otros repartidos por el piso.\n" +
+            "- Los despachos son salas sin enemigos, con cajas y un maletín.\n\n" +
+            Title("Objetos") +
+            $"- Puedes llevar {PlayerItems.MaxItems}. Duran lo que dura la run, y no salen repetidos.\n" +
+            $"- Se recogen con {Key(GameControl.Interact)}. Si no te queda hueco, eliges cuál cambias y ese se queda en el suelo. Al salir de la sala se pierde.\n" +
+            "- Pon el ratón encima, sin atacar, para ver qué hace. En el suelo sale al momento; si ya lo llevas, tras 1 s.\n\n" +
+            Title("Rarezas") + chances;
     }
 
     // =========================

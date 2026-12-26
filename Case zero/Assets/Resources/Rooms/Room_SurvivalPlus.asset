@@ -35,3 +35,5 @@ MonoBehaviour:
   - {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
   - {fileID: 1265928174025496091, guid: 3492ead4d6888454aac170b4ba7c5f29, type: 3}
   - {fileID: 2633973366028521012, guid: 1cc37e31877d13c42a39a88ddeabbcd2, type: 3}
+  alwaysHasCase: 1
+  caseGold: {x: 30, y: 100}

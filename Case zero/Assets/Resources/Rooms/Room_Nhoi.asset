@@ -20,3 +20,5 @@ MonoBehaviour:
   minPlayerDistance: 7
   maxPlayerDistance: 14
   bossPrefab: {fileID: 7483944699652285861, guid: 89a187e7763a60370164d3173157bff1, type: 3}
+  alwaysHasCase: 1
+  caseGold: {x: 100, y: 300}

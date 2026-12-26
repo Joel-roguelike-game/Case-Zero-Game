@@ -18,6 +18,14 @@ public static class CombatEvents
     public static Action<PlayerStats> OnPotion;
     public static Action<PlayerStats> OnDashEvade;
     public static Action<PlayerStats, EnemyCombat> OnEnemyKilled;
+    // El golpe que deja a un enemigo sin estabilidad, después de hacer su daño
+    public static Action<PlayerStats, EnemyCombat> OnStabilityBroken;
+    // Al lanzar la habilidad activa, con el focus que ha costado
+    public static Action<PlayerStats, float> OnActiveUsed;
+    // Al perder vida por un ataque y seguir vivo
+    public static Action<PlayerStats> OnPlayerDamaged;
+    // Al empezar cualquier sala, también las que no tienen enemigos
+    public static Action OnRoomStarted;
     public static Action<PlayerStats> OnPlayerDeath;
     public static Action<PlayerStats, AttackContext> OnPlayerAttack; // clave para ecos
 }

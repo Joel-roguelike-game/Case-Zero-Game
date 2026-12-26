@@ -148,7 +148,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         AimAtPlayer();
         Strike();
 
-        // Un parry puede activar habilidades que maten a este enemigo
+        // Un parry lo aturde, y puede activar habilidades que lo maten
         if (!enabled)
             yield break;
 

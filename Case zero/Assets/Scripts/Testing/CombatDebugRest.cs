@@ -207,10 +207,10 @@ public static partial class CombatDebug
     // FOCUS DEL JEFE
     // =========================
 
-    // El jefe de prueba tiene 1500 de vida. Sin llegar al 80 %, que es su primer umbral
+    // El jefe de prueba tiene 900 de vida. Sin llegar al 80 %, que es su primer umbral
     private static IEnumerator TestBossFocus(Boss boss)
     {
-        const float onePercent = 15f;
+        const float onePercent = 9f;
         string error = null;
         float min = float.MaxValue;
         float max = 0f;

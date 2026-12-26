@@ -50,8 +50,23 @@ public class EnemyCombat : MonoBehaviour
     // Lo consultan las IA antes de lanzar un ataque
     public bool CanAttack => Time.time >= attackPausedUntil;
 
+    [Header("Aturdimiento (los jefes no)")]
+    [Tooltip("Segundos sin moverse ni atacar cuando se rompe su estabilidad.")]
+    public float breakStunTime = 2f;
+    [Tooltip("Los mismos, cuando el jugador bloquea uno de sus ataques con un parry.")]
+    public float parryStunTime = 1f;
+
     private float paralyzedUntil = -1f;
     public bool IsParalyzed => Time.time < paralyzedUntil;
+
+    public bool IsBoss => boss != null;
+
+    // Los jefes, un momento al llegar a cada umbral
+    public bool IsInvulnerable => boss != null && boss.IsInvulnerable;
+    public float CurrentHealth => stats.currentHealth;
+
+    // De 0 a 1
+    public float HealthPart => stats.currentHealth / stats.baseHealth;
 
     // Los que ha apagado la parálisis, para encender solo esos
     private readonly List<MonoBehaviour> pausedBehaviours = new();
@@ -108,7 +123,8 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Parálisis de una habilidad del jugador. A los jefes no les afecta.
+     * Parálisis que provoca el jugador: una habilidad, romper la estabilidad o un parry. A los
+     * jefes no les afecta.
      */
     public void Paralyze(float seconds)
     {
@@ -183,7 +199,8 @@ public class EnemyCombat : MonoBehaviour
     }
     /*
      * Recibe un golpe del jugador.
-     * Cuando el daño ya está aplicado lanza OnDamageDealt, OnPlayerHit y, si muere, OnEnemyKilled.
+     * Cuando el daño ya está aplicado lanza OnDamageDealt, OnPlayerHit y, según el caso,
+     * OnEnemyKilled y OnStabilityBroken.
      */
     public void ReceiveHit(
         DamageContext ctx,
@@ -191,12 +208,16 @@ public class EnemyCombat : MonoBehaviour
         float playerStabilityMultiplier
     )
     {
-        if (health == null || health.isDead || (boss != null && boss.IsInvulnerable))
+        if (health == null || health.isDead || IsInvulnerable)
             return;
 
-        HandleStability(stabilityBreak);
-
+        bool broken = HandleStability(stabilityBreak, ctx.source);
         float damageMultiplier = GetDamageTakenMultiplier();
+
+        // Los aumentos de daño de los objetos
+        if (ctx.source != null && !ctx.isFinal)
+            damageMultiplier *= ctx.source.Items.GetDamageMultiplier(this, ctx);
+
         float finalDamage = ctx.damage * damageMultiplier;
 
         if (boss != null)
@@ -213,6 +234,10 @@ public class EnemyCombat : MonoBehaviour
 
         // Se guarda antes de los eventos: un listener podría volver a golpear a este enemigo
         bool killed = health.isDead;
+
+        // Pierde el ataque que tuviera a medias. Si ha muerto, no hace nada
+        if (broken)
+            Paralyze(breakStunTime);
 
         // A un lado, para no tapar el número de los golpes
         if (ctx.textColor.HasValue)
@@ -242,6 +267,9 @@ public class EnemyCombat : MonoBehaviour
 
         if (killed)
             CombatEvents.OnEnemyKilled?.Invoke(finalCtx.source, this);
+
+        if (broken)
+            CombatEvents.OnStabilityBroken?.Invoke(finalCtx.source, this);
     }
 
     /*
@@ -273,41 +301,43 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Manejo de estabilidad
+     * Manejo de estabilidad. Devuelve true si este golpe la rompe.
      */
-    private void HandleStability(float stabilityBreak)
+    private bool HandleStability(float stabilityBreak, PlayerStats source)
     {
         if (stats.stabilityBroken)
-            return;
+            return false;
 
         stats.currentStability -= stabilityBreak;
 
-        if (stats.currentStability <= 0f)
-        {
-            stats.currentStability = 0f;
-            stats.stabilityBroken = true;
+        if (stats.currentStability > 0f)
+            return false;
 
-            if (stabilityRoutine != null)
-                StopCoroutine(stabilityRoutine);
+        stats.currentStability = 0f;
+        stats.stabilityBroken = true;
 
-            stabilityRoutine = StartCoroutine(RegenerateStability());
-        }
+        if (stabilityRoutine != null)
+            StopCoroutine(stabilityRoutine);
+
+        float extraTime = source != null ? source.Items.ExtraBrokenTime : 0f;
+        stabilityRoutine = StartCoroutine(RegenerateStability(stabilityRegenDelay + extraTime));
+        return true;
     }
 
     /*
      * Rellena la estabilidad rota cada 0,1 s hasta su máximo.
-     * Cada paso es una fracción del máximo del enemigo: todos tardan stabilityRegenDelay,
-     * sea cual sea su tipo o nivel. Sigue rota hasta completarse.
+     * Cada paso es una fracción del máximo del enemigo: todos tardan lo mismo, sea cual sea
+     * su tipo o nivel. Sigue rota hasta completarse.
      */
-    private IEnumerator RegenerateStability()
+    private IEnumerator RegenerateStability(float duration)
     {
         float start = Time.time;
 
-        while (Time.time - start < stabilityRegenDelay)
+        while (Time.time - start < duration)
         {
             // Pasos según el tiempo real: los FPS no cambian la duración total
             int steps = Mathf.FloorToInt((Time.time - start) / StabilityRegenInterval);
-            float progress = Mathf.Clamp01(steps * StabilityRegenInterval / stabilityRegenDelay);
+            float progress = Mathf.Clamp01(steps * StabilityRegenInterval / duration);
 
             stats.currentStability = stats.baseStability * progress;
             yield return null;
@@ -354,7 +384,8 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Parry. Muestra las barras: su reborde indica que el enemigo está marcado
+     * Parry: queda aturdido un momento. Muestra las barras: su reborde indica que el enemigo
+     * está marcado.
      */
     public void SetParryAffected()
     {
@@ -363,6 +394,7 @@ public class EnemyCombat : MonoBehaviour
         if (health.isDead)
             return;
 
+        Paralyze(parryStunTime);
         ShowBars();
     }
 

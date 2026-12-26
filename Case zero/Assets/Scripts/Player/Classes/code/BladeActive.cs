@@ -85,6 +85,7 @@ public class BladeActive : SOClassActive
         float bonus = stats.moveSpeed.Base * moveSpeedBonus;
         object source = new object();
         stats.moveSpeed.SetFlat(source, bonus);
+        stats.Effects.Add(source, StatType.MoveSpeed, moveSpeedDuration);
 
         yield return new WaitForSeconds(moveSpeedDuration);
 

@@ -947,3 +947,139 @@ La ruta dice qué tecla física es, como en un teclado inglés. El nombre lo da 
 **Volver a donde estabas.** El tutorial y la configuración se abren desde dos sitios. `homeScreen` recuerda la última pantalla principal, menú o pausa, y "Volver" va a ella.
 
 **Para practicar.** Añade un apartado "Personajes" con el nombre y la descripción de cada uno. Pista: `GameMenu.Instance.Classes`.
+
+## 52. 46 objetos con 23 clases
+
+**Dónde:** `SOItem` y la carpeta `Items/Passives`.
+
+**Datos en el asset, comportamiento en la clase.** Un objeto común es solo un asset de `SOItem`: nombre, rareza y una lista de estadísticas. No necesita código. Los que tienen pasiva usan una clase hija que añade su mecánica.
+
+**Una clase por mecánica, no por objeto.** Hoja cristalizada y Alma de Phel usan las dos `ItemBleed`, con otros números y una casilla distinta. Manto de la secta y Sello de Apocalips comparten `ItemActiveBoost`. Por eso 26 pasivas caben en 23 clases, y la siguiente que haga sangrar no necesitará ninguna.
+
+**Métodos vacíos que se pueden escribir.** `SOItem` tiene `OnKill`, `OnDash`, `Tick`... todos `virtual` y sin nada dentro. Cada pasiva escribe solo los suyos. La de Fatiga al contacto es, entera:
+
+```csharp
+public override float ExtraBrokenTime => extraSeconds;
+```
+
+**`virtual` o `abstract`.** En el apartado 49, `GetDetails` era `abstract` porque todas las pasivas lo necesitan. Aquí casi ninguna usa casi ningún método, así que son `virtual`: olvidarse de uno no es un error.
+
+**Para practicar.** Crea un objeto común nuevo sin tocar código: Create > Items > Item, dentro de `Resources/Items`. Después mira qué prueba falla y por qué debe fallar.
+
+## 53. Copiar el asset antes de usarlo
+
+**Dónde:** `SOItem.CreateCopy` y `ItemLastChance`.
+
+**El problema.** Corazón inquebrantable tiene que recordar si está gastado. Si lo guardara en el asset, seguiría gastado en la siguiente run: en el editor, los ScriptableObject conservan sus cambios.
+
+**Dos soluciones que ya has visto.** Las habilidades de clase guardan su estado en un diccionario por jugador. Con los objetos es más simple copiarlos: `Instantiate(this)` crea otro igual, y ese es el que lleva el jugador.
+
+**Lo que se gana.** El estado viaja con el objeto. Si lo dejas en el suelo gastado y lo vuelves a coger, sigue gastado.
+
+**Lo que hay que cuidar.** Dos copias son objetos distintos, así que compararlas con `==` da `false`. `PlayerItems.Has` compara el nombre del asset, y por eso `CreateCopy` lo conserva: `Instantiate` le añadiría "(Clone)".
+
+**Para practicar.** Haz que Corazón puro muestre "Gastado" o "Listo", como Corazón inquebrantable. Pista: compara `usedFloor` con el piso actual.
+
+## 54. Uno escucha y reparte
+
+**Dónde:** `PlayerItems`.
+
+**El problema.** Suscribirse a un evento obliga a acordarse de quitarse. Con 26 pasivas serían 26 sitios donde olvidarlo, y cada olvido es un objeto que sigue actuando después de soltarlo.
+
+**La solución.** Solo `PlayerItems` se suscribe. Cuando llega un evento, llama al método de cada objeto que hay en los huecos. Un objeto que sale de la lista deja de enterarse, sin hacer nada.
+
+**Preguntar en vez de avisar.** Algunas pasivas tienen que responder. Antes de morir, `PlayerHealth` pregunta `TryPreventDeath()`. Al recibir un golpe, `EnemyCombat` pregunta `GetDamageMultiplier()`. Un evento no serviría: avisa, pero no devuelve nada.
+
+**El bucle infinito.** El abismo hace daño cuando alguien recibe daño, y ese daño vuelve a avisar. Lo que lo evita es distinto en cada caso:
+
+| Pasiva | Qué la frena |
+|---|---|
+| Munición espectral | Reacciona a golpes de arma, y su daño (`HitDirect`) no lo es |
+| El abismo, enemigos | Su daño los mata, y a los muertos no les hace nada |
+| El abismo, jefes | Apunta en `bossesHit` a los que ya ha golpeado |
+
+**Para practicar.** ¿Qué pasaría si Munición espectral usara `OnDamage` en vez de `OnHit`? Sigue el recorrido con dos enemigos juntos.
+
+## 55. Quitar un objeto sin dejar rastro
+
+**Dónde:** `SOItem.Equip`, `Unequip`, y `PlayerItems.ChangeStats`.
+
+**Cada mejora, con su dueño.** `StatValue` guarda quién puso cada modificador (el "origen"). Un objeto usa dos: él mismo para sus estadísticas y `bonus` para su pasiva. Con uno solo, un objeto que diera +30 % de velocidad y su pasiva otro +20 % se pisarían, porque repetir el origen sustituye.
+
+**Cargas que caducan por separado.** Adrenalina suma dos cargas de +5 %. Cada `Charge` es un origen distinto, y por eso se suman y cada una acaba a su tiempo.
+
+**Media vida sigue siendo media vida.** Si Vendas limpias diera 8 de vida al ponértelo, podrías soltarlo y cogerlo para curarte gratis. `ChangeStats` apunta qué parte de la vida tenías y te deja la misma parte de la nueva.
+
+**La prueba no mira objeto por objeto.** Apunta las 14 estadísticas, pone y quita los 46, y comprueba que todo vuelve a su sitio. Un objeto nuevo queda probado sin escribir nada.
+
+**Para practicar.** Quita `sources.Add(source)` de `AddTimedBonus` y piensa qué objeto fallaría y cuándo.
+
+## 56. Repartir maletines sin delatarlos
+
+**Dónde:** `RunManager.PlaceCases`, `TakeCase` y `OpenDoors`.
+
+**Primero cuántos, después dónde.** Si cada sala tirara un dado, algún piso se saldría de tu mínimo y máximo. Al llegar al piso se sortea la cantidad y luego se eligen esas salas entre las normales. El rango se cumple siempre.
+
+**Un `HashSet` de números.** `caseRooms` guarda los números de sala. Preguntar si la 12 tiene maletín es `Contains(12)`.
+
+**Una pista que no querías dar.** Un despacho en una puerta significa que esa sala tenía maletín. El jugador aprendería que las otras puertas también lo tienen, y sabría que le esperan 5 oleadas. Por eso, si eliges otra, `TakeCase` lo pasa a una sala posterior.
+
+**El texto también delataba.** "Oleada 1/5" lo contaría en el primer segundo. Ahora pone solo el número de la actual.
+
+**Reutilizar una sala entera.** La supervivencia con maletín no copia números: ejecuta la sala mejorada con `upgraded.Run(room)`. Si cambias la mejorada, cambian las dos.
+
+**Para practicar.** Sube `officeChance` a 1 y juega un piso. ¿Cuántos despachos ves? Compáralo con la tabla de maletines de ese piso.
+
+## 57. Un panel que siempre cabe
+
+**Dónde:** `ItemPanel.ShowAt` e `ItemsHUD.UpdateHover`.
+
+**Elegir el lado.** El panel sale a la derecha del ratón. Si no cabe, a la izquierda. Hacia arriba, sube hasta donde llega la ventana. `Mathf.Max(ScreenGap, ...)` impide además que se salga por abajo o por la izquierda.
+
+**Píxeles y unidades de interfaz.** El ratón viene en píxeles de la ventana, y la interfaz se dibuja como si fuera de 1920 x 1080. Dividir por `canvas.scaleFactor` pasa de unos a otras. Sin eso, el panel solo estaría bien en una pantalla de ese tamaño.
+
+**Esperar 1 segundo sin contador.** Se guarda qué objeto hay debajo y desde cuándo. Si cambia, el tiempo empieza otra vez. Si atacas, "no hay nada debajo", y así una sola regla cubre las dos cosas. En el suelo la espera es 0, así que sale al momento con el mismo código.
+
+**El reloj de los efectos.** Es una `Image` de tipo `Filled` y `Radial360`: `fillAmount` dice qué parte del círculo se dibuja. Unity hace el resto.
+
+**Para practicar.** Haz que en los huecos se vea crecer el tiempo de espera en el borde. Pista: `Filled` otra vez.
+
+## 58. Aturdir reutilizando la parálisis
+
+**Dónde:** `EnemyCombat.ReceiveHit`, `SetParryAffected` y `Paralyze`; `EnemySquishyAI` y `EnemyAbominationAI`.
+
+**No hizo falta un sistema nuevo.** El ritual de Zhex ya paralizaba con `Paralyze(segundos)`: apaga los scripts que cumplen `IEnemyBehaviour`, corta sus corrutinas y los vuelve a encender al terminar. Como el ataque es una corrutina, cortarla ya es interrumpirlo. La rotura y el parry solo llaman a ese método con 2 s y con 1 s. Además, `Paralyze` ya ignoraba a los jefes.
+
+**Dos aturdimientos a la vez.** Se guarda la hora a la que termina, no los segundos que quedan, y `Mathf.Max` se queda con la más lejana. Un parry (1 s) no acorta una rotura (2 s) en marcha.
+
+**Lo que se rompía al hacerlo.** Squishy esperaba 2 s tras embestir con una corrutina que, al acabar, ponía `attacking` a `false`. Con el parry, esa corrutina se cortaba: el enemigo despertaba al cabo de 1 s y embestía de nuevo. ¡Hacerle parry lo volvía más rápido! Ahora guarda `nextAttackTime = Time.time + attackCooldown`. Una hora guardada sigue siendo válida aunque el script se apague.
+
+**El orden importa.** En el golpe en área de Abomination, `nextAttackTime` se pone antes de llamar a `TakeDamage`, porque el parry ocurre dentro de esa llamada y corta la corrutina: lo que se escribiera después de su siguiente `yield` ya no llegaría a ejecutarse.
+
+**Para practicar.** Haz que un Abomination aguante mejor y su rotura lo aturda solo 1 s. Pista: `breakStunTime` es un campo público, y cada enemigo tiene su prefab.
+
+## 59. Un borde que vale para cualquier pantalla
+
+**Dónde:** `UIBuilder.SetEdges` y `CreateEdgeSprite`; `PlayerHUD.UpdateLowHealth`.
+
+**Una imagen en 9 trozos.** Estirar un dibujo del borde a toda la pantalla lo deformaría: más ancho a los lados que arriba. Con `Image.Type.Sliced`, Unity lo corta en 9 trozos: las esquinas no se estiran, los lados solo a lo largo, y el centro, que es transparente, rellena el resto. Así el borde mide lo mismo en los cuatro lados.
+
+**Dibujarlo por código.** La opacidad de cada píxel depende de su distancia al centro transparente: 0 dentro y 1 en el borde de la imagen. `Clamp` da el punto de la zona transparente más cercano, y la distancia hasta él sirve igual para lados y esquinas.
+
+**Dos veces al cuadrado.** La opacidad total es la vida perdida al cuadrado. Con la mitad de la vida queda en un cuarto, un aviso suave; con un 10 %, en un 81 %. Si fuera proporcional, molestaría durante casi toda la partida.
+
+**Detrás de todo.** En una interfaz de Unity, lo primero que se crea se dibuja debajo. Por eso el borde se crea antes que las barras.
+
+**Para practicar.** Haz que por debajo del 20 % de vida el borde lata. Pista: multiplica la opacidad por algo con `Mathf.PingPong(Time.time, 1f)`.
+
+## 60. Un comprobador que se equivoca
+
+**Dónde:** `CombatDebug.CheckStrike`.
+
+**Qué pasó.** El Bruiser empezó un golpe, el jugador murió y el golpe terminó. El juego hizo lo correcto: no dañar a un muerto. Pero el comprobador solo miraba la distancia y el ángulo, veía al jugador dentro y escribió `MAL`.
+
+**La regla.** Un comprobador repite por su cuenta una regla del juego. Si la regla tiene una excepción (el jugador está muerto), el comprobador también la necesita. Ante un `MAL`, la primera pregunta es cuál de los dos se equivoca.
+
+**El número, escrito aparte.** La prueba de niveles tiene su propio 0,07 en vez de leer `enemyDamagePerLevel`. Si leyera el del juego, un 0,7 puesto por error estaría mal en los dos lados y daría `BIEN`. A cambio, si cambias el valor a propósito, hay que cambiarlo también en la prueba.
+
+**Para practicar.** Pon `enemyDamagePerLevel` en 0,08 y pasa la prueba de niveles. ¿Qué dice el `MAL`? Después, déjalo como estaba.

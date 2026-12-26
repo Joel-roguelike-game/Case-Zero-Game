@@ -29,6 +29,7 @@ using Object = UnityEngine.Object;
  * - El doctor, la tienda, el focus de los jefes y la ficha de personaje (CombatDebugRest.cs).
  * - Las pociones, los cooldowns de las habilidades y la munición (CombatDebugPotions.cs).
  * - La experiencia, los niveles, los enemigos por piso y las pistas (CombatDebugProgress.cs).
+ * - Los objetos, los maletines y el despacho (CombatDebugItems.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
  * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
@@ -165,6 +166,23 @@ public static partial class CombatDebug
     {
 #if UNITY_EDITOR
         CheckWavesCleared(total);
+#endif
+    }
+
+    // RunManager avisa al repartir los maletines de un piso, y Briefcase, al abrirse
+    [Conditional("UNITY_EDITOR")]
+    public static void CasesPlaced(int floor, HashSet<int> rooms)
+    {
+#if UNITY_EDITOR
+        CheckCasesPlaced(floor, rooms);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void CaseOpened(Briefcase briefcase, int gold, SOItem item)
+    {
+#if UNITY_EDITOR
+        CheckCaseOpened(briefcase, gold, item);
 #endif
     }
 
@@ -371,6 +389,7 @@ public static partial class CombatDebug
         CaseSpread, CaseStrikeMiss, CaseStrikeParry,
         CaseBlocks, CaseBlockMelee, CaseGoldPicked, CaseGold, CaseNoReward,
         CaseWavesDone, CaseSurvivalEnd, CaseNextRoom, CaseVendor,
+        CaseOpenCase, CaseItemHover, CaseItemReplace,
         CaseRunInfo, CaseRunStats, CaseRunEnd, CaseSaveFile, CaseRunSaved
     };
 
@@ -670,7 +689,12 @@ public static partial class CombatDebug
 
     private static void CheckWavesCleared(int total)
     {
-        if (lastWave != total || EnemyCombat.Alive.Count > 0)
+        RoomCombat combat = RunManager.Instance.Combat;
+        int expected = combat.HasExtraCase ? 5 : ((SORoomWaves)combat.room).waves.Count;
+
+        if (total != expected)
+            Fail($"La sala tiene {total} oleadas y deberían ser {expected}");
+        else if (lastWave != total || EnemyCombat.Alive.Count > 0)
             Fail($"Sala completada en la oleada {lastWave}/{total} con {EnemyCombat.Alive.Count} enemigos vivos");
         else
             PassCase(CaseWavesDone, $"{total} oleadas y ningún enemigo vivo");
@@ -701,7 +725,8 @@ public static partial class CombatDebug
             if (!enemy.health.isDead)
                 alive++;
 
-        bool isUpgraded = RunManager.Instance.Combat.room.placement == RoomPlacement.EndOfOddFloor;
+        RoomCombat combat = RunManager.Instance.Combat;
+        bool isUpgraded = combat.HasExtraCase || combat.room.placement == RoomPlacement.EndOfOddFloor;
 
         if (isUpgraded ? duration is not (45f or 60f or 90f) : duration is not (30f or 45f or 60f))
             Fail($"Supervivencia: dura {duration:F0} s");
@@ -961,7 +986,7 @@ public static partial class CombatDebug
                 error = $"{door.Room.roomName} está repetida";
             else if (door.Room == run.Combat.room)
                 error = $"{door.Room.roomName} es la sala actual";
-            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia"))
+            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Despacho"))
                 error = $"{door.Room.roomName} no puede salir tras la sala {run.RoomNumber}";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
@@ -1089,6 +1114,10 @@ public static partial class CombatDebug
 
     private static void CheckStrike(EnemyMeleeAttack attack, bool playerInside)
     {
+        // Un golpe que ya estaba en marcha cuando el jugador murió no le da, y es lo correcto
+        if (player.GetComponent<PlayerHealth>().IsDead)
+            return;
+
         EnemyCombat enemy = attack.GetComponent<EnemyCombat>();
         MeleeWatch w = GetMeleeWatch(attack);
         float elapsed = Time.time - w.time;
@@ -1257,6 +1286,7 @@ public static partial class CombatDebug
             case GameMenu.MenuScreen.Shop:
             case GameMenu.MenuScreen.Controls:
             case GameMenu.MenuScreen.Tutorial:
+            case GameMenu.MenuScreen.ItemReplace:
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";
                 else if (IsInputActive())
@@ -1409,7 +1439,8 @@ public static partial class CombatDebug
         Delegate[] events =
         {
             CombatEvents.OnPlayerHit, CombatEvents.OnParrySuccess, CombatEvents.OnDash, CombatEvents.OnParry, CombatEvents.OnPotion,
-            CombatEvents.OnMeleeHit, CombatEvents.OnPlayerShot,
+            CombatEvents.OnMeleeHit, CombatEvents.OnPlayerShot, CombatEvents.OnStabilityBroken, CombatEvents.OnActiveUsed,
+            CombatEvents.OnPlayerDamaged, CombatEvents.OnRoomStarted,
             CombatEvents.OnDamageDealt, CombatEvents.OnDashEvade, CombatEvents.OnEnemyKilled, CombatEvents.OnPlayerAttack, CombatEvents.OnPlayerDeath
         };
         int count = 0;

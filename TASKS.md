@@ -12,16 +12,18 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | 2. Bucle mínimo | Jugar salas seguidas, morir y volver a empezar | En curso. Hechos el HUD, las barras de los enemigos, la muerte, el reinicio, el menú, la pausa, la precisión, los golpes canalizados, las salas de combate y supervivencia, las puertas, el focus, los bloques con munición y la elección de personaje | Se superan varias salas con oleadas, el HUD muestra vida, stamina, focus y munición, al morir se puede reiniciar, y funcionan la precisión variable y los golpes canalizados |
 | 3. Core | Comprobar que evolucionar un arma es divertido | Terminada el 24-12-2026: Joel da el visto bueno al core. 10 evoluciones, que se equipan con F3 y F4 | Una evolución melee y otra a distancia funcionan con una tecla de prueba, y Joel decide si el core convence |
 | 4. Progresión | Hacerse más fuerte durante la run | En curso. Experiencia, niveles, pistas de nivel y nivel de los enemigos por piso, hechos. Faltan las pistas clave | Matar da experiencia, y subir de nivel ofrece pistas al terminar la sala |
-| 5. Run completa | Una partida de principio a fin | Empezada por el jefe, a petición de Joel. Hechos Nhoi, los 8 pisos y el final de la run | Se completan los 8 pisos con herrero, objetos y un jefe |
+| 5. Run completa | Una partida de principio a fin | Empezada por el jefe, a petición de Joel. Hechos Nhoi, los 8 pisos y el final de la run. Objetos y maletines, pendientes de probar. Falta el herrero | Se completan los 8 pisos con herrero, objetos y un jefe |
 | 6. Contenido | Ampliar lo que ya funciona | Pendiente | El resto de evoluciones previstas y la segunda facción son jugables |
 
 ## 2. Ahora
 
-Nada pendiente de probar.
+1. **Objetos y maletines.** Pendiente de probar: apartado "Objetos y maletines" de F1, 16 pruebas. Después, decidir los ajustes propuestos (DESIGN.md, sección 5).
+2. **Balance y aturdimientos del 26-12.** Pendiente de probar: 5 pruebas nuevas de F1 ("Enemigos y jefe", "Habilidades" y "Pociones y descanso"), y las de Nhoi con sus números nuevos.
 
 ## 3. Siguiente
 
-- Objetos y maletines.
+- Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
+- Evolucionar armas en el herrero.
 
 ## 4. Más adelante
 
@@ -31,8 +33,8 @@ Nada pendiente de probar.
 
 **Fase 5**
 - Evolucionar en el herrero: requisitos y elección entre las dos de cada arma. `PlayerStats.EquipWeapon` ya cambia el arma.
-- Herrero y vendedor con objetos en la sala de descanso: el vendedor actual solo vende munición.
-- Sala de maletín y objetos.
+- Vendedor con objetos en la sala de descanso: el actual solo vende munición.
+- Icono propio de cada objeto: ahora se ve el de su primera estadística.
 - Más jefes: hoy los de los cuatro pisos pares son Nhoi.
 - Arte de Nhoi y esbirros propios de los Ángeles Caídos.
 
@@ -66,8 +68,12 @@ Nada pendiente de probar.
 | Balance de la economía | Precios de vendedores y lobby | Joel lo ajustará. Valores provisionales en DESIGN.md, sección 5 |
 | Si se aprueba la forma de guardar los desafíos (sin estadísticas por personaje) | Desafíos y desbloqueos | Propuesta en DESIGN.md, sección 5 |
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
+| Reglas que puso Claude en el aturdimiento por parry | Nada | DESIGN.md, sección 2, Defensa |
 | Equilibrio de las evoluciones y valores que puso Claude | Nada. Joel los da por buenos el 25-12-2026 y los ajustará jugando | DESIGN.md, sección 4 |
-| Qué recompensa da la supervivencia mejorada | Nada. Joel: de momento, ninguna, hasta que haya objetos y progresión | DESIGN.md, sección 6 |
+| Qué hacer con los objetos que sobran: unos 45 maletines por run para 6 huecos | Que los maletines sigan valiendo a partir del piso 3 | DESIGN.md, sección 5, Maletines |
+| Ajustes de Hoja de oro y Expediente Cero | Programar esos dos objetos | DESIGN.md, sección 5, Objetos |
+| Ajustes de Figurita de Rhak y El abismo | Nada. Están como los escribió Joel | DESIGN.md, sección 5, Objetos |
+| Reglas que puso Claude en objetos y maletines, como que la supervivencia mejorada del final de piso dé uno | Nada | DESIGN.md, sección 5 |
 | Reglas que puso Claude en las pistas | Nada | DESIGN.md, sección 5 |
 | Valores que puso Claude en Nhoi | Nada | DESIGN.md, sección 6 |
 | Valores que puso Claude en Zhex | Nada | DESIGN.md, sección 3 |
@@ -79,11 +85,17 @@ Nada pendiente de probar.
 
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
+### 2026-12-26
+- **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. 5 pruebas nuevas.
+- **Probado:** los objetos, solo en parte: Joel abrió un maletín, `BIEN`. Lo de hoy compila, sin probar en Unity.
+- **Commits:** ninguno.
+- **Siguiente paso:** que Joel pruebe las tareas 1 y 2.
+
 ### 2026-12-25
-- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más. Después, focus x5, cambio de cartas por oro y nivel en las barras, con 2 pruebas más. Por último, pociones, descansos fijos, cooldowns, munición y niveles variados, con 7 pruebas más y el menú por apartados. Tras probarlo, doctor, tienda, munición de enemigos, focus de jefes, ficha de personaje y eco de Blade cada 5 s, con 7 pruebas nuevas o rehechas. Lo último: cambios del eco de Blade, ficha completa y resumida, tutorial y teclas reasignables, con 2 pruebas nuevas.
-- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`. Niveles y pistas, dados por buenos. Pociones, descansos, doctor, tienda y ficha de personaje, todo `BIEN`. Eco de Blade, fichas, tutorial y teclas, dados por buenos.
-- **Commits:** `4095b87` (interfaz de partida y cooldown común) y `bca0ab0` (jefe y pisos), `4a49225` (niveles y pistas) y "feature: pociones, cooldowns, descansos fijos y focus x5" y `0b809b0` (doctor, tienda y ficha), y "feature: eco de Blade, tutorial, teclas reasignables y ficha completa", sin subir.
-- **Siguiente paso:** objetos y maletines.
+- **Hecho:** jefe Nhoi con sus cinco ataques, umbrales, esbirros, sala y barra, y 8 pruebas nuevas. Tras probarlo Joel, tres ajustes, los 8 pisos, la supervivencia mejorada, el final de la run y 4 pruebas más. Diseño de niveles y pistas aprobado y programado, con 6 pruebas más. Después, focus x5, cambio de cartas por oro y nivel en las barras, con 2 pruebas más. Por último, pociones, descansos fijos, cooldowns, munición y niveles variados, con 7 pruebas más y el menú por apartados. Tras probarlo, doctor, tienda, munición de enemigos, focus de jefes, ficha de personaje y eco de Blade cada 5 s, con 7 pruebas nuevas o rehechas. Lo último: cambios del eco de Blade, ficha completa y resumida, tutorial y teclas reasignables, con 2 pruebas nuevas. Después, 46 objetos, maletines, despacho y su interfaz, con 16 pruebas nuevas.
+- **Probado:** Joel da por buenas la interfaz de partida, las evoluciones, el jefe con sus ajustes, los pisos y la supervivencia mejorada: todo `BIEN`. Niveles y pistas, dados por buenos. Pociones, descansos, doctor, tienda y ficha de personaje, todo `BIEN`. Eco de Blade, fichas, tutorial y teclas, dados por buenos. Objetos y maletines, sin probar en Unity.
+- **Commits:** `4095b87` (interfaz de partida y cooldown común) y `bca0ab0` (jefe y pisos), `4a49225` (niveles y pistas) y "feature: pociones, cooldowns, descansos fijos y focus x5" y `0b809b0` (doctor, tienda y ficha), y `96f6aaa` (eco, tutorial y teclas), sin subir. Objetos y maletines, sin commit.
+- **Siguiente paso:** que Joel pruebe los objetos y decida los ajustes propuestos.
 
 ### 2026-12-24
 - **Hecho:** golpe melee en cono, para el jugador y los ecos de Blade, y menú de pruebas reducido. Después, forma y daño propios de cada arma melee base, las 10 evoluciones con su pasiva, quemadura, sangrado y virotes, 11 pruebas nuevas y F3 y F4 para cambiar de arma. Tras probarlas, los ajustes de la tarea 1 y las municiones máximas de Joel. Zhex completo, sin mejoras de pistas: semillas, plaga, devorar, ritual y parálisis. Munición de Zhex a 50 y nuevas probabilidades de cajas, hasta 6. Interfaz durante la partida; tras la primera prueba, barras que no se dibujaban, iconos del panel y cooldown común de esquiva y parry.

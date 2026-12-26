@@ -5,7 +5,8 @@ using UnityEngine;
 /*
  * SORoomBoss
  *
- * Sala de jefe: termina al matarlo. Los esbirros que queden mueren con él.
+ * Sala de jefe: termina al matarlo. Los esbirros que queden mueren con él. Su maletín
+ * (alwaysHasCase) da más oro que los demás.
  */
 [CreateAssetMenu(fileName = "RoomBoss", menuName = "Rooms/Boss")]
 public class SORoomBoss : SORoom

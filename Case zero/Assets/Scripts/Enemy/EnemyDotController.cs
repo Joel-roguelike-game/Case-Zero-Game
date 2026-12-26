@@ -39,7 +39,9 @@ public class EnemyDotController : MonoBehaviour
 
     /*
      * Aplica daño con el tiempo. Un enemigo solo tiene uno de cada tipo: repetirlo renueva
-     * su duración y, si maxStacks lo permite, suma acumulaciones.
+     * su duración y, si maxStacks lo permite, suma acumulaciones. Sin acumulaciones, uno
+     * flojo no sustituye a otro al que le quede más daño: pueden venir de dos sitios, como
+     * la Guadaña y un objeto.
      */
     public static void Apply(EnemyCombat enemy, DotType type, PlayerStats owner, float damagePerTick, float duration, int stacks = 1, int maxStacks = 1)
     {
@@ -56,8 +58,15 @@ public class EnemyDotController : MonoBehaviour
             dot = new StatusDot(type);
             controller.dots.Add(dot);
         }
+        else if (maxStacks == 1 && damagePerTick * duration < dot.RemainingDamage)
+            return;
 
         dot.Refresh(owner, damagePerTick, duration, stacks, maxStacks);
+    }
+
+    public static bool HasAny(EnemyCombat enemy)
+    {
+        return enemy.TryGetComponent(out EnemyDotController controller) && controller.dots.Count > 0;
     }
 
     public static int GetStacks(EnemyCombat enemy, DotType type)

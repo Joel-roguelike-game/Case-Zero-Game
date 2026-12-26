@@ -25,6 +25,10 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     private bool attacking;
     private bool isDashing;
     private Vector2 dashDirection;
+
+    // El mismo cooldown que espera RandomAttack. Hace falta aparte porque un parry aturde y
+    // corta esa corrutina
+    private float nextAttackTime;
     private Rigidbody2D rb;
     public GameObject aoeIndicatorPrefab;
     private GameObject aoeIndicator;
@@ -59,7 +63,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      */
     private void Update()
     {
-        if (attacking || player == null) return;
+        if (attacking || player == null || Time.time < nextAttackTime) return;
 
         if (health != null && health.isDead)
             return;
@@ -131,6 +135,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         yield return new WaitForSeconds(chargeTime);
 
         dashDirection = (player.position - transform.position).normalized;
+        nextAttackTime = Time.time + attackCooldown;
         isDashing = true;
     }
 
@@ -192,6 +197,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 
 
         sr.color = baseColor;
+        nextAttackTime = Time.time + attackCooldown;
         Destroy(aoeIndicator);
 
         // Aplicar daño a todos los jugadores dentro del radio

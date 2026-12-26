@@ -33,3 +33,4 @@ MonoBehaviour:
   - {fileID: 2722611618616293133, guid: 70fb82a817e13af43aec3393841ae676, type: 3}
   - {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
   - {fileID: 1265928174025496091, guid: 3492ead4d6888454aac170b4ba7c5f29, type: 3}
+  upgraded: {fileID: 11400000, guid: a29e4345dd06472f47863b7d43a57aa6, type: 2}

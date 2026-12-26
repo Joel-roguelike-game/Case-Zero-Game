@@ -15,6 +15,8 @@ using static UIBuilder;
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
  *   mejorada en los pisos impares y jefe en los pares. También las de descanso, que son la
  *   primera y la de la mitad.
+ * - Reparte por las salas normales de cada piso sus maletines (FloorCases). Una sala con
+ *   maletín es más larga y, a veces, una de sus puertas es un despacho.
  * - Tras el último jefe, la puerta termina la run.
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
@@ -39,10 +41,20 @@ public class RunManager : MonoBehaviour
     // Salas de cada piso. La primera del piso 1 es la inicial
     private static readonly int[] FloorSizes = { 8, 8, 10, 10, 12, 12, 12, 15 };
 
+    // Mínimo (X) y máximo (Y) de maletines de cada piso. Aparte van los fijos: descanso, jefe y
+    // supervivencia mejorada del final
+    private static readonly Vector2Int[] FloorCases =
+    {
+        new(0, 2), new(0, 3), new(1, 3), new(1, 4), new(1, 5), new(2, 5), new(2, 6), new(3, 6)
+    };
+
     public static RunManager Instance { get; private set; }
 
     public int minDoors = 2;
     public int maxDoors = 3;
+
+    [Tooltip("Si la siguiente sala tiene maletín, probabilidad de que una de las puertas sea un despacho.")]
+    [Range(0f, 1f)] public float officeChance = 0.35f;
 
     [Tooltip("Desde que se completa la sala hasta que salen las pistas.")]
     public float clueDelay = 0.8f;
@@ -56,6 +68,9 @@ public class RunManager : MonoBehaviour
 
     // Contando las de todos los pisos. 0 en el lobby
     public int RoomNumber { get; private set; }
+
+    // 1 también en el lobby
+    public int Floor => GetFloor(Mathf.Max(1, RoomNumber), out _);
     public bool IsRunComplete => RunStarted && Combat.IsCleared && IsLastRoom(RoomNumber);
     public int Kills { get; private set; }
     public float RunTime { get; private set; }
@@ -74,11 +89,19 @@ public class RunManager : MonoBehaviour
     private BoxCollider2D room;
     private SORoom firstRoom;
     private SORoom lobbyRoom;
+    private SORoom officeRoom;
     private Coroutine clueRoutine;
     private Image fade;
 
     private readonly List<SORoom> rooms = new();
     private readonly List<RoomDoor> doors = new();
+
+    // Números de las salas con maletín del piso casesFloor
+    private readonly HashSet<int> caseRooms = new();
+    private int casesFloor;
+
+    // Una de las puertas abiertas es un despacho
+    private bool officeOffered;
 
     // =========================
     // CREACIÓN
@@ -125,10 +148,14 @@ public class RunManager : MonoBehaviour
         run.Combat.area = run.room;
         run.Combat.Cleared += run.OnRoomCleared;
 
-        // El lobby y la sala inicial no salen en las puertas de la run
+        // El lobby y la sala inicial no salen en las puertas de la run, y el despacho va aparte
         foreach (SORoom option in Resources.LoadAll<SORoom>(RoomsFolder))
-            if (option != lobby && option != first)
+        {
+            if (option is SORoomOffice)
+                run.officeRoom = option;
+            else if (option != lobby && option != first)
                 run.rooms.Add(option);
+        }
     }
 
     private void Awake()
@@ -184,6 +211,7 @@ public class RunManager : MonoBehaviour
     {
         RunStarted = true;
         RoomNumber = 1;
+        casesFloor = 0;
         stats.LoadClass(stats.pClass);
     }
 
@@ -309,6 +337,80 @@ public class RunManager : MonoBehaviour
 #endif
 
     // =========================
+    // MALETINES
+    // =========================
+
+    /*
+     * Al llegar a un piso nuevo sortea cuántos maletines tiene y en qué salas.
+     */
+    private void PlaceCases(int floor)
+    {
+        if (floor == casesFloor)
+            return;
+
+        casesFloor = floor;
+        caseRooms.Clear();
+        Vector2Int range = FloorCases[floor - 1];
+        int count = Random.Range(range.x, range.y + 1);
+
+        for (int i = 0; i < count; i++)
+            AddCaseAfter(0);
+
+        CombatDebug.CasesPlaced(floor, caseRooms);
+    }
+
+    /*
+     * Pone uno en una sala normal del piso sin maletín y posterior a esa. Devuelve false si
+     * no queda ninguna.
+     */
+    private bool AddCaseAfter(int roomNumber)
+    {
+        List<int> free = GetRoomsWithoutCase(roomNumber);
+
+        if (free.Count == 0)
+            return false;
+
+        caseRooms.Add(free[Random.Range(0, free.Count)]);
+        return true;
+    }
+
+    private List<int> GetRoomsWithoutCase(int after)
+    {
+        List<int> free = new();
+        int first = 1;
+
+        for (int i = 0; i < casesFloor - 1; i++)
+            first += FloorSizes[i];
+
+        int last = first + FloorSizes[casesFloor - 1] - 1;
+
+        for (int number = Mathf.Max(first, after + 1); number <= last; number++)
+            if (GetPlacement(number) == RoomPlacement.Anywhere && !caseRooms.Contains(number))
+                free.Add(number);
+
+        return free;
+    }
+
+    /*
+     * Si la sala en la que se entra da un maletín de los del piso. El del despacho es suyo.
+     *
+     * Quien deja pasar un despacho sabría que las otras puertas también lo tenían: por eso, en
+     * ese caso, el maletín se cambia a otra sala del piso.
+     */
+    private bool TakeCase(SORoom next)
+    {
+        if (next == officeRoom || !caseRooms.Contains(RoomNumber))
+            return false;
+
+        if (!officeOffered)
+            return true;
+
+        AddCaseAfter(RoomNumber);
+        caseRooms.Remove(RoomNumber);
+        return false;
+    }
+
+    // =========================
     // PUERTAS
     // =========================
 
@@ -356,22 +458,36 @@ public class RunManager : MonoBehaviour
             return;
         }
 
-        RoomPlacement placement = GetPlacement(RoomNumber + 1);
+        int nextNumber = RoomNumber + 1;
+        RoomPlacement placement = GetPlacement(nextNumber);
+        PlaceCases(GetFloor(nextNumber, out _));
+
+        // Nunca dos seguidos. Sin otra sala a la que pasar el maletín, tampoco se ofrece
+        officeOffered = caseRooms.Contains(nextNumber) && Combat.room != officeRoom && Random.value < officeChance && GetRoomsWithoutCase(nextNumber).Count > 0;
 
         // Se saca cada opción de la lista para no repetir sala
         List<SORoom> options = rooms.FindAll(option => option.placement == placement);
         options.Remove(Combat.room);
 
         int wanted = placement == RoomPlacement.Anywhere ? Random.Range(minDoors, maxDoors + 1) : 1;
-        int count = Mathf.Min(wanted, options.Count);
+        List<SORoom> chosen = new();
 
-        for (int i = 0; i < count; i++)
+        if (officeOffered)
+            wanted--;
+
+        while (chosen.Count < wanted && options.Count > 0)
         {
             int index = Random.Range(0, options.Count);
-            SORoom option = options[index];
+            chosen.Add(options[index]);
             options.RemoveAt(index);
-            AddDoor(option, option.roomName, (i + 1f) / (count + 1f));
         }
+
+        // En cualquier sitio, para que no sea siempre la misma puerta
+        if (officeOffered)
+            chosen.Insert(Random.Range(0, chosen.Count + 1), officeRoom);
+
+        for (int i = 0; i < chosen.Count; i++)
+            AddDoor(chosen[i], chosen[i].roomName, (i + 1f) / (chosen.Count + 1f));
 
         CombatDebug.DoorsOpened(this, doors);
     }
@@ -432,6 +548,7 @@ public class RunManager : MonoBehaviour
 
         PlacePlayerAtEntrance();
         Combat.room = next;
+        Combat.HasExtraCase = TakeCase(next);
         Combat.StartRoom();
         input.SetInputActive(true);
         CombatDebug.RoomEntered(this);

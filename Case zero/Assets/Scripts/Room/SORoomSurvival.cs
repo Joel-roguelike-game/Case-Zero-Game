@@ -11,6 +11,7 @@ using Random = UnityEngine.Random;
  * - Al entrar se elige una duración al azar. Las cortas traen más enemigos.
  * - Llega un grupo pequeño cada pocos segundos, queden o no enemigos del anterior.
  * - Al acabar el tiempo mueren todos de golpe, sin dar focus ni contar como bajas.
+ * - Si le ha tocado un maletín se juega con los números de upgraded, sin avisar al jugador.
  */
 [CreateAssetMenu(fileName = "RoomSurvival", menuName = "Rooms/Survival")]
 public class SORoomSurvival : SORoom
@@ -30,9 +31,18 @@ public class SORoomSurvival : SORoom
     public List<Option> options = new();
     [Tooltip("Cada enemigo de un grupo se elige al azar de esta lista.")]
     public List<GameObject> enemies = new();
+    [Tooltip("La sala más dura que sustituye a esta cuando da un maletín.")]
+    public SORoomSurvival upgraded;
 
     public override IEnumerator Run(RoomCombat room)
     {
+        // Solo cambian los números: el nombre de la sala sigue siendo el de la puerta
+        if (room.HasExtraCase && upgraded != null)
+        {
+            yield return upgraded.Run(room);
+            yield break;
+        }
+
         Option option = options[Random.Range(0, options.Count)];
         ShowTimeLeft(room, option.duration);
         yield return new WaitForSeconds(startDelay);

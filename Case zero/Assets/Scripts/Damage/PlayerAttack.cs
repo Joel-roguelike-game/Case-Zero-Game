@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -9,6 +10,8 @@ using UnityEngine;
  * - Calcula el daño con DamageCalculator.
  * - Aplica el golpe mediante EnemyCombat.ReceiveHit.
  * - Intenta el robo de vida.
+ *
+ * El daño de los objetos que no es un golpe va por HitDirect y Explode.
  */
 public static class PlayerAttack
 {
@@ -46,7 +49,8 @@ public static class PlayerAttack
             weapon.stabilityBreak,
             damageMultiplier,
             forceCrit,
-            extraCritDamage
+            extraCritDamage,
+            type
         );
     }
 
@@ -62,7 +66,8 @@ public static class PlayerAttack
         float stabilityBreak,
         float damageMultiplier = 1f,
         bool forceCrit = false,
-        float extraCritDamage = 0f
+        float extraCritDamage = 0f,
+        AttackType? type = null
     )
     {
         bool isParry = enemy.ConsumeParryAffected();
@@ -82,11 +87,42 @@ public static class PlayerAttack
         );
 
         ctx.damage *= damageMultiplier;
+        ctx.attackType = type;
 
         enemy.ReceiveHit(ctx, stabilityBreak, owner.stabilityMultiplier.Current);
 
         CombatDebug.BeforeLifesteal(owner);
         owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
         CombatDebug.AfterLifesteal(owner);
+    }
+
+    /*
+     * Daño que no es un golpe: ni crítico, ni parry, ni quita estabilidad, ni lanza
+     * OnPlayerHit. Así un objeto no puede activarse a sí mismo sin fin.
+     */
+    public static void HitDirect(PlayerStats owner, EnemyCombat enemy, float damage, bool isFinal = false)
+    {
+        DamageContext ctx = DamageCalculator.CreatePureDamage(owner, damage, false);
+        ctx.triggersOnHit = false;
+        ctx.isFinal = isFinal;
+        enemy.ReceiveHit(ctx, 0f, 1f);
+    }
+
+    /*
+     * Daña a los enemigos cuyo cuerpo toca el círculo. Recorre una copia: al morir salen
+     * de Alive.
+     */
+    public static void Explode(PlayerStats owner, Vector2 center, float radius, float damage, Color color)
+    {
+        FadingVisual.CreateCircle(center, radius, color);
+
+        foreach (EnemyCombat enemy in new List<EnemyCombat>(EnemyCombat.Alive))
+        {
+            Bounds body = enemy.GetComponent<Collider2D>().bounds;
+            Vector2 nearest = body.ClosestPoint(new Vector3(center.x, center.y, body.center.z));
+
+            if (Vector2.Distance(center, nearest) <= radius)
+                HitDirect(owner, enemy, damage);
+        }
     }
 }

@@ -25,6 +25,9 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     private bool isDashing;
     private Vector2 dashDirection;
 
+    // Una hora y no una corrutina: si un parry lo aturde, el cooldown sigue contando
+    private float nextAttackTime;
+
     /*
      * Inicializa referencias.
      */
@@ -43,7 +46,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
      */
     private void Update()
     {
-        if (player == null || attacking)
+        if (player == null || attacking || Time.time < nextAttackTime)
             return;
 
         float dist = Vector2.Distance(transform.position, player.position);
@@ -129,23 +132,15 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     private void EndDash()
     {
         isDashing = false;
+        attacking = false;
+        nextAttackTime = Time.time + attackCooldown;
         rb.linearVelocity = Vector2.zero;
-        StartCoroutine(AttackCooldown());
     }
 
     // Al morir o quedar paralizado
     private void OnDisable()
     {
         isDashing = false;
-        attacking = false;
-    }
-
-    /*
-     * Cooldown tras el ataque.
-     */
-    private IEnumerator AttackCooldown()
-    {
-        yield return new WaitForSeconds(attackCooldown);
         attacking = false;
     }
 }

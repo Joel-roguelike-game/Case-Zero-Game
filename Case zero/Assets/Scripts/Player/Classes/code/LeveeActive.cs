@@ -175,6 +175,7 @@ public class LeveeActive : SOClassActive
         Debug.Log($"[LeveeActive] +{critChanceOnKill}% crit for {critBuffDuration}s");
 
         stats.critChance.SetFlat(this, critChanceOnKill);
+        stats.Effects.Add(this, StatType.CritChance, critBuffDuration);
 
         yield return new WaitForSeconds(critBuffDuration);
 

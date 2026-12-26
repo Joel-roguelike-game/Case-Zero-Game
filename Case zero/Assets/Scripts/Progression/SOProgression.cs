@@ -2,19 +2,23 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum ClueRarity { Common, Rare, Unique, Legendary, Relic }
+public enum Rarity { Common, Rare, Unique, Legendary, Relic }
 
-public enum ClueStat
+public enum StatType
 {
     MaxHealth, MeleeDamage, RangedDamage, MaxStamina, StaminaRegen, MeleeSpeed,
-    RangedSpeed, CritChance, CritDamage, MoveSpeed, FocusGain
+    RangedSpeed, CritChance, CritDamage, MoveSpeed, FocusGain,
+
+    // Solo en los objetos: ninguna pista las sube. Las nuevas, siempre al final, porque los
+    // assets guardan el número de cada una
+    ParryMultiplier, StabilityMultiplier, AllDamage
 }
 
 /*
  * SOProgression
  *
  * Todos los números de la progresión, en un solo asset (Resources/Progression): enemigos
- * por piso, niveles del jugador y pistas. Se cambian en el Inspector.
+ * por piso, niveles del jugador, pistas y rareza de los objetos. Se cambian en el Inspector.
  *
  * No guarda nada de la partida: el nivel y las pistas del jugador están en PlayerStats.
  */
@@ -26,7 +30,7 @@ public class SOProgression : ScriptableObject
     [Serializable]
     public class ClueData
     {
-        public ClueStat stat;
+        public StatType stat;
         public string label;
 
         [Tooltip("Suma puntos en lugar de un porcentaje. Para el crítico, que ya se mide en %.")]
@@ -39,7 +43,7 @@ public class SOProgression : ScriptableObject
         [Tooltip("Valor mínimo (X) y máximo (Y) de cada rareza, de común a reliquia.")]
         public Vector2[] ranges;
 
-        public ClueData(ClueStat stat, string label, Vector2[] ranges)
+        public ClueData(StatType stat, string label, Vector2[] ranges)
         {
             this.stat = stat;
             this.label = label;
@@ -67,7 +71,7 @@ public class SOProgression : ScriptableObject
     public float minHealthStep = 1.08f;
 
     [Header("Daño y estabilidad enemigos: parte de la base por nivel")]
-    public float enemyDamagePerLevel = 0.12f;
+    public float enemyDamagePerLevel = 0.07f;
     public float enemyStabilityPerLevel = 0.03f;
 
     [Header("Jugador")]
@@ -91,19 +95,25 @@ public class SOProgression : ScriptableObject
     [Tooltip("La misma, en el último nivel desde el que se puede subir.")]
     public float[] lastChances = { 10f, 30f, 40f, 15f, 5f };
 
+    [Header("Objetos")]
+    [Tooltip("Probabilidad de cada rareza en el piso 1, de común a reliquia, en %.")]
+    public float[] firstItemChances = { 35f, 30f, 29f, 5f, 1f };
+    [Tooltip("La misma, en el último piso. En los demás cambia poco a poco.")]
+    public float[] lastItemChances = { 10f, 20f, 45f, 20f, 5f };
+
     public List<ClueData> clues = new()
     {
-        new ClueData(ClueStat.MaxHealth, "Vida máxima", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f)),
-        new ClueData(ClueStat.MeleeDamage, "Daño cuerpo a cuerpo", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)),
-        new ClueData(ClueStat.RangedDamage, "Daño a distancia", Ranges(5f, 6.9f, 7f, 8.9f, 9f, 10.9f, 11f, 13.9f, 14f)),
-        new ClueData(ClueStat.MaxStamina, "Energía máxima", Ranges(7f, 9.9f, 10f, 12.9f, 13f, 15.9f, 16f, 19.9f, 20f)),
-        new ClueData(ClueStat.StaminaRegen, "Regeneración de energía", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)) { shownScale = 10f, shownUnit = " /s" },
-        new ClueData(ClueStat.MeleeSpeed, "Vel. de ataque CaC", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
-        new ClueData(ClueStat.RangedSpeed, "Vel. de ataque a distancia", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
-        new ClueData(ClueStat.CritChance, "Probabilidad de crítico", Ranges(3f, 4.9f, 5f, 6.9f, 7f, 8.9f, 9f, 11.9f, 12f)) { addsPoints = true, shownUnit = " %" },
-        new ClueData(ClueStat.CritDamage, "Daño crítico", Ranges(10f, 14.9f, 15f, 19.9f, 20f, 24.9f, 25f, 31.9f, 32f)) { addsPoints = true, shownUnit = " %" },
-        new ClueData(ClueStat.MoveSpeed, "Velocidad de movimiento", Ranges(1.5f, 2.4f, 2.5f, 3.4f, 3.5f, 4.4f, 4.5f, 5.9f, 6f)),
-        new ClueData(ClueStat.FocusGain, "Ganancia de focus", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f))
+        new ClueData(StatType.MaxHealth, "Vida máxima", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f)),
+        new ClueData(StatType.MeleeDamage, "Daño cuerpo a cuerpo", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)),
+        new ClueData(StatType.RangedDamage, "Daño a distancia", Ranges(5f, 6.9f, 7f, 8.9f, 9f, 10.9f, 11f, 13.9f, 14f)),
+        new ClueData(StatType.MaxStamina, "Energía máxima", Ranges(7f, 9.9f, 10f, 12.9f, 13f, 15.9f, 16f, 19.9f, 20f)),
+        new ClueData(StatType.StaminaRegen, "Regeneración de energía", Ranges(4f, 5.9f, 6f, 7.9f, 8f, 9.9f, 10f, 12.9f, 13f)) { shownScale = 10f, shownUnit = " /s" },
+        new ClueData(StatType.MeleeSpeed, "Vel. de ataque CaC", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.RangedSpeed, "Vel. de ataque a distancia", Ranges(2f, 3.4f, 3.5f, 4.9f, 5f, 6.4f, 6.5f, 8.9f, 9f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.CritChance, "Probabilidad de crítico", Ranges(3f, 4.9f, 5f, 6.9f, 7f, 8.9f, 9f, 11.9f, 12f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(StatType.CritDamage, "Daño crítico", Ranges(10f, 14.9f, 15f, 19.9f, 20f, 24.9f, 25f, 31.9f, 32f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(StatType.MoveSpeed, "Velocidad de movimiento", Ranges(1.5f, 2.4f, 2.5f, 3.4f, 3.5f, 4.4f, 4.5f, 5.9f, 6f)),
+        new ClueData(StatType.FocusGain, "Ganancia de focus", Ranges(3f, 5.9f, 6f, 9.9f, 10f, 11.4f, 11.5f, 14.9f, 15f))
     };
 
     private static SOProgression current;
@@ -196,9 +206,41 @@ public class SOProgression : ScriptableObject
     }
 
     // Probabilidad de cada rareza al subir desde ese nivel
-    public float GetChance(ClueRarity rarity, int level)
+    public float GetChance(Rarity rarity, int level)
     {
         float progress = (level - 1f) / (maxLevel - 2f);
         return Mathf.Lerp(firstChances[(int)rarity], lastChances[(int)rarity], progress);
+    }
+
+    // =========================
+    // OBJETOS
+    // =========================
+
+    // Probabilidad de cada rareza en los maletines de ese piso
+    public float GetItemChance(Rarity rarity, int floor)
+    {
+        float progress = (floor - 1f) / (floorLevels.Length - 1f);
+        return Mathf.Lerp(firstItemChances[(int)rarity], lastItemChances[(int)rarity], progress);
+    }
+
+    /*
+     * Un número de 0 a 100 cae en el tramo de una rareza: con 75 y 18, del 0 al 75 es
+     * común y del 75 al 93, rara.
+     */
+    public static Rarity RollRarity(Func<Rarity, float> getChance)
+    {
+        float roll = UnityEngine.Random.Range(0f, 100f);
+
+        for (Rarity rarity = Rarity.Common; rarity < Rarity.Relic; rarity++)
+        {
+            float chance = getChance(rarity);
+
+            if (roll < chance)
+                return rarity;
+
+            roll -= chance;
+        }
+
+        return Rarity.Relic;
     }
 }

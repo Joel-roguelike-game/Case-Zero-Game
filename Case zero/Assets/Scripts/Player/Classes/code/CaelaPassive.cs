@@ -120,11 +120,14 @@ public class CaelaPassive : SOClassPassive
         {
             state.charges.Sort((a, b) => a.expiry.CompareTo(b.expiry));
             state.charges[0].expiry = Time.time + chargeDuration;
+            stats.Effects.Add(state.charges[0], StatType.AllDamage, chargeDuration);
             Debug.Log("[CaelaPassive] 🔁 Carga renovada (límite)");
         }
         else
         {
-            state.charges.Add(new Charge { expiry = Time.time + chargeDuration });
+            Charge charge = new Charge { expiry = Time.time + chargeDuration };
+            state.charges.Add(charge);
+            stats.Effects.Add(charge, StatType.AllDamage, chargeDuration);
             Debug.Log("[CaelaPassive] ➕ Nueva carga");
         }
 

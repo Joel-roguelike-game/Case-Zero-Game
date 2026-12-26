@@ -20,3 +20,5 @@ MonoBehaviour:
   minPlayerDistance: 7
   maxPlayerDistance: 14
   hasBlocks: 0
+  alwaysHasCase: 1
+  caseGold: {x: 30, y: 100}

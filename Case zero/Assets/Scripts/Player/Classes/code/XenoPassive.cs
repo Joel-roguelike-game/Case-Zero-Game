@@ -8,8 +8,8 @@ using UnityEngine;
  * Pasiva: El Fortalecido
  * - El daño CaC y Dist escala con la vida máxima
  * - El porcentaje depende del % de vida actual
- *   100–66% → 10%
- *   66–33%  → 12.5%
+ *   100–66% → 5%
+ *   66–33%  → 10%
  *   33–1%   → 15%
  * - Se recalcula dinámicamente
  */
@@ -17,8 +17,8 @@ using UnityEngine;
 public class XenoPassive : SOClassPassive
 {
     [Header("Scaling Percentages")]
-    public float highHpPercent = 0.10f;
-    public float midHpPercent = 0.125f;
+    public float highHpPercent = 0.05f;
+    public float midHpPercent = 0.10f;
     public float lowHpPercent = 0.15f;
 
     private class State

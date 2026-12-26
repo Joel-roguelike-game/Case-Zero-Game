@@ -40,6 +40,7 @@ public class WeaponHandler : MonoBehaviour
 
     public bool MeleeHeld => inputController.inputActions.Gameplay.MeleeAttack.ReadValue<float>() > 0.1f;
     private bool RangedHeld => inputController.inputActions.Gameplay.RangedAttack.ReadValue<float>() > 0.1f;
+    public bool AttackHeld => MeleeHeld || RangedHeld;
 
     public Vector2 AimDirection => GetMouseDirection();
 

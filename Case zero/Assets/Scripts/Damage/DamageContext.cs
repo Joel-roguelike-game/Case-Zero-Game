@@ -14,6 +14,12 @@ public class DamageContext
     // false en el daño generado por una pasiva que no debe activar OnPlayerHit
     public bool triggersOnHit = true;
 
+    // Con qué arma. Sin valor en el daño que no viene de una sola: sangrado, explosiones...
+    public AttackType? attackType;
+
+    // Parte de un daño que ya llevaba los aumentos del jugador: no se vuelven a aplicar
+    public bool isFinal;
+
     // Daño con el tiempo: su número sale aparte, con este color
     public Color? textColor;
 

@@ -14,7 +14,8 @@ using Random = UnityEngine.Random;
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
  * - Colocar a veces bloques con munición u oro junto a las paredes al empezar.
  * - Mostrar el objetivo actual arriba a la derecha.
- * - Al terminar la rutina de la sala, darla por completada y avisar con Cleared.
+ * - Al terminar la rutina de la sala, darla por completada, poner su maletín si lo tiene y
+ *   avisar con Cleared.
  *
  * Lo crea RunManager, que le asigna cada sala. Los enemigos colocados en la escena se
  * desactivan.
@@ -37,6 +38,10 @@ public class RoomCombat : MonoBehaviour
     public Color markColor = new Color(0.6f, 0.1f, 0.8f);
 
     public bool IsCleared { get; private set; }
+
+    // A esta sala le ha tocado uno de los maletines del piso. Lo decide RunManager antes de
+    // empezarla
+    public bool HasExtraCase { get; set; }
 
     public event Action Cleared;
 
@@ -111,6 +116,7 @@ public class RoomCombat : MonoBehaviour
         if (blocks > 0)
             SpawnBlocks(blocks);
 
+        CombatEvents.OnRoomStarted?.Invoke();
         StartCoroutine(RoomRoutine());
     }
 
@@ -210,6 +216,10 @@ public class RoomCombat : MonoBehaviour
     {
         StopRoom();
         IsCleared = true;
+
+        if (HasExtraCase || room.alwaysHasCase)
+            Briefcase.Create(area.bounds.center, room.caseGold);
+
         Cleared?.Invoke();
     }
 

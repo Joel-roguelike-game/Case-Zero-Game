@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,8 +7,8 @@ using UnityEngine.UI;
 /*
  * UIBuilder
  *
- * Piezas comunes para crear interfaz por código. Las usan PlayerHUD, BossBar, StatsPanel,
- * RoomCombat y GameMenu.
+ * Piezas comunes para crear interfaz por código. Las usan PlayerHUD, ItemsHUD, BossBar,
+ * StatsPanel, RoomCombat y GameMenu.
  */
 public static class UIBuilder
 {
@@ -16,6 +17,16 @@ public static class UIBuilder
 
     // Grosor del reborde de las barras
     private const float BarBorder = 3f;
+
+    // Radio de las esquinas redondeadas y tamaño de los dibujos hechos por código
+    private const int CornerRadius = 14;
+    private const int ArrowPixels = 32;
+    private const int EdgePixels = 64;
+
+    private static Sprite squareSprite;
+    private static Sprite roundedSprite;
+    private static Sprite arrowSprite;
+    private static Sprite edgeSprite;
 
     /*
      * Canvas fijo en la pantalla que crece o encoge con la ventana.
@@ -67,6 +78,97 @@ public static class UIBuilder
         image.color = color;
         image.raycastTarget = false;
         return image;
+    }
+
+    // Le pone las esquinas redondeadas, sea cual sea su tamaño
+    public static void SetRounded(Image image)
+    {
+        if (roundedSprite == null)
+            roundedSprite = CreateRoundedSprite();
+
+        image.sprite = roundedSprite;
+        image.type = Image.Type.Sliced;
+    }
+
+    /*
+     * Deja solo el borde de la imagen, que se desvanece hacia dentro. thickness es lo que
+     * ocupa: es el mismo en los cuatro lados, tenga la imagen la forma que tenga.
+     */
+    public static void SetEdges(Image image, float thickness)
+    {
+        if (edgeSprite == null)
+            edgeSprite = CreateEdgeSprite();
+
+        image.sprite = edgeSprite;
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = EdgePixels / thickness;
+    }
+
+    // Liso. Una imagen sin sprite no se puede rellenar a medias
+    public static Sprite GetSquareSprite()
+    {
+        if (squareSprite == null)
+        {
+            Texture2D white = Texture2D.whiteTexture;
+            squareSprite = Sprite.Create(white, new Rect(0f, 0f, white.width, white.height), Vector2.one * 0.5f);
+        }
+
+        return squareSprite;
+    }
+
+    // Triángulo que apunta hacia arriba
+    public static Sprite GetArrowSprite()
+    {
+        if (arrowSprite == null)
+            arrowSprite = CreateSprite(ArrowPixels, 0f, (x, y) =>
+                Mathf.Abs(x - (ArrowPixels / 2f)) <= (ArrowPixels - y) / 2f ? 1f : 0f);
+
+        return arrowSprite;
+    }
+
+    /*
+     * Un cuadrado con las 4 esquinas redondas. border le dice a Unity qué parte son esquinas:
+     * al estirarlo solo crece el centro. Un punto está dentro si dista menos del radio del
+     * centro de la esquina más cercana.
+     */
+    private static Sprite CreateRoundedSprite()
+    {
+        const int size = (CornerRadius * 2) + 4;
+
+        return CreateSprite(size, CornerRadius, (x, y) =>
+        {
+            float dx = x - Mathf.Clamp(x, CornerRadius, size - CornerRadius);
+            float dy = y - Mathf.Clamp(y, CornerRadius, size - CornerRadius);
+            return Mathf.Clamp01(CornerRadius - new Vector2(dx, dy).magnitude + 0.5f);
+        });
+    }
+
+    // Transparente en el centro. Al cuadrado, para que se note sobre todo al llegar al borde
+    private static Sprite CreateEdgeSprite()
+    {
+        const int size = (EdgePixels * 2) + 4;
+
+        return CreateSprite(size, EdgePixels, (x, y) =>
+        {
+            float dx = x - Mathf.Clamp(x, EdgePixels, size - EdgePixels);
+            float dy = y - Mathf.Clamp(y, EdgePixels, size - EdgePixels);
+            float distance = Mathf.Clamp01(new Vector2(dx, dy).magnitude / EdgePixels);
+            return distance * distance;
+        });
+    }
+
+    // Dibujo blanco. getAlpha dice cuánto se ve cada píxel, medido en su centro
+    private static Sprite CreateSprite(int size, float border, Func<float, float, float> getAlpha)
+    {
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        texture.wrapMode = TextureWrapMode.Clamp;
+
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, getAlpha(x + 0.5f, y + 0.5f)));
+
+        texture.Apply();
+        return Sprite.Create(texture, new Rect(0f, 0f, size, size), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * border);
     }
 
     // Ver SlantedBar. Con border, solo el reborde

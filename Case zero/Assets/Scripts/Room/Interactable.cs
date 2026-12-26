@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ using UnityEngine;
  * Algo de la sala con lo que el jugador interactúa pulsando una tecla (Espacio) cuando está cerca:
  * puertas, vendedor, cambio de personaje... Aquí está lo común: el dibujo provisional,
  * el texto y detectar al jugador. Cada tipo hereda de esta clase y dice en Interact qué
- * hace.
+ * hace. Con varios al alcance, solo responde el más cercano.
  */
 public abstract class Interactable : MonoBehaviour
 {
@@ -17,6 +18,11 @@ public abstract class Interactable : MonoBehaviour
 
     // Distancia desde el borde a la que ya se puede usar, sin tener que tocarlo
     private const float Reach = 1f;
+
+    private static readonly List<Interactable> all = new();
+
+    // Los que hay ahora en la sala
+    public static IReadOnlyList<Interactable> All => all;
 
     protected PlayerStats player;
 
@@ -33,6 +39,19 @@ public abstract class Interactable : MonoBehaviour
     private float age;
 
     protected abstract void Interact();
+
+    // false si ya no sirve para nada, como un maletín abierto
+    protected virtual bool CanInteract => true;
+
+    private void OnEnable()
+    {
+        all.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        all.Remove(this);
+    }
 
     protected static T Create<T>(Vector2 position, Vector2 size, Color color, string text) where T : Interactable
     {
@@ -78,8 +97,7 @@ public abstract class Interactable : MonoBehaviour
         age += Time.deltaTime;
         SetAlpha(Mathf.Clamp01(age / AppearTime));
 
-        Bounds area = new Bounds(transform.position, new Vector3(size.x + (Reach * 2f), size.y + (Reach * 2f), 100f));
-        bool near = playerCollider.enabled && area.Intersects(playerCollider.bounds);
+        bool near = IsReachable && !all.Exists(IsCloser);
 
         if (Time.time < messageUntil)
             label.text = message;
@@ -89,6 +107,23 @@ public abstract class Interactable : MonoBehaviour
         // La tecla no responde con los controles bloqueados, como en los menús
         if (near && input.InteractPressed)
             Interact();
+    }
+
+    private bool IsReachable
+    {
+        get
+        {
+            Bounds area = new Bounds(transform.position, new Vector3(size.x + (Reach * 2f), size.y + (Reach * 2f), 100f));
+            return CanInteract && playerCollider.enabled && area.Intersects(playerCollider.bounds);
+        }
+    }
+
+    // Del jugador al centro
+    private float Distance => Vector2.Distance(transform.position, playerCollider.transform.position);
+
+    private bool IsCloser(Interactable other)
+    {
+        return other != this && other.IsReachable && other.Distance < Distance;
     }
 
     // Con la tecla que use el jugador: puede cambiarla en plena partida, desde la pausa
@@ -108,6 +143,13 @@ public abstract class Interactable : MonoBehaviour
     {
         message = text;
         messageUntil = Time.time + MessageTime;
+    }
+
+    protected void SetLook(string text, Color color)
+    {
+        farText = text;
+        keyVersion = -1;
+        visual.color = color;
     }
 
     private void SetAlpha(float alpha)

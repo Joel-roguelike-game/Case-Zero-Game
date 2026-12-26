@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b8bda2acdb16eedada33d6e4b2b4e56, type: 3}
+  m_Name: Item_CultCloak
+  m_EditorClassIdentifier: Assembly-CSharp::ItemActiveBoost
+  itemName: Manto de la secta
+  build: 3
+  rarity: 2
+  stats:
+  - stat: 1
+    value: 30
+  - stat: 10
+    value: 22.5
+  boostedStat: 9
+  boost: 20
+  duration: 3

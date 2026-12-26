@@ -55,11 +55,13 @@ public static partial class CombatDebug
     // POCIONES
     // =========================
 
-    // Xeno, porque a los demás no les caben 100 de vida desde 20
+    // Con vida de sobra: curar 100 desde 20 no debe toparse con el máximo
     private static void PreparePotions(System.Func<IEnumerator> test)
     {
         PrepareRoom();
         UseClass("Class_Xeno");
+        player.maxHP.SetFlat(runner, 50f);
+        RefillPlayer();
         runner.StartCoroutine(test());
     }
 

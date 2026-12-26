@@ -10,7 +10,7 @@ public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, StartAndMid
  * Datos comunes a todos los tipos de sala. Cada tipo hereda de esta clase y escribe en
  * Run cómo se juega: SORoomWaves (combate), SORoomSurvival (supervivencia), SORoomBoss
  * (jefe) y SORoomSafe
- * (sin enemigos: inicial, lobby y descanso).
+ * (sin enemigos: inicial, lobby, descanso y despacho).
  *
  * Un ScriptableObject no guarda nada de la partida: lo que cambia (enemigos, texto,
  * marcas) está en RoomCombat, que ejecuta la sala.
@@ -35,6 +35,12 @@ public abstract class SORoom : ScriptableObject
     [Header("Bloques con munición")]
     [Tooltip("Si puede tener bloques. Cuántos salen lo sortea RoomCombat.")]
     public bool hasBlocks = true;
+
+    [Header("Maletín")]
+    [Tooltip("Da uno siempre al completarla. En las demás lo decide RunManager.")]
+    public bool alwaysHasCase;
+    [Tooltip("Oro que da, como mínimo (X) y como máximo (Y).")]
+    public Vector2Int caseGold = new Vector2Int(30, 100);
 
     // Lo que se lee arriba a la derecha con las puertas abiertas
     public virtual string ClearedText => "Elige una puerta";

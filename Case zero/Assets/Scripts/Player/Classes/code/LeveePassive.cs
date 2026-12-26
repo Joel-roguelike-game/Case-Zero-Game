@@ -88,11 +88,13 @@ public class LeveePassive : SOClassPassive
         {
             Reset(stats, s);
             s.windowEnd = Time.time + windowDuration;
+            stats.Effects.Add(this, StatType.MoveSpeed, windowDuration);
         }
         else if (activeRefresh)
         {
             // Refresca ventana si la activa está corriendo
             s.windowEnd = Time.time + windowDuration;
+            stats.Effects.Add(this, StatType.MoveSpeed, windowDuration);
         }
 
         // ───────────────
@@ -143,7 +145,10 @@ public class LeveePassive : SOClassPassive
                 damage = aoe,
                 isCrit = false,
                 source = stats,
-                triggersOnHit = false
+                triggersOnHit = false,
+
+                // Los críticos guardados ya llevaban los aumentos de daño
+                isFinal = true
             };
 
             e.ReceiveHit(ctx, 0f, 1f);

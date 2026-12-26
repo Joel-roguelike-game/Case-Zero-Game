@@ -22,8 +22,8 @@ public static partial class CombatDebug
     private const string CaseBossFight = "Nhoi: pelea completa";
 
     private const string NhoiPath = "Assets/Prefabs/Enemy/Bosses/Nhoi.prefab";
-    private const float BossBlade = 30f;
-    private const float BossBody = 25f;
+    private const float BossBlade = 18f;
+    private const float BossBody = 15f;
 
     private static readonly List<float> bossAttackTimes = new();
 
@@ -256,7 +256,7 @@ public static partial class CombatDebug
     private static IEnumerator TestBossGates(Boss boss)
     {
         EnemyCombat combat = boss.GetComponent<EnemyCombat>();
-        float[] expected = { 1200f, 900f, 600f, 300f };
+        float[] expected = { 720f, 540f, 360f, 180f };
         string error = null;
 
         for (int i = 0; i < expected.Length; i++)
@@ -318,8 +318,8 @@ public static partial class CombatDebug
         if (!Same(boss.Stats.baseDamage, BossBody * 1.5f))
             error ??= $"al 20 % su daño es {boss.Stats.baseDamage:F1} y debería ser {BossBody * 1.5f:F1}";
 
-        if (!Same(boss.Stats.baseStability, 300f))
-            error ??= $"tiene {boss.Stats.baseStability:F0} de firmeza y deberían ser 300";
+        if (!Same(boss.Stats.baseStability, 150f))
+            error ??= $"tiene {boss.Stats.baseStability:F0} de firmeza y deberían ser 150";
 
         HitBoss(boss, 9999f);
 

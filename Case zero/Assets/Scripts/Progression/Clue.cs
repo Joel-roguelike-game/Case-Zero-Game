@@ -15,10 +15,10 @@ public class Clue
     private const float Decimals = 10f;
 
     public SOProgression.ClueData Data { get; }
-    public ClueRarity Rarity { get; }
+    public Rarity Rarity { get; }
     public float Value { get; }
 
-    public Clue(SOProgression.ClueData data, ClueRarity rarity, float value)
+    public Clue(SOProgression.ClueData data, Rarity rarity, float value)
     {
         Data = data;
         Rarity = rarity;
@@ -40,32 +40,11 @@ public class Clue
             SOProgression.ClueData data = options[index];
             options.RemoveAt(index);
 
-            ClueRarity rarity = RollRarity(level);
+            Rarity rarity = SOProgression.RollRarity(option => progression.GetChance(option, level));
             rolled.Add(new Clue(data, rarity, RollValue(data.ranges[(int)rarity])));
         }
 
         return rolled;
-    }
-
-    /*
-     * Un número de 0 a 100 cae en el tramo de una rareza: con 75 y 18, del 0 al 75 es
-     * común y del 75 al 93, rara.
-     */
-    private static ClueRarity RollRarity(int level)
-    {
-        float roll = Random.Range(0f, 100f);
-
-        for (ClueRarity rarity = ClueRarity.Common; rarity < ClueRarity.Relic; rarity++)
-        {
-            float chance = SOProgression.Current.GetChance(rarity, level);
-
-            if (roll < chance)
-                return rarity;
-
-            roll -= chance;
-        }
-
-        return ClueRarity.Relic;
     }
 
     // En décimas y con enteros: todos los valores del tramo salen igual, extremos incluidos

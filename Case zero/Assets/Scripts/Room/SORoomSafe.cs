@@ -5,7 +5,8 @@ using UnityEngine;
  * SORoomSafe
  *
  * Sala sin enemigos: las puertas se abren al entrar. Tal cual es la sala inicial.
- * SORoomLobby y SORoomRest heredan de ella y añaden sus objetos en CreateContent.
+ * SORoomLobby y SORoomRest heredan de ella y añaden sus objetos en CreateContent. SORoomOffice,
+ * sus cajas.
  */
 [CreateAssetMenu(fileName = "RoomSafe", menuName = "Rooms/Safe")]
 public class SORoomSafe : SORoom

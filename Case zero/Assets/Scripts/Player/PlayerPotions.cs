@@ -73,6 +73,7 @@ public class PlayerPotions : MonoBehaviour
     {
         IsDrinking = true;
         stats.moveSpeed.SetPercent(this, -moveSlow);
+        stats.Effects.Add(this, StatType.MoveSpeed, drinkTime, false);
 
         for (float elapsed = 0f; elapsed < drinkTime; elapsed += Time.deltaTime)
         {
@@ -102,6 +103,10 @@ public class PlayerPotions : MonoBehaviour
     {
         IsDrinking = false;
         stats.moveSpeed.RemoveModifiers(this);
+
+        // Al destruir al jugador puede haberse destruido antes
+        if (stats.Effects != null)
+            stats.Effects.Remove(this);
 
         if (bar == null)
             return;
