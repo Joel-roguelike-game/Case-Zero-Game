@@ -31,7 +31,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseMark, prepare = () => PrepareWeapon("Class_Levee", null, TestMark),
             help = "Automática (8 s): el marcado recibe un 50 % más, el otro, un 10 % de eso, y su muerte quita la espera." },
         new MenuTest { name = CaseArmor, prepare = () => PrepareWeapon("Class_Xeno", null, TestArmor),
-            help = "Automática (22 s): los golpes llenan la barra verde. A los 15 s sin recibir daño empieza a bajar." },
+            help = "Automática (20 s): los golpes llenan la barra verde, y 17 s después sigue llena." },
         new MenuTest { name = CaseRelentless, prepare = () => PrepareWeapon("Class_Xeno", null, TestRelentless),
             help = "Automática (14 s): se cura, pega más y a los 5 s pierde vida. Termina sola la primera vez y a mano la segunda." },
         new MenuTest { name = CaseMeter, prepare = () => PrepareWeapon("Class_Levee", null, TestMeter),
@@ -181,16 +181,17 @@ public static partial class CombatDebug
     // XENO
     // =========================
 
-    private static string CheckArmor(string moment, float armor, float margin = 0.05f)
+    // Los multiplicadores, con Implacable en marcha
+    private static string CheckArmor(string moment, float armor, float meleeBonus = 1f, float rangedBonus = 1f)
     {
         float current = ((XenoPassive)player.classPassive).GetArmor(player);
-        float damage = 5f + (current * 0.075f);
+        float damage = 10f + (current * 0.075f);
 
-        if (Mathf.Abs(current - armor) > margin)
+        if (!Same(current, armor))
             return $"{moment} tiene {current:F1} de coraza y debería tener {armor:F1}";
 
-        if (!Same(player.caCDmg.Current, damage) || !Same(player.distDmg.Current, damage))
-            return $"{moment} hace {player.caCDmg.Current:F2} y {player.distDmg.Current:F2} de daño, y deberían ser {damage:F2}";
+        if (!Same(player.caCDmg.Current, damage * meleeBonus) || !Same(player.distDmg.Current, damage * rangedBonus))
+            return $"{moment} hace {player.caCDmg.Current:F2} y {player.distDmg.Current:F2} de daño, y deberían ser {damage * meleeBonus:F2} y {damage * rangedBonus:F2}";
 
         return null;
     }
@@ -211,17 +212,19 @@ public static partial class CombatDebug
 
         error ??= CheckArmor("tras mucho daño", 90f);
         RefillPlayer();
-        yield return new WaitForSeconds(14.8f);
-        error ??= CheckArmor("antes de los 15 s", 90f);
-        yield return new WaitForSeconds(2.2f);
-        error ??= CheckArmor("2 s después", 72f, 1.5f);
-        Report(CaseArmor, error, "la mitad del daño, máximo 90, 7,5 % como daño y baja 9 por segundo desde los 15 s");
+
+        // Antes empezaba a bajar a los 15 s sin recibir daño
+        yield return new WaitForSeconds(17f);
+        error ??= CheckArmor("17 s después", 90f);
+        Report(CaseArmor, error, "la mitad del daño, máximo 90, 7,5 % como daño y no baja con el tiempo");
     }
 
     private static string CheckBoost(string moment, bool boosted)
     {
-        float melee = boosted ? 6.5f : 5f;
-        float ranged = boosted ? 7f : 5f;
+        // La coraza suma antes de los porcentajes
+        float damage = 10f + (((XenoPassive)player.classPassive).GetArmor(player) * 0.075f);
+        float melee = damage * (boosted ? 1.3f : 1f);
+        float ranged = damage * (boosted ? 1.4f : 1f);
         float reach = boosted ? 2f : 1f;
 
         return Same(player.caCDmg.Current, melee) && Same(player.distDmg.Current, ranged) && Same(player.caCRange.Current, reach)
@@ -258,6 +261,9 @@ public static partial class CombatDebug
         if (Mathf.Abs(player.currentHp - 80.4f) > 1.5f)
             error ??= $"2 s después tiene {player.currentHp:F1} de vida y deberían ser unos 80";
 
+        // Ha perdido vida desde los 90 que tenía: la mitad es coraza
+        error ??= CheckArmor("mientras pierde vida", (90f - player.currentHp) * 0.5f, 1.3f, 1.4f);
+
         // El mínimo es 30
         player.currentHp = 31f;
         yield return new WaitForSeconds(0.5f);
@@ -284,7 +290,7 @@ public static partial class CombatDebug
         if (!Same(player.currentFocus, 100f))
             error ??= $"terminarla deja {player.currentFocus:F0} de focus y deberían ser 100";
 
-        Report(CaseRelentless, error, "cura, más daño y alcance, 4 % de vida por segundo hasta el 25 % y 20 s de cooldown al acabar");
+        Report(CaseRelentless, error, "cura, más daño y alcance, 4 % de vida por segundo hasta el 25 %, la mitad como coraza, y 20 s de cooldown al acabar");
     }
 
     private static string CheckArmorGone(string moment)

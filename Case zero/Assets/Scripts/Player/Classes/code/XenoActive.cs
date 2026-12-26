@@ -8,7 +8,7 @@ using UnityEngine;
  * - Gasta toda la coraza y cura una cantidad fija más una parte de ella.
  * - Más alcance cuerpo a cuerpo y más daño mientras dura.
  * - Los primeros segundos son gratis. Después se paga con vida, hasta quedarse en el mínimo o
- *   hasta volver a pulsar la habilidad. Esa pérdida no puede matar.
+ *   hasta volver a pulsar la habilidad. Esa pérdida no puede matar, y da coraza.
  * - El cooldown completo empieza al terminar.
  */
 [CreateAssetMenu(menuName = "Classes/Actives/XenoActive")]
@@ -44,9 +44,9 @@ public class XenoActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"- Gasta toda la coraza y cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura no gana más.\n" +
+        return $"- Gasta toda la coraza y cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura, los golpes recibidos no dan más.\n" +
                $"- +{meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo, +{meleeDamageBonus * 100f:0.#} % de daño cuerpo a cuerpo y +{rangedDamageBonus * 100f:0.#} % a distancia.\n" +
-               $"- A los {freeTime:0.#} s empieza a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. No puede matarlo.\n" +
+               $"- A los {freeTime:0.#} s empieza a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. No puede matarlo, y le da coraza como si fuera un golpe.\n" +
                $"- Termina al quedarse con un {minHealth * 100f:0.#} % de la vida, o al pulsar otra vez la habilidad, sin coste. El cooldown empieza entonces.";
     }
 
@@ -98,8 +98,10 @@ public class XenoActive : SOClassActive
 
         while (IsRunning(stats) && stats.currentHp > stats.maxHP.Current * minHealth)
         {
-            float lost = stats.maxHP.Current * drainPerSecond * Time.deltaTime;
-            stats.currentHp = Mathf.Max(stats.currentHp - lost, stats.maxHP.Current * minHealth);
+            // En el último frame solo se pierde lo que falta hasta el mínimo
+            float lost = Mathf.Min(stats.maxHP.Current * drainPerSecond * Time.deltaTime, stats.currentHp - (stats.maxHP.Current * minHealth));
+            stats.currentHp -= lost;
+            passive.GainArmor(stats, lost);
             yield return null;
         }
 

@@ -126,7 +126,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
 |---|---|---|---|---|---|---|---|
 | Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
-| Xeno | 120 | 50 | 5 / 5 | 8 | 30 | 500 / 600 | Maza, escopeta |
+| Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 500 / 600 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
 | Caela | 80 | 60 | 15 / 15 | 10 | 40 | 225 / 225 | Lanza, ballesta |
 | Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 300 / 400 | Hoz, rifle |
@@ -146,9 +146,9 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
   - La marca no tiene distancia máxima. Antes, 2,5 m.
 
 **Xeno: golpes recibidos convertidos en daño** (rework de Joel, 26-12-2026)
-- Pasiva, El Inmortal: gana como coraza un 50 % del daño recibido, hasta un 75 % de la vida máxima. Suma un 7,5 % de la coraza a los dos daños. Tras 15 s sin recibir daño, pierde un 10 % de la barra por segundo.
-- Activa, Implacable: gasta toda la coraza y cura 20 más un 50 % de ella. Mientras dura no gana coraza, tiene el doble de alcance cuerpo a cuerpo y hace un 30 % más de daño cuerpo a cuerpo y un 40 % más a distancia. A los 5 s empieza a perder un 4 % de la vida máxima por segundo. Termina al quedar con un 25 %, o al pulsar otra vez, sin gastar focus. Solo se puede terminar a mano pasados 5 s, y los 20 s de cooldown empiezan al terminar.
-- Reglas de Claude, por confirmar: la coraza no reduce el daño, solo lo que Joel describe; el alcance y el daño extra siguen mientras pierde vida; esa pérdida no cuenta como daño recibido.
+- Pasiva, El Inmortal: gana como coraza un 50 % del daño recibido, hasta un 75 % de la vida máxima. Suma un 7,5 % de la coraza a los dos daños. No se pierde con el tiempo: dura hasta usar la activa.
+- Activa, Implacable: gasta toda la coraza y cura 20 más un 50 % de ella. Mientras dura, los golpes no dan coraza, tiene el doble de alcance cuerpo a cuerpo y hace un 30 % más de daño cuerpo a cuerpo y un 40 % más a distancia. A los 5 s empieza a perder un 4 % de la vida máxima por segundo, y un 50 % de lo que pierde se convierte en coraza (Joel, 26-12-2026). Termina al quedar con un 25 %, o al pulsar otra vez, sin gastar focus. Solo se puede terminar a mano pasados 5 s, y los 20 s de cooldown empiezan al terminar.
+- Reglas de Claude, por confirmar: la coraza no reduce el daño, solo lo que Joel describe; el alcance y el daño extra siguen mientras pierde vida; esa pérdida da coraza, pero no cuenta como golpe para los objetos.
 - El 26-12-2026 Joel le bajó antes la vida de 150 a 120: era con diferencia la clase más fácil.
 
 **Barra de la pasiva** (Joel, 26-12-2026). Sobre los huecos de objetos, con su nombre y sus cargas:
@@ -313,7 +313,7 @@ El daño por nivel de esta tabla va del nivel 2 al 25:
 | Clase | Vida por nivel | Daño CaC | Daño a distancia | Vida a nivel 10 / 20 / 30 |
 |---|---|---|---|---|
 | Levee | 7 | 0,7 a 1,75 | 1,05 a 2,63 | 163 / 233 / 303 |
-| Xeno | 8,4 | 0,35 a 0,88 | 0,35 a 0,88 | 196 / 280 / 364 |
+| Xeno | 8,4 | 0,7 a 1,75 | 0,7 a 1,75 | 196 / 280 / 364 |
 | Blade | 5,6 | 0,91 a 2,28 | 0,77 a 1,93 | 130 / 186 / 242 |
 | Caela | 5,6 | 1,05 a 2,63 | 1,05 a 2,63 | 130 / 186 / 242 |
 | Zhex | 5,6 | 0,56 a 1,4 | 0,7 a 1,75 | 130 / 186 / 242 |

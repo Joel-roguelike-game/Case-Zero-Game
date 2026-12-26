@@ -449,7 +449,7 @@ Antes todos los golpes costaban 10, y las armas rápidas se quedaban sin energí
 
 `spinReady` se activa al hacer sangrar y se apaga al atacar: es lo que lo limita a un solo golpe. El segundo dato, `spinGiven`, cubre un caso raro. El sangrado se revisa en cada frame del dash; si atacas a mitad, gastas el giro, y el frame siguiente te daría otro. Con `spinGiven`, cada dash da uno como máximo.
 
-**Una prueba que no podía fallar.** La quemadura de la escopeta pasó de usar el daño cuerpo a cuerpo al daño a distancia. La prueba usaba a Xeno, que tiene 5 en los dos: habría salido `BIEN` con el código antiguo y con el nuevo. Ahora usa a Blade (13 y 11). Una prueba solo sirve si puede dar mal.
+**Una prueba que no podía fallar.** La quemadura de la escopeta pasó de usar el daño cuerpo a cuerpo al daño a distancia. La prueba usaba a Xeno, que tiene el mismo valor en los dos: habría salido `BIEN` con el código antiguo y con el nuevo. Ahora usa a Blade (13 y 11). Una prueba solo sirve si puede dar mal.
 
 **Para practicar.** Haz que el giro de la Guadaña caduque a los 5 s. Pista: guarda la hora, como en el apartado 18.
 
@@ -1260,3 +1260,21 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 **El doble clic.** Al elegir la carta del centro aparece la tienda con un botón debajo del ratón. Un segundo clic rápido compraría otra pista sin querer. Por eso la tienda ignora las compras durante 0,3 s, medidos con `unscaledTime`, porque con el juego en pausa el tiempo normal no avanza.
 
 **Para practicar.** Haz que el vendedor solo venda 3 pistas por sala. Pista: con el precio basta para saber cuántas has comprado, pero un contador se lee mejor.
+
+## 74. Quitar una mecánica: la coraza ya no baja
+
+**Dónde:** `XenoPassive`, `Class_Xeno.asset`.
+
+**Borrar, no apagar.** Se podía poner `decayPerSecond` a 0 y la coraza dejaría de bajar. Pero quedarían dos campos en el Inspector, una fecha guardada y una cuenta por frame que no sirven para nada. Si algún día vuelve, está en git.
+
+**Por qué `Tick` sigue ahí.** Parece que solo servía para bajar la barra, pero también llama a `ApplyDamage`, que recorta la coraza al 75 % de la vida máxima. Si dejas un objeto que da vida, el máximo baja y hay que recortarla en ese momento.
+
+**Quién la gasta.** Solo `XenoActive`, con `Consume`. También vuelve a 0 al empezar otra run, porque `Activate` crea un `State` nuevo. Entre salas se conserva.
+
+**El daño base no está en el código.** Pasar de 5 a 10 es cambiar dos números en el asset de la clase. Los niveles y las pistas salen de esa base, así que también se doblan. Lo que suma la coraza es una cantidad fija y no cambia.
+
+**La vida que quita la activa da coraza.** Esa pérdida no pasa por `TakeDamage`, así que no lanza `OnPlayerDamaged` y la pasiva no se enteraba. Lanzar el evento lo habría arreglado, pero también lo oyen los objetos, que reaccionarían a un golpe en cada frame. Por eso `XenoActive` llama directamente a `GainArmor`. El bloqueo se queda en `OnDamaged`: afecta a los golpes y no a esto.
+
+**Una prueba que puede fallar.** Espera 17 s y no 5, porque la versión antigua empezaba a bajar a los 15. Con 5 s habría salido `BIEN` también con el código viejo.
+
+**Para practicar.** Haz que la coraza se pierda a la mitad al cambiar de sala. Pista: busca en `CombatEvents` si algún evento avisa de una sala nueva.
