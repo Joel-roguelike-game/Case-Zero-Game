@@ -141,7 +141,7 @@ public class TutorialScreen : MonoBehaviour
             "- Sale de las cajas, que se rompen con un ataque, y a veces de los enemigos.\n" +
             "- El vendedor de las salas de descanso también la vende. Sube de precio con cada compra.\n\n" +
             Title("Oro") +
-            "- Sale de las cajas y de algunos enemigos. Sirve para comprar munición y para cambiar las pistas.\n" +
+            "- Sale de las cajas y de algunos enemigos. Sirve para comprar munición y pistas al vendedor, y para cambiar las cartas de una pista.\n" +
             "- Se pierde al terminar la run. Una parte se convierte en conocimiento, que es permanente.";
     }
 
@@ -177,7 +177,8 @@ public class TutorialScreen : MonoBehaviour
             Title("Pistas") +
             $"- Al limpiar la sala eliges una mejora entre {progression.cluesOffered} por cada nivel que hayas subido.\n" +
             "- Hay cinco rarezas: común, rara, única, legendaria y reliquia. Cuanto más nivel tienes, mejores salen.\n" +
-            $"- Si no te gustan, puedes cambiarlas por oro. Cuesta {progression.rerollCost} la primera vez y sube cada vez que las cambias. Al elegir una, vuelve al principio.\n\n" +
+            $"- Si no te gustan, puedes cambiarlas por oro. Cuesta {progression.rerollCost} la primera vez y sube cada vez que las cambias. Al elegir una, vuelve al principio.\n" +
+            "- El vendedor también las vende. Cada una sube el precio de la siguiente hasta que sales de la sala.\n\n" +
             Title("Estadísticas") +
             $"{Key(GameControl.Stats)} abre un panel con tus valores actuales, con todas las mejoras.";
     }

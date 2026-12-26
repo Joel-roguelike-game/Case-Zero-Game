@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 /*
@@ -15,6 +17,7 @@ public static partial class CombatDebug
     private const string CaseRest = "recargar pociones con el doctor";
     private const string CaseVendor = "comprar munición al vendedor";
     private const string CaseShop = "precio de la munición";
+    private const string CaseShopClue = "comprar pistas al vendedor";
     private const string CaseEnemyAmmo = "munición que sueltan los enemigos";
     private const string CaseBossFocus = "focus por dañar al jefe";
     private const string CaseEchoCooldown = "un eco de Blade cada 5 s";
@@ -26,9 +29,11 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateShopTests() => new()
     {
         new MenuTest { name = CaseVendor, prepare = PrepareVendor,
-            help = "Tienes 120 de oro y media munición. Acércate al vendedor (azul), pulsa Espacio y compra: quedan 20." },
+            help = "Tienes 270 de oro y media munición. Acércate al vendedor (azul), pulsa Espacio y compra munición y una pista: quedan 20." },
         new MenuTest { name = CaseShop, prepare = PrepareShop,
             help = "Automática (1 s): compra por 100 y por 200, y no llega para 400." },
+        new MenuTest { name = CaseShopClue, prepare = PrepareShopClue,
+            help = "Automática (5 s): no toques nada. Compra 3 pistas por 150, 200 y 250, y no llega para otra." },
         new MenuTest { name = CaseEnemyAmmo, prepare = PrepareEnemyAmmo,
             help = "Automática (2 s): mata a 3 enemigos. Solo uno debe soltar munición." }
     };
@@ -77,7 +82,7 @@ public static partial class CombatDebug
     private static void PrepareVendor()
     {
         PrepareRoom();
-        player.gold = 120;
+        player.gold = 270;
         player.currentAmmo = player.weaponRanged.maxAmmo / 2;
         StartRoom("Room_Rest");
     }
@@ -139,6 +144,93 @@ public static partial class CombatDebug
 
         player.gold = 0;
         Report(CaseShop, error, "100, 200 y 400; en otra sala, 100");
+    }
+
+    private static void PrepareShopClue()
+    {
+        PrepareRoom();
+        UseClass("Class_Levee");
+        StartRoom("Room_Rest");
+        runner.StartCoroutine(TestShopClue());
+    }
+
+    // Pulsa los botones de verdad, como haría el jugador
+    private static IEnumerator TestShopClue()
+    {
+        yield return null;
+        GameMenu menu = GameMenu.Instance;
+        Vendor vendor = Object.FindFirstObjectByType<Vendor>();
+        Button buy = menu.transform.Find("Shop/Clue").GetComponent<Button>();
+        Button card = menu.transform.Find("ClueSelect/Card1").GetComponent<Button>();
+        string error = null;
+
+        player.gold = 650;
+        int gold = player.gold;
+        menu.OpenShop(vendor);
+
+        foreach (int cost in new[] { 150, 200, 250 })
+        {
+            // Recién abierta no vende, para que un doble clic no compre dos
+            buy.onClick.Invoke();
+
+            if (player.gold != gold)
+                error ??= "vende nada más abrirse la tienda";
+
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            if (!buy.interactable || !buy.GetComponentInChildren<TextMeshProUGUI>().text.Contains($" {cost} "))
+                error ??= $"el botón debería pedir {cost} y poderse pulsar";
+
+            buy.onClick.Invoke();
+            gold -= cost;
+
+            if (player.gold != gold || menu.Current != GameMenu.MenuScreen.ClueSelect)
+            {
+                Report(CaseShopClue, $"tras pagar {cost} quedan {player.gold} de oro, deberían quedar {gold}, y la pantalla es {menu.Current}", "");
+                yield break;
+            }
+
+            // Las cartas tardan medio segundo en responder
+            yield return new WaitForSecondsRealtime(0.8f);
+            float[] before = GetClueStats();
+            card.onClick.Invoke();
+            float[] after = GetClueStats();
+            int changed = 0;
+
+            for (int i = 0; i < before.Length; i++)
+                if (after[i] > before[i])
+                    changed++;
+
+            if (changed != 1)
+                error ??= $"la pista cambia {changed} estadísticas y debería cambiar 1";
+            else if (menu.Current != GameMenu.MenuScreen.Shop)
+                error ??= $"tras elegir sale {menu.Current} y debería volver a la tienda";
+        }
+
+        yield return new WaitForSecondsRealtime(0.5f);
+
+        if (buy.interactable || vendor.BuyClue() || player.gold != 50 || vendor.CluePrice != 300)
+            error ??= $"la cuarta cuesta {vendor.CluePrice} y debería costar 300 y no venderse con 50 de oro";
+        else if (vendor.AmmoPrice != 100)
+            error ??= $"comprar pistas deja la munición en {vendor.AmmoPrice} y debería seguir en 100";
+
+        menu.transform.Find("Shop/Back").GetComponent<Button>().onClick.Invoke();
+
+        if (menu.Current != GameMenu.MenuScreen.None)
+            error ??= $"al volver sale {menu.Current} y debería seguir la partida";
+
+        // Otra sala de descanso
+        RoomCombat.ClearInteractables();
+        yield return null;
+        StartRoom("Room_Rest");
+        yield return null;
+        int price = Object.FindFirstObjectByType<Vendor>().CluePrice;
+
+        if (price != 150)
+            error ??= $"en otra sala empieza en {price} y debería empezar en 150";
+
+        player.gold = 0;
+        Report(CaseShopClue, error, "150, 200 y 250; en otra sala, 150");
     }
 
     // =========================

@@ -21,7 +21,8 @@ using static UIBuilder;
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
- * - Elección de pistas, al completar una sala en la que se ha subido de nivel.
+ * - Elección de pistas, al completar una sala en la que se ha subido de nivel o al comprar
+ *   una al vendedor.
  * - Cambio de un objeto por otro, al coger uno con los huecos llenos.
  * - Pausa (Escape): continuar, cómo jugar, configuración o terminar la run. Muestra sus datos
  *   y los objetos.
@@ -79,6 +80,9 @@ public class GameMenu : MonoBehaviour
     private RectTransform deathScreen;
     private RectTransform clueScreen;
     private ClueScreen clueCards;
+
+    // Quien ha vendido la pista que se está eligiendo. null si viene de subir de nivel
+    private Vendor clueVendor;
     private RectTransform detailsScreen;
     private ClassDetails classDetails;
     private RectTransform shopScreen;
@@ -319,12 +323,32 @@ public class GameMenu : MonoBehaviour
     {
         cluePlayer = player;
         cluesFinished = onFinished;
+        clueVendor = null;
+        StopGame();
+        ShowNextClue();
+    }
+
+    /*
+     * Una sola elección, ya pagada. No pasa por PendingClues, que es de los niveles, y al
+     * terminar vuelve a la tienda.
+     */
+    public void OpenBoughtClue(Vendor vendor)
+    {
+        cluePlayer = vendor.Customer;
+        clueVendor = vendor;
         StopGame();
         ShowNextClue();
     }
 
     private void ShowNextClue()
     {
+        if (clueVendor != null)
+        {
+            clueCards.SetClues(Clue.Roll(cluePlayer.level), cluePlayer, "Pista comprada");
+            Show(MenuScreen.ClueSelect);
+            return;
+        }
+
         if (cluePlayer.PendingClues.Count == 0)
         {
             Resume();
@@ -342,8 +366,15 @@ public class GameMenu : MonoBehaviour
 
     private void ChooseClue(Clue clue)
     {
-        cluePlayer.PendingClues.Dequeue();
         cluePlayer.ApplyClue(clue);
+
+        if (clueVendor != null)
+        {
+            OpenShop(clueVendor);
+            return;
+        }
+
+        cluePlayer.PendingClues.Dequeue();
         ShowNextClue();
     }
 

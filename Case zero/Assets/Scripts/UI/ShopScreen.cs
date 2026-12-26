@@ -7,16 +7,26 @@ using static UIBuilder;
 /*
  * ShopScreen
  *
- * Tienda del vendedor. GameMenu la abre y la cierra; el precio y la compra son de Vendor.
+ * Tienda del vendedor. GameMenu la abre y la cierra; los precios y las compras son de Vendor.
+ *
+ * Al abrirse ignora las compras un instante: tras elegir una pista, el botón aparece justo
+ * debajo del ratón, y un doble clic compraría otra.
  */
 public class ShopScreen : MonoBehaviour
 {
+    private const float ReadyDelay = 0.3f;
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
     private Vendor vendor;
     private TextMeshProUGUI info;
     private Button ammoButton;
     private TextMeshProUGUI ammoText;
+    private Button clueButton;
+    private TextMeshProUGUI clueText;
+    private float readyAt;
+
+    // El juego está en pausa: solo avanza el tiempo sin escalar
+    private bool IsReady => Time.unscaledTime >= readyAt;
 
     // screen ya tiene el fondo y el título
     public static ShopScreen Create(RectTransform screen, Color buttonColor, UnityAction onClose)
@@ -29,6 +39,7 @@ public class ShopScreen : MonoBehaviour
     public void Open(Vendor opened)
     {
         vendor = opened;
+        readyAt = Time.unscaledTime + ReadyDelay;
         Refresh();
     }
 
@@ -43,12 +54,25 @@ public class ShopScreen : MonoBehaviour
         ammoText.text = vendor.AmmoAmount == 0
             ? "Munición llena"
             : $"Comprar munición: +{vendor.AmmoAmount} por {vendor.AmmoPrice} de oro";
+
+        clueButton.interactable = vendor.CanBuyClue;
+        clueText.text = $"Comprar una pista: {vendor.CluePrice} de oro";
     }
 
     private void BuyAmmo()
     {
+        if (!IsReady)
+            return;
+
         vendor.BuyAmmo();
         Refresh();
+    }
+
+    // Se cambia a las cartas. Al volver, Open() actualiza el oro y el precio
+    private void BuyClue()
+    {
+        if (IsReady)
+            vendor.BuyClue();
     }
 
     private void Build(RectTransform screen, Color buttonColor, UnityAction onClose)
@@ -60,7 +84,10 @@ public class ShopScreen : MonoBehaviour
         ammoButton = CreateButton(screen, "Ammo", 0f, buttonColor, BuyAmmo);
         ammoText = ammoButton.GetComponentInChildren<TextMeshProUGUI>();
 
-        Button close = CreateButton(screen, "Back", -110f, buttonColor, onClose);
+        clueButton = CreateButton(screen, "Clue", -100f, buttonColor, BuyClue);
+        clueText = clueButton.GetComponentInChildren<TextMeshProUGUI>();
+
+        Button close = CreateButton(screen, "Back", -210f, buttonColor, onClose);
         close.GetComponentInChildren<TextMeshProUGUI>().text = "Volver";
     }
 

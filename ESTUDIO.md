@@ -1242,3 +1242,21 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 **Focus con muchos enemigos** (`EnemyCombat.GetFocusDivider`). El que acaba de morir ya no está en `Alive`, y hay que sumarlo a mano. Si no, el último de la sala contaría como cero enemigos.
 
 **El `MAL` del Bruiser a 0,00** (`CheckEnemyGap`). El comprobador no miraba a los aturdidos, tampoco para apuntar dónde estaban. Al despertar comparaba con una posición antigua y creía que se había movido él, cuando te habías acercado tú.
+
+## 73. Una pista de tienda con la pantalla de siempre
+
+**Dónde:** `Vendor.BuyClue`, `GameMenu.OpenBoughtClue`, `ShopScreen`.
+
+**Reutilizar la pantalla.** Las cartas, el botón de cambiarlas y el efecto ya existían. Solo cambian dos cosas: de dónde viene la elección y adónde se vuelve. Las decide una variable, `clueVendor`: `null` si vienes de subir de nivel, y el vendedor si la has comprado.
+
+**Por qué no usar la cola.** `PendingClues` guarda los niveles subidos. Meter ahí la comprada parecía lo más corto, pero el título diría "Nivel 8" sin haber subido, y si algo te sacara de la tienda, quedaría pendiente para la siguiente sala.
+
+**Cobrar y abrir, juntos.** `BuyClue` hace las dos cosas. Si cobrase el vendedor y abriese la tienda, alguien podría llamar solo a la mitad y perderías el oro.
+
+**Sumar o multiplicar.** La munición hace `AmmoPrice *= 2` y la pista, `CluePrice += 50`. Cinco compras de munición cuestan 3100; cinco pistas, 1250.
+
+**Nadie reinicia el precio.** Cada sala crea un `Vendor` nuevo y sus campos empiezan en el valor inicial. No hay código para "volver a 150".
+
+**El doble clic.** Al elegir la carta del centro aparece la tienda con un botón debajo del ratón. Un segundo clic rápido compraría otra pista sin querer. Por eso la tienda ignora las compras durante 0,3 s, medidos con `unscaledTime`, porque con el juego en pausa el tiempo normal no avanza.
+
+**Para practicar.** Haz que el vendedor solo venda 3 pistas por sala. Pista: con el precio basta para saber cuántas has comprado, pero un contador se lee mejor.

@@ -3,15 +3,19 @@ using UnityEngine;
 /*
  * Vendor
  *
- * Vendedor de la sala de descanso. Abre la tienda (ShopScreen), que de momento solo vende
- * munición. Aquí están el precio y la compra.
+ * Vendedor de la sala de descanso. Abre la tienda (ShopScreen), que vende munición y
+ * pistas. Aquí están los precios y las compras.
  *
- * Cada sala crea el suyo: por eso el precio vuelve al inicial al salir.
+ * Cada sala crea el suyo: por eso los precios vuelven al inicial al salir.
  */
 public class Vendor : Interactable
 {
     private const int FirstAmmoPrice = 100;
     private const int AmmoPriceGrowth = 2;
+
+    // La munición se encarece multiplicando; las pistas, sumando
+    private const int FirstCluePrice = 150;
+    private const int CluePriceGrowth = 50;
 
     // Parte de la munición máxima que da cada compra
     private const float AmmoPart = 0.2f;
@@ -21,6 +25,7 @@ public class Vendor : Interactable
 
     public PlayerStats Customer => player;
     public int AmmoPrice { get; private set; } = FirstAmmoPrice;
+    public int CluePrice { get; private set; } = FirstCluePrice;
 
     // Lo que daría comprar ahora: con la munición casi llena, menos. 0 si está llena
     public int AmmoAmount
@@ -33,6 +38,7 @@ public class Vendor : Interactable
     }
 
     public bool CanBuyAmmo => AmmoAmount > 0 && player.gold >= AmmoPrice;
+    public bool CanBuyClue => player.gold >= CluePrice;
 
     public static void Create(Vector2 position)
     {
@@ -61,6 +67,20 @@ public class Vendor : Interactable
         player.GainAmmo(amount);
         AmmoPrice *= AmmoPriceGrowth;
         CombatDebug.AmmoBought(player, goldBefore, price, ammoBefore, amount);
+        return true;
+    }
+
+    /*
+     * Cobra, encarece la siguiente y abre la elección entre 3 cartas. Al elegir, GameMenu
+     * vuelve a la tienda. Devuelve false si no llega el oro.
+     */
+    public bool BuyClue()
+    {
+        if (!player.SpendGold(CluePrice))
+            return false;
+
+        CluePrice += CluePriceGrowth;
+        GameMenu.Instance.OpenBoughtClue(this);
         return true;
     }
 }

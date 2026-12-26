@@ -575,7 +575,11 @@ La munición de las cajas es la mitad de balas que antes (Joel, 25-12-2026). Com
 
 Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redondea hacia abajo.
 
-**Vendedor (Joel, 25-12-2026).** De momento solo vende munición: un 20 % de la máxima por 100 de oro. El precio se duplica con cada compra (200, 400...) hasta salir de la sala. Con la munición llena no vende.
+**Vendedor (Joel).** Los precios vuelven al inicial al salir de la sala.
+- **Munición (25-12-2026):** un 20 % de la máxima por 100 de oro. El precio se duplica con cada compra (200, 400...). Con la munición llena no vende.
+- **Pistas (26-12-2026):** 150 de oro la primera, y cada compra encarece la siguiente en 50 (200, 250...).
+
+Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cartas, como al subir de nivel, con las rarezas del nivel actual. Las cartas se pueden cambiar por oro. No se puede cancelar una vez pagada, y al elegir se vuelve a la tienda.
 
 ### Progresión entre runs y guardado
 

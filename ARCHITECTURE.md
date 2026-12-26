@@ -749,7 +749,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 ### Objetos con los que se interactúa: Interactable
 
 Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor, Blacksmith, ClassChanger, Briefcase e ItemPickup. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade la tecla de interactuar al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
-- Vendor: abre GameMenu.OpenShop(). Tiene el precio y la compra (BuyAmmo); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que el precio vuelve al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
+- Vendor: abre GameMenu.OpenShop(). Tiene los precios y las compras (BuyAmmo y BuyClue); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que los precios vuelven al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
 - Doctor: llama a PlayerPotions.Refill().
 - Blacksmith (herrero): abre GameMenu.OpenSmith(). CanEvolve() compara las evoluciones que se llevan (SOWeapon.isEvolution) con las que permite SOProgression; no se guarda ninguna cuenta. Evolve() llama a PlayerStats.EquipWeapon(). SmithScreen dibuja las cartas.
 - ClassChanger: abre GameMenu.OpenClassChange().
@@ -842,6 +842,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
+- OpenBoughtClue(), que llama Vendor.BuyClue() tras cobrar, muestra una sola elección en la misma pantalla, sin tocar PendingClues, y vuelve a la tienda. clueVendor distingue los dos casos.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.
