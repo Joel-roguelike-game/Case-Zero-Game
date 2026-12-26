@@ -111,7 +111,8 @@ public class ClassDetails : MonoBehaviour
 
     private void ShowStats(SOPlayerClass c)
     {
-        float growth = SOProgression.Current.statsPerLevel;
+        SOProgression progression = SOProgression.Current;
+        float growth = progression.statsPerLevel;
 
         Clear(statNames, statValues);
         AddHeader(statNames, statValues, "Estadísticas a nivel 1");
@@ -131,8 +132,11 @@ public class ClassDetails : MonoBehaviour
         AddStat("", "");
         AddHeader(statNames, statValues, "Suma por nivel");
         AddStat("Vida", $"+{c.maxHP * growth:0.##}");
-        AddStat("Daño cuerpo a cuerpo", $"+{c.caCDmg * growth:0.##}");
-        AddStat("Daño a distancia", $"+{c.distDmg * growth:0.##}");
+        AddStat("Daño cuerpo a cuerpo", GetDamageStep(c.caCDmg));
+        AddStat("Daño a distancia", GetDamageStep(c.distDmg));
+
+        // Del primer nivel que sumas al que ya da el máximo
+        string GetDamageStep(float damage) => $"+{damage * growth:0.##} a +{damage * growth * progression.damageStepGrowth:0.##}";
     }
 
     /*

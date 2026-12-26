@@ -140,7 +140,7 @@ Los assets están en Resources/Classes. GameMenu ofrece todos los que haya en es
 ### Niveles y pistas: SOProgression, Clue y ClueScreen
 
 Están en la carpeta Progression.
-- **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, mejora por nivel, rarezas y valores de las pistas, rareza de los objetos por piso (GetItemChance) y requisitos del herrero (GetEvolutionsAllowed). SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
+- **SOProgression:** todos los números de la progresión, en Resources/Progression: nivel de enemigos y jefes por piso, su escalado, experiencia por nivel, vida y daño del jugador a cada nivel (GetPlayerHealthMultiplier y GetPlayerDamageMultiplier), rarezas y valores de las pistas, rareza de los objetos por piso (GetItemChance) y requisitos del herrero (GetEvolutionsAllowed). SOProgression.Current lo da desde cualquier sitio. Con scaleEnemies desactivado, todos los enemigos son de nivel 1.
 - **Clue:** una pista ya sorteada. Roll(nivel) saca las de una elección. El propio objeto es el origen de su modificador en StatValue, así que dos iguales se suman.
 - **ClueScreen:** dibuja las cartas y el botón de cambiarlas. La abre GameMenu.
 - **Cambiar las cartas:** GameMenu.RerollClues() llama a PlayerStats.PayReroll(), que cobra RerollCost y lo encarece, y vuelve a sortear la misma elección. ApplyClue() y LoadClass() devuelven el precio al inicial (rerollCost y rerollCostGrowth en SOProgression).

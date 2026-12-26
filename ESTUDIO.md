@@ -1195,6 +1195,22 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 
 **Para practicar.** Haz que evolucionar cueste 200 de oro. Pista: `PlayerStats.SpendGold` devuelve `false` si no llega.
 
+## 69. Sumar cada vez más: el daño por nivel
+
+**Dónde:** `SOProgression.GetPlayerDamageMultiplier`, `PlayerStats.ApplyLevel`.
+
+**Dos cosas que crecen.** Una es tu daño. La otra es cuánto daño te da cada nivel, y es la que ahora sube: un 7 % de la base al llegar al nivel 2 y un 17,5 % (x2,5) desde el 25.
+
+**`Mathf.Lerp` reparte el camino.** `Lerp(1, 2.5, t)` da 1 con t = 0, 2,5 con t = 1 y el punto medio con t = 0,5. Aquí t es `(i - 2) / 23`: vale 0 en el nivel 2 y 1 en el 25. Más allá, `Lerp` no se pasa: con t = 1,2 sigue dando 2,5. Por eso no hace falta ningún `if` para "del 25 en adelante".
+
+**Por qué hay un bucle.** Con el 7 % fijo bastaba multiplicar: 9 niveles, 9 veces 7 %. Ahora cada nivel suma una cantidad distinta y hay que sumarlas una a una. Son 29 vueltas como mucho y solo al subir de nivel, así que no cuesta nada.
+
+**Un detalle fácil de confundir.** "x2,5" es lo que suma el nivel, no tu daño. A nivel 25 tu daño es x3,94: la base más 24 sumas, cada una mayor que la anterior.
+
+**Siempre desde la base.** `ApplyLevel` no hace "daño actual + algo". Recalcula todo desde la clase, así que llamarlo dos veces da lo mismo. Las pistas y los objetos van aparte, en `StatValue`, y se aplican encima.
+
+**Para practicar.** Pon `damageStepGrowth` a 1 en el asset Progression y pasa la prueba "subir de nivel". Dará `MAL`, y las cifras del mensaje serán las del 7 % fijo.
+
 ## 70. Quitar probabilidad a unos es dársela a otros
 
 **Dónde:** `SOProgression.GetItemChance` y `RollRarity`.

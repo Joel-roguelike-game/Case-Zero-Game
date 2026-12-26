@@ -78,6 +78,10 @@ public class SOProgression : ScriptableObject
     public int maxLevel = 30;
     [Tooltip("Vida y los dos daños: parte de la base de la clase que suma cada nivel.")]
     public float statsPerLevel = 0.07f;
+    [Tooltip("Lo que suma cada nivel a los dos daños crece poco a poco, hasta multiplicarse por esto.")]
+    public float damageStepGrowth = 2.5f;
+    [Tooltip("Nivel en el que llega a ese máximo. Desde ahí, todos suman lo mismo.")]
+    public int damageStepFullLevel = 25;
     [Tooltip("Experiencia para pasar del nivel 1 al 2.")]
     public float firstLevelXp = 200f;
     [Tooltip("Cada nivel cuesta lo del anterior, más esto, más lo siguiente por el nivel actual.")]
@@ -198,6 +202,26 @@ public class SOProgression : ScriptableObject
     // =========================
     // JUGADOR
     // =========================
+
+    // Por cuánto se multiplica la vida de la clase a ese nivel. Todos los niveles suman lo mismo
+    public float GetPlayerHealthMultiplier(int level)
+    {
+        return 1f + (statsPerLevel * (level - 1));
+    }
+
+    /*
+     * Lo mismo para los dos daños, pero cada nivel suma más que el anterior: x1 al llegar al
+     * 2, y el máximo desde damageStepFullLevel.
+     */
+    public float GetPlayerDamageMultiplier(int level)
+    {
+        float multiplier = 1f;
+
+        for (int i = 2; i <= level; i++)
+            multiplier += statsPerLevel * Mathf.Lerp(1f, damageStepGrowth, (i - 2f) / (damageStepFullLevel - 2f));
+
+        return multiplier;
+    }
 
     // Lo que cuesta pasar de ese nivel al siguiente. 0 en el máximo
     public float GetXpToNextLevel(int level)

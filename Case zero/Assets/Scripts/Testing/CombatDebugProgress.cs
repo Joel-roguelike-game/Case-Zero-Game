@@ -86,8 +86,8 @@ public static partial class CombatDebug
 
         if (player.level != 3 || !Same(player.xP, 10f))
             error = $"con 464 de experiencia queda a nivel {player.level} con {player.xP:F0}, y debería ser el 3 con 10";
-        else if (!Same(player.maxHP.Current, 114f) || !Same(player.caCDmg.Current, 11.4f) || !Same(player.distDmg.Current, 17.1f))
-            error = $"a nivel 3 tiene {player.maxHP.Current:F1} de vida y {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 114, 11,4 y 17,1";
+        else if (!Same(player.maxHP.Current, 114f) || !Near(player.caCDmg.Current, 11.446f) || !Near(player.distDmg.Current, 17.168f))
+            error = $"a nivel 3 tiene {player.maxHP.Current:F1} de vida y {player.caCDmg.Current:F2} y {player.distDmg.Current:F2} de daño, y deberían ser 114, 11,45 y 17,17";
         else if (!Same(player.currentHp, 54f))
             error = $"tenía 40 de vida y tiene {player.currentHp:F1}: debería curarse solo los 14 ganados";
         else if (player.PendingClues.Count != 2)
@@ -102,14 +102,20 @@ public static partial class CombatDebug
 
             if (player.level != level + 1)
                 error ??= $"con la experiencia justa no pasa del nivel {level}";
+
+            // De 10 a 39,4: con 7 % fijo serían 26,8. Desde el 25 cada nivel suma 1,75
+            if (player.level == 25 && !Same(player.caCDmg.Current, 39.4f))
+                error ??= $"a nivel 25 tiene {player.caCDmg.Current:F1} de daño cuerpo a cuerpo y debería tener 39,4";
         }
 
         player.GainXp(100000f);
 
         if (player.level != 30 || player.xP != 0f || !Same(player.maxHP.Current, 303f))
             error ??= $"en el máximo queda a nivel {player.level}, con {player.xP:F0} de experiencia y {player.maxHP.Current:F0} de vida";
+        else if (!Same(player.caCDmg.Current, 48.15f) || !Same(player.distDmg.Current, 72.225f))
+            error ??= $"a nivel 30 tiene {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 48,2 y 72,2";
 
-        Report(CaseLevels, error, "7 % de la base por nivel, la experiencia sobrante se conserva y el máximo es 30");
+        Report(CaseLevels, error, "vida, 7 % de la base por nivel; daño, del 7 al 17,5 %. La experiencia sobrante se conserva y el máximo es 30");
     }
 
     // =========================

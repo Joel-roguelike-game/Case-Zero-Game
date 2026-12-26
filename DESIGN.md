@@ -299,16 +299,24 @@ Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
 ### Niveles del jugador (aprobado por Joel el 25-12-2026)
 
 - Nivel máximo: 30. Dura lo que la run.
-- Cada nivel suma un 7 % **de la base de la clase** en vida máxima, daño cuerpo a cuerpo y daño a distancia: siempre la misma cantidad. A nivel 30, x3,03.
+- **Vida máxima:** cada nivel suma un 7 % de la base de la clase, siempre la misma cantidad. A nivel 30, x3,03.
+- **Daño cuerpo a cuerpo y a distancia (Joel, 26-12-2026):** lo que suma cada nivel crece poco a poco. Empieza en el 7 % de la base, al llegar al nivel 2, y es x2,5 (un 17,5 %) desde el nivel 25. Solo crece el daño del personaje: el daño fijo del arma y las pistas no cambian con el nivel.
 - Se aplica al momento, y cura la vida ganada.
+
+| Nivel | 5 | 10 | 15 | 20 | 25 | 30 |
+|---|---|---|---|---|---|---|
+| Daño, sobre la base | x1,31 | x1,79 | x2,4 | x3,11 | x3,94 | x4,82 |
+| Con el 7 % fijo de antes | x1,28 | x1,63 | x1,98 | x2,33 | x2,68 | x3,03 |
+
+El daño por nivel de esta tabla va del nivel 2 al 25:
 
 | Clase | Vida por nivel | Daño CaC | Daño a distancia | Vida a nivel 10 / 20 / 30 |
 |---|---|---|---|---|
-| Levee | 7 | 0,7 | 1,05 | 163 / 233 / 303 |
-| Xeno | 8,4 | 0,35 | 0,35 | 196 / 280 / 364 |
-| Blade | 5,6 | 0,91 | 0,77 | 130 / 186 / 242 |
-| Caela | 5,6 | 1,05 | 1,05 | 130 / 186 / 242 |
-| Zhex | 5,6 | 0,56 | 0,7 | 130 / 186 / 242 |
+| Levee | 7 | 0,7 a 1,75 | 1,05 a 2,63 | 163 / 233 / 303 |
+| Xeno | 8,4 | 0,35 a 0,88 | 0,35 a 0,88 | 196 / 280 / 364 |
+| Blade | 5,6 | 0,91 a 2,28 | 0,77 a 1,93 | 130 / 186 / 242 |
+| Caela | 5,6 | 1,05 a 2,63 | 1,05 a 2,63 | 130 / 186 / 242 |
+| Zhex | 5,6 | 0,56 a 1,4 | 0,7 a 1,75 | 130 / 186 / 242 |
 
 ### Experiencia (aprobado por Joel el 25-12-2026)
 
@@ -378,10 +386,10 @@ Estimación con pistas, sin evoluciones ni objetos. Es cuántos golpes más que 
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Enemigo normal | x1,3 | x1,7 | x2,2 | x2,9 | x3,6 | x4,5 | x6 | x8 |
-| Jefe | - | x2,8 | - | x4,2 | - | x6,5 | - | x11,5 |
+| Enemigo normal | x1,3 | x1,6 | x2 | x2,4 | x2,9 | x3,5 | x4,4 | x5,5 |
+| Jefe | - | x2,6 | - | x3,5 | - | x5 | - | x8 |
 
-Es la estimación con la vida del 26-12-2026.
+Es la estimación con la vida y el daño por nivel del 26-12-2026. Con el 7 % fijo, el piso 8 quedaba en x8 y su jefe, en x11,5. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
 
 El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos, y los objetos: los 6 juntos deberían dar algo más de x3. Joel quiere que los objetos sean fuertes. Con seis buenos salen entre x3 y x3,3 (estimación de Claude, sin comprobar jugando).
 

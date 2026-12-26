@@ -172,6 +172,7 @@ public class TutorialScreen : MonoBehaviour
         return Title("Niveles") +
             "- Matar enemigos da experiencia. El nivel se ve junto a tus barras.\n" +
             $"- Cada nivel suma un {progression.statsPerLevel * 100f:0.#} % de tu vida y tu daño iniciales. El máximo es el {progression.maxLevel}.\n" +
+            $"- El daño que suma cada nivel va creciendo: desde el {progression.damageStepFullLevel}, x{progression.damageStepGrowth:0.#}.\n" +
             "- Los niveles duran lo que dura la run.\n\n" +
             Title("Pistas") +
             $"- Al limpiar la sala eliges una mejora entre {progression.cluesOffered} por cada nivel que hayas subido.\n" +

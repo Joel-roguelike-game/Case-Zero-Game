@@ -17,7 +17,8 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Pistas clave: diseñar las de Levee y Xeno tras su rework.
+1. **Daño por nivel progresivo, hasta x2,5 en el 25: pendiente de probar.** Prueba "subir de nivel", en Niveles y pistas.
+2. Pistas clave: diseñar las de Levee y Xeno tras su rework.
 
 ## 3. Siguiente
 
@@ -87,7 +88,7 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 ### 2026-12-26
 - **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. Después, rework de Levee y Xeno, barra de la pasiva (también para el eco de Blade) y doble estabilidad tras un parry. 11 pruebas nuevas. Tras jugarlo Joel: herrero, puertas sin repetir, enemigos que no se pisan, destello en embestidas y disparos, supervivencia que se adelanta, botín dentro de la sala y números nuevos de enemigos, niveles, focus y objetos. 7 pruebas más.
 - **Probado:** los objetos, solo en parte: Joel abrió un maletín, `BIEN`. Joel ejecuta casi todas las pruebas de objetos, balance, Levee y Xeno, `BIEN`. Salieron 2 `MAL`, por errores de las pruebas, ya corregidas y por repetir: "marca y espera" y "objetos de rotura y sangrado". La supervivencia con maletín, dada por buena en partida. El `MAL` del Bruiser a 0,00 era del comprobador: estaba aturdido. Después Joel lo prueba todo, `BIEN`: rework, herrero, enemigos en grupo, supervivencia, puertas y números nuevos.
-- **Commits:** `50aa3ce` (objetos, maletines, aturdimientos y balance), y "feature: herrero, rework de Levee y Xeno, enemigos en grupo y balance", sin subir. En ese commit se quitan dos cambios que Joel no quiso: el daño fijo del arma por nivel y las pistas de daño progresivas.
+- **Commits:** `50aa3ce` (objetos, maletines, aturdimientos y balance), y "feature: herrero, rework de Levee y Xeno, enemigos en grupo y balance", sin subir. En ese commit se quitan dos cambios que Joel no quiso: el daño fijo del arma por nivel y las pistas de daño progresivas. Después, "feature: daño por nivel progresivo", sin probar en Unity.
 - **Siguiente paso:** daño por nivel progresivo y pista del vendedor.
 
 ### 2026-12-25

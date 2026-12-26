@@ -259,16 +259,15 @@ public class PlayerStats : MonoBehaviour
             xP = 0f;
     }
 
-    // Siempre desde los valores de la clase: cada nivel suma lo mismo
+    // Siempre desde los valores de la clase, así que llamarlo varias veces no acumula
     private void ApplyLevel()
     {
-        maxHP.SetBase(pClass.maxHP * LevelGrowth);
-        caCDmg.SetBase(pClass.caCDmg * LevelGrowth);
-        distDmg.SetBase(pClass.distDmg * LevelGrowth);
-    }
+        float damage = SOProgression.Current.GetPlayerDamageMultiplier(level);
 
-    // 1 a nivel 1
-    private float LevelGrowth => 1f + (SOProgression.Current.statsPerLevel * (level - 1));
+        maxHP.SetBase(pClass.maxHP * SOProgression.Current.GetPlayerHealthMultiplier(level));
+        caCDmg.SetBase(pClass.caCDmg * damage);
+        distDmg.SetBase(pClass.distDmg * damage);
+    }
 
     /*
      * Aplica una pista. La vida y la energía ganadas llegan llenas, como al subir de nivel.
