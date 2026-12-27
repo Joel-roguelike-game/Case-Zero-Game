@@ -156,11 +156,8 @@ public class RoomCombat : MonoBehaviour
      */
     public void SpawnBlocks(int count, BlockContent? content = null)
     {
-        Bounds bounds = area.bounds;
-        Vector2 min = (Vector2)bounds.min + Vector2.one * BlockMargin;
-        Vector2 max = (Vector2)bounds.max - Vector2.one * BlockMargin;
-        List<Vector2> free = new() { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) };
-        List<Vector2> sides = new() { new Vector2(min.x, bounds.center.y), new Vector2(max.x, bounds.center.y) };
+        List<Vector2> free = GetCorners(BlockMargin);
+        List<Vector2> sides = new() { (free[0] + free[1]) / 2f, (free[2] + free[3]) / 2f };
         List<Vector2> positions = new();
 
         while (positions.Count < count && free.Count > 0)
@@ -180,6 +177,39 @@ public class RoomCombat : MonoBehaviour
         }
 
         CombatDebug.BlocksSpawned(this, positions);
+    }
+
+    // Izquierda abajo y arriba, y derecha abajo y arriba, separadas de las paredes
+    public List<Vector2> GetCorners(float margin)
+    {
+        Vector2 min = ClampInside(Vector2.negativeInfinity, margin);
+        Vector2 max = ClampInside(Vector2.positiveInfinity, margin);
+        return new List<Vector2> { min, new Vector2(min.x, max.y), new Vector2(max.x, min.y), max };
+    }
+
+    /*
+     * Añade a la sala en marcha cajas que solo llevan munición, en esquinas al azar. totalPart es
+     * la parte de la munición máxima que se reparten; con 0, cada una lleva lo normal.
+     * Si no queda ninguna esquina libre, la caja sale al lado de otra.
+     */
+    public void AddAmmoBlocks(int count, float totalPart = 0f)
+    {
+        List<Vector2> taken = new();
+
+        foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
+            taken.Add(block.transform.position);
+
+        for (int i = 0; i < count; i++)
+        {
+            List<Vector2> corners = GetCorners(BlockMargin);
+            List<Vector2> free = corners.FindAll(corner => !taken.Exists(other => Vector2.Distance(corner, other) < 1f));
+            Vector2 position = free.Count > 0
+                ? free[Random.Range(0, free.Count)]
+                : ClampInside(corners[Random.Range(0, corners.Count)] + (Random.insideUnitCircle.normalized * 2f), 1f);
+
+            taken.Add(position);
+            BreakableBlock.Create(position, BlockContent.Ammo, totalPart / count);
+        }
     }
 
     // Bloques, munición y oro sin recoger

@@ -34,10 +34,14 @@ public class BreakableBlock : MonoBehaviour
 
     private BlockContent content;
 
-    public static BreakableBlock Create(Vector2 position, BlockContent content)
+    // Parte de la munición máxima que lleva. Con 0 se sortea al romperla
+    private float ammoPart;
+
+    public static BreakableBlock Create(Vector2 position, BlockContent content, float ammoPart = 0f)
     {
         BreakableBlock block = new GameObject("BreakableBlock").AddComponent<BreakableBlock>();
         block.content = content;
+        block.ammoPart = ammoPart;
         block.transform.position = position;
         block.transform.localScale = new Vector3(Size, Size, 1f);
 
@@ -84,7 +88,7 @@ public class BreakableBlock : MonoBehaviour
 
         if (content is BlockContent.Ammo or BlockContent.Both)
         {
-            ammo = RollAmmo(maxAmmo);
+            ammo = ammoPart > 0f ? Mathf.Max(1, Mathf.RoundToInt(maxAmmo * ammoPart)) : RollAmmo(maxAmmo);
             AmmoPickup.Create((Vector2)transform.position - offset, player, ammo);
         }
 
@@ -95,7 +99,9 @@ public class BreakableBlock : MonoBehaviour
             GoldPickup.Create((Vector2)transform.position + offset, player, gold);
         }
 
-        CombatDebug.BlockBroken(type, content, ammo, maxAmmo, gold);
+        // La prueba de las cajas solo conoce las cantidades sorteadas
+        if (ammoPart <= 0f)
+            CombatDebug.BlockBroken(type, content, ammo, maxAmmo, gold);
         Destroy(gameObject);
     }
 }

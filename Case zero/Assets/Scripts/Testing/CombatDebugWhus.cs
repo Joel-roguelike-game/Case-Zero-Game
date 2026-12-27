@@ -19,6 +19,9 @@ public static partial class CombatDebug
     private const string CaseWhusHunt = "Whus: embestidas seguidas";
     private const string CaseWhusHuntParry = "Whus: parry a las embestidas";
     private const string CaseWhusUnlock = "Whus: ataque del 60 % y base";
+    private const string CaseWhusRest = "Whus: pausa quieto entre ataques";
+    private const string CaseGateAmmo = "Jefes: munición en los umbrales";
+    private const string CaseTimedAmmo = "Jefes: caja de munición cada 30 s";
     private const string CaseBossOrder = "Jefes: orden por piso";
     private const string CaseDamageInvul = "Invulnerabilidad de 0,5 s tras un golpe";
 
@@ -29,22 +32,28 @@ public static partial class CombatDebug
 
     private static List<MenuTest> CreateWhusTests() => new()
     {
-        new MenuTest { name = CaseWhusFight, prepare = () => PrepareBossFight(4, 11, "Room_Whus"),
-            help = "Como al final del piso 4: jefe de nivel 11, y tú de nivel 11 con 10 pistas al azar." },
+        new MenuTest { name = CaseWhusFight, prepare = () => PrepareBossFight(4, 13, "Room_Whus", 6),
+            help = "Como al final del piso 4: jefe de nivel 11, y tú de nivel 13 con 12 pistas y 6 objetos al azar." },
         new MenuTest { name = CaseWhusBlades, prepare = () => PrepareBoss(7f, TestWhusBlades, WhusPath),
             help = "Automática (4 s): no te muevas. 7 cuchillas se abren, se frenan y vuelven." },
         new MenuTest { name = CaseWhusSummon, prepare = () => PrepareBoss(7f, TestWhusSummon, WhusPath),
-            help = "Automática (3 s): 2 s quieto y un Necromancer en cada esquina." },
+            help = "Automática (4 s): 2 s quieto y un Necromancer en cada esquina. La espera de 30 s se acorta a 1." },
         new MenuTest { name = CaseWhusBurst, prepare = () => PrepareBoss(10f, TestWhusBurst, WhusPath),
-            help = "Automática (18 s): no te muevas. Aparece a tu lado, explota y deja un anillo de fuego 12 s." },
+            help = "Automática (17 s): no te muevas. Aparece a tu lado, explota y deja un anillo de fuego 12 s." },
         new MenuTest { name = CaseWhusBeam, prepare = () => PrepareBoss(7f, TestWhusBeam, WhusPath),
-            help = "Automática (5 s): no te muevas. El rayo te golpea, te sigue y se corta al romper su estabilidad." },
+            help = "Automática (6 s): no te muevas. Va al centro; el rayo te golpea, te sigue cada vez más rápido y se corta al romper su estabilidad." },
         new MenuTest { name = CaseWhusHunt, prepare = () => PrepareBoss(8f, TestWhusHunt, WhusPath),
             help = "Automática (8 s): no te muevas. De 4 a 6 embestidas, una por segundo." },
         new MenuTest { name = CaseWhusHuntParry, prepare = () => PrepareBoss(8f, TestWhusHuntParry, WhusPath),
             help = "Automática (12 s): no te muevas. 4 parrys lo dejan sin estabilidad y aturdido 3 s." },
         new MenuTest { name = CaseWhusUnlock, prepare = () => PrepareBoss(10f, TestWhusUnlock, WhusPath),
             help = "Automática (7 s): las embestidas solo se pueden usar desde el 60 % de vida." },
+        new MenuTest { name = CaseWhusRest, prepare = () => PrepareBoss(7f, TestWhusRest, WhusPath),
+            help = "Automática (40 s): ataca solo y tu vida se rellena. Después de cada ataque espera quieto." },
+        new MenuTest { name = CaseGateAmmo, prepare = () => PrepareBoss(10f, TestGateAmmo),
+            help = "Automática (3 s): al bajar del 80 %, 2 cajas con un 20 a 40 % de tu munición máxima." },
+        new MenuTest { name = CaseTimedAmmo, prepare = PrepareTimedAmmo,
+            help = "Automática (6 s): sala de Nhoi con una caja cada 2 s, en vez de cada 30." },
         new MenuTest { name = CaseBossOrder, prepare = PrepareBossOrder,
             help = "Automática: Nhoi en el piso 2 y Whus en el 4 y los siguientes." },
         new MenuTest { name = CaseDamageInvul, prepare = PrepareDamageInvul,
@@ -96,6 +105,9 @@ public static partial class CombatDebug
     private static IEnumerator TestWhusSummon(Boss boss)
     {
         Bounds room = RunManager.Instance.Combat.area.bounds;
+        WhusAI whus = (WhusAI)boss;
+        float cooldown = whus.summonCooldown;
+        whus.summonCooldown = 1f;
         boss.UseAttack(WhusAI.Summon);
         yield return new WaitForSeconds(1.8f);
         int early = EnemyCombat.Alive.Count - 1;
@@ -121,14 +133,20 @@ public static partial class CombatDebug
             error ??= "puede invocar más con los 4 vivos";
 
         int count = RemoveSummoned(boss);
-        yield return null;
+        yield return new WaitForSeconds(0.7f);
+        bool tooSoon = boss.CanUse(WhusAI.Summon);
+        yield return new WaitForSeconds(0.6f);
 
         if (count != 4)
             error ??= $"invoca {count} y deberían ser 4";
+        else if (!Same(cooldown, 30f))
+            error ??= $"espera {cooldown:F0} s y deberían ser 30";
+        else if (tooSoon)
+            error ??= "puede volver a invocar antes de que pase la espera";
         else if (!boss.CanUse(WhusAI.Summon))
-            error ??= "no puede volver a invocar cuando ya no quedan";
+            error ??= "no puede volver a invocar cuando ha pasado la espera";
 
-        FinishBossTest(boss, CaseWhusSummon, error, "uno en cada esquina a los 2 s, y no repite mientras queden");
+        FinishBossTest(boss, CaseWhusSummon, error, "uno en cada esquina a los 2 s, y espera desde que muere el último");
     }
 
     private static IEnumerator TestWhusBurst(Boss boss)
@@ -136,7 +154,7 @@ public static partial class CombatDebug
         boss.UseAttack(WhusAI.Burst);
         yield return new WaitForSeconds(0.5f);
         float distance = DistanceTo(boss);
-        yield return new WaitForSeconds(3.5f);
+        yield return new WaitForSeconds(2f);
         float early = LostHealth;
         yield return new WaitForSeconds(0.5f);
         float burst = LostHealth;
@@ -147,10 +165,10 @@ public static partial class CombatDebug
         float inside = LostHealth;
         RefillPlayer();
         Vector3 center = boss.transform.position;
-        player.transform.position = center + (Vector3.right * 6f);
+        player.transform.position = center + (Vector3.right * 11f);
         yield return new WaitForSeconds(0.2f);
         float fire = LostHealth;
-        player.transform.position = center + (Vector3.right * 9f);
+        player.transform.position = center + (Vector3.right * 14f);
         yield return new WaitForSeconds(10f);
         bool stillBurning = Object.FindFirstObjectByType<BossFireRing>() != null;
         yield return new WaitForSeconds(1.5f);
@@ -181,18 +199,19 @@ public static partial class CombatDebug
     {
         EnemyCombat combat = boss.GetComponent<EnemyCombat>();
         boss.UseAttack(WhusAI.Beam);
-        yield return new WaitForSeconds(0.9f);
+        yield return new WaitForSeconds(1.1f);
         float early = LostHealth;
-        yield return new WaitForSeconds(0.3f);
+        float offCenter = Vector2.Distance(boss.transform.position, RunManager.Instance.Combat.area.bounds.center);
+        yield return new WaitForSeconds(0.4f);
         float hit = LostHealth;
 
-        // A 90 grados de donde apunta: tarda 1 s en llegar
+        // A 90 grados de donde apunta. Acelerando de 10 a 90, llega a los 2,7 s de disparar
         player.transform.position = boss.transform.position + (Vector3.up * 7f);
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(1.9f);
         RefillPlayer();
         yield return null;
         float turning = LostHealth;
-        yield return new WaitForSeconds(0.7f);
+        yield return new WaitForSeconds(1f);
         float reached = LostHealth;
 
         combat.LoseStability(9999f, player);
@@ -202,12 +221,14 @@ public static partial class CombatDebug
         yield return new WaitForSeconds(0.7f);
         string error = null;
 
-        if (early > 0f)
+        if (offCenter > 0.1f)
+            error = $"dispara a {offCenter:F1} del centro de la sala";
+        else if (early > 0f)
             error = $"quita {early:F1} antes de cargar 1 s";
         else if (!Same(hit, WhusBeam))
             error = $"quita {hit:F1} y debería quitar {WhusBeam}";
         else if (turning > 0f)
-            error = "gira a más de 90 grados por segundo";
+            error = "gira demasiado rápido al principio";
         else if (reached <= 0f)
             error = "no alcanza al jugador después de girar";
         else if (LostHealth > 0f)
@@ -215,7 +236,7 @@ public static partial class CombatDebug
         else if (combat.IsParalyzed)
             error = "queda aturdido, y eso solo pasa en las embestidas";
 
-        FinishBossTest(boss, CaseWhusBeam, error, $"{WhusBeam} de daño, 90 grados por segundo y se corta");
+        FinishBossTest(boss, CaseWhusBeam, error, $"{WhusBeam} de daño, desde el centro, acelera y se corta");
     }
 
     private static IEnumerator TestWhusHunt(Boss boss)
@@ -297,8 +318,8 @@ public static partial class CombatDebug
         EnemyStats stats = boss.Stats;
         string error = null;
 
-        if (!Same(stats.baseHealth, 1200f) || !Same(stats.baseDamage, WhusDamage) || !Same(stats.baseStability, 200f))
-            error = $"tiene {stats.baseHealth:F0} de vida, {stats.baseDamage:F1} de daño y {stats.baseStability:F0} de firmeza, y deberían ser 1200, 25 y 200";
+        if (!Same(stats.baseHealth, 1100f) || !Same(stats.baseDamage, WhusDamage) || !Same(stats.baseStability, 200f))
+            error = $"tiene {stats.baseHealth:F0} de vida, {stats.baseDamage:F1} de daño y {stats.baseStability:F0} de firmeza, y deberían ser 1100, 25 y 200";
 
         for (int gate = 1; gate <= 2; gate++)
         {
@@ -313,7 +334,112 @@ public static partial class CombatDebug
         if (!boss.CanUse(WhusAI.Hunt))
             error ??= "no puede embestir al 60 % de vida";
 
-        FinishBossTest(boss, CaseWhusUnlock, error, "1200 de vida, 25 de daño, 200 de firmeza y embestidas desde el 60 %");
+        FinishBossTest(boss, CaseWhusUnlock, error, "1100 de vida, 25 de daño, 200 de firmeza y embestidas desde el 60 %");
+    }
+
+    // =========================
+    // PAUSA Y MUNICIÓN
+    // =========================
+
+    private static IEnumerator TestWhusRest(Boss boss)
+    {
+        boss.autoAttack = true;
+        bool wasAttacking = false;
+        float restStart = -1f;
+        Vector2 restPosition = Vector2.zero;
+        int rests = 0;
+        string error = null;
+
+        for (float t = 0f; t < 40f; t += Time.deltaTime)
+        {
+            player.currentHp = player.maxHP.Current;
+
+            if (wasAttacking && !boss.IsAttacking)
+            {
+                restStart = Time.time;
+                restPosition = boss.transform.position;
+            }
+            else if (!wasAttacking && boss.IsAttacking && restStart > 0f)
+            {
+                // Después de 3 ataques, el descanso es de 3 a 5 s
+                float seconds = Time.time - restStart;
+                rests++;
+
+                if (seconds < 1.95f || seconds > 5.1f)
+                    error ??= $"espera {seconds:F1} s después de un ataque";
+            }
+            else if (!boss.IsAttacking && restStart > 0f && Vector2.Distance(restPosition, boss.transform.position) > 0.01f)
+                error ??= "se mueve mientras espera";
+
+            wasAttacking = boss.IsAttacking;
+            yield return null;
+        }
+
+        if (rests < 3)
+            error ??= $"solo descansa {rests} veces en 40 s";
+
+        RemoveSummoned(boss);
+        FinishBossTest(boss, CaseWhusRest, error, $"{rests} pausas, siempre quieto");
+    }
+
+    private static IEnumerator TestGateAmmo(Boss boss)
+    {
+        HitBoss(boss, 9999f);
+        yield return null;
+        BreakableBlock[] blocks = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None);
+        string error = blocks.Length != 2 ? $"aparecen {blocks.Length} cajas y deberían ser 2" : null;
+
+        foreach (BreakableBlock block in blocks)
+            block.Break(player, AttackType.Melee);
+
+        // Lejos del jugador: siguen en el suelo
+        int ammo = 0;
+
+        foreach (AmmoPickup pickup in Object.FindObjectsByType<AmmoPickup>(FindObjectsSortMode.None))
+            ammo += pickup.Amount;
+
+        float part = (float)ammo / player.weaponRanged.maxAmmo;
+
+        if (part < 0.19f || part > 0.41f)
+            error ??= $"llevan un {part * 100f:F0} % de la munición máxima";
+        else if (Object.FindFirstObjectByType<GoldPickup>() != null)
+            error ??= "llevan oro";
+
+        yield return new WaitForSeconds(2.7f);
+        RemoveSummoned(boss);
+        FinishBossTest(boss, CaseGateAmmo, error, $"2 cajas con un {part * 100f:F0} % entre las dos");
+    }
+
+    private static void PrepareTimedAmmo()
+    {
+        PrepareRoom();
+        runner.StartCoroutine(TestTimedAmmo());
+    }
+
+    private static IEnumerator TestTimedAmmo()
+    {
+        // Copia: el original es un asset, y los cambios se quedarían guardados
+        SORoomBoss original = Resources.Load<SORoomBoss>("Rooms/Room_Nhoi");
+        SORoomBoss copy = Object.Instantiate(original);
+        copy.hasBlocks = false;
+        copy.ammoInterval = 2f;
+        RunManager.Instance.Combat.room = copy;
+        RestartRoom();
+
+        for (float t = 0f; t < 5f; t += Time.deltaTime)
+        {
+            player.currentHp = player.maxHP.Current;
+            yield return null;
+        }
+
+        int count = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None).Length;
+        string error = !Same(original.ammoInterval, 30f) ? $"la sala espera {original.ammoInterval:F0} s y deberían ser 30" : count != 2 ? $"a los 5 s hay {count} cajas y deberían ser 2" : null;
+
+        // Otra prueba no debe empezar con la copia
+        StopRoom();
+        RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
+        RemoveEnemies();
+        Report(CaseTimedAmmo, error, "una caja en cada intervalo");
     }
 
     // =========================

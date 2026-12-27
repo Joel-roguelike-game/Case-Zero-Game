@@ -10,7 +10,7 @@ using System.Collections;
  */
 public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
 {
-    public float summonTime = 3f;
+    public float summonTime = 10f;
     public GameObject bruiserPrefab;
 
     private EnemyMeleeAttack melee;

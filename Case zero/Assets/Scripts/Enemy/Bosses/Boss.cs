@@ -41,8 +41,8 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     public int attacksInARow = 3;
     public float minRest = 3f;
     public float maxRest = 5f;
-    [Tooltip("Segundos sin atacar después de cada ataque, para los que duran más que attackInterval.")]
-    public float pauseAfterAttack;
+    [Tooltip("Segundos quieto después de cada ataque, como mínimo (X) y como máximo (Y). Con 0 sigue acercándose al jugador.")]
+    public Vector2 pauseAfterAttack;
 
     [Header("Umbrales")]
     [Tooltip("Segundos quieto y sin recibir daño al llegar a un umbral.")]
@@ -54,6 +54,10 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     [Tooltip("Los que invoca al 80 % y al 20 %.")]
     public List<GameObject> minions = new();
     public Color invulnerableColor = new Color(0.6f, 0.95f, 1f);
+    [Tooltip("Cajas con munición que aparecen en cada umbral.")]
+    public int gateAmmoBoxes = 2;
+    [Tooltip("Parte de la munición máxima que llevan entre todas, como mínimo (X) y como máximo (Y).")]
+    public Vector2 gateAmmo = new Vector2(0.2f, 0.4f);
 
     // Las pruebas lo desactivan para lanzar los ataques de uno en uno
     [HideInInspector] public bool autoAttack = true;
@@ -68,6 +72,8 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     protected Transform player;
     protected float Haste => Phase >= 3 ? fasterMultiplier : 1f;
     protected bool IsUpgraded => Phase >= 2;
+
+    public bool IsAttacking => attacking;
 
     // null si no está atacando
     protected string CurrentAttack => attacking ? lastAttack : null;
@@ -145,7 +151,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
 
         float remaining = DistanceToPlayer - stopDistance;
 
-        if (autoAttack && remaining > 0f)
+        bool isResting = pauseAfterAttack.y > 0f && wait > 0f;
+
+        if (autoAttack && remaining > 0f && !isResting)
         {
             float step = Mathf.Min(Stats.CurrentSpeed * Haste * Time.deltaTime, remaining);
             transform.position += (Vector3)(DirectionToPlayer * step);
@@ -203,7 +211,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     {
         attacking = false;
         ClearAttack();
-        wait = Mathf.Max(wait, pauseAfterAttack);
+        wait = Mathf.Max(wait, Random.Range(pauseAfterAttack.x, pauseAfterAttack.y));
 
         if (attacksDone < attacksInARow)
             return;
@@ -323,9 +331,11 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         if (Phase == 4)
             Stats.baseDamage *= damageMultiplier;
 
+        RoomCombat room = RunManager.Instance.Combat;
+        room.AddAmmoBlocks(gateAmmoBoxes, Random.Range(gateAmmo.x, gateAmmo.y));
+
         if (Phase == 1 || Phase == 4)
         {
-            RoomCombat room = RunManager.Instance.Combat;
             room.StartCoroutine(room.SpawnGroup(minions, Stats.level));
         }
     }

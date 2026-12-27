@@ -687,7 +687,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - No se mueve: elige acción según la distancia al jugador.
 - Si el jugador está lejos, canaliza una invocación.
-- Invoca dos Bruisers.
+- Invoca dos Bruisers cada summonTime (10 s).
 - Los invocados heredan su nivel y no dan focus.
 - Si el jugador se acerca, cancela la invocación y golpea con EnemyMeleeAttack.
 
@@ -718,7 +718,8 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - **Umbrales:** EnemyCombat.ReceiveHit llama a Boss.LimitDamage() antes del daño, para que un golpe no se salte ninguno, y a OnDamaged() después. PassGate() sube Phase (de 0 a 4), aturde al jefe y lo hace invulnerable. Mientras lo es, ReceiveHit no hace nada.
 - **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
 - Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
-- pauseAfterAttack es una espera mínima después de cada ataque, para los que duran más que attackInterval.
+- pauseAfterAttack es lo que espera quieto después de cada ataque, sorteado entre X e Y. Con 0, como Nhoi, solo cuenta attackInterval y se acerca al jugador.
+- PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (30 s).
 - **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() avisa cuando se rompe su estabilidad: por sí sola no hace nada.
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
 - WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability().

@@ -718,6 +718,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 ### Enemigos
 
 - Seis tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer y Trapper.
+- El Necromancer invoca 2 Bruisers cada 10 s y tiene 20 de vida base (Joel, 27-12-2026; antes, 50).
 - Las facciones reutilizan estos tipos con otro aspecto y pequeñas variantes.
 - Su nivel y cuánto escalan están en el apartado siguiente.
 
@@ -740,7 +741,7 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 |---|---|---|---|---|---|---|---|---|---|
 | Respecto al 1 | x1 | x1,96 | x3,84 | x7,13 | x12,28 | x19,58 | x28,78 | x38,88 | x48,12 |
 | Squishy | 30 | 59 | 115 | 214 | 368 | 587 | 863 | 1167 | 1444 |
-| Necromancer | 50 | 98 | 192 | 357 | 614 | 979 | 1439 | 1944 | 2406 |
+| Necromancer | 20 | 39 | 77 | 143 | 246 | 392 | 576 | 778 | 962 |
 | Shooter | 70 | 137 | 269 | 499 | 860 | 1370 | 2014 | 2722 | 3368 |
 | Bruiser | 80 | 157 | 307 | 570 | 983 | 1566 | 2302 | 3111 | 3850 |
 | Trapper | 100 | 196 | 384 | 713 | 1228 | 1958 | 2878 | 3888 | 4812 |
@@ -764,11 +765,13 @@ Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los d
 
 Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3, descansa de 3 a 5 s.
 
+**Munición (Joel, 27-12-2026).** En cada umbral aparecen cajas en esquinas al azar que suman entre un 20 y un 40 % de la munición máxima. Además, cada 30 s en la sala aparece una caja que siempre lleva solo munición. Reglas de Claude, por confirmar: son 2 cajas por umbral, a medias, y la de cada 30 s lleva la cantidad de una caja normal (sección 5, Monedas).
+
 Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se ajustará al probarlos. Salen en orden, uno en cada piso par:
 
 | Nhoi | Whus | Rhak | Phel |
 |---|---|---|---|
-| 900 | 1200 | 1500 | 2000 |
+| 900 | 1100 | 1500 | 2000 |
 
 Mientras falten jefes, los pisos siguientes repiten el último que haya: ahora, Whus en el 4, el 6 y el 8 (Claude, por confirmar).
 
@@ -822,28 +825,29 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 
 ### Ángel Fantasmal: Whus (Joel, 27-12-2026)
 
-Segundo jefe. En nivel 1 tiene 1200 de vida y 200 de firmeza. Todos sus golpes hacen 25 de daño, salvo el rayo, 22,5, y el fuego blanco, 15. En el piso 4 es de nivel 11:
+Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todos sus golpes hacen 25 de daño, salvo el rayo, 22,5, y el fuego blanco, 15. En el piso 4 es de nivel 11:
 
 | Nivel | Vida | Firmeza | Golpes | Rayo | Fuego | Golpes con el 20 % de vida o menos |
 |---|---|---|---|---|---|---|
-| 11 | 23491 | 260 | 55 | 49,5 | 33 | 82,5 |
+| 11 | 21534 | 260 | 55 | 49,5 | 33 | 82,5 |
 
 | Ataque | Qué hace |
 |---|---|
 | Regreso | 7 cuchillas en abanico hacia el jugador. A los 10 de recorrido, o en la pared, se frenan 0,5 s y vuelven a donde salieron |
-| Llamada | 2 s quieto. Después invoca 4 Necromancers, uno en cada esquina |
-| Estallido | Se teletransporta a 1 del jugador y carga 4 s una zona que crece hasta 6. Destello 0,5 s antes de estallar. Su borde queda en llamas 12 s, y solo dañan al jugador |
-| Rayo | Carga 1 s y dispara hacia donde estaba el jugador al empezar. Gira hacia él a 90 grados por segundo durante 5 s, o hasta que cambia de umbral o se rompe su estabilidad |
+| Llamada | 2 s quieto. Después invoca 4 Necromancers, uno en cada esquina. No la repite hasta 30 s después de que muera el último |
+| Estallido | Se teletransporta a 1 del jugador y carga 2,5 s (antes, 4), desde que aparece, una zona que crece hasta 11 (antes, 6 y después 9). Destello 0,5 s antes de estallar. Su borde queda en llamas 12 s, y solo dañan al jugador |
+| Rayo | Se teletransporta al centro de la sala, carga 1 s y dispara hacia donde estaba el jugador al empezar. Gira hacia él durante 5 s, de 10 a 90 grados por segundo, cada vez más rápido (antes, 90 y después 45 fijos), o hasta que cambia de umbral o se rompe su estabilidad |
 | Acecho | Desde el 60 % de vida. Se vuelve invisible e inalcanzable, reaparece a 8 del jugador y embiste a los 0,5 s. De 4 a 6 veces, una por segundo. Cada parry le quita 50 de firmeza sin pararlo. Si se queda sin firmeza, queda aturdido 3 s |
 
 **Valores y reglas que puso Claude, por confirmar:**
 - Acecho: Joel escribió 5 repeticiones y también de 4 a 6. Se usa de 4 a 6. No sale con la estabilidad ya rota. Romperla con golpes también lo para.
-- Llamada: no la repite mientras quede vivo alguno de los 4, porque cada uno invoca 2 Bruisers cada 3 s. Ninguno da recompensa.
+- Después de cada ataque se queda quieto de 2 a 4 s (Joel, 27-12-2026).
+- Llamada: los invocados no dan recompensa.
 - Sin distancias mínimas ni máximas: cualquier ataque puede salir en cualquier momento.
-- 1 s de pausa después de cada ataque, porque casi todos duran más que los 1,5 s del ritmo común.
+- El descanso de 3 a 5 s después de 3 ataques, común a todos los jefes, se mantiene.
 - Regreso: 120 grados de abanico, 0,5 s de aviso y velocidad 28.
-- Estallido: los 6 son de radio, desde su centro. El fuego ocupa 1 de ancho y quema como mucho una vez por segundo.
-- Rayo: 1,2 de ancho, hasta la pared. Repite el daño cada 0,5 s, al acabar la invulnerabilidad del jugador.
+- Estallido: los 11 son de radio, desde su centro. Joel pidió que creciera más; el número es de Claude. El fuego ocupa 1 de ancho y quema como mucho una vez por segundo.
+- Rayo: 1,2 de ancho, hasta la pared. Mientras carga, su cuerpo no daña, porque puede aparecer encima del jugador. Repite el daño cada 0,5 s, al acabar la invulnerabilidad del jugador.
 - Acecho: velocidad 50, y sigue 4,5 más allá del jugador.
 - Esbirros de los umbrales y recompensa, los mismos que Nhoi.
 

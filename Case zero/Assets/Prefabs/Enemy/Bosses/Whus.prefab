@@ -216,7 +216,7 @@ MonoBehaviour:
   attacksInARow: 3
   minRest: 3
   maxRest: 5
-  pauseAfterAttack: 1
+  pauseAfterAttack: {x: 2, y: 4}
   gateTime: 2.5
   fasterMultiplier: 1.25
   damageMultiplier: 1.5
@@ -239,7 +239,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   level: 1
-  baseHealth: 1200
+  baseHealth: 1100
   baseDamage: 25
   baseStability: 200
   moveSpeed: 5

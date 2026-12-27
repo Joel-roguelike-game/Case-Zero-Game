@@ -12,7 +12,8 @@ using Random = UnityEngine.Random;
  * - Llamada: se queda quieto e invoca un Necromancer en cada esquina.
  * - Estallido: aparece junto al jugador y carga una zona que crece. Al explotar deja un
  *   anillo de fuego blanco (BossFireRing).
- * - Rayo: gira hacia el jugador hasta que pasa el tiempo o se rompe su estabilidad.
+ * - Rayo: desde el centro de la sala, gira hacia el jugador cada vez más rápido hasta que
+ *   pasa el tiempo o se rompe su estabilidad.
  * - Acecho (desde el 60 % de vida): desaparece, reaparece cerca y embiste, varias veces
  *   seguidas. Cada parry le quita estabilidad; si se queda sin ella, queda aturdido.
  *
@@ -53,12 +54,14 @@ public class WhusAI : Boss
     public GameObject necromancerPrefab;
     public float summonTime = 2f;
     public float cornerMargin = 2f;
+    [Tooltip("Segundos sin poder repetirlo desde que muere el último Necromancer.")]
+    public float summonCooldown = 30f;
 
     [Header("Estallido")]
     [Tooltip("Separación entre los bordes de los dos al aparecer.")]
     public float burstGap = 1f;
-    public float burstTime = 4f;
-    public float burstRadius = 6f;
+    public float burstTime = 2.5f;
+    public float burstRadius = 11f;
     public float burstFlashTime = 0.5f;
     public Color fireColor = Color.white;
     [Tooltip("Respecto al daño base: 25 x 0,6 = 15.")]
@@ -72,8 +75,10 @@ public class WhusAI : Boss
     public float beamCharge = 1f;
     public float beamTime = 5f;
     public float beamWidth = 1.2f;
-    [Tooltip("Grados por segundo.")]
-    public float beamTurnSpeed = 90f;
+    [Tooltip("Grados por segundo al empezar a disparar.")]
+    public float beamMinTurnSpeed = 10f;
+    [Tooltip("Los mismos al terminar. Entre medias sube poco a poco.")]
+    public float beamMaxTurnSpeed = 90f;
     public Color beamColor = new Color(0.75f, 0.6f, 1f);
 
     [Header("Acecho")]
@@ -98,6 +103,10 @@ public class WhusAI : Boss
     private SpriteRenderer zone;
     private bool beamStopped;
 
+    // Hay o ha habido Necromancers, y su espera todavía no ha empezado
+    private bool waitingForDeaths;
+    private float nextSummon;
+
     private float BodySize => transform.localScale.x;
 
     protected override void Awake()
@@ -106,12 +115,22 @@ public class WhusAI : Boss
         flash = AttackFlash.Get(gameObject);
 
         AddAttack(Blades, (distance, last) => true, BladesRoutine);
-        AddAttack(Summon, (distance, last) => !HasNecromancers, SummonRoutine);
+        AddAttack(Summon, (distance, last) => !waitingForDeaths && Time.time >= nextSummon, SummonRoutine);
         AddAttack(Burst, (distance, last) => true, BurstRoutine);
         AddAttack(Beam, (distance, last) => true, BeamRoutine);
 
         // Con la estabilidad ya rota no habría forma de pararlo
         AddAttack(Hunt, (distance, last) => IsUpgraded && !Stats.stabilityBroken, HuntRoutine);
+    }
+
+    // La espera de la Llamada empieza cuando muere el último
+    private void LateUpdate()
+    {
+        if (!waitingForDeaths || HasNecromancers)
+            return;
+
+        waitingForDeaths = false;
+        nextSummon = Time.time + summonCooldown;
     }
 
     protected override void ClearAttack()
@@ -173,11 +192,9 @@ public class WhusAI : Boss
     private IEnumerator SummonRoutine()
     {
         RoomCombat room = RunManager.Instance.Combat;
-        Vector2 min = room.ClampInside(Vector2.negativeInfinity, cornerMargin);
-        Vector2 max = room.ClampInside(Vector2.positiveInfinity, cornerMargin);
-        Vector2[] corners = { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) };
+        List<Vector2> corners = room.GetCorners(cornerMargin);
 
-        while (cornerMarks.Count < corners.Length)
+        while (cornerMarks.Count < corners.Count)
             cornerMarks.Add(CreateMark(AttackVisuals.CreateBox(transform), room.markColor));
 
         float duration = summonTime / Haste;
@@ -187,7 +204,7 @@ public class WhusAI : Boss
             float progress = elapsed / duration;
             Vector2 size = necromancerPrefab.transform.localScale * Mathf.Lerp(0.2f, 1f, progress);
 
-            for (int i = 0; i < corners.Length; i++)
+            for (int i = 0; i < corners.Count; i++)
                 Show(cornerMarks[i], corners[i], size, 0f, Mathf.Lerp(0.2f, 0.7f, progress));
 
             yield return null;
@@ -198,6 +215,7 @@ public class WhusAI : Boss
         foreach (Vector2 corner in corners)
             necromancers.Add(room.Summon(necromancerPrefab, corner, Stats.level));
 
+        waitingForDeaths = true;
         CombatDebug.GroupSpawned();
     }
 
@@ -207,7 +225,7 @@ public class WhusAI : Boss
 
     private IEnumerator BurstRoutine()
     {
-        yield return Teleport(direction => GetDistanceForGap(direction, burstGap));
+        yield return Teleport(() => FindPoint(direction => GetDistanceForGap(direction, burstGap)));
 
         if (zone == null)
             zone = CreateMark(AttackVisuals.CreateSector(transform, 360f), markColor);
@@ -220,7 +238,9 @@ public class WhusAI : Boss
         for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
         {
             float progress = elapsed / duration;
-            ShowZone(burstRadius * progress, Mathf.Lerp(0.2f, 0.45f, progress));
+
+            // Desde el primer momento asoma por detrás de su cuerpo: se ve que ya está cargando
+            ShowZone(Mathf.Lerp(BodySize * 0.75f, burstRadius, progress), Mathf.Lerp(0.2f, 0.45f, progress));
 
             if (!flashed && elapsed >= flashAt)
             {
@@ -248,12 +268,17 @@ public class WhusAI : Boss
     // =========================
 
     /*
-     * Sale hacia donde estaba el jugador al empezar a cargar, y desde ahí gira hacia él.
+     * Va al centro de la sala. Sale hacia donde estaba el jugador al empezar a cargar, y desde
+     * ahí gira hacia él, cada vez más rápido.
      * El daño se repite en cuanto termina la invulnerabilidad del jugador.
      */
     private IEnumerator BeamRoutine()
     {
         beamStopped = false;
+        yield return Teleport(() => RunManager.Instance.Combat.area.bounds.center);
+
+        // Puede aparecer encima del jugador: mientras carga le da tiempo a apartarse
+        combat.dealsContactDamage = false;
         float angle = GetAngle(DirectionToPlayer);
         float charge = beamCharge / Haste;
         CreateLine();
@@ -265,9 +290,12 @@ public class WhusAI : Boss
             yield return null;
         }
 
+        combat.dealsContactDamage = true;
+
         for (float elapsed = 0f; elapsed < beamTime && !beamStopped; elapsed += Time.deltaTime)
         {
-            angle = Mathf.MoveTowardsAngle(angle, GetAngle(DirectionToPlayer), beamTurnSpeed * Haste * Time.deltaTime);
+            float turnSpeed = Mathf.Lerp(beamMinTurnSpeed, beamMaxTurnSpeed, elapsed / beamTime);
+            angle = Mathf.MoveTowardsAngle(angle, GetAngle(DirectionToPlayer), turnSpeed * Haste * Time.deltaTime);
             float length = GetWallDistance(angle);
             ShowLine(angle, length, beamWidth, 0.9f);
 
@@ -303,7 +331,7 @@ public class WhusAI : Boss
         for (int i = 0; i < hunts; i++)
         {
             float startedAt = Time.time;
-            yield return Teleport(direction => huntDistance);
+            yield return Teleport(() => FindPoint(direction => huntDistance));
 
             float warning = huntWarning / Haste;
             flash.Play(warning);
@@ -363,18 +391,18 @@ public class WhusAI : Boss
     // =========================
 
     /*
-     * Desaparece y vuelve junto al jugador, a la distancia que diga getDistance para cada
-     * dirección. El sitio se elige al reaparecer.
+     * Desaparece y vuelve en otro sitio, que se elige al reaparecer.
      */
-    private IEnumerator Teleport(Func<Vector2, float> getDistance)
+    private IEnumerator Teleport(Func<Vector2> getPoint)
     {
         SetHidden(true);
         yield return new WaitForSeconds(vanishTime / Haste);
-        transform.position = FindPoint(getDistance);
+        transform.position = getPoint();
         SetHidden(false);
     }
 
-    // Al azar alrededor del jugador y dentro de la sala. Si no hay sitio, el más alejado de él
+    // Al azar alrededor del jugador, a la distancia que diga getDistance para cada dirección, y
+    // dentro de la sala. Si no hay sitio, el más alejado de él
     private Vector2 FindPoint(Func<Vector2, float> getDistance)
     {
         Vector2 center = player.position;

@@ -47,7 +47,7 @@ public static partial class CombatDebug
             help = "Automática (30 s): no te muevas. Ataca solo; tu vida se rellena sin parar." }
     };
 
-    private static void PrepareBossFight(int floor, int level, string room)
+    private static void PrepareBossFight(int floor, int level, string room, int items = 0)
     {
         PrepareRoom();
         SetRoomNumber(floorEnds[floor - 1]);
@@ -58,7 +58,31 @@ public static partial class CombatDebug
         while (player.PendingClues.Count > 0)
             player.ApplyClue(Clue.Roll(player.PendingClues.Dequeue())[0]);
 
+        GiveRandomItems(items, floor);
+        RefillPlayer();
         StartRoom(room);
+    }
+
+    /*
+     * Con las probabilidades de los maletines de ese piso, pero sin reliquias y con 2
+     * legendarios como mucho. Lo que no valga se vuelve a sortear.
+     */
+    private static void GiveRandomItems(int count, int floor)
+    {
+        const int MaxLegendaries = 2;
+        int legendaries = 0;
+        player.Items.Clear();
+
+        while (player.Items.Items.Count < count)
+        {
+            SOItem item = SOItem.Roll(player.Items, floor);
+
+            if (item.rarity == Rarity.Relic || (item.rarity == Rarity.Legendary && legendaries == MaxLegendaries))
+                continue;
+
+            if (player.Items.TryAdd(item) && item.rarity == Rarity.Legendary)
+                legendaries++;
+        }
     }
 
     // El jugador, un poco a la izquierda del centro: así caben las distancias largas
@@ -96,6 +120,8 @@ public static partial class CombatDebug
         if (boss != null)
             Object.Destroy(boss.gameObject);
 
+        // Las que han soltado los umbrales
+        RoomCombat.ClearBlocks();
         Report(scenario, error, detail);
     }
 

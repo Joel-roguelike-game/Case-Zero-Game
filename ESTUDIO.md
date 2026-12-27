@@ -1501,3 +1501,21 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Un anillo sin collider.** `BossFireRing` mide la distancia del jugador al centro. Si se parece al radio, está en el fuego. Es más sencillo que un collider con agujero.
 
 **Para practicar.** Cambia `bladePause` a 1,5 en el prefab de Whus y mira qué ocurre si lanza otro ataque mientras las cuchillas siguen fuera.
+
+## 89. Munición en los jefes y esperas con reloj
+
+**Dónde:** `RoomCombat.AddAmmoBlocks`, `Boss.PassGate`, `SORoomBoss.Run` y `WhusAI.LateUpdate`.
+
+**Cada uno hace lo suyo.** El jefe sabe cuándo pasa un umbral, y la sala sabe cuánto tiempo llevas dentro. Ninguno sabe dónde hay sitio para una caja: eso lo decide `RoomCombat`. Los dos le piden lo mismo con `AddAmmoBlocks`, y no hay código repetido.
+
+**Porcentaje, no balas.** La caja guarda una parte de la munición máxima (`ammoPart`) y la convierte en balas al romperse. Si guardara balas y cambiaras de arma antes de abrirla, tendrías las de la otra.
+
+**Un parámetro opcional.** `Create(..., float ammoPart = 0f)` tiene un valor por defecto. Las cajas normales siguen llamándolo igual que antes, y el 0 significa "sortéalo al romperla".
+
+**Contar cada 30 segundos.** Se guarda la hora de la siguiente (`nextAmmo`) y, al llegar, se le suman 30. Si se pusiera `Time.time + 30`, el retraso de cada frame se iría acumulando.
+
+**Contar desde que muere el último.** Los Necromancers de Whus son distintos: la espera no empieza al usar el ataque, sino al quedarse sin ellos. `waitingForDeaths` recuerda que hay una llamada abierta. Cuando ya no queda ninguno, se apaga y se apunta la hora. Sin esa variable, la espera se reiniciaría en cada frame y no acabaría nunca.
+
+**Acelerar poco a poco.** El giro del rayo es `Mathf.Lerp(10, 90, tiempo / 5)`: a mitad del ataque va a 50. En total gira como mucho 250 grados, los mismos que a 50 fijos, pero el principio te deja tiempo para coger ventaja.
+
+**Para practicar.** Haz que las cajas de los umbrales sean 3 en vez de 2. ¿Cambia la munición total? Mira qué hace `totalPart / count`.

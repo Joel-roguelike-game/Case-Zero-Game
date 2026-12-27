@@ -15,11 +15,14 @@ public class SORoomBoss : SORoom
     public GameObject bossPrefab;
     [Tooltip("Puesto en su facción: el 1 sale en el piso 2, el 2 en el 4...")]
     public int bossOrder = 1;
+    [Tooltip("Cada cuántos segundos en la sala aparece una caja con munición.")]
+    public float ammoInterval = 30f;
 
     public override string ClearedText => "Jefe derrotado";
 
     public override IEnumerator Run(RoomCombat room)
     {
+        float nextAmmo = Time.time + ammoInterval;
         string bossName = bossPrefab.GetComponent<Boss>().bossName;
         room.SetStatus("Derrota al jefe", bossName);
         yield return new WaitForSeconds(startDelay);
@@ -28,7 +31,15 @@ public class SORoomBoss : SORoom
         Boss boss = FindFirstObjectByType<Boss>();
 
         while (boss != null && !boss.IsDead)
+        {
+            if (Time.time >= nextAmmo)
+            {
+                nextAmmo += ammoInterval;
+                room.AddAmmoBlocks(1);
+            }
+
             yield return null;
+        }
 
         room.KillAll();
     }
