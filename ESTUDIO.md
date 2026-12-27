@@ -1637,3 +1637,29 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Una prueba que falla no siempre señala un fallo del juego.** "Efecto de cada pista" decía que las pistas seguían puestas en la run siguiente. En realidad comparaba la vida de Caela con un 80 escrito a mano, y su rework la dejó en 70. Ahora compara con `pClass.maxHP`: si una prueba copia un número del juego, se rompe cada vez que lo cambias.
 
 **Para practicar.** Pon `BlockSpacing` a 6 y ejecuta la prueba de las 6 cajas. ¿Cuántas salen, y por qué no se queda colgado el juego?
+
+## 97. Un jefe que deja cosas funcionando
+
+**Dónde:** `RhakAI`, `BossChains`, `BossNeedles`, `BossOrbs` y las ayudas nuevas de `Boss`.
+
+**Quién es dueño de cada cosa.** Las cadenas duran 8 s, y Rhak ataca mientras tanto. Si las moviera su corrutina, terminarían con ella o no le dejarían seguir. Por eso `BossChains` es otro objeto con su propio `Update`: Rhak lo crea y se olvida. Lo mismo con agujas y orbes. En cambio, los láseres son parte de su cuerpo y mueren con el ataque: esos sí los lleva la corrutina, y `ClearAttack` los oculta.
+
+**Obligar al siguiente ataque.** Cada ataque tiene un `canUse`. Al lanzar las cadenas, `mustCharge` pasa a `true` y los demás dicen que no: solo quedan las dos embestidas. Ella misma lo vuelve a poner a `false`. No hizo falta tocar el sorteo de `Boss`.
+
+**Que quepa en la pareja.** Rhak descansa cada 2 ataques. Si las cadenas salieran las segundas, llegaría el descanso y no la embestida. Por eso exigen `AttacksDone == 0`: siempre son el primero.
+
+**Separar sin reintentar.** Para poner 4 cadenas al azar a 2,5 como mínimo se podría sortear y repetir si salen juntas. `RollPositions` lo evita: resta al espacio los 3 huecos obligatorios, sortea los 4 puntos en lo que queda, los ordena y le suma a cada uno sus huecos (0, 2,5, 5 y 7,5). Siempre sale bien a la primera.
+
+**Golpear todo el camino.** A 32 por segundo y 30 frames, Rhak avanza más de 1 en cada uno. Mirar solo dónde acaba puede saltarse a alguien. `Charge` comprueba una caja que va desde donde estaba hasta donde está.
+
+**La aguja que vuelve.** El parry solo cambia tres cosas: la dirección, el color y `harmless = true`. El resto es el código de siempre: avanza, llega a un borde y allí crea el arco. Como ese borde es ahora el de detrás de Rhak, el arco sale de allí sin escribir un caso aparte.
+
+**Saber qué pared es.** `ClampInside` devuelve el punto dentro de la sala. Lo que ha tenido que corregir (`inside - next`) apunta hacia dentro: si es sobre todo en X, es una pared lateral. Con eso el arco sabe hacia dónde abrirse.
+
+**Una espiral con líneas rectas.** Ningún orbe se curva. Cada uno sale recto, pero desde un punto que ha girado un poco desde el anterior. Como el giro acelera, los brazos se curvan cada vez más.
+
+**Muchos orbes, un solo script.** Son 60 por segundo. Un `GameObject` con collider para cada uno, creado y destruido, costaría mucho. `BossOrbs` guarda posiciones en una lista, las mueve en un bucle y compara distancias al cuadrado (`sqrMagnitude`), que ahorra la raíz. Los dibujos de los que acaban van a una pila y se vuelven a usar: se llama *pooling*.
+
+**Subir lo repetido a la clase base.** `WhusAI` tenía ayudas para dibujar avisos y medir hasta la pared, y Rhak necesitaba las mismas. En vez de copiarlas, ahora están en `Boss` como `protected`: las usan los jefes y nadie más.
+
+**Para practicar.** En el prefab de Rhak, pon `spiralTurnSpeed` a 90 y después a 0. ¿Qué forma tienen los brazos en cada caso? ¿Cuál se esquiva peor?

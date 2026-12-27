@@ -711,7 +711,7 @@ Dos ataques:
 
 Alterna aleatoriamente ambos ataques y utiliza attackCooldown. También guarda nextAttackTime, por si un parry corta la corrutina.
 
-### Jefes: Boss, NhoiAI y WhusAI
+### Jefes: Boss, NhoiAI, WhusAI y RhakAI
 
 Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada uno hereda de ella y añade sus ataques. Diseño y valores en DESIGN.md, sección 6.
 - **Ataques:** AddAttack(nombre, canUse, run) registra uno. canUse recibe la distancia al jugador y el nombre del ataque anterior; run es su corrutina. Se elige al azar entre los posibles, sin repetir el anterior si hay otro.
@@ -719,12 +719,15 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - **Umbrales:** EnemyCombat.ReceiveHit llama a Boss.LimitDamage() antes del daño, para que un golpe no se salte ninguno, y a OnDamaged() después. PassGate() sube Phase (de 0 a 4), aturde al jefe y lo hace invulnerable. Mientras lo es, ReceiveHit no hace nada.
 - **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
 - Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
-- pauseAfterAttack es lo que espera quieto después de cada ataque, sorteado entre X e Y. Con 0, como Nhoi, solo cuenta attackInterval y se acerca al jugador.
+- pauseAfterAttack es lo que espera quieto después de cada ataque, sorteado entre X e Y. Con 0, como Nhoi, solo cuenta attackInterval y se acerca al jugador. RollPause() hace el sorteo: Rhak la cambia tras las Cadenas. AttacksDone son los que lleva desde el último descanso.
 - PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (60 s, guardado en cada sala de jefe). Los dos miran antes RoomCombat.PlayerNeedsAmmo: menos del 25 % de la munición máxima.
-- **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() aturde al jefe breakStunTime (2 s) y corta su ataque. Whus la cambia en el Acecho (3 s). Un ataque con espera debe ponerla al empezar, para que cuente aunque lo interrumpan.
+- **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() aturde al jefe breakStunTime (2 s) y corta su ataque. Whus la cambia en el Acecho (3 s). Un ataque con espera debe ponerla al empezar, para que cuente aunque lo interrumpan. CreateMark(), Show() y Hide() manejan los dibujos de los avisos, y GetWallDistance() mide hasta la pared.
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
 - WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability() y alarga la espera hasta la siguiente embestida (huntParriedInterval). nextHunt impide repetirlo antes de tiempo. Warn() es el destello previo de los demás.
-- BossFireRing es el anillo de fuego que deja el Estallido. Boss.ClearLeftovers() quita anillos y cuchillas al morir el jefe o cambiar de sala.
+- RhakAI (Soberano: Rhak) escribe los suyos. En el prefab solo están los valores comunes; los de sus ataques están en el código. mustCharge obliga a embestir después de las Cadenas. Charge() es la embestida de Láseres y de Explosión: apaga el daño por contacto y golpea en todo el tramo de cada frame.
+- BossFireRing es el anillo de fuego que deja el Estallido de Whus.
+- BossChains, BossNeedles y BossOrbs son lo que lanza Rhak: cadenas, agujas y orbes. Se mueven y golpean solos, así que siguen aunque se interrumpa el ataque. BossOrbs mueve todos los orbes con un solo script, mide distancias sin usar la física y reutiliza los dibujos.
+- Boss.ClearLeftovers() quita todo lo anterior y las cuchillas al morir el jefe o cambiar de sala. Lo que lance un jefe nuevo hay que añadirlo ahí.
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 

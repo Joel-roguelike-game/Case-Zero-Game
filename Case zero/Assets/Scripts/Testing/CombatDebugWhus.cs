@@ -58,7 +58,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseTimedAmmo, prepare = PrepareTimedAmmo,
             help = "Automática (7 s): sala de Nhoi con 2 s entre cajas, en vez de un minuto. No sale ninguna hasta que te queda menos del 25 % de munición. Cada una lleva un 10 a 25 % de la máxima." },
         new MenuTest { name = CaseBossOrder, prepare = PrepareBossOrder,
-            help = "Automática: Nhoi en el piso 2 y Whus en el 4 y los siguientes." },
+            help = "Automática: Nhoi en el piso 2, Whus en el 4 y Rhak en el 6 y el 8." },
         new MenuTest { name = CaseDamageInvul, prepare = PrepareDamageInvul,
             help = "Automática (1 s): un segundo golpe a los 0,3 s no daña, y a los 0,6 s sí." }
     };
@@ -558,7 +558,7 @@ public static partial class CombatDebug
 
     private static void PrepareBossOrder()
     {
-        string[] expected = { "Room_Nhoi", "Room_Whus", "Room_Whus", "Room_Whus" };
+        string[] expected = { "Room_Nhoi", "Room_Whus", "Room_Rhak", "Room_Rhak" };
         string error = null;
 
         for (int i = 0; i < expected.Length; i++)
@@ -570,7 +570,7 @@ public static partial class CombatDebug
                 error ??= $"en el piso {floor} sale {(room != null ? room.name : "nada")} y debería salir {expected[i]}";
         }
 
-        Report(CaseBossOrder, error, "Nhoi en el 2 y Whus desde el 4");
+        Report(CaseBossOrder, error, "Nhoi en el 2, Whus en el 4 y Rhak desde el 6");
     }
 
     private static void PrepareDamageInvul()

@@ -88,7 +88,8 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
 - Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
-- Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale desde el piso 4. Sin arte.
+- Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale en el piso 4. Sin arte.
+- Tercer jefe, Soberano: Rhak, con cinco ataques propios. Sale desde el piso 6. Sin arte.
 
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.

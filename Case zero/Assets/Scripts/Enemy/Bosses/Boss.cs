@@ -78,7 +78,16 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     // null si no está atacando
     protected string CurrentAttack => attacking ? lastAttack : null;
 
+    // Por debajo de los enemigos (80)
+    private const int MarkOrder = 79;
+
     protected enum StrikeResult { None, Damaged, Parried }
+
+    // Cuántos lleva desde el último descanso
+    protected int AttacksDone => attacksDone;
+
+    // Para las pruebas
+    public string LastAttack => lastAttack;
 
     private readonly List<Attack> attacks = new();
     private Collider2D playerCollider;
@@ -128,11 +137,14 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             ClearLeftovers();
     }
 
-    // Cuchillas y fuego. También al empezar otra sala
+    // Cuchillas, fuego, cadenas, agujas y orbes. También al empezar otra sala
     public static void ClearLeftovers()
     {
         BossVolley.Clear();
         BossFireRing.Clear();
+        BossChains.Clear();
+        BossNeedles.Clear();
+        BossOrbs.Clear();
     }
 
     private void Update()
@@ -211,7 +223,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     {
         attacking = false;
         ClearAttack();
-        wait = Mathf.Max(wait, Random.Range(pauseAfterAttack.x, pauseAfterAttack.y));
+        wait = Mathf.Max(wait, RollPause());
 
         if (attacksDone < attacksInARow)
             return;
@@ -219,6 +231,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         attacksDone = 0;
         wait = Random.Range(minRest, maxRest);
     }
+
+    // Lo que espera después de un ataque, si no le toca descansar
+    protected virtual float RollPause() => Random.Range(pauseAfterAttack.x, pauseAfterAttack.y);
 
     // Quita lo que quede en pantalla de un ataque terminado o interrumpido
     protected abstract void ClearAttack();
@@ -295,6 +310,42 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             transform.position = Vector2.MoveTowards(transform.position, target, speed * Haste * Time.deltaTime);
             yield return null;
         }
+    }
+
+    // =========================
+    // DIBUJOS DE LOS ATAQUES
+    // =========================
+
+    // De su centro a la pared en esa dirección: la primera a la que llegaría, en X o en Y
+    protected float GetWallDistance(float angle)
+    {
+        Bounds room = RunManager.Instance.Combat.area.bounds;
+        Vector2 position = transform.position;
+        Vector2 direction = GetDirection(angle);
+        float x = Mathf.Abs(direction.x) < 0.0001f ? float.PositiveInfinity : ((direction.x > 0f ? room.max.x : room.min.x) - position.x) / direction.x;
+        float y = Mathf.Abs(direction.y) < 0.0001f ? float.PositiveInfinity : ((direction.y > 0f ? room.max.y : room.min.y) - position.y) / direction.y;
+        return Mathf.Max(0f, Mathf.Min(x, y));
+    }
+
+    protected static SpriteRenderer CreateMark(SpriteRenderer mark, Color color)
+    {
+        mark.sortingOrder = MarkOrder;
+        mark.color = color;
+        mark.enabled = false;
+        return mark;
+    }
+
+    protected static void Show(SpriteRenderer mark, Vector2 center, Vector2 size, float angle, float alpha)
+    {
+        AttackVisuals.Place(mark, center, size, angle);
+        AttackVisuals.SetAlpha(mark, alpha);
+        mark.enabled = true;
+    }
+
+    protected static void Hide(SpriteRenderer mark)
+    {
+        if (mark != null)
+            mark.enabled = false;
     }
 
     // =========================

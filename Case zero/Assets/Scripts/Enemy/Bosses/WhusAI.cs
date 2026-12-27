@@ -31,8 +31,6 @@ public class WhusAI : Boss
     public const string Beam = "Rayo";
     public const string Hunt = "Acecho";
 
-    // Por debajo de los enemigos (80)
-    private const int MarkOrder = 79;
     private const int PositionAttempts = 30;
 
     [Header("Whus")]
@@ -319,17 +317,6 @@ public class WhusAI : Boss
         }
     }
 
-    // De su centro a la pared en esa dirección: la primera a la que llegaría, en X o en Y
-    private float GetWallDistance(float angle)
-    {
-        Bounds room = RunManager.Instance.Combat.area.bounds;
-        Vector2 position = transform.position;
-        Vector2 direction = GetDirection(angle);
-        float x = Mathf.Abs(direction.x) < 0.0001f ? float.PositiveInfinity : ((direction.x > 0f ? room.max.x : room.min.x) - position.x) / direction.x;
-        float y = Mathf.Abs(direction.y) < 0.0001f ? float.PositiveInfinity : ((direction.y > 0f ? room.max.y : room.min.y) - position.y) / direction.y;
-        return Mathf.Max(0f, Mathf.Min(x, y));
-    }
-
     // =========================
     // ACECHO
     // =========================
@@ -460,26 +447,5 @@ public class WhusAI : Boss
     {
         Vector2 center = (Vector2)transform.position + (GetDirection(angle) * (length / 2f));
         Show(line, center, new Vector2(length, width), angle, alpha);
-    }
-
-    private static SpriteRenderer CreateMark(SpriteRenderer mark, Color color)
-    {
-        mark.sortingOrder = MarkOrder;
-        mark.color = color;
-        mark.enabled = false;
-        return mark;
-    }
-
-    private static void Show(SpriteRenderer mark, Vector2 center, Vector2 size, float angle, float alpha)
-    {
-        AttackVisuals.Place(mark, center, size, angle);
-        AttackVisuals.SetAlpha(mark, alpha);
-        mark.enabled = true;
-    }
-
-    private static void Hide(SpriteRenderer mark)
-    {
-        if (mark != null)
-            mark.enabled = false;
     }
 }

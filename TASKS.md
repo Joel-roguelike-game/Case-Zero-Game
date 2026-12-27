@@ -17,7 +17,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Tercer jefe: Rhak. Joel ha dado el diseño de sus 5 ataques (DESIGN.md, sección 6). Falta que apruebe los valores que propone Claude, y programarlo.
+1. Tercer jefe: Rhak. Probado por Joel el 28-12-2026: todo `BIEN`, pero demasiado fácil, porque lo ganó a la primera. Falta endurecer las embestidas, las agujas y la espiral.
 2. Estabilidad que quitan los ecos de Blade (**pronto**, Joel, 27-12-2026): la explosión suma la rotura de las dos armas, y con armas rápidas, como la daga y el subfusil, no quita casi nada. Idea de Joel: multiplicarla por la cadencia del arma, o algo parecido.
 
 ## 3. Siguiente
@@ -36,7 +36,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 - Vendedor con objetos en la sala de descanso: el actual vende munición y pistas.
 - Icono propio de cada objeto: ahora se ve el de su primera estadística.
 - Más oro cuanto antes muera el jefe (DESIGN.md, sección 6). Idea de Joel, sin tiempos ni cantidades.
-- Rhak y Phel, los otros dos jefes de los Ángeles Caídos: hasta entonces, Whus repite en los pisos 6 y 8.
+- Phel, el cuarto jefe de los Ángeles Caídos: falta el diseño de Joel. Hasta entonces, Rhak repite en el piso 8.
 - Arte de Nhoi y esbirros propios de los Ángeles Caídos.
 
 **Fase 6**
@@ -85,8 +85,8 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Reglas que puso Claude en Levee y Xeno | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en las pistas clave, y si el límite de la plaga de Zhex la hace peor en grupos heridos | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en el herrero, los avisos, la separación de enemigos, el focus y las puertas | Nada | DESIGN.md, secciones 2, 4, 5 y 6 |
-| Si la vida del jefe del piso 8 está bien: con la última curva del 27-12-2026, 29894 (Whus) | Nada | DESIGN.md, sección 6 |
-| Reglas que puso Claude en Whus | Nada | DESIGN.md, sección 6 |
+| Si la vida del jefe del piso 8 está bien: con la última curva del 27-12-2026, unos 40800 (Rhak) | Nada | DESIGN.md, sección 6 |
+| Reglas que puso Claude en Whus y en Rhak | Nada | DESIGN.md, sección 6 |
 | Si el charco del Trapper debe tener su propio ritmo: con 0,5 s de invulnerabilidad hace el doble de daño por segundo | Nada | DESIGN.md, sección 2 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
 
@@ -95,10 +95,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-28
-- **Hecho:** Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.
-- **Probado:** Joel ejecuta las 7 pruebas de pistas, Blade, cajas y munición de los jefes: 6 `BIEN` y ese `MAL`. Después da todas las pruebas por hechas, también las de la Katana, los Chakrams, los enemigos que se atraviesan y la rotura de los jefes.
-- **Commits:** "feature: más daño a la Katana y menos a los Chakrams" y "feature: pruebas marcadas como hechas y diseño de Rhak", sin subir.
-- **Siguiente paso:** aprobar los valores de Rhak y programarlo.
+- **Hecho:** tercer jefe, Rhak, con sus 5 ataques y 9 pruebas. Antes, Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.
+- **Probado:** Joel ejecuta las 7 pruebas de pistas, Blade, cajas y munición de los jefes: 6 `BIEN` y ese `MAL`. Después da todas las pruebas por hechas, también las de la Katana, los Chakrams, los enemigos que se atraviesan y la rotura de los jefes. Rhak y sus pruebas, también `BIEN`.
+- **Commits:** "feature: más daño a la Katana y menos a los Chakrams" y "feature: pruebas marcadas como hechas y diseño de Rhak", sin subir. "feature: tercer jefe Rhak", sin subir.
+- **Siguiente paso:** endurecer a Rhak. Después, los ecos de Blade.
 
 ### 2026-12-27
 - **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números. Tras verlo Joel: límite del 40 % en la plaga a 2, salvo si solo llega a uno, activa de Caela reordenada con la cuarta, y cooldown de Blade de 3 a 5 s. Por último, más vida y daño enemigos, menos velocidad en los objetos y panel de pistas clave sin selección inicial. La vida, con una curva pensada para que Nhoi tenga 5000 en el piso 2 y Whus, unos 13000 en el 4. Segundo jefe, Whus, con 10 pruebas, e invulnerabilidad tras un golpe de 0,5 s. Dash y parry, de 1,5 a 1 s, con la espera de Caela ajustada. Caela, rebajada, y cargas en pausa entre combates. Los enemigos pueden atravesarse, y romper la estabilidad de un jefe lo aturde. Pistas, eco y activa de Blade, rebajados; cajas en sitios al azar y munición de los jefes solo si hace falta.

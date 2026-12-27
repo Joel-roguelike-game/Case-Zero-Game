@@ -47,7 +47,7 @@ public static partial class CombatDebug
             help = "Automática (30 s): no te muevas. Ataca solo; tu vida se rellena sin parar." }
     };
 
-    private static void PrepareBossFight(int floor, int level, string room, int items = 0)
+    private static void PrepareBossFight(int floor, int level, string room, int items = 0, int clues = 0, int legendaries = 0, int uniques = 0)
     {
         PrepareRoom();
         SetRoomNumber(floorEnds[floor - 1]);
@@ -56,9 +56,16 @@ public static partial class CombatDebug
             player.GainXp(player.XpToNextLevel - player.xP);
 
         while (player.PendingClues.Count > 0)
+        {
             player.ApplyClue(Clue.Roll(player.PendingClues.Dequeue())[0]);
+            clues--;
+        }
 
-        GiveRandomItems(items, floor);
+        // Las que faltan hasta clues, como si las hubiera comprado
+        for (; clues > 0; clues--)
+            player.ApplyClue(Clue.Roll(player.level)[0]);
+
+        GiveRandomItems(items, floor, legendaries, uniques);
         RefillPlayer();
         StartRoom(room);
     }
@@ -66,12 +73,15 @@ public static partial class CombatDebug
     /*
      * Con las probabilidades de los maletines de ese piso, pero sin reliquias y con 2
      * legendarios como mucho. Lo que no valga se vuelve a sortear.
+     * fixedLegendaries y fixedUniques salen siempre; el resto, hasta count, al azar.
      */
-    private static void GiveRandomItems(int count, int floor)
+    private static void GiveRandomItems(int count, int floor, int fixedLegendaries = 0, int fixedUniques = 0)
     {
         const int MaxLegendaries = 2;
-        int legendaries = 0;
+        int legendaries = fixedLegendaries;
         player.Items.Clear();
+        GiveItems(Rarity.Legendary, fixedLegendaries);
+        GiveItems(Rarity.Unique, fixedUniques);
 
         while (player.Items.Items.Count < count)
         {
@@ -82,6 +92,15 @@ public static partial class CombatDebug
 
             if (player.Items.TryAdd(item) && item.rarity == Rarity.Legendary)
                 legendaries++;
+        }
+    }
+
+    private static void GiveItems(Rarity rarity, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            List<SOItem> options = SOItem.LoadAll().FindAll(item => item.rarity == rarity && !player.Items.Has(item));
+            player.Items.TryAdd(options[Random.Range(0, options.Count)].CreateCopy());
         }
     }
 
@@ -401,7 +420,7 @@ public static partial class CombatDebug
     private static void CheckBossKilled(EnemyCombat enemy)
     {
         if (enemy.GetComponent<Boss>() != null && RunManager.Instance.Combat.room is SORoomBoss)
-            PassCase(enemy.GetComponent<WhusAI>() != null ? CaseWhusFight : CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
+            PassCase(enemy.GetComponent<RhakAI>() != null ? CaseRhakFight : enemy.GetComponent<WhusAI>() != null ? CaseWhusFight : CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
     }
 }
 #endif
