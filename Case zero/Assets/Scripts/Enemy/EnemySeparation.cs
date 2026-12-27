@@ -4,9 +4,11 @@ using UnityEngine;
 /*
  * EnemySeparation
  *
- * Aparta a los enemigos que se pisan. De cada pareja se mueve el más lejano al jugador, y en
- * dirección contraria al otro: así ninguno es empujado hacia el jugador, y los de detrás
- * acaban rodeándolo.
+ * Los enemigos evitan pisarse, pero pueden atravesarse: nadie bloquea el paso a otro. De cada
+ * pareja que se pisa se aparta el más lejano al jugador, alejándose del otro y hacia un lado:
+ * así los de detrás lo esquivan y acaban rodeando al jugador.
+ *
+ * Se apartan más despacio de lo que andan. Por eso quien persigue al jugador siempre avanza.
  *
  * No aparta a los jefes ni a los que están paralizados, y no hace nada con los que
  * embisten. Lo crea RunManager, uno para toda la sala.
@@ -15,8 +17,8 @@ public class EnemySeparation : MonoBehaviour
 {
     [Tooltip("Hueco que queda entre dos enemigos.")]
     public float gap = 0.15f;
-    [Tooltip("Lo más rápido que se apartan. Más que cualquier enemigo: si no, volverían a pisarse.")]
-    public float maxSpeed = 12f;
+    [Tooltip("Lo más rápido que se apartan, respecto a su velocidad. Con 1 o más, unos cerrarían el paso a otros.")]
+    [Range(0f, 1f)] public float speedPart = 0.5f;
 
     private class Body
     {
@@ -25,6 +27,7 @@ public class EnemySeparation : MonoBehaviour
         public Vector2 push;
         public float radius;
         public float playerDistance;
+        public float maxSpeed;
         public bool canMove;
     }
 
@@ -71,6 +74,7 @@ public class EnemySeparation : MonoBehaviour
                 position = position,
                 radius = enemy.transform.localScale.x / 2f,
                 playerDistance = Vector2.Distance(position, player.position),
+                maxSpeed = enemy.GetComponent<EnemyStats>().CurrentSpeed * speedPart,
                 canMove = !enemy.IsBoss && enemy.IsActing
             });
         }
@@ -91,19 +95,29 @@ public class EnemySeparation : MonoBehaviour
             far.push += GetDirection(offset, far) * overlap;
     }
 
-    // Uno justo encima de otro no tiene dirección: se aleja del jugador
+    /*
+     * Mitad alejándose del otro y mitad de lado, según se mira al jugador. El lado es el que ya
+     * lleva; si están alineados, siempre el mismo para cada enemigo, y así no duda entre los dos.
+     */
     private Vector2 GetDirection(Vector2 offset, Body far)
     {
-        if (offset.sqrMagnitude > 0.0001f)
-            return offset.normalized;
-
         Vector2 away = far.position - (Vector2)player.position;
-        return away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.right;
+        away = away.sqrMagnitude > 0.0001f ? away.normalized : Vector2.right;
+
+        // Uno justo encima de otro no tiene dirección: se aleja del jugador
+        Vector2 apart = offset.sqrMagnitude > 0.0001f ? offset.normalized : away;
+        Vector2 side = new Vector2(-away.y, away.x);
+        float lean = Vector2.Dot(apart, side);
+
+        if (Mathf.Abs(lean) < 0.01f)
+            lean = far.enemy.GetInstanceID() % 2 == 0 ? 1f : -1f;
+
+        return (apart + (side * Mathf.Sign(lean))).normalized;
     }
 
     private void Move(Body body)
     {
-        Vector2 step = Vector2.ClampMagnitude(body.push, maxSpeed * Time.deltaTime);
+        Vector2 step = Vector2.ClampMagnitude(body.push, body.maxSpeed * Time.deltaTime);
         Vector2 target = RunManager.Instance.Combat.ClampInside(body.position + step, 0f);
         Transform enemy = body.enemy.transform;
         Vector3 before = enemy.position;

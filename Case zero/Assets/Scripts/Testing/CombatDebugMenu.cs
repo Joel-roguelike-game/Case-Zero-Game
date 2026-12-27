@@ -291,7 +291,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateBlockTests() => new()
     {
         new MenuTest { name = CaseBlocks, prepare = PrepareSixBlocks,
-            help = "Mira las 4 esquinas y las 2 paredes laterales: el HUD no debe tapar ninguna caja." },
+            help = "Salen 6 cajas al azar, con munición y oro ya en el suelo. Ninguna debe pisar nada ni quedar debajo del HUD." },
         new MenuTest { name = CaseBlockMelee, prepare = () => PrepareBlocks(BlockContent.Both),
             help = "Rompe una caja de un golpe melee: suelta munición y oro." },
         new MenuTest { name = CaseGoldPicked, prepare = () => PrepareBlocks(BlockContent.Gold),
@@ -417,7 +417,14 @@ public static partial class CombatDebug
         const int rolls = 20000;
 
         PrepareRoom();
-        RunManager.Instance.Combat.SpawnBlocks(6);
+        RoomCombat room = RunManager.Instance.Combat;
+
+        // En las 4 esquinas, lejos del jugador
+        foreach (Vector2 corner in room.GetCorners(5f))
+            AmmoPickup.Create(corner, player, 1);
+
+        room.SpawnBlocks(6);
+        int count = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None).Length;
 
         float[] expected = { 30f, 17.5f, 17.5f, 20f, 5f, 5f, 5f };
         float[] real = new float[expected.Length];
@@ -425,7 +432,7 @@ public static partial class CombatDebug
         for (int i = 0; i < rolls; i++)
             real[RoomCombat.RollBlockCount()] += 100f / rolls;
 
-        string error = blocksFailed ? "mal colocadas" : null;
+        string error = blocksFailed ? "mal colocadas" : count != 6 ? $"solo salen {count}" : null;
 
         for (int i = 0; i < expected.Length; i++)
             if (Mathf.Abs(real[i] - expected[i]) > 2f)

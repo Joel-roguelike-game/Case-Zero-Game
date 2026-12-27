@@ -18,6 +18,9 @@ public class Briefcase : Interactable
 
     protected override bool CanInteract => !IsOpened;
 
+    // Lo que ocupan un maletín con ese centro y el objeto que deja a su lado al abrirlo
+    public static Rect GetArea(Vector2 center) => new Rect(center - (Size / 2f), Size + ItemOffset);
+
     public static Briefcase Create(Vector2 position, Vector2Int goldRange)
     {
         Briefcase briefcase = Create<Briefcase>(position, Size, ClosedColor, "Maletín");

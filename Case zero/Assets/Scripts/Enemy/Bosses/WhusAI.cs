@@ -110,7 +110,6 @@ public class WhusAI : Boss
     private BossVolley volley;
     private SpriteRenderer line;
     private SpriteRenderer zone;
-    private bool beamStopped;
 
     // Hay o ha habido Necromancers, y su espera todavía no ha empezado
     private bool waitingForDeaths;
@@ -160,13 +159,13 @@ public class WhusAI : Boss
             Destroy(volley.gameObject);
     }
 
-    // EnemyCombat avisa en el momento en que se rompe
+    // En el Acecho queda aturdido más tiempo
     public override void OnStabilityBroken()
     {
-        if (CurrentAttack == Beam)
-            beamStopped = true;
-        else if (CurrentAttack == Hunt)
+        if (CurrentAttack == Hunt)
             combat.Stun(huntStun);
+        else
+            base.OnStabilityBroken();
     }
 
     // =========================
@@ -203,6 +202,8 @@ public class WhusAI : Boss
 
     private IEnumerator SummonRoutine()
     {
+        // Por si lo interrumpen. Si llega a invocarlos, LateUpdate la vuelve a poner al morir el último
+        nextSummon = Time.time + summonCooldown;
         RoomCombat room = RunManager.Instance.Combat;
         List<Vector2> corners = room.GetCorners(cornerMargin);
 
@@ -287,7 +288,6 @@ public class WhusAI : Boss
      */
     private IEnumerator BeamRoutine()
     {
-        beamStopped = false;
         yield return Warn();
         yield return Teleport(() => RunManager.Instance.Combat.area.bounds.center);
 
@@ -298,7 +298,7 @@ public class WhusAI : Boss
         CreateLine();
         line.color = beamColor;
 
-        for (float elapsed = 0f; elapsed < charge && !beamStopped; elapsed += Time.deltaTime)
+        for (float elapsed = 0f; elapsed < charge; elapsed += Time.deltaTime)
         {
             ShowLine(angle, GetWallDistance(angle), beamWidth * 0.25f, Mathf.Lerp(0.15f, 0.5f, elapsed / charge));
             yield return null;
@@ -306,7 +306,7 @@ public class WhusAI : Boss
 
         combat.dealsContactDamage = true;
 
-        for (float elapsed = 0f; elapsed < beamTime && !beamStopped; elapsed += Time.deltaTime)
+        for (float elapsed = 0f; elapsed < beamTime; elapsed += Time.deltaTime)
         {
             float turnSpeed = Mathf.Lerp(beamMinTurnSpeed, beamMaxTurnSpeed, elapsed / beamTime);
             angle = Mathf.MoveTowardsAngle(angle, GetAngle(DirectionToPlayer), turnSpeed * Haste * Time.deltaTime);

@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BladeActive
   abilityName: "Cambio de alma"
   description: "Te teletransportas a tu eco, que explota, da\xF1a a los enemigos cercanos y les quita mucha estabilidad. Al llegar eres invulnerable un instante y te mueves m\xE1s r\xE1pido. Necesitas tener un eco en la sala."
-  focusCost: 100
+  focusCost: 150
   cooldown: 5
   moveSpeedBonus: 0.3
   moveSpeedDuration: 1
+  focusOnBreak: 40

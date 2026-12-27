@@ -18,7 +18,7 @@ public class BladeActive : SOClassActive
 
     [Header("Pistas clave, en orden (la 1 no tiene números)")]
     [Tooltip("2: focus por romper la estabilidad de alguien al explotar el eco.")]
-    public float focusOnBreak = 25f;
+    public float focusOnBreak = 40f;
     [Tooltip("3: sustituye a moveSpeedDuration.")]
     public float upgradedSpeedDuration = 2f;
     [Tooltip("3: sustituye al daño de la explosión. 2.25 es un 225 % de cada daño.")]

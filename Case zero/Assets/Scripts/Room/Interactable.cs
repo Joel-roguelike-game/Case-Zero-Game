@@ -24,6 +24,9 @@ public abstract class Interactable : MonoBehaviour
     // Los que hay ahora en la sala
     public static IReadOnlyList<Interactable> All => all;
 
+    // Lo que ocupa en el suelo
+    public Rect Area => new Rect((Vector2)transform.position - (size / 2f), size);
+
     protected PlayerStats player;
 
     private PlayerInputController input;

@@ -12,7 +12,7 @@ using Random = UnityEngine.Random;
  * Ejecuta la sala actual, sea del tipo que sea. SORoom dice qué ocurre y este script
  * hace el trabajo común:
  * - Marcar en el suelo dónde aparecerá cada enemigo y después crearlos.
- * - Colocar a veces bloques con munición u oro junto a las paredes al empezar.
+ * - Colocar a veces bloques con munición u oro, en sitios al azar, al empezar.
  * - Mostrar el objetivo actual arriba a la derecha.
  * - Al terminar la rutina de la sala, darla por completada, poner su maletín si lo tiene y
  *   avisar con Cleared.
@@ -31,6 +31,13 @@ public class RoomCombat : MonoBehaviour
 
     // Más que WallMargin: pegados a la esquina, el HUD taparía los bloques
     private const float BlockMargin = 3f;
+
+    // Hueco entre el borde de un bloque y el de cualquier otra cosa del suelo
+    public const float BlockSpacing = 1f;
+    private const int BlockAttempts = 200;
+
+    // Los jefes solo dan munición por debajo de esta parte de la máxima
+    private const float LowAmmoPart = 0.25f;
     private const float EnemySpacing = 2.5f;
 
     public SORoom room;
@@ -151,30 +158,17 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Cada bloque va a una esquina libre, elegida al azar. Con las 4 ocupadas, los demás
-     * van a la mitad de las paredes izquierda y derecha: caben 6. Sin content, cada uno
-     * lleva algo al azar.
+     * Cada bloque va a un sitio libre al azar. Si no queda ninguno, ese no sale. Sin content,
+     * cada uno lleva algo al azar.
      */
     public void SpawnBlocks(int count, BlockContent? content = null)
     {
-        List<Vector2> free = GetCorners(BlockMargin);
-        List<Vector2> sides = new() { (free[0] + free[1]) / 2f, (free[2] + free[3]) / 2f };
         List<Vector2> positions = new();
 
-        while (positions.Count < count && free.Count > 0)
+        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position); i++)
         {
-            int index = Random.Range(0, free.Count);
-            positions.Add(free[index]);
-            BreakableBlock.Create(free[index], content ?? BreakableBlock.RollContent());
-
-            // Sitio ocupado: no puede volver a salir
-            free.RemoveAt(index);
-
-            if (free.Count == 0)
-            {
-                free.AddRange(sides);
-                sides.Clear();
-            }
+            positions.Add(position);
+            BreakableBlock.Create(position, content ?? BreakableBlock.RollContent());
         }
 
         CombatDebug.BlocksSpawned(this, positions);
@@ -189,38 +183,88 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Añade a la sala en marcha cajas que solo llevan munición, en esquinas al azar. totalPart es
-     * la parte de la munición máxima que se reparten; con 0, cada una lleva lo normal.
-     * Si no queda ninguna esquina libre, la caja sale al lado de otra.
+     * Añade a la sala en marcha cajas que solo llevan munición, en sitios libres al azar. totalPart
+     * es la parte de la munición máxima que se reparten; con 0, cada una lleva lo normal.
      */
     public void AddAmmoBlocks(int count, float totalPart = 0f)
     {
-        List<Vector2> taken = new();
-
-        foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
-            taken.Add(block.transform.position);
-
-        for (int i = 0; i < count; i++)
-        {
-            List<Vector2> corners = GetCorners(BlockMargin);
-            List<Vector2> free = corners.FindAll(corner => !taken.Exists(other => Vector2.Distance(corner, other) < 1f));
-            Vector2 position = free.Count > 0
-                ? free[Random.Range(0, free.Count)]
-                : ClampInside(corners[Random.Range(0, corners.Count)] + (Random.insideUnitCircle.normalized * 2f), 1f);
-
-            taken.Add(position);
+        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position); i++)
             BreakableBlock.Create(position, BlockContent.Ammo, totalPart / count);
+    }
+
+    // Lo miran los jefes antes de dar una caja
+    public bool PlayerNeedsAmmo
+    {
+        get
+        {
+            PlayerStats stats = player.GetComponent<PlayerStats>();
+            return stats.currentAmmo < stats.weaponRanged.maxAmmo * LowAmmoPart;
         }
     }
 
-    // Bloques, munición y oro sin recoger
+    /*
+     * Prueba puntos al azar hasta que la caja, con BlockSpacing de hueco por cada lado, no toque
+     * nada. Se comparan rectángulos, no centros: a 1 entre centros, dos cajas se pisarían.
+     */
+    private bool TryFindBlockPosition(out Vector2 position)
+    {
+        Vector2 min = ClampInside(Vector2.negativeInfinity, BlockMargin);
+        Vector2 max = ClampInside(Vector2.positiveInfinity, BlockMargin);
+        List<Rect> taken = GetFloorAreas();
+
+        for (int i = 0; i < BlockAttempts; i++)
+        {
+            position = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
+            Rect area = BreakableBlock.GetArea(position);
+            area.min -= Vector2.one * BlockSpacing;
+            area.max += Vector2.one * BlockSpacing;
+
+            if (!taken.Exists(other => other.Overlaps(area)))
+                return true;
+        }
+
+        position = Vector2.zero;
+        return false;
+    }
+
+    /*
+     * Lo que ya ocupa el suelo: cajas, munición, oro, objetos y maletines, y el jugador. También
+     * el centro, aunque esté vacío: ahí saldrá el maletín al completar la sala.
+     */
+    private List<Rect> GetFloorAreas()
+    {
+        Bounds body = player.GetComponent<Collider2D>().bounds;
+        List<Rect> areas = new() { Briefcase.GetArea(area.bounds.center), new Rect(body.min, body.size) };
+
+        foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
+            areas.Add(BreakableBlock.GetArea(block.transform.position));
+
+        foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+            areas.Add(pickup.Area);
+
+        foreach (Interactable item in Interactable.All)
+            areas.Add(item.Area);
+
+        return areas;
+    }
+
+    /*
+     * Bloques, munición y oro sin recoger. Destroy espera al final del frame: al desactivarlos
+     * antes, dejan de ocupar sitio para las cajas de la sala siguiente.
+     */
     public static void ClearBlocks()
     {
         foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
-            Destroy(block.gameObject);
+            Remove(block.gameObject);
 
         foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
-            Destroy(pickup.gameObject);
+            Remove(pickup.gameObject);
+    }
+
+    private static void Remove(GameObject item)
+    {
+        item.SetActive(false);
+        Destroy(item);
     }
 
     // Vendedor y demás. Las puertas no: las quita RunManager
@@ -228,7 +272,7 @@ public class RoomCombat : MonoBehaviour
     {
         foreach (Interactable item in FindObjectsByType<Interactable>(FindObjectsSortMode.None))
             if (item is not RoomDoor)
-                Destroy(item.gameObject);
+                Remove(item.gameObject);
     }
 
     public void StopRoom()

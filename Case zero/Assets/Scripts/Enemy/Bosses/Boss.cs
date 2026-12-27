@@ -54,7 +54,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     [Tooltip("Los que invoca al 80 % y al 20 %.")]
     public List<GameObject> minions = new();
     public Color invulnerableColor = new Color(0.6f, 0.95f, 1f);
-    [Tooltip("Cajas con munición que aparecen en cada umbral.")]
+    [Tooltip("Cajas con munición que aparecen en cada umbral, si al jugador le queda poca.")]
     public int gateAmmoBoxes = 2;
     [Tooltip("Parte de la munición máxima que llevan entre todas, como mínimo (X) y como máximo (Y).")]
     public Vector2 gateAmmo = new Vector2(0.2f, 0.4f);
@@ -318,8 +318,14 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             PassGate();
     }
 
-    // EnemyCombat la llama al romperse su estabilidad. A un jefe no lo aturde por sí sola
-    public virtual void OnStabilityBroken() { }
+    /*
+     * EnemyCombat la llama al romperse su estabilidad. Al aturdirlo pierde el ataque que tuviera a
+     * medias, que cuenta como usado: por eso cada ataque pone su espera al empezar, no al acabar.
+     */
+    public virtual void OnStabilityBroken()
+    {
+        combat.Stun(combat.breakStunTime);
+    }
 
     private void PassGate()
     {
@@ -332,7 +338,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             Stats.baseDamage *= damageMultiplier;
 
         RoomCombat room = RunManager.Instance.Combat;
-        room.AddAmmoBlocks(gateAmmoBoxes, Random.Range(gateAmmo.x, gateAmmo.y));
+
+        if (room.PlayerNeedsAmmo)
+            room.AddAmmoBlocks(gateAmmoBoxes, Random.Range(gateAmmo.x, gateAmmo.y));
 
         if (Phase == 1 || Phase == 4)
         {

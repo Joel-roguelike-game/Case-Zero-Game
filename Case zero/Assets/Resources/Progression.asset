@@ -18,3 +18,125 @@ MonoBehaviour:
   secondHealthStep: 1.255
   healthStepDrop: 0.015
   minHealthStep: 1.05
+  clues:
+  - stat: 0
+    label: "Vida m\xE1xima"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 2.3, y: 4.4}
+    - {x: 4.5, y: 7.4}
+    - {x: 7.5, y: 8.5}
+    - {x: 8.6, y: 11.2}
+    - {x: 11.3, y: 11.3}
+  - stat: 1
+    label: "Da\xF1o cuerpo a cuerpo"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 3, y: 4.4}
+    - {x: 4.5, y: 5.9}
+    - {x: 6, y: 7.4}
+    - {x: 7.5, y: 9.7}
+    - {x: 9.8, y: 9.8}
+  - stat: 2
+    label: "Da\xF1o a distancia"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 3.8, y: 5.2}
+    - {x: 5.3, y: 6.7}
+    - {x: 6.8, y: 8.2}
+    - {x: 8.3, y: 10.4}
+    - {x: 10.5, y: 10.5}
+  - stat: 3
+    label: "Energ\xEDa m\xE1xima"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 5.3, y: 7.4}
+    - {x: 7.5, y: 9.7}
+    - {x: 9.8, y: 11.9}
+    - {x: 12, y: 14.9}
+    - {x: 15, y: 15}
+  - stat: 4
+    label: "Regeneraci\xF3n de energ\xEDa"
+    addsPoints: 0
+    shownScale: 10
+    shownUnit: ' /s'
+    ranges:
+    - {x: 3, y: 4.4}
+    - {x: 4.5, y: 5.9}
+    - {x: 6, y: 7.4}
+    - {x: 7.5, y: 9.7}
+    - {x: 9.8, y: 9.8}
+  - stat: 5
+    label: "Vel. de ataque CaC"
+    addsPoints: 0
+    shownScale: 100
+    shownUnit: ' %'
+    ranges:
+    - {x: 1.5, y: 2.5}
+    - {x: 2.6, y: 3.7}
+    - {x: 3.8, y: 4.8}
+    - {x: 4.9, y: 6.7}
+    - {x: 6.8, y: 6.8}
+  - stat: 6
+    label: "Vel. de ataque a distancia"
+    addsPoints: 0
+    shownScale: 100
+    shownUnit: ' %'
+    ranges:
+    - {x: 1.5, y: 2.5}
+    - {x: 2.6, y: 3.7}
+    - {x: 3.8, y: 4.8}
+    - {x: 4.9, y: 6.7}
+    - {x: 6.8, y: 6.8}
+  - stat: 7
+    label: "Probabilidad de cr\xEDtico"
+    addsPoints: 1
+    shownScale: 1
+    shownUnit: ' %'
+    ranges:
+    - {x: 2.5, y: 4.1}
+    - {x: 4.2, y: 5.7}
+    - {x: 5.8, y: 7.4}
+    - {x: 7.5, y: 9.9}
+    - {x: 10, y: 10}
+  - stat: 8
+    label: "Da\xF1o cr\xEDtico"
+    addsPoints: 1
+    shownScale: 1
+    shownUnit: ' %'
+    ranges:
+    - {x: 6.3, y: 9.3}
+    - {x: 9.4, y: 12.4}
+    - {x: 12.5, y: 15.5}
+    - {x: 15.6, y: 19.9}
+    - {x: 20, y: 20}
+  - stat: 9
+    label: "Velocidad de movimiento"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 1.1, y: 1.8}
+    - {x: 1.9, y: 2.5}
+    - {x: 2.6, y: 3.3}
+    - {x: 3.4, y: 4.4}
+    - {x: 4.5, y: 4.5}
+  - stat: 10
+    label: "Ganancia de focus"
+    addsPoints: 0
+    shownScale: 1
+    shownUnit: 
+    ranges:
+    - {x: 2.3, y: 4.4}
+    - {x: 4.5, y: 7.4}
+    - {x: 7.5, y: 8.5}
+    - {x: 8.6, y: 11.2}
+    - {x: 11.3, y: 11.3}

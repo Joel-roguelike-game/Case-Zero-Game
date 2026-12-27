@@ -1155,6 +1155,8 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 
 ## 66. Enemigos que no se pisan
 
+> Desde el 27-12-2026 pueden atravesarse: el apartado 95 explica qué cambia.
+
 **Dónde:** `EnemySeparation`, `EnemyCombat.IsActing`.
 
 **El problema.** Todos caminan en línea recta hacia ti, así que acaban en el mismo punto. No chocan entre ellos porque sus colliders son triggers: avisan, pero no empujan.
@@ -1597,3 +1599,39 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Dividir una carga en dos.** Con 8 cargas que valen la mitad, perder una cada 8 s sería perder poder a la mitad de velocidad. Por eso, después de la primera, ahora se pierden cada 4 s. Al cambiar la cantidad hay que revisar todo lo que se cuenta en cargas: lo que pide la definitiva, lo que devuelve y las pistas clave.
 
 **Para practicar.** Haz que también se pause la espera del eco de Blade. ¿Qué dos líneas de `BladePassive` cambiarías? ¿Le vendría bien o mal?
+
+## 95. Evitarse sin bloquearse, e interrumpir a un jefe
+
+**Dónde:** `EnemySeparation`, `Boss.OnStabilityBroken` y `WhusAI.SummonRoutine`.
+
+**Por qué se bloqueaban.** Al que pisaba a otro se le apartaba hasta a 12 por segundo, más de lo que anda cualquiera. Todo lo que avanzaba se le quitaba en el mismo frame: una fila de enemigos era un muro.
+
+**Un empujón más débil que sus piernas.** Ahora se aparta como mucho a la mitad de su velocidad (`speedPart`). Un Bruiser anda a 8 y se aparta a 4: aunque empuje justo hacia atrás, sigue avanzando a 4 y acaba pasando. Cuando se para a tu lado ya no anda, así que el empujón gana y se separan.
+
+**De lado.** Alejarse en línea recta solo frena. Al sumar un vector perpendicular al jugador, el de detrás se desvía y rodea al de delante. `Vector2.Dot` dice hacia qué lado ya está inclinado. Si están justo alineados decide su número de instancia, que no cambia: con un sorteo en cada frame temblaría.
+
+**Interrumpir es aturdir.** `Stun` apaga el script del jefe, y `OnDisable` ya terminaba el ataque. Solo había que llamarlo al romperse la estabilidad.
+
+**Que cuente como usado.** La Llamada de Whus ponía su espera al morir el último Necromancer. Si la cortabas antes de que salieran, no había espera y podía repetirla enseguida. Ahora la pone al empezar, y si llega a invocarlos la vuelve a poner después. Regla general: lo que gasta un ataque se apunta al principio.
+
+**Para practicar.** Pon `speedPart` a 1 en el Inspector del RunManager y mira a un grupo de Bruisers perseguirte. ¿Y con 0?
+
+## 96. Buscar un sitio libre, y bajar números sin romper nada
+
+**Dónde:** `RoomCombat.TryFindBlockPosition` y `GetFloorAreas`, `SORoomBoss.Run`, `SOProgression.clues` y `BladeEcho`.
+
+**El fallo de las cajas.** En los jefes, las cajas salían en 4 esquinas fijas y solo se miraba si había otra caja. Al romperla quedaba su munición en el suelo, la esquina contaba como libre y la siguiente salía encima.
+
+**Probar y descartar.** Se elige un punto al azar y se comprueba. Si no vale, se prueba otro, hasta 200 veces. Es más sencillo que calcular los huecos libres, y en una sala casi vacía acierta a la primera. El límite evita un bucle sin fin si el suelo está lleno: entonces devuelve `false` y esa caja no sale.
+
+**Entre bordes, no entre centros.** Una caja mide 1,6. Con los centros a 1 de distancia, dos cajas se pisarían. Por eso se comparan rectángulos: se agranda el de la caja 1 por cada lado y se mira si toca (`Rect.Overlaps`) algún otro.
+
+**Reservar lo que aún no existe.** El maletín sale en el centro al acabar la sala. Si ya hay una caja allí, saldría encima. Por eso el centro cuenta siempre como ocupado.
+
+**`Destroy` no es inmediato.** Unity borra al final del frame. Al cambiar de sala, las cajas viejas seguían existiendo cuando se buscaba sitio para las nuevas. `SetActive(false)` las quita de las búsquedas al momento.
+
+**Esperar en lugar de saltarse.** Si al minuto te sobra munición, la caja no se pierde: la condición se mira en cada frame y sale en cuanto bajas del 25 %. El minuto siguiente se cuenta desde esa caja (`Time.time + ammoInterval`). Con `+=` se habrían acumulado las atrasadas y saldrían varias seguidas.
+
+**Dónde viven los números.** Las pistas estaban solo en el código. Ahora están también en `Resources/Progression.asset`, y **ganan las del asset**: para ajustarlas, usa el Inspector. Lo mismo vale para el eco y las habilidades de Blade.
+
+**Para practicar.** Pon `BlockSpacing` a 6 y ejecuta la prueba de las 6 cajas. ¿Cuántas salen, y por qué no se queda colgado el juego?

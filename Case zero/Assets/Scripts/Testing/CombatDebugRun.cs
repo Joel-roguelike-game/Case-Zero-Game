@@ -15,7 +15,7 @@ public static partial class CombatDebug
 {
     private const string CaseSmithAppears = "cuándo aparece el herrero";
     private const string CaseSmith = "evolucionar un arma en el herrero";
-    private const string CaseSeparation = "enemigos que no se pisan";
+    private const string CaseSeparation = "enemigos que se evitan sin bloquearse";
     private const string CaseFlash = "destello antes de embestir y disparar";
     private const string CaseFocusShare = "focus según los enemigos de la sala";
     private const string CaseSummonsDie = "los invocados mueren con su Necromancer";
@@ -34,7 +34,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateGroupTests() => new()
     {
         new MenuTest { name = CaseSeparation, prepare = PrepareSeparation,
-            help = "Automática (4 s): 6 Bruisers salen unos encima de otros. No te muevas: deben separarse y rodearte." },
+            help = "Automática (7 s): no te muevas. 6 Bruisers salen juntos, se separan y te rodean. Después, otro atraviesa una fila de 3 quietos." },
         new MenuTest { name = CaseFlash, prepare = PrepareFlash,
             help = "Automática (8 s): no te muevas. Un Squishy, una Abomination y un Shooter avisan con la estrella amarilla." },
         new MenuTest { name = CaseFocusShare, prepare = PrepareFocusShare,
@@ -243,15 +243,28 @@ public static partial class CombatDebug
             for (int j = i + 1; j < group.Count; j++)
                 closest = Mathf.Min(closest, Vector2.Distance(group[i].transform.position, group[j].transform.position));
 
-        // Miden 1,25 de lado
-        string error = closest < 1.2f ? $"dos están a {closest:F2} entre centros, y miden 1,25" : null;
+        // Miden 1,25 de lado. Pueden pisarse un poco
+        string error = closest < 0.9f ? $"dos están a {closest:F2} entre centros, y miden 1,25" : null;
 
         if (Vector3.Distance(still[1].transform.position, stillBefore) > 0.01f)
             error ??= "mueve a uno que no actúa";
 
+        // Una fila que no se aparta, entre un Bruiser y el jugador
         RemoveEnemies();
         RefillPlayer();
-        Report(CaseSeparation, error, $"los dos más juntos están a {closest:F2} entre centros");
+        yield return null;
+        SpawnMeleeTargets(new Vector2(5f, -1.3f), new Vector2(5f, 0f), new Vector2(5f, 1.3f));
+        GameObject walker = SpawnEnemy("Bruiser");
+        walker.transform.position = player.transform.position + (Vector3.right * 8f);
+        yield return new WaitForSeconds(3f);
+        float distance = Vector2.Distance(walker.transform.position, player.transform.position);
+
+        if (distance > 3f)
+            error ??= $"una fila de enemigos le cierra el paso a otro, que se queda a {distance:F1}";
+
+        RemoveEnemies();
+        RefillPlayer();
+        Report(CaseSeparation, error, $"los dos más juntos están a {closest:F2} entre centros, y una fila no corta el paso");
     }
 
     private static void PrepareFlash()

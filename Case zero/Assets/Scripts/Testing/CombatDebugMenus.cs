@@ -16,7 +16,7 @@ public static partial class CombatDebug
 
     private static MenuTest CreateEchoAttackTest() => new MenuTest { name = CaseEchoAttacks,
         prepare = () => PrepareWeapon("Class_Blade", null, TestEchoAttacks),
-        help = "Automática (3 s): el eco golpea en círculo, dispara 7 veces por cada 4 y su explosión quita el doble de estabilidad." };
+        help = "Automática (3 s): el eco golpea en círculo, dispara 11 veces por cada 8 y su explosión quita el doble de estabilidad." };
 
     private static MenuTest CreateBindingTest() => new MenuTest { name = CaseBindings, prepare = PrepareBindings,
         help = "Automática: intercambia dos teclas y las deja como estaban. Pruébalo también en Configuración, Controles." };
@@ -55,8 +55,8 @@ public static partial class CombatDebug
         // Cadencia: se cuentan sus balas en cada frame, porque desaparecen al acertar
         List<float> times = new();
         HashSet<int> echoShots = new();
-        runner.StartCoroutine(FireShots(4, times));
-        float limit = Time.time + 1.8f;
+        runner.StartCoroutine(FireShots(8, times));
+        float limit = Time.time + 2f;
 
         while (Time.time < limit)
         {
@@ -67,8 +67,8 @@ public static partial class CombatDebug
             yield return null;
         }
 
-        if (times.Count != 4 || echoShots.Count != 7)
-            error ??= $"el eco dispara {echoShots.Count} veces por {times.Count} del jugador y deberían ser 7 por 4";
+        if (times.Count != 8 || echoShots.Count != 11)
+            error ??= $"el eco dispara {echoShots.Count} veces por {times.Count} del jugador y deberían ser 11 por 8";
 
         // Explosión
         EnemyStats stats = targets[0].GetComponent<EnemyStats>();
@@ -80,7 +80,7 @@ public static partial class CombatDebug
         if (!Same(lost, stability))
             error ??= $"la explosión quita {lost:F1} de estabilidad y debería quitar {stability:F1}";
 
-        Report(CaseEchoAttacks, error, $"golpea a los 3, 7 disparos por cada 4 y {stability:0.#} de estabilidad");
+        Report(CaseEchoAttacks, error, $"golpea a los 3, 11 disparos por cada 8 y {stability:0.#} de estabilidad");
     }
 
     /*

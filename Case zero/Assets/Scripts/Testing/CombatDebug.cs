@@ -369,7 +369,7 @@ public static partial class CombatDebug
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
     private const string CaseStatsPanel = "panel de estadísticas (TAB)";
     private const string CaseDefense = "esquiva y parry comparten cooldown";
-    private const string CaseBlocks = "6 cajas: esquinas y paredes";
+    private const string CaseBlocks = "6 cajas: repartidas y sin pisarse";
     private const string CaseGold = "algunos enemigos sueltan oro";
     private const string CaseGoldPicked = "recoger oro";
     private const string CaseRunStats = "daño y conocimiento de la run";
@@ -579,6 +579,9 @@ public static partial class CombatDebug
         testedNow.Clear();
         tested.Clear();
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
+
+        RestoreTested();
+        AskToRepeat();
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -850,32 +853,32 @@ public static partial class CombatDebug
         if (positions.Count < 1 || positions.Count > 6)
             error = $"hay {positions.Count}";
 
-        HashSet<Vector2Int> places = new();
-        int onSides = 0;
+        // Todo lo que hay en el suelo, con las cajas incluidas
+        List<Rect> others = new() { Briefcase.GetArea(bounds.center) };
+
+        foreach (Pickup pickup in Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+            others.Add(pickup.Area);
+
+        foreach (Interactable item in Interactable.All)
+            others.Add(item.Area);
 
         foreach (Vector2 position in positions)
         {
             float gapX = bounds.extents.x - Mathf.Abs(position.x - bounds.center.x);
             float gapY = bounds.extents.y - Mathf.Abs(position.y - bounds.center.y);
 
-            if (gapX < 0f || gapY < 0f)
-                error = $"uno está fuera de la sala, en {position}";
+            if (gapX < 2.99f || gapY < 2.99f)
+                error = $"uno está a menos de 3 de una pared, en {position}";
 
-            // -1, 0 o 1. Un 0 en vertical es la mitad de una pared lateral
-            float offsetY = position.y - bounds.center.y;
-            int row = Mathf.Abs(offsetY) < 0.1f ? 0 : (int)Mathf.Sign(offsetY);
+            // El margen es por los decimales
+            Rect area = BreakableBlock.GetArea(position);
+            Rect wide = new Rect(area.min - (Vector2.one * 0.99f), area.size + (Vector2.one * 1.98f));
 
-            if (row == 0)
-                onSides++;
+            if (others.Exists(other => other.Overlaps(wide)))
+                error = $"uno está a menos de 1 de otra cosa, en {position}";
 
-            if (gapX > 5f || (row != 0 && gapY > 5f))
-                error = $"uno no está en una esquina ni en una pared lateral, sino en {position}";
-            else if (!places.Add(new Vector2Int((int)Mathf.Sign(position.x - bounds.center.x), row)))
-                error = $"hay dos en el mismo sitio, en {position}";
+            others.Add(area);
         }
-
-        if (onSides != Mathf.Max(0, positions.Count - 4))
-            error = $"{onSides} están en las paredes, con {positions.Count} en total";
 
         if (error != null)
             Fail($"Bloques: {error}");
@@ -1844,6 +1847,45 @@ public static partial class CombatDebug
 
         SaveTested();
         Info("Sin probar: " + MissingText());
+    }
+
+    /*
+     * Una sola vez: Joel las tenía todas hechas y las reseteó sin querer (27-12-2026). Se quedan sin
+     * marcar las que han cambiado ese mismo día y aún no ha probado.
+     */
+    private static void RestoreTested()
+    {
+        const string restoredKey = SaveKey + ".Restored20261227";
+
+        if (UnityEditor.EditorPrefs.GetBool(restoredKey))
+            return;
+
+        string[] changed = { CaseSeparation, CaseWhusBeam, CaseBossBreak };
+
+        foreach (MenuTest test in menuTests)
+            if (Array.IndexOf(changed, test.name) < 0)
+                tested.Add(test.name);
+
+        UnityEditor.EditorPrefs.SetBool(restoredKey, true);
+        SaveTested();
+    }
+
+    /*
+     * Una sola vez: pide repetir las que han cambiado con las pistas rebajadas, Blade y las
+     * cajas (27-12-2026).
+     */
+    private static void AskToRepeat()
+    {
+        const string repeatKey = SaveKey + ".Repeat20261227";
+
+        if (UnityEditor.EditorPrefs.GetBool(repeatKey))
+            return;
+
+        foreach (string name in new[] { CaseBlocks, CaseGateAmmo, CaseTimedAmmo, CaseClueChances, CaseClueEffects, CaseEchoAttacks, CaseKeyBladeActive })
+            tested.Remove(name);
+
+        UnityEditor.EditorPrefs.SetBool(repeatKey, true);
+        SaveTested();
     }
 
     private static void SaveTested()

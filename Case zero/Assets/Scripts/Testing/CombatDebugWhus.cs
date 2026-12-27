@@ -20,8 +20,9 @@ public static partial class CombatDebug
     private const string CaseWhusHuntParry = "Whus: parry a las embestidas";
     private const string CaseWhusUnlock = "Whus: ataque del 60 % y base";
     private const string CaseWhusRest = "Whus: pausa quieto entre ataques";
+    private const string CaseBossBreak = "Jefes: romper su estabilidad";
     private const string CaseGateAmmo = "Jefes: munición en los umbrales";
-    private const string CaseTimedAmmo = "Jefes: caja de munición cada minuto";
+    private const string CaseTimedAmmo = "Jefes: caja de munición si te queda poca";
     private const string CaseBossOrder = "Jefes: orden por piso";
     private const string CaseDamageInvul = "Invulnerabilidad de 0,5 s tras un golpe";
 
@@ -50,10 +51,12 @@ public static partial class CombatDebug
             help = "Automática (9 s): las embestidas solo se pueden usar desde el 60 % de vida, y con su espera, que aquí se acorta a 2 s." },
         new MenuTest { name = CaseWhusRest, prepare = () => PrepareBoss(7f, TestWhusRest, WhusPath),
             help = "Automática (40 s): ataca solo y tu vida se rellena. Después de cada ataque espera quieto." },
+        new MenuTest { name = CaseBossBreak, prepare = () => PrepareBoss(7f, TestBossBreak, WhusPath),
+            help = "Automática (4 s): empieza a invocar y se rompe su estabilidad. No invoca, queda aturdido 2 s y el ataque cuenta como usado." },
         new MenuTest { name = CaseGateAmmo, prepare = () => PrepareBoss(10f, TestGateAmmo),
-            help = "Automática (3 s): al bajar del 80 %, 2 cajas con un 20 a 40 % de tu munición máxima." },
+            help = "Automática (6 s): al bajar del 80 % con un 25 % de munición no sale ninguna caja. Al bajar del 60 % con menos, 2 cajas con un 20 a 40 % de la máxima." },
         new MenuTest { name = CaseTimedAmmo, prepare = PrepareTimedAmmo,
-            help = "Automática (6 s): sala de Nhoi con una caja cada 2 s, en vez de cada minuto. Cada una, con un 10 a 25 % de tu munición máxima." },
+            help = "Automática (7 s): sala de Nhoi con 2 s entre cajas, en vez de un minuto. No sale ninguna hasta que te queda menos del 25 % de munición. Cada una lleva un 10 a 25 % de la máxima." },
         new MenuTest { name = CaseBossOrder, prepare = PrepareBossOrder,
             help = "Automática: Nhoi en el piso 2 y Whus en el 4 y los siguientes." },
         new MenuTest { name = CaseDamageInvul, prepare = PrepareDamageInvul,
@@ -231,6 +234,7 @@ public static partial class CombatDebug
 
         combat.LoseStability(9999f, player);
         yield return null;
+        bool stunned = combat.IsParalyzed;
         yield return new WaitForSeconds(0.6f);
         RefillPlayer();
         yield return new WaitForSeconds(0.7f);
@@ -250,8 +254,8 @@ public static partial class CombatDebug
             error = "no alcanza al jugador después de girar";
         else if (LostHealth > 0f)
             error = "sigue después de romper su estabilidad";
-        else if (combat.IsParalyzed)
-            error = "queda aturdido, y eso solo pasa en las embestidas";
+        else if (!stunned)
+            error = "no queda aturdido al romper su estabilidad";
 
         FinishBossTest(boss, CaseWhusBeam, error, $"{WhusBeam} de daño, desde el centro, acelera y se corta");
     }
@@ -425,12 +429,54 @@ public static partial class CombatDebug
         FinishBossTest(boss, CaseWhusRest, error, $"{rests} pausas, siempre quieto");
     }
 
+    private static IEnumerator TestBossBreak(Boss boss)
+    {
+        EnemyCombat combat = boss.GetComponent<EnemyCombat>();
+        ((WhusAI)boss).summonCooldown = 3f;
+        boss.UseAttack(WhusAI.Summon);
+        yield return new WaitForSeconds(1f);
+        combat.LoseStability(9999f, player);
+        yield return null;
+        bool stopped = combat.IsParalyzed && !boss.IsAttacking;
+        bool reusable = boss.CanUse(WhusAI.Summon);
+        yield return new WaitForSeconds(1.7f);
+        bool stillStunned = combat.IsParalyzed;
+        yield return new WaitForSeconds(0.5f);
+        string error = null;
+
+        if (!stopped)
+            error = "no pierde el ataque o no queda aturdido";
+        else if (!stillStunned || combat.IsParalyzed || !boss.enabled)
+            error = "no queda aturdido 2 segundos";
+        else if (EnemyCombat.Alive.Count > 1)
+            error = "invoca aunque se haya interrumpido";
+        else if (reusable)
+            error = "el ataque interrumpido no cuenta como usado";
+
+        yield return new WaitForSeconds(0.3f);
+
+        if (!boss.CanUse(WhusAI.Summon))
+            error ??= "no puede volver a usarlo cuando ha pasado la espera";
+
+        RemoveSummoned(boss);
+        FinishBossTest(boss, CaseBossBreak, error, "pierde el ataque, que cuenta como usado, y queda aturdido 2 s");
+    }
+
     private static IEnumerator TestGateAmmo(Boss boss)
     {
+        // Justo un 25 % no es poca
+        int low = player.weaponRanged.maxAmmo / 4;
+        player.currentAmmo = low;
+        HitBoss(boss, 9999f);
+        yield return null;
+        int early = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None).Length;
+        yield return new WaitForSeconds(2.7f);
+
+        player.currentAmmo = low - 1;
         HitBoss(boss, 9999f);
         yield return null;
         BreakableBlock[] blocks = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None);
-        string error = blocks.Length != 2 ? $"aparecen {blocks.Length} cajas y deberían ser 2" : null;
+        string error = early != 0 ? $"con un 25 % de munición aparecen {early} cajas" : blocks.Length != 2 ? $"aparecen {blocks.Length} cajas y deberían ser 2" : null;
 
         foreach (BreakableBlock block in blocks)
             block.Break(player, AttackType.Melee);
@@ -469,15 +515,24 @@ public static partial class CombatDebug
         RunManager.Instance.Combat.room = copy;
         RestartRoom();
 
-        for (float t = 0f; t < 5f; t += Time.deltaTime)
+        int maxAmmo = player.weaponRanged.maxAmmo;
+        int early = 0;
+
+        // Con munición de sobra hasta los 3,5 s. Después, una caja al momento y otra 2 s más tarde
+        for (float t = 0f; t < 6.5f; t += Time.deltaTime)
         {
             player.currentHp = player.maxHP.Current;
+            player.currentAmmo = t < 3.5f ? maxAmmo : maxAmmo / 10;
+
+            if (t < 3.5f)
+                early = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None).Length;
+
             yield return null;
         }
 
         BreakableBlock[] blocks = Object.FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None);
         int count = blocks.Length;
-        string error = !Same(original.ammoInterval, 60f) ? $"la sala espera {original.ammoInterval:F0} s y deberían ser 60" : count != 2 ? $"a los 5 s hay {count} cajas y deberían ser 2" : null;
+        string error = !Same(original.ammoInterval, 60f) ? $"la sala espera {original.ammoInterval:F0} s y deberían ser 60" : early != 0 ? $"con la munición llena salen {early}" : count != 2 ? $"a los 3 s de quedarse sin munición hay {count} cajas y deberían ser 2" : null;
 
         foreach (BreakableBlock block in blocks)
             block.Break(player, AttackType.Melee);
@@ -494,7 +549,7 @@ public static partial class CombatDebug
         StopRoom();
         RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
         RemoveEnemies();
-        Report(CaseTimedAmmo, error, "una caja en cada intervalo, con un 10 a 25 %");
+        Report(CaseTimedAmmo, error, "solo con menos del 25 % de munición, y con un 10 a 25 %");
     }
 
     // =========================

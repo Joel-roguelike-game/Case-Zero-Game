@@ -37,6 +37,9 @@ public class BreakableBlock : MonoBehaviour
     // Parte de la munición máxima que lleva. Con 0 se sortea al romperla
     private float ammoPart;
 
+    // Lo que ocupa una caja con ese centro
+    public static Rect GetArea(Vector2 center) => new Rect(center - (Vector2.one * Size / 2f), Vector2.one * Size);
+
     public static BreakableBlock Create(Vector2 position, BlockContent content, float ammoPart = 0f)
     {
         BreakableBlock block = new GameObject("BreakableBlock").AddComponent<BreakableBlock>();

@@ -27,17 +27,17 @@ public static partial class CombatDebug
     // De común a reliquia: el mínimo de cada rareza. Su máximo es una décima menos que el siguiente
     private static readonly Dictionary<StatType, float[]> clueMinimums = new()
     {
-        [StatType.MaxHealth] = new[] { 3f, 6f, 10f, 11.5f, 15f },
-        [StatType.MeleeDamage] = new[] { 4f, 6f, 8f, 10f, 13f },
-        [StatType.RangedDamage] = new[] { 5f, 7f, 9f, 11f, 14f },
-        [StatType.MaxStamina] = new[] { 7f, 10f, 13f, 16f, 20f },
-        [StatType.StaminaRegen] = new[] { 4f, 6f, 8f, 10f, 13f },
-        [StatType.MeleeSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
-        [StatType.RangedSpeed] = new[] { 2f, 3.5f, 5f, 6.5f, 9f },
-        [StatType.CritChance] = new[] { 3f, 5f, 7f, 9f, 12f },
-        [StatType.CritDamage] = new[] { 10f, 15f, 20f, 25f, 32f },
-        [StatType.MoveSpeed] = new[] { 1.5f, 2.5f, 3.5f, 4.5f, 6f },
-        [StatType.FocusGain] = new[] { 3f, 6f, 10f, 11.5f, 15f }
+        [StatType.MaxHealth] = new[] { 2.3f, 4.5f, 7.5f, 8.6f, 11.3f },
+        [StatType.MeleeDamage] = new[] { 3f, 4.5f, 6f, 7.5f, 9.8f },
+        [StatType.RangedDamage] = new[] { 3.8f, 5.3f, 6.8f, 8.3f, 10.5f },
+        [StatType.MaxStamina] = new[] { 5.3f, 7.5f, 9.8f, 12f, 15f },
+        [StatType.StaminaRegen] = new[] { 3f, 4.5f, 6f, 7.5f, 9.8f },
+        [StatType.MeleeSpeed] = new[] { 1.5f, 2.6f, 3.8f, 4.9f, 6.8f },
+        [StatType.RangedSpeed] = new[] { 1.5f, 2.6f, 3.8f, 4.9f, 6.8f },
+        [StatType.CritChance] = new[] { 2.5f, 4.2f, 5.8f, 7.5f, 10f },
+        [StatType.CritDamage] = new[] { 6.3f, 9.4f, 12.5f, 15.6f, 20f },
+        [StatType.MoveSpeed] = new[] { 1.1f, 1.9f, 2.6f, 3.4f, 4.5f },
+        [StatType.FocusGain] = new[] { 2.3f, 4.5f, 7.5f, 8.6f, 11.3f }
     };
 
     private static List<MenuTest> CreateProgressTests() => new()

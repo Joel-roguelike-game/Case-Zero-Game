@@ -15,7 +15,7 @@ public class SORoomBoss : SORoom
     public GameObject bossPrefab;
     [Tooltip("Puesto en su facción: el 1 sale en el piso 2, el 2 en el 4...")]
     public int bossOrder = 1;
-    [Tooltip("Cada cuántos segundos en la sala aparece una caja con munición.")]
+    [Tooltip("Segundos mínimos entre una caja con munición y la siguiente. Solo sale si al jugador le queda poca.")]
     public float ammoInterval = 60f;
     [Tooltip("Parte de la munición máxima que lleva esa caja, como mínimo (X) y como máximo (Y).")]
     public Vector2 timedAmmo = new Vector2(0.1f, 0.25f);
@@ -34,9 +34,10 @@ public class SORoomBoss : SORoom
 
         while (boss != null && !boss.IsDead)
         {
-            if (Time.time >= nextAmmo)
+            // Con munición de sobra la caja espera, y sale en cuanto haga falta
+            if (Time.time >= nextAmmo && room.PlayerNeedsAmmo)
             {
-                nextAmmo += ammoInterval;
+                nextAmmo = Time.time + ammoInterval;
                 room.AddAmmoBlocks(1, Random.Range(timedAmmo.x, timedAmmo.y));
             }
 

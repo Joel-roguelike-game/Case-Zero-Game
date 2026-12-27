@@ -70,7 +70,7 @@ En el código, la energía se llama `stamina`.
 - Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,6 s que cubre un ángulo de 90 grados y sigue al jugador. Solo se evita alejándose, con dash o con parry. Los que embisten, como Squishy, siguen igual.
 - El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
 - El mismo destello avisa de las embestidas y los disparos (Joel, 26-12-2026): Squishy, 0,3 s antes; Abomination, 0,5 s; Shooter, 0,4 s, en los que no se mueve. La duración es de Claude. Los disparos no son menos frecuentes por ello.
-- Los enemigos intentan no ponerse unos encima de otros (Joel, 26-12-2026). Cede el más lejano al jugador, así que los de detrás lo rodean. No se apartan los jefes, los aturdidos ni los que embisten (Claude, por confirmar).
+- Los enemigos pueden atravesarse, pero lo evitan en lo posible: ninguno cierra el paso a otro (Joel, 27-12-2026; antes, no podían pisarse). Cede el más lejano al jugador, que se aparta hacia un lado, a la mitad de su velocidad. No se apartan los jefes, los aturdidos ni los que embisten (Claude, por confirmar).
 - Se quedan a una distancia desde la que el golpe llega al jugador y sobresale un poco por detrás. No se meten dentro de él.
 - El daño por contacto se mantiene.
 - Un enemigo que ha hecho daño, por contacto o con un ataque, no lanza otro ataque durante 1,5 s.
@@ -92,7 +92,7 @@ En el código, la energía se llama `stamina`.
 - Solo la reducen los ataques, según el arma. No influyen el daño, el crítico ni el multiplicador de parry.
 - El golpe posterior a un parry quita el doble. Es fijo: ninguna mejora lo cambia (Joel, 26-12-2026). Si el golpe da varios impactos, solo cuenta para el primero.
 - Al llegar a 0 queda rota durante 5 s, mientras se rellena.
-- Al romperse, el enemigo pierde el ataque que preparaba y pasa 2 s sin moverse ni atacar. Solo los enemigos normales, no los jefes (Joel, 26-12-2026).
+- Al romperse, el enemigo pierde el ataque que preparaba y pasa 2 s sin moverse ni atacar (Joel, 26-12-2026). Los jefes también, desde el 27-12-2026: el ataque interrumpido cuenta como usado, con su espera. En el Acecho de Whus siguen siendo 3 s.
 
 ### Habilidades
 
@@ -128,7 +128,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 |---|---|---|---|---|---|---|---|
 | Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
 | Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 650 / 650 | Maza, escopeta |
-| Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
+| Blade | 80 | 75 | 13 / 11 | 12 | 250 | 150 / 200 | Daga, subfusil |
 | Caela | 70 | 60 | 12 / 12 | 10 | 40 | 200 / 300 | Lanza, ballesta |
 | Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 250 / 400 | Hoz, rifle |
 
@@ -166,8 +166,8 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
-- El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 75 % más rápido que Blade (Joel, 25-12-2026): 7 disparos por cada 4.
-- Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
+- El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 37,5 % más rápido que Blade (Joel, 27-12-2026; antes, 75 %): 11 disparos por cada 8.
+- Activa: cuesta 150 de focus (Joel, 27-12-2026; antes, 100), así que con 200 de máximo guarda un uso. Se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados; ese día la rebaja: daño base de 15 a 12, y el doble de cargas con menos efecto cada una)
 - Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 0,7 s; fallarlo, en el segundo de siempre (Joel, 27-12-2026, al bajar la de todos; antes, 1 y 1,5).
@@ -210,8 +210,8 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 | Levee | Activa | Los demás reciben un 15 % | Marca hasta a 2 | Los marcados reciben un 65 % más | Marca hasta a 3 |
 | Xeno | Pasiva | Al usar la activa conserva un 25 % de la coraza | Un 75 % del daño recibido es coraza | Coraza máxima, el 100 % de la vida máxima | Un 10 % de la coraza a los dos daños |
 | Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 500 | Un 50 % de lo que pierde es coraza |
-| Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 85 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
-| Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 25 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
+| Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 42,5 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
+| Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 40 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
 | Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Con todas las cargas, +1,5 de multiplicador y un 100 % de daño | Tras un parry con éxito, 0,5 s de espera | Un mismo parry da hasta 2 cargas |
 | Caela | Activa | Cuesta 150 | Represalia dura 2 s | Contraatacar cura un 20 % de la vida máxima | Devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos |
 | Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos. Si llega a los 2, la herida de cada uno no puede quedar más de un 40 % por encima de la del muerto. Si solo hay 1, la recibe entera, sin límite | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
@@ -395,21 +395,21 @@ La probabilidad de cada rareza cambia de forma lineal según el nivel desde el q
 | 25 | 19,3 % | 28,3 % | 35 % | 13,1 % | 4,4 % |
 | 29 | 10 % | 30 % | 40 % | 15 % | 5 % |
 
-El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia es fija.
+El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia es fija. Joel las baja el 27-12-2026: todas al 75 %, menos el crítico, con reliquias de 10 (antes, 12) y 20 (antes, 32). Valen también para las del vendedor. Los objetos no cambian.
 
 | Estadística | Común | Rara | Única | Legendaria | Reliquia |
 |---|---|---|---|---|---|
-| Vida máxima (%) | 3-5,9 | 6-9,9 | 10-11,4 | 11,5-14,9 | 15 |
-| Daño cuerpo a cuerpo (%) | 4-5,9 | 6-7,9 | 8-9,9 | 10-12,9 | 13 |
-| Daño a distancia (%) | 5-6,9 | 7-8,9 | 9-10,9 | 11-13,9 | 14 |
-| Energía máxima (%) | 7-9,9 | 10-12,9 | 13-15,9 | 16-19,9 | 20 |
-| Regeneración de energía (%) | 4-5,9 | 6-7,9 | 8-9,9 | 10-12,9 | 13 |
-| Velocidad de ataque CaC (%) | 2-3,4 | 3,5-4,9 | 5-6,4 | 6,5-8,9 | 9 |
-| Velocidad de ataque a distancia (%) | 2-3,4 | 3,5-4,9 | 5-6,4 | 6,5-8,9 | 9 |
-| Probabilidad de crítico (puntos) | 3-4,9 | 5-6,9 | 7-8,9 | 9-11,9 | 12 |
-| Daño crítico (puntos) | 10-14,9 | 15-19,9 | 20-24,9 | 25-31,9 | 32 |
-| Velocidad de movimiento (%) | 1,5-2,4 | 2,5-3,4 | 3,5-4,4 | 4,5-5,9 | 6 |
-| Ganancia de focus (%) | 3-5,9 | 6-9,9 | 10-11,4 | 11,5-14,9 | 15 |
+| Vida máxima (%) | 2,3-4,4 | 4,5-7,4 | 7,5-8,5 | 8,6-11,2 | 11,3 |
+| Daño cuerpo a cuerpo (%) | 3-4,4 | 4,5-5,9 | 6-7,4 | 7,5-9,7 | 9,8 |
+| Daño a distancia (%) | 3,8-5,2 | 5,3-6,7 | 6,8-8,2 | 8,3-10,4 | 10,5 |
+| Energía máxima (%) | 5,3-7,4 | 7,5-9,7 | 9,8-11,9 | 12-14,9 | 15 |
+| Regeneración de energía (%) | 3-4,4 | 4,5-5,9 | 6-7,4 | 7,5-9,7 | 9,8 |
+| Velocidad de ataque CaC (%) | 1,5-2,5 | 2,6-3,7 | 3,8-4,8 | 4,9-6,7 | 6,8 |
+| Velocidad de ataque a distancia (%) | 1,5-2,5 | 2,6-3,7 | 3,8-4,8 | 4,9-6,7 | 6,8 |
+| Probabilidad de crítico (puntos) | 2,5-4,1 | 4,2-5,7 | 5,8-7,4 | 7,5-9,9 | 10 |
+| Daño crítico (puntos) | 6,3-9,3 | 9,4-12,4 | 12,5-15,5 | 15,6-19,9 | 20 |
+| Velocidad de movimiento (%) | 1,1-1,8 | 1,9-2,5 | 2,6-3,3 | 3,4-4,4 | 4,5 |
+| Ganancia de focus (%) | 2,3-4,4 | 4,5-7,4 | 7,5-8,5 | 8,6-11,2 | 11,3 |
 
 Los valores se pueden ajustar mientras los tramos sean seguidos, no se solapen y la reliquia sea fija.
 
@@ -424,10 +424,10 @@ Estimación con pistas, sin evoluciones ni objetos. Es cuántos golpes más que 
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Enemigo normal | x1,4 | x2 | x2,4 | x2,8 | x3,4 | x3,8 | x4,2 | x4,4 |
-| Jefe (Nhoi) | - | x3,1 | - | x4 | - | x4,7 | - | x5,1 |
+| Enemigo normal | x1,4 | x2,1 | x2,6 | x3,1 | x3,9 | x4,4 | x5 | x5,5 |
+| Jefe (Nhoi) | - | x3,3 | - | x4,5 | - | x5,5 | - | x6,3 |
 
-Es la estimación del 26-12-2026, ajustada a la última curva de vida enemiga del 27-12-2026. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
+Es la estimación del 26-12-2026, ajustada a la última curva de vida enemiga y a la rebaja de pistas del 27-12-2026. La rebaja sale de simular runs que eligen siempre la carta que más daño da, así que es el caso en que más se nota. Si el jefe del piso 8 se hace largo, Claude propone bajarle la vida antes que volver a subir las pistas. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
 
 El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos, y los objetos: los 6 juntos deberían dar algo más de x3. Joel quiere que los objetos sean fuertes. Con seis buenos salen entre x3 y x3,3 (estimación de Claude, sin comprobar jugando).
 
@@ -545,7 +545,7 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 | Objeto | Problema | Propuesta |
 |---|---|---|
 | Hoja de oro (única, sin programar): +30 % daño CaC, +15 puntos de crítico, y los enemigos sueltan un 5 % más de oro | Sueltan de 5 a 15: un 5 % es menos de 1 | +50 % de oro de enemigos y cajas |
-| Expediente Cero (reliquia, sin programar): +50 % daño a distancia, +30 % vel. de movimiento, +40 % focus, y cada activa da +10 % de daño hasta acabar la sala, máximo 50 % | Depende de la clase: la activa de Blade cuesta 100 y la de Xeno, 500 | +1 % por cada 10 de focus gastado, máximo 50 % |
+| Expediente Cero (reliquia, sin programar): +50 % daño a distancia, +30 % vel. de movimiento, +40 % focus, y cada activa da +10 % de daño hasta acabar la sala, máximo 50 % | Depende de la clase: la activa de Blade cuesta 150 y la de Xeno, 650 | +1 % por cada 10 de focus gastado, máximo 50 % |
 | Figurita de Rhak | 3 m de diámetro apenas sale del cuerpo del enemigo | 3 m de radio |
 | El abismo, contra jefes | Un golpe del 500 % son unos cientos, contra miles de vida | Un 5 % de su vida máxima |
 
@@ -714,7 +714,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - **Supervivencia mejorada:** la misma sala con más enemigos, y puede salir la Abomination. Valores propuestos por Claude: 45 s con 5 enemigos cada 8 s, 60 s con 4 cada 8 s, o 90 s con 3 cada 10 s. Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
 - Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia y despacho. Tras una supervivencia no sale otra (Claude, por confirmar): queda solo combate y, a veces, despacho.
 - El oro, la munición y los objetos nunca caen fuera de la sala ni pegados a la pared.
-- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Las 4 primeras van a las esquinas; la quinta y la sexta, a la mitad de las paredes laterales (propuesta de Claude: solo hay 4 esquinas).
+- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Salen en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el centro libre para el maletín, y si no hay hueco esa caja no sale.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 
 ### Enemigos
@@ -769,7 +769,7 @@ Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los d
 
 Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3, descansa de 3 a 5 s.
 
-**Munición (Joel, 27-12-2026).** En cada umbral aparecen cajas en esquinas al azar que suman entre un 20 y un 40 % de la munición máxima. Además, cada minuto en la sala (antes, cada 30 s: sobraba munición) aparece una caja que siempre lleva solo munición: del 10 al 25 % de la máxima. Regla de Claude, por confirmar: son 2 cajas por umbral, a medias.
+**Munición (Joel, 27-12-2026).** Los jefes solo dejan cajas si al jugador le queda menos del 25 % de la munición máxima. En cada umbral, cajas que suman entre un 20 y un 40 % de la máxima. Además, una caja con del 10 al 25 %, con un minuto como mínimo entre una y otra. Si al cumplirse el minuto le sobra munición, la caja espera y sale en cuanto baja del 25 % (regla de Claude, por confirmar). Todas llevan solo munición. Regla de Claude, por confirmar: son 2 cajas por umbral, a medias.
 
 **Idea, sin hacer: oro por rapidez (Joel, 27-12-2026).** El jefe dará más oro cuanto antes muera, para que no compense alargar la pelea y acumular munición. Faltan los tiempos y las cantidades.
 

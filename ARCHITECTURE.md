@@ -424,7 +424,7 @@ Versión de MeleeSlash usada por los ecos de Blade: el golpe del arma, desde el 
 
 ### BladeEcho
 
-Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,75) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab. BladePassive.CreateEcho() cambia en cada eco los que mejoran las pistas clave, y Explode() devuelve si ha roto la estabilidad de alguien. Sus golpes, balas y explosión llaman a BladePassive.OnEchoHit(), que premia las muertes.
+Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,375) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab. BladePassive.CreateEcho() cambia en cada eco los que mejoran las pistas clave, y Explode() devuelve si ha roto la estabilidad de alguien. Sus golpes, balas y explosión llaman a BladePassive.OnEchoHit(), que premia las muertes.
 
 ### Projectile
 
@@ -606,7 +606,7 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 ### AttackFlash y EnemySeparation
 
 - **AttackFlash:** la estrella amarilla que avisa de un ataque. AttackFlash.Get() da la del enemigo, y la crea si no la tiene. Cada script de ataque llama a Play(segundos) antes de atacar y a Stop() en OnDisable, por si lo aturden.
-- **EnemySeparation:** uno para toda la sala, en el objeto de RunManager. En LateUpdate, después de moverse todos, aparta de cada pareja que se pisa al más lejano al jugador. No mueve a jefes, a quien no actúa (EnemyCombat.IsActing) ni a los que embisten, que son los únicos con velocidad en el Rigidbody.
+- **EnemySeparation:** uno para toda la sala, en el objeto de RunManager. En LateUpdate, después de moverse todos, aparta de cada pareja que se pisa al más lejano al jugador, hacia un lado y a la mitad de su velocidad (speedPart): se evitan, pero pueden atravesarse. No mueve a jefes, a quien no actúa (EnemyCombat.IsActing) ni a los que embisten, que son los únicos con velocidad en el Rigidbody.
 
 ### AttackVisuals
 
@@ -720,8 +720,8 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
 - Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
 - pauseAfterAttack es lo que espera quieto después de cada ataque, sorteado entre X e Y. Con 0, como Nhoi, solo cuenta attackInterval y se acerca al jugador.
-- PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (60 s, guardado en cada sala de jefe).
-- **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() avisa cuando se rompe su estabilidad: por sí sola no hace nada.
+- PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (60 s, guardado en cada sala de jefe). Los dos miran antes RoomCombat.PlayerNeedsAmmo: menos del 25 % de la munición máxima.
+- **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() aturde al jefe breakStunTime (2 s) y corta su ataque. Whus la cambia en el Acecho (3 s). Un ataque con espera debe ponerla al empezar, para que cuente aunque lo interrumpan.
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
 - WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability() y alarga la espera hasta la siguiente embestida (huntParriedInterval). nextHunt impide repetirlo antes de tiempo. Warn() es el destello previo de los demás.
 - BossFireRing es el anillo de fuego que deja el Estallido. Boss.ClearLeftovers() quita anillos y cuchillas al morir el jefe o cambiar de sala.
@@ -746,7 +746,7 @@ RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
 - ClampInside(punto, margen): el punto de la sala más cercano. Lo usan los enemigos, EnemySeparation y lo que cae al suelo.
-- SpawnBlocks(): coloca bloques con munición, cada uno en una esquina distinta de la sala y, con las 4 ocupadas, en las paredes laterales (6 como máximo). Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
+- SpawnBlocks() y AddAmmoBlocks(): colocan bloques en sitios libres al azar. TryFindBlockPosition() compara el rectángulo de la caja, con 1 de hueco, con los de GetFloorAreas(): cajas, Pickup.Area, Interactable.Area, el jugador y el centro, que se reserva para el maletín. Algo nuevo que ocupe suelo debe añadirse ahí. Los bloques paran las balas del jugador. Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() crea el maletín, si toca, y lanza el evento Cleared. Toca si la sala lo tiene siempre (SORoom.alwaysHasCase) o si RunManager puso HasExtraCase antes de empezarla. El oro es SORoom.caseGold.
 - StartRoom() lanza OnRoomStarted.
@@ -966,7 +966,7 @@ Durante un parry exitoso:
 |---|---|---|---|
 | Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor, o a varios: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere uno, LeveePassive.SkipWait | 300 / 450 |
 | Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, y una parte da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 650 / 650 |
-| Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
+| Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 150 / 200 |
 | Caela | Parry más barato. Cada parry con éxito da una carga de Ímpetu: daño y multiplicador de parry | Gasta las cargas (CaelaPassive.StartRetaliation, que conserva su efecto) y bloquea 1 s. Si la golpean, OnParrySuccess le dice quién, y contraataca y explota. Acaba con EndRetaliation, que devuelve cargas | 200 / 300 |
 | Zhex | Los disparos dejan herida (WoundDot). El melee la contagia o, con el Hambre llena, la devora. Al morir, pasa a otro | 0,75 s quieto y después una zona en el cursor (ZhexRitualZone) que hiere, ralentiza y da Hambre | 250 / 400 |
 
@@ -1004,7 +1004,7 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 
 ### Parálisis y aturdimiento
 
-EnemyCombat.Paralyze() es la parálisis que causa el jugador (romper la estabilidad o un parry), y no afecta a los jefes. Si coinciden varias, cuenta la que acabe más tarde. Usa Stun(), que los jefes también se aplican a sí mismos. Stun() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
+EnemyCombat.Paralyze() es la parálisis que causa el jugador (romper la estabilidad o un parry), y no afecta a los jefes. A ellos los aturde Boss.OnStabilityBroken() al romperse. Si coinciden varias, cuenta la que acabe más tarde. Usa Stun(), que los jefes también se aplican a sí mismos. Stun() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
 
 ---
 

@@ -20,6 +20,9 @@ public abstract class Pickup : MonoBehaviour
 
     public int Amount { get; private set; }
 
+    // Lo que ocupa en el suelo
+    public Rect Area => new Rect((Vector2)transform.position - (TouchSize / 2f), TouchSize);
+
     protected PlayerStats player;
 
     private Collider2D playerCollider;

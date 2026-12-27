@@ -434,8 +434,8 @@ public static partial class CombatDebug
         string error = CheckHits("el enemigo junto al eco", target, expected);
         BladeEcho left = Object.FindFirstObjectByType<BladeEcho>();
 
-        if (!Same(maxFocus, 300f) || !Same(focus, 225f))
-            error ??= $"el máximo es {maxFocus:F0} y quedan {focus:F0} de focus, y deberían ser 300 y 225";
+        if (!Same(maxFocus, 300f) || !Same(focus, 190f))
+            error ??= $"el máximo es {maxFocus:F0} y quedan {focus:F0} de focus, y deberían ser 300 y 190";
         else if (CountEchoes() != 1 || Vector2.Distance(left.transform.position, away) > 0.3f)
             error ??= $"hay {CountEchoes()} ecos, y debería haber uno donde estaba Blade";
         else if (left.RemainingTime < 4f || left.RemainingTime > 4.6f)
@@ -448,7 +448,7 @@ public static partial class CombatDebug
         if (!Same(fast, 15.6f) || !Same(player.moveSpeed.Current, 12f))
             error ??= $"va a {fast:F1} a los 1,5 s y a {player.moveSpeed.Current:F1} a los 2,3, y deberían ser 15,6 y 12";
 
-        Report(CaseKeyBladeActive, error, $"{expected:F1} de explosión, 25 de focus por la rotura, otro eco y 2 s de velocidad");
+        Report(CaseKeyBladeActive, error, $"{expected:F1} de explosión, 40 de focus por la rotura, otro eco y 2 s de velocidad");
     }
 
     // =========================

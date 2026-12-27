@@ -20,8 +20,8 @@ public class BladePassive : SOClassPassive
     public float upgradedEchoDamage = 1.35f;
     [Tooltip("3: unidades que se suman al alcance cuerpo a cuerpo del eco.")]
     public float extraReach = 1f;
-    [Tooltip("3: sustituye a la cadencia extra del eco. 0.85 es un 85 % más.")]
-    public float upgradedFireRate = 0.85f;
+    [Tooltip("3: sustituye a la cadencia extra del eco. 0.425 es un 42,5 % más.")]
+    public float upgradedFireRate = 0.425f;
     [Tooltip("4: parte de la munición máxima por cada enemigo que mata el eco.")]
     public float killAmmoPart = 0.05f;
     [Tooltip("4: parte de la energía máxima.")]

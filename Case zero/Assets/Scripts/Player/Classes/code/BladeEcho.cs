@@ -14,8 +14,8 @@ public class BladeEcho : MonoBehaviour
 {
     public float lifetime = 5f;
     public float echoDamageMultiplier = 1.25f;
-    [Tooltip("Cuánto más rápido dispara que el jugador: 0.75 es un 75 % más.")]
-    public float fireRateBonus = 0.75f;
+    [Tooltip("Cuánto más rápido dispara que el jugador: 0.375 es un 37,5 % más.")]
+    public float fireRateBonus = 0.375f;
     [Tooltip("Unidades que se suman al alcance cuerpo a cuerpo. Lo cambia una pista clave.")]
     public float extraReach;
 
@@ -32,7 +32,7 @@ public class BladeEcho : MonoBehaviour
     private PlayerStats owner;
     private float spawnTime;
 
-    // Disparos que le quedan por hacer. Puede tener decimales: 4 del jugador son 7 suyos
+    // Disparos que le quedan por hacer. Puede tener decimales: 8 del jugador son 11 suyos
     private float pendingShots;
     private float nextShotTime;
     private int lastShotFrame = -1;
