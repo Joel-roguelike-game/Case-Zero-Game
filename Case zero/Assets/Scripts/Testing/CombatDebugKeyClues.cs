@@ -485,14 +485,14 @@ public static partial class CombatDebug
 
         if (first != 2 || !Same(damage, 22.5f) || !Same(multiplier, 4.5f))
             error = $"un parry a tres ataques da {first} cargas, daño {damage:F1} y x{multiplier:F2}. Deberían ser 2, 22,5 y x4,5";
-        else if (Mathf.Abs(waits[0] - 0.9f) > 0.1f)
-            error = $"tarda {waits[0]:F2} s en poder hacer otro y deberían ser 0,9";
+        else if (Mathf.Abs(waits[0] - 0.65f) > 0.1f)
+            error = $"tarda {waits[0]:F2} s en poder hacer otro y deberían ser 0,65";
         else if (!Same(mostDamage, 30f) || !Same(mostMultiplier, 6f))
             error = $"con 4 cargas tiene {mostDamage:F1} de daño y x{mostMultiplier:F1}, y deberían ser 30 y x6";
         else if (kept != 4 || left != 3)
             error = $"antes de los 12 s tiene {kept} cargas y después {left}, y deberían ser 4 y 3";
 
-        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,75 s de espera, x6 y el doble de daño con 4, y 12 s hasta perder la primera");
+        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,5 s de espera, x6 y el doble de daño con 4, y 12 s hasta perder la primera");
     }
 
     /*

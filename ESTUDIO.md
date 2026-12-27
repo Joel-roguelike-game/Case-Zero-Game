@@ -662,11 +662,11 @@ AddAttack(Fall, (distance, last) => distance > fallDistance, FallRoutine);
 
 | Nivel | Daño | Vida |
 |---|---|---|
-| 5 | x1,48 | x3,84 |
-| 11 | x2,2 | x19,58 |
-| 17 | x2,92 | x48,12 |
+| 5 | x1,48 | x3,57 |
+| 11 | x2,2 | x11,63 |
+| 17 | x2,92 | x23,85 |
 
-Con x1,40 hasta el final, a nivel 17 sería x218. Bajar el multiplicador poco a poco evita ese disparo.
+Con x1,375 hasta el final, a nivel 17 sería x163. Bajar el multiplicador poco a poco evita ese disparo.
 
 **Redondear una sola vez.** Se redondea la vida final. Redondear en cada nivel arrastraría el error de todos los anteriores.
 
@@ -1470,7 +1470,7 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 
 **Un cambio pequeño que se multiplica.** Pasar de x1,30 a x1,40 parece un 8 % más de vida. Pero se aplica en cada nivel, uno sobre otro: a nivel 5 es un 34 % más, a nivel 11 casi el doble. Por eso la bajada por nivel (`healthStepDrop`) importa tanto como el primer multiplicador: es la que decide cómo de duro es el final. El daño base, en cambio, sube el mismo 50 % en todos los niveles, porque se multiplica una sola vez. Para endurecer solo el principio, sube el daño base o la vida base; para endurecer el final, el multiplicador por nivel.
 
-**Para practicar.** Cambia `healthStepDrop` de 0,025 a 0,05 y calcula en qué nivel se llega al mínimo de x1,05. ¿Cuánta vida tendría entonces un Bruiser de nivel 17?
+**Para practicar.** Cambia `healthStepDrop` de 0,015 a 0,03 y calcula en qué nivel se llega al mínimo de x1,05. ¿Cuánta vida tendría entonces un Bruiser de nivel 17?
 
 ## 87. Un segundo jefe sin copiar el primero
 
@@ -1512,10 +1512,70 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 
 **Un parámetro opcional.** `Create(..., float ammoPart = 0f)` tiene un valor por defecto. Las cajas normales siguen llamándolo igual que antes, y el 0 significa "sortéalo al romperla".
 
-**Contar cada 30 segundos.** Se guarda la hora de la siguiente (`nextAmmo`) y, al llegar, se le suman 30. Si se pusiera `Time.time + 30`, el retraso de cada frame se iría acumulando.
+**Contar cada minuto.** Se guarda la hora de la siguiente (`nextAmmo`) y, al llegar, se le suman 60. Si se pusiera `Time.time + 60`, el retraso de cada frame se iría acumulando.
 
 **Contar desde que muere el último.** Los Necromancers de Whus son distintos: la espera no empieza al usar el ataque, sino al quedarse sin ellos. `waitingForDeaths` recuerda que hay una llamada abierta. Cuando ya no queda ninguno, se apaga y se apunta la hora. Sin esa variable, la espera se reiniciaría en cada frame y no acabaría nunca.
 
 **Acelerar poco a poco.** El giro del rayo es `Mathf.Lerp(10, 90, tiempo / 5)`: a mitad del ataque va a 50. En total gira como mucho 250 grados, los mismos que a 50 fijos, pero el principio te deja tiempo para coger ventaja.
 
 **Para practicar.** Haz que las cajas de los umbrales sean 3 en vez de 2. ¿Cambia la munición total? Mira qué hace `totalPart / count`.
+
+## 90. Morir con el dueño
+
+**Dónde:** `EnemyHealth.AddSummon` y `HandleDeath`, `EnemyNecromancerAI` y `ToxicPuddle`.
+
+**Dos direcciones.** El Necromancer apunta a sus invocados en una lista, y al morir la recorre. El charco hace lo contrario: conoce a su Trapper y mira en cada frame si sigue vivo. Con los invocados conviene la lista, porque hay que hacerles algo una sola vez. El charco ya tenía a su dueño guardado para el parry, así que le bastaba con una comprobación.
+
+**La trampa de `OnDisable`.** Parece el sitio natural: al morir se apagan los scripts y Unity lo llama. Pero un enemigo aturdido ya tiene el suyo apagado. Si muere así, `OnDisable` no se repite y los Bruisers seguirían vivos. Por eso está en `HandleDeath`, por donde pasan todas las muertes. La prueba lo mata aturdido a propósito.
+
+**Vale para el siguiente.** La lista está en `EnemyHealth`, no en el Necromancer. Otro invocador solo tendrá que llamar a `AddSummon`.
+
+**`null` en Unity.** Un invocado que murió antes ya se ha destruido, pero sigue en la lista. Unity hace que `summoned != null` sea falso para los objetos destruidos, y así se saltan.
+
+**Para practicar.** Haz que los esbirros de un jefe usen también `AddSummon`. ¿Qué parte de `SORoomBoss` dejaría de hacer falta?
+
+## 91. Bajar un número del que dependen otros
+
+**Dónde:** `PlayerMovement`, `Player.prefab`, `CaelaPassive` y su asset `New Caela Passive`.
+
+**Dos números relacionados.** La espera general era de 1,5 s, y Caela la dejaba en 1 s al acertar un parry. Al bajar la general a 1, la de Caela seguía escrita y sin errores, pero ya no hacía nada: `ShortenParryCooldown` se queda con el menor de los dos, y eran iguales. Antes de cambiar un número conviene buscar quién se compara con él.
+
+**Mantener la proporción.** Caela esperaba dos tercios de lo normal, y la mitad con su mejora 3. Con la general en 1 s son 0,7 y 0,5. Se conserva la ventaja relativa, no los segundos: la diferencia era de medio segundo y ahora es de 0,3.
+
+**Cuatro valores en dos sitios.** `dashCooldown` está guardado en el prefab y `successCooldown`, en el asset de Caela: ahí gana el valor guardado, y se cambia también. `parryCooldown` y `upgradedCooldown` no están guardados, así que basta con el código.
+
+**La energía también es una espera.** Recuperas unos 10 por segundo y un dash cuesta 20: a la larga, uno cada 2 s. Bajar el cooldown no da más dash por minuto, sino ráfagas más rápidas.
+
+**Para practicar.** `successCooldown` podría ser un porcentaje de `parryCooldown` en vez de segundos. ¿Qué ventaja tendría la próxima vez que cambie la espera general? ¿Y qué texto de la habilidad habría que tocar?
+
+## 92. Sacar una curva desde el resultado
+
+**Dónde:** `SOProgression`, "Vida enemiga".
+
+**Empezar por el final.** En vez de elegir multiplicadores y mirar qué sale, se parte de lo que quieres: Nhoi con 5000 de vida en el piso 2 y Whus con unos 12500 en el 4.
+
+**De vida a multiplicador.** Se divide entre la vida base. Nhoi es de nivel 7: 5000 / 900 = x5,56. Whus es de nivel 11: 12500 / 1100 = x11,4. La curva tiene que pasar por esos dos puntos.
+
+**Repartirlo entre los niveles.** Del 1 al 7 hay 6 pasos, y se multiplican entre sí. El paso medio es la raíz sexta de 5,56: x1,33. Del 7 al 11 hay 4 pasos para pasar de x5,56 a x11,4: la raíz cuarta de 2,05, x1,20. Como el segundo tramo pide un paso menor, el multiplicador tiene que bajar.
+
+**Muchas curvas pasan por dos puntos.** Se eligió la que mantiene duros los primeros niveles, llega a x1,05 en el 20 y usa números redondos: x1,375, x1,255 y 0,015 menos por nivel. Salen 5006 y 12789.
+
+**La fórmula no cambia.** Solo cambian tres campos: ya separaba el primer tramo, el inicio del segundo, la bajada y el mínimo. También se han escrito en `Progression.asset`: el editor lo tiene cargado, y al recompilar puede conservar los números antiguos si el archivo no los dice. Desde ahora mandan los del asset.
+
+**Para practicar.** Rhak podría tener 1500 de vida base y salir en el piso 6, a nivel 15. ¿Cuánta tendría con esta curva? ¿Qué vida base necesitaría para llegar a 25000?
+
+## 93. Dar tiempo a reaccionar
+
+**Dónde:** `WhusAI.Warn`, `HuntRoutine` y `HuntDash`.
+
+**Un aviso reutilizable.** `Warn` enciende el destello y espera 0,5 s. Los tres ataques que avisan empiezan con `yield return Warn();`: la corrutina de fuera se detiene hasta que termina la de dentro. Va antes de guardar la posición o la dirección, así que las cuchillas apuntan a donde estás al acabar el aviso, no al empezar.
+
+**Por qué 1,5 s tras un parry.** El parry dura 0,15 s y su espera, 1 s: vuelve a los 1,15 s. Con una embestida por segundo, la siguiente llegaba siempre antes. Con 1,5 s sobran unos 0,35 s para reaccionar.
+
+**Lo que no se acelera.** Desde el 40 % de vida el jefe divide sus tiempos entre 1,25 (`Haste`). El margen tras el parry no lo hace: quedaría en 1,2 s, casi lo mismo que tarda en volver tu parry. Los tiempos que dependen del jugador no deben cambiar con la velocidad del jefe.
+
+**Recordar qué pasó.** `HuntDash` es otra corrutina, y no puede devolver un valor como un método normal. Por eso apunta el resultado en `huntParried`, y `HuntRoutine` lo lee al volver. Se borra al empezar cada embestida; si no, un solo parry retrasaría todas las siguientes.
+
+**Una espera con reloj.** `nextHunt` guarda la hora a la que podrá repetirse, y `canUse` la compara. No hace falta ir restando tiempo, y sigue contando aunque el jefe esté aturdido.
+
+**Para practicar.** Haz que los 30 s cuenten desde que termina el ataque. ¿Dónde pondrías la línea para que valga también si lo aturdes a mitad?

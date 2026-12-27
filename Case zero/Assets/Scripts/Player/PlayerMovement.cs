@@ -29,12 +29,12 @@ public class PlayerMovement : MonoBehaviour
     public float dashMultiplier = 3f;
     public float dashDuration = 0.15f;
     [Tooltip("Segundos sin dash ni parry después de un dash.")]
-    public float dashCooldown = 1.5f;
+    public float dashCooldown = 1f;
     [Tooltip("Segundos en los que se ignoran los ataques desde que empieza el dash.")]
     public float dashInvulnerability = 0.5f;
     [Header("Parry Settings")]
     [Tooltip("Segundos sin dash ni parry después de un parry.")]
-    [SerializeField] public float parryCooldown = 1.5f;
+    [SerializeField] public float parryCooldown = 1f;
     [SerializeField] public float parryStaminaCost = 30f;
     [Tooltip("Segundos en los que se bloquean ataques desde que se pulsa.")]
     public float parryInvulnerability = 0.3f;

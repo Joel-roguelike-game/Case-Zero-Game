@@ -49,8 +49,8 @@ public static partial class CombatDebug
     }
 
     /*
-     * Dos ataques en el mismo parry dan una sola carga. La espera es de 1 s con éxito y de
-     * 1,5 s sin él, más los 0,15 s de la postura.
+     * Dos ataques en el mismo parry dan una sola carga. La espera es de 0,7 s con éxito y
+     * de 1 s sin él, más los 0,15 s de la postura.
      */
     private static IEnumerator TestCaelaCharges()
     {
@@ -90,14 +90,14 @@ public static partial class CombatDebug
             error = $"el parry cuesta {cost:F1} de energía y debería costar 7,5";
         else if (first != 1 || !Same(damage, 18f) || !Same(multiplier, 3.5f))
             error = $"un parry a dos ataques da {first} cargas, daño {damage:F1} y multiplicador x{multiplier:F1}. Deberían ser 1, 18 y x3,5";
-        else if (Mathf.Abs(waits[0] - 1.15f) > 0.1f || Mathf.Abs(waits[1] - 1.65f) > 0.1f)
-            error = $"tarda {waits[0]:F2} s tras un éxito y {waits[1]:F2} s tras un fallo, y deberían ser 1,15 y 1,65";
+        else if (Mathf.Abs(waits[0] - 0.85f) > 0.1f || Mathf.Abs(waits[1] - 1.15f) > 0.1f)
+            error = $"tarda {waits[0]:F2} s tras un éxito y {waits[1]:F2} s tras un fallo, y deberían ser 0,85 y 1,15";
         else if (most != 4 || !Same(mostMelee, 27f) || !Same(mostRanged, 27f) || !Same(mostMultiplier, 5f))
             error = $"el máximo es de {most} cargas, daño {mostMelee:F1} y {mostRanged:F1} y x{mostMultiplier:F1}. Deberían ser 4, 27 y x5";
         else if (kept != 4 || left != 3)
             error = $"antes de los 8 s tiene {kept} cargas y después {left}, y deberían ser 4 y 3";
 
-        Report(CaseCaelaCharges, error, "7,5 de energía, 1 s de espera con éxito, hasta 4 cargas y pierde una cada 8 s");
+        Report(CaseCaelaCharges, error, "7,5 de energía, 0,7 s de espera con éxito, hasta 4 cargas y pierde una cada 8 s");
     }
 
     /*

@@ -23,7 +23,7 @@ public class CaelaPassive : SOClassPassive
     [Tooltip("Energía que cuesta, sobre la normal.")]
     public float parryCostPercent = 25f;
     [Tooltip("Segundos sin parry ni dash después de un parry con éxito. Uno fallado espera lo normal.")]
-    public float successCooldown = 1f;
+    public float successCooldown = 0.7f;
 
     [Header("Ímpetu")]
     public int maxCharges = 4;
@@ -42,7 +42,7 @@ public class CaelaPassive : SOClassPassive
     [Tooltip("2: sustituye a damagePercentPerCharge.")]
     public float upgradedDamagePercent = 25f;
     [Tooltip("3: sustituye a successCooldown.")]
-    public float upgradedCooldown = 0.75f;
+    public float upgradedCooldown = 0.5f;
     [Tooltip("4: cargas que puede dar un mismo parry si bloquea varios ataques.")]
     public int upgradedGains = 2;
 

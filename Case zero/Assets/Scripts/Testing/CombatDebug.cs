@@ -1700,7 +1700,7 @@ public static partial class CombatDebug
         foreach (bool dashFirst in new[] { true, false })
         {
             string order = dashFirst ? "parry tras el dash" : "dash tras el parry";
-            float expected = (dashFirst ? movement.dashDuration : PlayerMovement.ParryDuration) + 1.5f;
+            float expected = (dashFirst ? movement.dashDuration : PlayerMovement.ParryDuration) + 1f;
 
             // Que no quede cooldown de antes
             yield return new WaitForSeconds(2f);
@@ -1763,7 +1763,7 @@ public static partial class CombatDebug
         if (error != null)
             Fail($"{CaseDefense}: {error}");
         else
-            PassCase(CaseDefense, "usar uno bloquea el otro durante 1,5 s. El dash protege 0,5 s y el parry, 0,3");
+            PassCase(CaseDefense, "usar uno bloquea el otro durante 1 s. El dash protege 0,5 s y el parry, 0,3");
     }
 
     /*

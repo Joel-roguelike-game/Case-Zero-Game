@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
 
 /*
  * EnemyHealth
@@ -18,8 +19,11 @@ public class EnemyHealth : MonoBehaviour
     // Indica si el enemigo ya está muerto (estado global)
     public bool isDead { get; private set; }
 
-    // Ha muerto por la sala, no por el jugador: no da ninguna recompensa
+    // Ha muerto por la sala o con quien lo invocó, no por el jugador: no da ninguna recompensa
     public bool KilledByRoom { get; private set; }
+
+    // Los enemigos que ha invocado: mueren con él
+    private readonly List<EnemyHealth> summons = new();
 
     /*
      * Inicializa referencias a estadísticas y SpriteRenderer.
@@ -46,7 +50,7 @@ public class EnemyHealth : MonoBehaviour
     /*
      * Lo mata sin que cuente como baja del jugador: no da focus ni lanza OnEnemyKilled.
      * Si algo recompensa una muerte sin usar ese evento, debe mirar KilledByRoom.
-     * La usan las salas de supervivencia al terminar.
+     * La usan las salas al terminar y los invocadores al morir.
      */
     public void Kill()
     {
@@ -57,6 +61,12 @@ public class EnemyHealth : MonoBehaviour
         HandleDeath();
     }
 
+    // La llama quien invoca, por cada enemigo que crea
+    public void AddSummon(EnemyHealth summoned)
+    {
+        summons.Add(summoned);
+    }
+
     /*
      * Maneja la muerte del enemigo.
      * 
@@ -65,6 +75,7 @@ public class EnemyHealth : MonoBehaviour
      * - Desactiva todos los scripts de comportamiento
      * - Detiene el Rigidbody
      * - Desactiva todos los colliders
+     * - Mata a los que haya invocado
      */
     private void HandleDeath()
     {
@@ -89,6 +100,11 @@ public class EnemyHealth : MonoBehaviour
         // Desactivar todos los colliders (hitbox, triggers, etc.)
         foreach (var col in GetComponentsInChildren<Collider2D>())
             col.enabled = false;
+
+        // Aquí y no en el OnDisable del invocador: si muere aturdido, su script ya estaba apagado
+        foreach (EnemyHealth summoned in summons)
+            if (summoned != null)
+                summoned.Kill();
 
         // Iniciar la secuencia visual de muerte
         StartCoroutine(Die());

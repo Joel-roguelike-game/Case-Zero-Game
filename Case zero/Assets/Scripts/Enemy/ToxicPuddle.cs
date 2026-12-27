@@ -4,7 +4,7 @@ using UnityEngine;
  * ToxicPuddle
  *
  * Zona de daño persistente creada por el Trapper.
- * Aplica daño continuo al jugador y se destruye tras un tiempo.
+ * Aplica daño continuo al jugador y se destruye tras un tiempo o al morir su Trapper.
  */
 public class ToxicPuddle : MonoBehaviour
 {
@@ -18,13 +18,16 @@ public class ToxicPuddle : MonoBehaviour
         source = enemySource;
     }
     
+    // Destruido al cambiar de sala, o muerto
+    private bool IsOwnerDead => source == null || source.health.isDead;
+
     /*
      * Controla la duración del charco.
      */
     private void Update()
     {
         timer += Time.deltaTime;
-        if (timer >= lifeTime)
+        if (timer >= lifeTime || IsOwnerDead)
             Destroy(gameObject);
     }
 
@@ -36,7 +39,8 @@ public class ToxicPuddle : MonoBehaviour
      */
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        // La física va antes que Update: sin esto podría dañar una última vez
+        if (IsOwnerDead || !other.CompareTag("Player")) return;
         
         other.GetComponent<PlayerHealth>()
             ?.TakeDamage(tickDamage, source);

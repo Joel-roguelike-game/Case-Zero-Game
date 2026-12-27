@@ -15,6 +15,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
 
     private EnemyMeleeAttack melee;
     private EnemyStats stats;
+    private EnemyHealth health;
     private bool summoning;
 
     /*
@@ -26,6 +27,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
     {
         melee = GetComponent<EnemyMeleeAttack>();
         stats = GetComponent<EnemyStats>();
+        health = GetComponent<EnemyHealth>();
     }
 
     /*
@@ -56,6 +58,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
      * - Invoca varios enemigos aliados alrededor del necromancer.
      * - Aplica el nivel del necromancer a los enemigos invocados.
      * - No dan focus: si lo dieran, convendría dejar vivo al necromancer.
+     * - Mueren con él (EnemyHealth).
      */
     private IEnumerator SummonRoutine()
     {
@@ -67,6 +70,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
             GameObject b = Instantiate(bruiserPrefab, transform.position + Random.insideUnitSphere, Quaternion.identity);
 
             b.GetComponent<EnemyCombat>().givesRewards = false;
+            health.AddSummon(b.GetComponent<EnemyHealth>());
 
             EnemyStats es = b.GetComponent<EnemyStats>();
             if (es != null)

@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: Progression
   m_EditorClassIdentifier: Assembly-CSharp::SOProgression
   scaleEnemies: 1
+  firstHealthStep: 1.375
+  firstHealthStepUntil: 5
+  secondHealthStep: 1.255
+  healthStepDrop: 0.015
+  minHealthStep: 1.05

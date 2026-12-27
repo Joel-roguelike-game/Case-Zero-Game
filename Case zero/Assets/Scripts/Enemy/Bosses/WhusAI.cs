@@ -15,7 +15,10 @@ using Random = UnityEngine.Random;
  * - Rayo: desde el centro de la sala, gira hacia el jugador cada vez más rápido hasta que
  *   pasa el tiempo o se rompe su estabilidad.
  * - Acecho (desde el 60 % de vida): desaparece, reaparece cerca y embiste, varias veces
- *   seguidas. Cada parry le quita estabilidad; si se queda sin ella, queda aturdido.
+ *   seguidas. Cada parry le quita estabilidad y retrasa la siguiente; si se queda sin ella,
+ *   queda aturdido.
+ * Antes de sacar las cuchillas o de teletransportarse para el Estallido o el Rayo avisa con
+ * un destello. En el Acecho avisa antes de cada embestida.
  *
  * El daño base es el de todos sus golpes y el de su cuerpo. El rayo y el fuego hacen una
  * parte. El resto lo hace Boss.
@@ -36,6 +39,8 @@ public class WhusAI : Boss
     public Color markColor = new Color(1f, 0.15f, 0.1f);
     [Tooltip("Segundos que pasa sin verse cada vez que se teletransporta.")]
     public float vanishTime = 0.25f;
+    [Tooltip("Segundos de destello antes del Regreso, el Estallido y el Rayo. No se acorta al 40 % de vida.")]
+    public float warningTime = 0.5f;
 
     [Header("Regreso")]
     public int bladeCount = 7;
@@ -64,13 +69,13 @@ public class WhusAI : Boss
     public float burstRadius = 11f;
     public float burstFlashTime = 0.5f;
     public Color fireColor = Color.white;
-    [Tooltip("Respecto al daño base: 25 x 0,6 = 15.")]
+    [Tooltip("Respecto al daño base: 17,5 x 0,6 = 10,5.")]
     public float fireDamageRatio = 0.6f;
     public float fireWidth = 1f;
     public float fireTime = 12f;
 
     [Header("Rayo")]
-    [Tooltip("Respecto al daño base: 25 x 0,9 = 22,5.")]
+    [Tooltip("Respecto al daño base: 17,5 x 0,9 = 15,75.")]
     public float beamDamageRatio = 0.9f;
     public float beamCharge = 1f;
     public float beamTime = 5f;
@@ -84,8 +89,12 @@ public class WhusAI : Boss
     [Header("Acecho")]
     public int minHunts = 4;
     public int maxHunts = 6;
+    [Tooltip("Segundos sin poder repetir el ataque, desde que empieza.")]
+    public float huntCooldown = 30f;
     [Tooltip("Segundos entre una embestida y la siguiente.")]
     public float huntInterval = 1f;
+    [Tooltip("Los mismos después de un parry, para que vuelva a estar listo. No se acorta al 40 % de vida.")]
+    public float huntParriedInterval = 1.5f;
     public float huntDistance = 8f;
     public float huntWarning = 0.5f;
     public float huntSpeed = 50f;
@@ -106,6 +115,8 @@ public class WhusAI : Boss
     // Hay o ha habido Necromancers, y su espera todavía no ha empezado
     private bool waitingForDeaths;
     private float nextSummon;
+    private float nextHunt;
+    private bool huntParried;
 
     private float BodySize => transform.localScale.x;
 
@@ -120,7 +131,7 @@ public class WhusAI : Boss
         AddAttack(Beam, (distance, last) => true, BeamRoutine);
 
         // Con la estabilidad ya rota no habría forma de pararlo
-        AddAttack(Hunt, (distance, last) => IsUpgraded && !Stats.stabilityBroken, HuntRoutine);
+        AddAttack(Hunt, (distance, last) => IsUpgraded && !Stats.stabilityBroken && Time.time >= nextHunt, HuntRoutine);
     }
 
     // La espera de la Llamada empieza cuando muere el último
@@ -164,6 +175,7 @@ public class WhusAI : Boss
 
     private IEnumerator BladesRoutine()
     {
+        yield return Warn();
         Vector2 origin = transform.position;
         float firstAngle = GetAngle(DirectionToPlayer) - (bladeSpread / 2f);
         volley = BossVolley.Create(combat, Stats.baseDamage, bladeSize, bladeSpeed * Haste);
@@ -225,6 +237,7 @@ public class WhusAI : Boss
 
     private IEnumerator BurstRoutine()
     {
+        yield return Warn();
         yield return Teleport(() => FindPoint(direction => GetDistanceForGap(direction, burstGap)));
 
         if (zone == null)
@@ -275,6 +288,7 @@ public class WhusAI : Boss
     private IEnumerator BeamRoutine()
     {
         beamStopped = false;
+        yield return Warn();
         yield return Teleport(() => RunManager.Instance.Combat.area.bounds.center);
 
         // Puede aparecer encima del jugador: mientras carga le da tiempo a apartarse
@@ -323,6 +337,7 @@ public class WhusAI : Boss
     private IEnumerator HuntRoutine()
     {
         int hunts = Random.Range(minHunts, maxHunts + 1);
+        nextHunt = Time.time + huntCooldown;
 
         // Cada embestida golpea una vez. Con el daño por contacto, un parry contaría dos
         combat.dealsContactDamage = false;
@@ -346,7 +361,9 @@ public class WhusAI : Boss
             Hide(line);
             yield return HuntDash();
 
-            while (Time.time - startedAt < huntInterval / Haste)
+            float interval = huntParried ? huntParriedInterval : huntInterval / Haste;
+
+            while (Time.time - startedAt < interval)
                 yield return null;
         }
     }
@@ -361,6 +378,7 @@ public class WhusAI : Boss
         Vector2 end = (Vector2)transform.position + (direction * (DistanceToPlayer + huntOvershoot));
         Vector2 target = RunManager.Instance.Combat.ClampInside(end, BodySize / 2f);
         bool struck = false;
+        huntParried = false;
 
         while ((Vector2)transform.position != target)
         {
@@ -373,6 +391,7 @@ public class WhusAI : Boss
                 Vector2 size = new Vector2(Vector2.Distance(before, after) + BodySize, BodySize);
                 StrikeResult result = Strike(Physics2D.OverlapBoxAll((before + after) / 2f, size, GetAngle(direction)), Stats.baseDamage);
                 struck = result != StrikeResult.None;
+                huntParried |= result == StrikeResult.Parried;
 
                 // Si se queda sin estabilidad, OnStabilityBroken lo aturde y termina el ataque
                 if (result == StrikeResult.Parried)
@@ -389,6 +408,12 @@ public class WhusAI : Boss
     // =========================
     // AYUDAS
     // =========================
+
+    private IEnumerator Warn()
+    {
+        flash.Play(warningTime);
+        yield return new WaitForSeconds(warningTime);
+    }
 
     /*
      * Desaparece y vuelve en otro sitio, que se elige al reaparecer.

@@ -18,6 +18,8 @@ public static partial class CombatDebug
     private const string CaseSeparation = "enemigos que no se pisan";
     private const string CaseFlash = "destello antes de embestir y disparar";
     private const string CaseFocusShare = "focus según los enemigos de la sala";
+    private const string CaseSummonsDie = "los invocados mueren con su Necromancer";
+    private const string CasePuddlesDie = "los charcos desaparecen con su Trapper";
     private const string CaseSurvivalSkip = "supervivencia: sin enemigos se adelanta";
     private const string CaseDrops = "el botín no cae fuera de la sala";
 
@@ -36,8 +38,59 @@ public static partial class CombatDebug
         new MenuTest { name = CaseFlash, prepare = PrepareFlash,
             help = "Automática (8 s): no te muevas. Un Squishy, una Abomination y un Shooter avisan con la estrella amarilla." },
         new MenuTest { name = CaseFocusShare, prepare = PrepareFocusShare,
-            help = "Automática (1 s): el mismo golpe con 1, 5, 9 y 12 enemigos en la sala." }
+            help = "Automática (1 s): el mismo golpe con 1, 5, 9 y 12 enemigos en la sala." },
+        new MenuTest { name = CaseSummonsDie, prepare = () => PrepareOwnerDeath(TestSummonsDie),
+            help = "Automática (2 s): un Necromancer invoca y muere aturdido. Mueren sus 2 Bruisers, y otro que no es suyo sigue vivo." },
+        new MenuTest { name = CasePuddlesDie, prepare = () => PrepareOwnerDeath(TestPuddlesDie),
+            help = "Automática (1 s): de 2 Trappers muere uno. Solo desaparece su charco." }
     };
+
+    private static void PrepareOwnerDeath(System.Func<IEnumerator> test)
+    {
+        PrepareRoom();
+        runner.StartCoroutine(test());
+    }
+
+    private static IEnumerator TestSummonsDie()
+    {
+        EnemyCombat stranger = SpawnStillEnemy("Bruiser").GetComponent<EnemyCombat>();
+        GameObject necromancer = SpawnEnemy("Necromancer");
+        necromancer.GetComponent<EnemyNecromancerAI>().summonTime = 0.5f;
+        yield return new WaitForSeconds(0.8f);
+        int before = EnemyCombat.Alive.Count;
+
+        // Aturdido, su script está apagado: es el caso más fácil de fallar
+        necromancer.GetComponent<EnemyCombat>().Paralyze(1f);
+        int kills = RunManager.Instance.Kills;
+        PlayerAttack.HitDirect(player, necromancer.GetComponent<EnemyCombat>(), 9999f);
+        yield return null;
+        string error = null;
+
+        if (before != 4)
+            error = $"hay {before} enemigos antes de matarlo y deberían ser 4";
+        else if (stranger.health.isDead)
+            error = "muere también un Bruiser que no ha invocado";
+        else if (EnemyCombat.Alive.Count != 1)
+            error = $"quedan {EnemyCombat.Alive.Count - 1} invocados vivos";
+        else if (RunManager.Instance.Kills != kills + 1)
+            error = "los invocados cuentan como bajas";
+
+        RemoveEnemies();
+        Report(CaseSummonsDie, error, "mueren los 2 suyos y ninguno más");
+    }
+
+    private static IEnumerator TestPuddlesDie()
+    {
+        EnemyCombat trapper = SpawnEnemy("Trapper").GetComponent<EnemyCombat>();
+        SpawnEnemy("Trapper");
+        yield return new WaitForSeconds(0.3f);
+        int before = Object.FindObjectsByType<ToxicPuddle>(FindObjectsSortMode.None).Length;
+        trapper.health.Kill();
+        yield return new WaitForSeconds(0.1f);
+        int after = Object.FindObjectsByType<ToxicPuddle>(FindObjectsSortMode.None).Length;
+        RemoveEnemies();
+        Report(CasePuddlesDie, before != 2 || after != 1 ? $"de {before} charcos quedan {after}, y deberían pasar de 2 a 1" : null, "desaparece solo el suyo");
+    }
 
     private static MenuTest CreateSurvivalSkipTest() => new MenuTest { name = CaseSurvivalSkip, prepare = PrepareSurvivalSkip,
         help = "Automática (5 s): al morir todo el primer grupo, el segundo sale al momento y el contador baja." };

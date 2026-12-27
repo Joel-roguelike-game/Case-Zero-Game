@@ -80,9 +80,9 @@ En el código, la energía se llama `stamina`.
 - Parry: ventana de 0,3 s (Joel, 26-12-2026; antes, 0,35).
 - Tras recibir daño: 0,5 s de invulnerabilidad (Joel, 27-12-2026; antes, 1).
 - Esquiva: 0,5 s de invulnerabilidad (Joel, 26-12-2026; antes, 0,4).
-- Parry y esquiva comparten un cooldown de 1,5 s: usar uno bloquea también el otro (Joel, 24-12-2026; el 26-12-2026 lo sube de 1 a 1,5). La energía ya limita su uso, y son difíciles de usar.
+- Parry y esquiva comparten un cooldown de 1 s: usar uno bloquea también el otro (Joel, 24-12-2026; probó 1,5 s y el 27-12-2026 vuelve a 1). La energía ya limita su uso, y son difíciles de usar.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
-- Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden: a Caela, un parry con éxito se la deja en 1 s.
+- Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden: a Caela, un parry con éxito se la deja en 0,7 s.
 - Un parry deja al enemigo 1 s sin moverse ni atacar (Joel, 26-12-2026).
 - Reglas de Claude, por confirmar: solo aturde al dueño del ataque bloqueado, no a los demás. Si es una bala o un charco, también a su dueño, esté donde esté. A los jefes no.
 - Un borde rojo rodea la pantalla, más intenso cuanta menos vida queda (Joel, 26-12-2026).
@@ -168,7 +168,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 - Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados)
-- Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 1 s; fallarlo, en los 1,5 s de siempre.
+- Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 0,7 s; fallarlo, en el segundo de siempre (Joel, 27-12-2026, al bajar la de todos; antes, 1 y 1,5).
 - Un parry con éxito da 1 carga de Ímpetu, aunque bloquee varios ataques. Máximo 4. Cada una suma 0,5 al multiplicador de parry y un 20 % a los dos daños. Se pierde una cada 8 s sin conseguir ninguna.
 - Activa, La vigilante de Ephidra: solo con 3 o 4 cargas. Las gasta todas y entra 1 s en Represalia, que bloquea como un parry y conserva el efecto de las cargas hasta que acaba.
 - Al primer enemigo que la golpee le devuelve un 500 % del mayor de sus dos daños, con el multiplicador de parry. El golpe explota: 200 % a los demás en 3 unidades, sin ese multiplicador. Recupera 2 cargas, y el enemigo no queda marcado para otro golpe.
@@ -210,7 +210,7 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 | Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 500 | Un 50 % de lo que pierde es coraza |
 | Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 85 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
 | Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 25 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
-| Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Cada carga, 0,75 de multiplicador y un 25 % de daño | Tras un parry con éxito, 0,75 s de espera | Un mismo parry da hasta 2 cargas |
+| Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Cada carga, 0,75 de multiplicador y un 25 % de daño | Tras un parry con éxito, 0,5 s de espera | Un mismo parry da hasta 2 cargas |
 | Caela | Activa | Cuesta 150 | Represalia dura 2 s | Contraatacar cura un 20 % de la vida máxima | Devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos |
 | Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos. Si llega a los 2, la herida de cada uno no puede quedar más de un 40 % por encima de la del muerto. Si solo hay 1, la recibe entera, sin límite | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
 | Zhex | Activa | Cuesta 200 | Herida del 500 % | La ralentización sigue 3 s al salir, y solo 0,25 s quieto | Al terminar, un Mordisco a todos los que tocaron la zona, sin gastar Hambre |
@@ -422,10 +422,10 @@ Estimación con pistas, sin evoluciones ni objetos. Es cuántos golpes más que 
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Enemigo normal | x1,5 | x2,2 | x3,1 | x4,2 | x5,7 | x7 | x8,2 | x8,8 |
-| Jefe (Nhoi) | - | x4 | - | x6,8 | - | x9,3 | - | x10,1 |
+| Enemigo normal | x1,4 | x2 | x2,4 | x2,8 | x3,4 | x3,8 | x4,2 | x4,4 |
+| Jefe (Nhoi) | - | x3,1 | - | x4 | - | x4,7 | - | x5,1 |
 
-Es la estimación del 26-12-2026, ajustada a la vida enemiga del 27-12-2026. Con la vida anterior, el piso 8 quedaba en x5,5 y su jefe, en x8. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
+Es la estimación del 26-12-2026, ajustada a la última curva de vida enemiga del 27-12-2026. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
 
 El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos, y los objetos: los 6 juntos deberían dar algo más de x3. Joel quiere que los objetos sean fuertes. Con seis buenos salen entre x3 y x3,3 (estimación de Claude, sin comprobar jugando).
 
@@ -719,6 +719,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 - Seis tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer y Trapper.
 - El Necromancer invoca 2 Bruisers cada 10 s y tiene 20 de vida base (Joel, 27-12-2026; antes, 50).
+- Al morir un invocador mueren también sus invocados, sin dar recompensa ni contar como bajas. De momento, solo el Necromancer (Joel, 27-12-2026).
+- Los charcos del Trapper desaparecen cuando muere (Joel, 27-12-2026).
 - Las facciones reutilizan estos tipos con otro aspecto y pequeñas variantes.
 - Su nivel y cuánto escalan están en el apartado siguiente.
 
@@ -733,19 +735,19 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 | Enemigos | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 | Jefe | - | 7 | - | 11 | - | 15 | - | 19 |
 
-- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,40. El 6, x1,375, y desde ahí 0,025 menos por nivel hasta x1,05, que se mantiene desde el 19 (Joel, 27-12-2026; antes empezaba en x1,30).
+- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,375. El 6, x1,255, y desde ahí 0,015 menos por nivel hasta x1,05, que se mantiene desde el 20 (Joel, 27-12-2026). Está calculada para que Nhoi tenga unos 5000 de vida en el piso 2, y Whus, entre 11000 y 14000 en el 4.
 - **Daño:** 12 % de la base por nivel (Joel, 26-12-2026; ese día probó el 7 % y se quedaba corto).
 - **Firmeza:** 3 % de la base por nivel.
 
 | Vida a nivel | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 |---|---|---|---|---|---|---|---|---|---|
-| Respecto al 1 | x1 | x1,96 | x3,84 | x7,13 | x12,28 | x19,58 | x28,78 | x38,88 | x48,12 |
-| Squishy | 30 | 59 | 115 | 214 | 368 | 587 | 863 | 1167 | 1444 |
-| Necromancer | 20 | 39 | 77 | 143 | 246 | 392 | 576 | 778 | 962 |
-| Shooter | 70 | 137 | 269 | 499 | 860 | 1370 | 2014 | 2722 | 3368 |
-| Bruiser | 80 | 157 | 307 | 570 | 983 | 1566 | 2302 | 3111 | 3850 |
-| Trapper | 100 | 196 | 384 | 713 | 1228 | 1958 | 2878 | 3888 | 4812 |
-| Abomination | 200 | 392 | 768 | 1426 | 2457 | 3915 | 5755 | 7777 | 9624 |
+| Respecto al 1 | x1 | x1,89 | x3,57 | x5,56 | x8,25 | x11,63 | x15,58 | x19,80 | x23,85 |
+| Squishy | 30 | 57 | 107 | 167 | 247 | 349 | 467 | 594 | 715 |
+| Necromancer | 20 | 38 | 71 | 111 | 165 | 233 | 312 | 396 | 477 |
+| Shooter | 70 | 132 | 250 | 389 | 577 | 814 | 1090 | 1386 | 1669 |
+| Bruiser | 80 | 151 | 286 | 445 | 660 | 930 | 1246 | 1584 | 1908 |
+| Trapper | 100 | 189 | 357 | 556 | 825 | 1163 | 1558 | 1980 | 2385 |
+| Abomination | 200 | 378 | 715 | 1113 | 1649 | 2325 | 3115 | 3960 | 4770 |
 
 Daño de cada tipo a nivel 1. Es un 50 % más que antes, salvo el jefe, que no cambia (Joel, 27-12-2026). El de Trapper es también el de su charco:
 
@@ -765,7 +767,9 @@ Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los d
 
 Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3, descansa de 3 a 5 s.
 
-**Munición (Joel, 27-12-2026).** En cada umbral aparecen cajas en esquinas al azar que suman entre un 20 y un 40 % de la munición máxima. Además, cada 30 s en la sala aparece una caja que siempre lleva solo munición. Reglas de Claude, por confirmar: son 2 cajas por umbral, a medias, y la de cada 30 s lleva la cantidad de una caja normal (sección 5, Monedas).
+**Munición (Joel, 27-12-2026).** En cada umbral aparecen cajas en esquinas al azar que suman entre un 20 y un 40 % de la munición máxima. Además, cada minuto en la sala (antes, cada 30 s: sobraba munición) aparece una caja que siempre lleva solo munición: del 10 al 25 % de la máxima. Regla de Claude, por confirmar: son 2 cajas por umbral, a medias.
+
+**Idea, sin hacer: oro por rapidez (Joel, 27-12-2026).** El jefe dará más oro cuanto antes muera, para que no compense alargar la pelea y acumular munición. Faltan los tiempos y las cantidades.
 
 Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se ajustará al probarlos. Salen en orden, uno en cada piso par:
 
@@ -801,10 +805,10 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 
 | Piso | Nivel | Vida | Cuchilla | Cuerpo | Firmeza |
 |---|---|---|---|---|---|
-| 2 | 7 | 6418 | 31 | 26 | 177 |
-| 4 | 11 | 17619 | 40 | 33 | 195 |
-| 6 | 15 | 34996 | 48 | 40 | 213 |
-| 8 | 19 | 48884 | 57 | 47 | 231 |
+| 2 | 7 | 5006 | 31 | 26 | 177 |
+| 4 | 11 | 10464 | 40 | 33 | 195 |
+| 6 | 15 | 17821 | 48 | 40 | 213 |
+| 8 | 19 | 24459 | 57 | 47 | 231 |
 
 | Ataque | Cuándo | Qué hace |
 |---|---|---|
@@ -825,11 +829,11 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 
 ### Ángel Fantasmal: Whus (Joel, 27-12-2026)
 
-Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todos sus golpes hacen 25 de daño, salvo el rayo, 22,5, y el fuego blanco, 15. En el piso 4 es de nivel 11:
+Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todos sus golpes hacen 17,5 de daño (Joel, 27-12-2026; antes, 25), salvo el rayo, 15,75, y el fuego blanco, 10,5. En el piso 4 es de nivel 11:
 
 | Nivel | Vida | Firmeza | Golpes | Rayo | Fuego | Golpes con el 20 % de vida o menos |
 |---|---|---|---|---|---|---|
-| 11 | 21534 | 260 | 55 | 49,5 | 33 | 82,5 |
+| 11 | 12789 | 260 | 38,5 | 34,65 | 23,1 | 57,75 |
 
 | Ataque | Qué hace |
 |---|---|
@@ -837,15 +841,18 @@ Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todo
 | Llamada | 2 s quieto. Después invoca 4 Necromancers, uno en cada esquina. No la repite hasta 30 s después de que muera el último |
 | Estallido | Se teletransporta a 1 del jugador y carga 2,5 s (antes, 4), desde que aparece, una zona que crece hasta 11 (antes, 6 y después 9). Destello 0,5 s antes de estallar. Su borde queda en llamas 12 s, y solo dañan al jugador |
 | Rayo | Se teletransporta al centro de la sala, carga 1 s y dispara hacia donde estaba el jugador al empezar. Gira hacia él durante 5 s, de 10 a 90 grados por segundo, cada vez más rápido (antes, 90 y después 45 fijos), o hasta que cambia de umbral o se rompe su estabilidad |
-| Acecho | Desde el 60 % de vida. Se vuelve invisible e inalcanzable, reaparece a 8 del jugador y embiste a los 0,5 s. De 4 a 6 veces, una por segundo. Cada parry le quita 50 de firmeza sin pararlo. Si se queda sin firmeza, queda aturdido 3 s |
+| Acecho | Desde el 60 % de vida. Se vuelve invisible e inalcanzable, reaparece a 8 del jugador y embiste a los 0,5 s. De 4 a 6 veces, una por segundo. Cada parry le quita 50 de firmeza sin pararlo, y la siguiente embestida tarda 1,5 s, para que el parry o la esquiva vuelvan a estar listos. Solo una vez cada 30 s. Si se queda sin firmeza, queda aturdido 3 s |
 
-**Valores y reglas que puso Claude, por confirmar:**
+**Valores y reglas que puso Claude, aprobados por Joel al probarlo (27-12-2026):**
 - Acecho: Joel escribió 5 repeticiones y también de 4 a 6. Se usa de 4 a 6. No sale con la estabilidad ya rota. Romperla con golpes también lo para.
 - Después de cada ataque se queda quieto de 2 a 4 s (Joel, 27-12-2026).
 - Llamada: los invocados no dan recompensa.
 - Sin distancias mínimas ni máximas: cualquier ataque puede salir en cualquier momento.
 - El descanso de 3 a 5 s después de 3 ataques, común a todos los jefes, se mantiene.
-- Regreso: 120 grados de abanico, 0,5 s de aviso y velocidad 28.
+- Aviso: 0,5 s de destello antes de sacar las cuchillas del Regreso y de teletransportarse para el Estallido o el Rayo (Joel, 27-12-2026). El Acecho no lo lleva: ya avisa antes de cada embestida.
+- Ni ese aviso ni el segundo y medio tras un parry se acortan cuando se acelera, al 40 % de vida.
+- Los 30 s del Acecho cuentan desde que empieza.
+- Regreso: 120 grados de abanico, 0,5 s con las cuchillas quietas antes de salir y velocidad 28.
 - Estallido: los 11 son de radio, desde su centro. Joel pidió que creciera más; el número es de Claude. El fuego ocupa 1 de ancho y quema como mucho una vez por segundo.
 - Rayo: 1,2 de ancho, hasta la pared. Mientras carga, su cuerpo no daña, porque puede aparecer encima del jugador. Repite el daño cada 0,5 s, al acabar la invulnerabilidad del jugador.
 - Acecho: velocidad 50, y sigue 4,5 más allá del jugador.

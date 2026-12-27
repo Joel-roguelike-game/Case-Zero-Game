@@ -253,7 +253,7 @@ Flujo:
 5. Se activa la invulnerabilidad mediante PlayerHealth (dashInvulnerability, 0,5 s) y se lanza OnDash.
 6. Se aplica velocidad multiplicada.
 7. Finaliza el dash.
-8. Se aplica el cooldown común: dashCooldown (1,5 s) / dodgeSpeed.Current.
+8. Se aplica el cooldown común: dashCooldown (1 s) / dodgeSpeed.Current.
 
 ### Parry
 
@@ -265,7 +265,7 @@ Flujo:
 4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
 5. PlayerHealth activa una ventana de invulnerabilidad de 0,3 s (parryInvulnerability).
 6. Se recupera la velocidad.
-7. Se aplica el cooldown común: parryCooldown (1,5 s). ShortenParryCooldown() la acorta con la espera ya en marcha: lo usa Caela tras un parry con éxito.
+7. Se aplica el cooldown común: parryCooldown (1 s). ShortenParryCooldown() la acorta con la espera ya en marcha: lo usa Caela tras un parry con éxito.
 
 Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
 
@@ -681,7 +681,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - Zona de daño persistente.
 - Aplica daño al jugador mediante OnTriggerStay2D.
-- Se destruye al terminar lifetime.
+- Se destruye al terminar lifetime o al morir su Trapper.
 
 ### EnemyNecromancerAI — Necromancer
 
@@ -689,6 +689,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Si el jugador está lejos, canaliza una invocación.
 - Invoca dos Bruisers cada summonTime (10 s).
 - Los invocados heredan su nivel y no dan focus.
+- Apunta cada uno con EnemyHealth.AddSummon(), y al morir EnemyHealth los mata a todos. Un invocador nuevo solo tiene que llamar a ese método.
 - Si el jugador se acerca, cancela la invocación y golpea con EnemyMeleeAttack.
 
 ### EnemyAbominationAI — Abomination
@@ -719,10 +720,10 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
 - Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
 - pauseAfterAttack es lo que espera quieto después de cada ataque, sorteado entre X e Y. Con 0, como Nhoi, solo cuenta attackInterval y se acerca al jugador.
-- PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (30 s).
+- PassGate() pide a RoomCombat.AddAmmoBlocks() las cajas de munición del umbral. SORoomBoss pide otra cada ammoInterval (60 s, guardado en cada sala de jefe).
 - **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() avisa cuando se rompe su estabilidad: por sí sola no hace nada.
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
-- WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability().
+- WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability() y alarga la espera hasta la siguiente embestida (huntParriedInterval). nextHunt impide repetirlo antes de tiempo. Warn() es el destello previo de los demás.
 - BossFireRing es el anillo de fuego que deja el Estallido. Boss.ClearLeftovers() quita anillos y cuchillas al morir el jefe o cambiar de sala.
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
@@ -1017,7 +1018,6 @@ A. **Cálculo de daño repetido** (corregido)
 
 B. **Invulnerabilidades que se pisan** (corregido)
    - Daño, dash y parry tienen ahora tiempos independientes, y cada ataque cuenta un solo parry (sección 5, PlayerHealth).
-   - Queda un caso: un charco cuyo Trapper ha muerto se bloquea, pero no cuenta como parry, porque ya no tiene enemigo de origen.
 
 C. **Estado y limpieza de habilidades** (corregido)
    - El estado se guarda por jugador y se limpia al destruirlo o cambiar de clase (sección 3, SOClassActive).
