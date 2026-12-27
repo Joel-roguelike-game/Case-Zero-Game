@@ -493,6 +493,9 @@ public class RunManager : MonoBehaviour
         List<SORoom> options = rooms.FindAll(option => option.placement == placement);
         options.Remove(Combat.room);
 
+        if (placement == RoomPlacement.EndOfEvenFloor)
+            options = new List<SORoom> { GetBossRoom(GetFloor(nextNumber, out _)) };
+
         int wanted = placement == RoomPlacement.Anywhere ? maxDoors : 1;
         List<SORoom> chosen = new();
 
@@ -517,6 +520,21 @@ public class RunManager : MonoBehaviour
             AddDoor(chosen[i], chosen[i].roomName, (i + 1f) / (chosen.Count + 1f));
 
         CombatDebug.DoorsOpened(this, doors);
+    }
+
+    /*
+     * Los jefes salen en orden: el primero en el piso 2, el segundo en el 4... Mientras falten
+     * jefes, los últimos pisos repiten el último que haya.
+     */
+    public SORoomBoss GetBossRoom(int floor)
+    {
+        SORoomBoss chosen = null;
+
+        foreach (SORoom option in rooms)
+            if (option is SORoomBoss boss && boss.bossOrder <= floor / 2 && (chosen == null || boss.bossOrder > chosen.bossOrder))
+                chosen = boss;
+
+        return chosen;
     }
 
     // side va de 0, el extremo izquierdo de la pared superior, a 1, el derecho

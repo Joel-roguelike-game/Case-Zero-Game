@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using static UIBuilder;
 
@@ -14,6 +15,7 @@ using static UIBuilder;
  * lado. Los textos los escribe cada habilidad (GetUpgrades). GameMenu la abre y la cierra.
  *
  * Como en ClueScreen, los botones no responden al aparecer: el jugador puede venir disparando.
+ * Al abrirse no hay ninguno seleccionado, para que no parezca que uno ya está elegido.
  */
 public class KeyClueScreen : MonoBehaviour
 {
@@ -92,9 +94,31 @@ public class KeyClueScreen : MonoBehaviour
         foreach (Button button in available)
             button.interactable = true;
 
-        // Para poder elegir también con el teclado
-        if (EventSystem.current != null && available.Count > 0)
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    // Para poder elegir también con el teclado: la primera tecla de dirección selecciona una
+    // mejora, y desde ahí se mueve la interfaz. Va en LateUpdate para que esa misma pulsación
+    // no mueva también la selección
+    private void LateUpdate()
+    {
+        if (!ready || available.Count == 0 || EventSystem.current == null)
+            return;
+
+        if (EventSystem.current.currentSelectedGameObject == null && IsDirectionPressed())
             EventSystem.current.SetSelectedGameObject(available[0].gameObject);
+    }
+
+    private static bool IsDirectionPressed()
+    {
+        Keyboard keyboard = Keyboard.current;
+
+        return keyboard != null &&
+            (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame ||
+            keyboard.upArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame ||
+            keyboard.aKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame ||
+            keyboard.wKey.wasPressedThisFrame || keyboard.sKey.wasPressedThisFrame);
     }
 
     // obtained: cuántas tiene ya. La siguiente es la única que se puede elegir

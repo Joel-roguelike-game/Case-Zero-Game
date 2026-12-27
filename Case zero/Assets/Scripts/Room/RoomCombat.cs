@@ -205,7 +205,7 @@ public class RoomCombat : MonoBehaviour
         StopAllCoroutines();
         groupsSpawning = 0;
         ClearMarks();
-        BossVolley.Clear();
+        Boss.ClearLeftovers();
         SetStatus("");
         IsCleared = false;
     }
@@ -272,25 +272,30 @@ public class RoomCombat : MonoBehaviour
 
         for (int i = 0; i < prefabs.Count; i++)
         {
-            GameObject enemy = Instantiate(prefabs[i], positions[i], Quaternion.identity);
-
-            EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
-
-            if (summonedLevel == 0)
+            if (summonedLevel > 0)
             {
-                enemy.name = prefabs[i].name;
-                bool isBoss = enemy.GetComponent<Boss>() != null;
-                int level = RunManager.Instance.GetEnemyLevel(isBoss);
-                enemyStats.InitializeFromLevel(isBoss ? level : SOProgression.Current.RollEnemyLevel(level));
+                Summon(prefabs[i], positions[i], summonedLevel);
                 continue;
             }
 
-            enemy.GetComponent<EnemyCombat>().givesRewards = false;
-            enemyStats.InitializeFromLevel(summonedLevel);
+            GameObject enemy = Instantiate(prefabs[i], positions[i], Quaternion.identity);
+            enemy.name = prefabs[i].name;
+            bool isBoss = enemy.GetComponent<Boss>() != null;
+            int level = RunManager.Instance.GetEnemyLevel(isBoss);
+            enemy.GetComponent<EnemyStats>().InitializeFromLevel(isBoss ? level : SOProgression.Current.RollEnemyLevel(level));
         }
 
         groupsSpawning = Mathf.Max(0, groupsSpawning - 1);
         CombatDebug.GroupSpawned();
+    }
+
+    // Crea al momento un invocado de un jefe: con ese nivel y sin recompensas
+    public EnemyCombat Summon(GameObject prefab, Vector2 position, int level)
+    {
+        EnemyCombat enemy = Instantiate(prefab, position, Quaternion.identity).GetComponent<EnemyCombat>();
+        enemy.givesRewards = false;
+        enemy.GetComponent<EnemyStats>().InitializeFromLevel(level);
+        return enemy;
     }
 
     /*

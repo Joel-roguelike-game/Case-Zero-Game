@@ -21,7 +21,7 @@ MonoBehaviour:
   - stat: 6
     value: 25
   - stat: 9
-    value: 30
+    value: 10
   - stat: 0
     value: -20
   convertedPercent: 50

@@ -29,7 +29,7 @@ public static partial class CombatDebug
 
     private static List<MenuTest> CreateBossTests() => new()
     {
-        new MenuTest { name = CaseBossFight, prepare = PrepareBossFight,
+        new MenuTest { name = CaseBossFight, prepare = () => PrepareBossFight(2, 7, "Room_Nhoi"),
             help = "Como al final del piso 2: jefe de nivel 7, y tú de nivel 7 con 6 pistas al azar." },
         new MenuTest { name = CaseBossPull, prepare = () => PrepareBoss(5f, TestBossPull),
             help = "Automática: no te muevas. Te golpea en línea recta y te acerca." },
@@ -47,32 +47,32 @@ public static partial class CombatDebug
             help = "Automática (30 s): no te muevas. Ataca solo; tu vida se rellena sin parar." }
     };
 
-    private static void PrepareBossFight()
+    private static void PrepareBossFight(int floor, int level, string room)
     {
         PrepareRoom();
-        SetRoomNumber(floorEnds[1]);
+        SetRoomNumber(floorEnds[floor - 1]);
 
-        while (player.level < 7)
+        while (player.level < level)
             player.GainXp(player.XpToNextLevel - player.xP);
 
         while (player.PendingClues.Count > 0)
             player.ApplyClue(Clue.Roll(player.PendingClues.Dequeue())[0]);
 
-        StartRoom("Room_Nhoi");
+        StartRoom(room);
     }
 
     // El jugador, un poco a la izquierda del centro: así caben las distancias largas
-    private static void PrepareBoss(float distance, System.Func<Boss, IEnumerator> test)
+    private static void PrepareBoss(float distance, System.Func<Boss, IEnumerator> test, string path = NhoiPath)
     {
         PrepareRoom();
         UseClass("Class_Levee");
         player.transform.position += Vector3.left * 5f;
 
-        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(NhoiPath);
+        GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
         if (prefab == null)
         {
-            Fail("No se encuentra el prefab de Nhoi");
+            Fail($"No se encuentra {path}");
             return;
         }
 
@@ -375,7 +375,7 @@ public static partial class CombatDebug
     private static void CheckBossKilled(EnemyCombat enemy)
     {
         if (enemy.GetComponent<Boss>() != null && RunManager.Instance.Combat.room is SORoomBoss)
-            PassCase(CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
+            PassCase(enemy.GetComponent<WhusAI>() != null ? CaseWhusFight : CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
     }
 }
 #endif

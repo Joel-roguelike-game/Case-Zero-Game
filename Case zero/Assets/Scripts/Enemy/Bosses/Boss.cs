@@ -41,6 +41,8 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     public int attacksInARow = 3;
     public float minRest = 3f;
     public float maxRest = 5f;
+    [Tooltip("Segundos sin atacar después de cada ataque, para los que duran más que attackInterval.")]
+    public float pauseAfterAttack;
 
     [Header("Umbrales")]
     [Tooltip("Segundos quieto y sin recibir daño al llegar a un umbral.")]
@@ -58,7 +60,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
 
     // Umbrales superados, de 0 a 4
     public int Phase { get; private set; }
-    public bool IsInvulnerable => Time.time < invulnerableUntil;
+    public bool IsInvulnerable => Time.time < invulnerableUntil || hidden;
     public bool IsDead => combat.health.isDead;
     public EnemyStats Stats { get; private set; }
 
@@ -67,12 +69,19 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     protected float Haste => Phase >= 3 ? fasterMultiplier : 1f;
     protected bool IsUpgraded => Phase >= 2;
 
+    // null si no está atacando
+    protected string CurrentAttack => attacking ? lastAttack : null;
+
+    protected enum StrikeResult { None, Damaged, Parried }
+
     private readonly List<Attack> attacks = new();
     private Collider2D playerCollider;
+    private Collider2D body;
     private SpriteRenderer sr;
     private Color baseColor;
 
     private bool attacking;
+    private bool hidden;
     private string lastAttack = "";
     private int attacksDone;
     private float invulnerableUntil = -1f;
@@ -85,6 +94,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         Stats = GetComponent<EnemyStats>();
         combat = GetComponent<EnemyCombat>();
         sr = GetComponent<SpriteRenderer>();
+        body = GetComponent<Collider2D>();
         baseColor = sr.color;
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerCollider = player.GetComponent<Collider2D>();
@@ -107,9 +117,16 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         if (attacking)
             FinishAttack();
 
-        // Las cuchillas ya lanzadas no deben dañar después de su muerte
+        // Lo que ya ha lanzado no debe dañar después de su muerte
         if (IsDead)
-            BossVolley.Clear();
+            ClearLeftovers();
+    }
+
+    // Cuchillas y fuego. También al empezar otra sala
+    public static void ClearLeftovers()
+    {
+        BossVolley.Clear();
+        BossFireRing.Clear();
     }
 
     private void Update()
@@ -164,6 +181,12 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         StartCoroutine(AttackRoutine(attacks.Find(attack => attack.name == attackName)));
     }
 
+    // Para las pruebas
+    public bool CanUse(string attackName)
+    {
+        return attacks.Find(attack => attack.name == attackName).canUse(DistanceToPlayer, lastAttack);
+    }
+
     private IEnumerator AttackRoutine(Attack attack)
     {
         attacking = true;
@@ -180,6 +203,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     {
         attacking = false;
         ClearAttack();
+        wait = Mathf.Max(wait, pauseAfterAttack);
 
         if (attacksDone < attacksInARow)
             return;
@@ -205,6 +229,55 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             Vector2 offset = player.position - transform.position;
             return offset == Vector2.zero ? Vector2.down : offset.normalized;
         }
+    }
+
+    /*
+     * Distancia entre los centros para que entre los bordes quede gap. Dos cuadrados se tocan
+     * cuando su separación en un eje es la suma de sus mitades. En diagonal eso ocurre con los
+     * centros más lejos: por eso se divide.
+     */
+    protected float GetDistanceForGap(Vector2 direction, float gap)
+    {
+        float halves = (transform.localScale.x / 2f) + playerCollider.bounds.extents.x;
+        return (halves / Mathf.Max(Mathf.Abs(direction.x), Mathf.Abs(direction.y))) + gap;
+    }
+
+    // Golpea al jugador si está entre los colliders que toca un ataque
+    protected StrikeResult Strike(Collider2D[] hits, float damage)
+    {
+        foreach (Collider2D hit in hits)
+        {
+            if (!hit.CompareTag("Player"))
+                continue;
+
+            PlayerHealth health = hit.GetComponent<PlayerHealth>();
+            bool parried = health.IsParrying;
+
+            if (health.TakeDamage(damage, combat))
+                return StrikeResult.Damaged;
+
+            return parried ? StrikeResult.Parried : StrikeResult.None;
+        }
+
+        return StrikeResult.None;
+    }
+
+    // Ni se ve ni se le puede golpear, y tampoco daña por contacto
+    protected void SetHidden(bool value)
+    {
+        hidden = value;
+        sr.enabled = !value;
+        body.enabled = !value;
+    }
+
+    protected static float GetAngle(Vector2 direction)
+    {
+        return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+    }
+
+    protected static Vector2 GetDirection(float angle)
+    {
+        return new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
     }
 
     protected IEnumerator DashTo(Vector2 target, float speed)
@@ -236,6 +309,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         if (!IsDead && Phase < Gates.Length && Stats.currentHealth <= NextGateHealth + 0.01f)
             PassGate();
     }
+
+    // EnemyCombat la llama al romperse su estabilidad. A un jefe no lo aturde por sí sola
+    public virtual void OnStabilityBroken() { }
 
     private void PassGate()
     {

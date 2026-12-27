@@ -662,11 +662,11 @@ AddAttack(Fall, (distance, last) => distance > fallDistance, FallRoutine);
 
 | Nivel | Daño | Vida |
 |---|---|---|
-| 5 | x1,48 | x2,86 |
-| 11 | x2,2 | x9,87 |
-| 17 | x2,92 | x18,75 |
+| 5 | x1,48 | x3,84 |
+| 11 | x2,2 | x19,58 |
+| 17 | x2,92 | x48,12 |
 
-Con x1,30 hasta el final, a nivel 17 sería x66. Bajar el multiplicador poco a poco evita ese disparo.
+Con x1,40 hasta el final, a nivel 17 sería x218. Bajar el multiplicador poco a poco evita ese disparo.
 
 **Redondear una sola vez.** Se redondea la vida final. Redondear en cada nivel arrastraría el error de todos los anteriores.
 
@@ -1006,7 +1006,7 @@ public override float ExtraBrokenTime => extraSeconds;
 
 **Cada mejora, con su dueño.** `StatValue` guarda quién puso cada modificador (el "origen"). Un objeto usa dos: él mismo para sus estadísticas y `bonus` para su pasiva. Con uno solo, un objeto que diera +30 % de velocidad y su pasiva otro +20 % se pisarían, porque repetir el origen sustituye.
 
-**Cargas que caducan por separado.** Adrenalina suma dos cargas de +5 %. Cada `Charge` es un origen distinto, y por eso se suman y cada una acaba a su tiempo.
+**Cargas que caducan por separado.** Adrenalina suma dos cargas de +1,67 %. Cada `Charge` es un origen distinto, y por eso se suman y cada una acaba a su tiempo.
 
 **Media vida sigue siendo media vida.** Si Vendas limpias diera 8 de vida al ponértelo, podrías soltarlo y cogerlo para curarte gratis. `ChangeStats` apunta qué parte de la vida tenías y te deja la misma parte de la nueva.
 
@@ -1454,4 +1454,50 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 
 **Quitar algo más tarde.** Es el ejercicio del apartado 78. `EnemyStats` guarda la hora a la que quitar cada ralentización. No lo hace la zona porque se destruye al acabar, y el efecto debe durar 3 s más. Volver a entrar llama a `SetSlow`, que borra esa hora.
 
-**Para practicar.** Es la duda que te dejo: haz que los 2 enemigos de la plaga se repartan la herida. Es dividir en un sitio de `OnEnemyKilled`, pero cuidado: si solo hay uno cerca, ¿debe llevarse la mitad o toda?
+**Un límite que no quita nada.** Si la plaga llega a dos, nadie puede quedar con más de un 40 % por encima de la herida del muerto. Con uno solo no hay límite: por eso primero se buscan todos (`reached`) y después se reparte, cuando ya se sabe cuántos son. Se suma lo menor entre lo que llega y lo que falta hasta ese tope, igual que en el contagio (apartado 77). Si ya lo supera, lo que falta es negativo: `AddWound` no hace nada con cantidades de 0 o menos, así que no pierde herida. Por eso se llama aparte a `KeepActive`, para que se reactive igualmente.
+
+**Para practicar.** Muere uno con 100 de herida y el más cercano tiene 90. ¿Con cuánta se queda? ¿Y si tuviera 10? Comprueba tus cuentas con `upgradedPlagueLimit`.
+
+## 86. Seleccionado no es lo mismo que señalado
+
+**Dónde:** `KeyClueScreen.Update` y `LateUpdate`, y `SOProgression.GetHealthStep`.
+
+**Problema.** La primera pista clave salía iluminada sin tocarla. Un botón de Unity tiene un color para el ratón encima (`highlightedColor`) y otro para el seleccionado (`selectedColor`). El seleccionado es el que pulsaría Intro, y solo hay uno en toda la interfaz: lo guarda `EventSystem`. El panel seleccionaba el primero al abrirse, para poder usar el teclado, y los dos colores son iguales.
+
+**Solución.** Al abrirse no se selecciona ninguno (`SetSelectedGameObject(null)`). Pero sin nada seleccionado, las flechas no tienen desde dónde moverse. Por eso la primera tecla de dirección selecciona una mejora, y desde ahí sigue Unity.
+
+**Por qué en `LateUpdate`.** `EventSystem` lee las teclas en su `Update`. Si el panel seleccionara antes que él en ese mismo frame, la pulsación contaría dos veces: seleccionaría la izquierda y saltaría a la derecha. `LateUpdate` va siempre después de todos los `Update`.
+
+**Un cambio pequeño que se multiplica.** Pasar de x1,30 a x1,40 parece un 8 % más de vida. Pero se aplica en cada nivel, uno sobre otro: a nivel 5 es un 34 % más, a nivel 11 casi el doble. Por eso la bajada por nivel (`healthStepDrop`) importa tanto como el primer multiplicador: es la que decide cómo de duro es el final. El daño base, en cambio, sube el mismo 50 % en todos los niveles, porque se multiplica una sola vez. Para endurecer solo el principio, sube el daño base o la vida base; para endurecer el final, el multiplicador por nivel.
+
+**Para practicar.** Cambia `healthStepDrop` de 0,025 a 0,05 y calcula en qué nivel se llega al mínimo de x1,05. ¿Cuánta vida tendría entonces un Bruiser de nivel 17?
+
+## 87. Un segundo jefe sin copiar el primero
+
+**Dónde:** `Boss`, `WhusAI` y `NhoiAI`.
+
+**Herencia.** `Boss` hace lo que comparten todos: umbrales, ritmo, barra y movimiento. `WhusAI` solo escribe sus ataques y los registra con `AddAttack`. Cada uno lleva dos funciones: si se puede usar y qué hace. El Acecho pide `IsUpgraded`, y por eso no sale hasta el 60 %.
+
+**Cuándo subir algo a la clase base.** Nhoi ya calculaba a qué distancia quedan dos cuadrados con 1 de separación. Whus lo necesita para el Estallido. En vez de copiarlo, ahora está en `Boss` (`GetDistanceForGap`) y lo usan los dos. Con un solo jefe no se sabía qué era común; con dos, sí.
+
+**Un método `virtual`.** `OnStabilityBroken` está vacío en `Boss`: a Nhoi le da igual. Whus lo cambia con `override`: el rayo se corta y el Acecho lo aturde. `EnemyCombat` lo llama sin saber qué jefe es.
+
+**Limpiar en un solo sitio.** Un ataque puede acabar bien, por un umbral, por un aturdimiento o por la muerte. Todos pasan por `ClearAttack`, que lo vuelve visible, le devuelve el daño por contacto y quita las marcas. Si cada ataque limpiara lo suyo al final, uno interrumpido a mitad dejaría a Whus invisible para siempre.
+
+**Para practicar.** Haz que Nhoi quede aturdido 1 s cuando se rompe su estabilidad durante la Caída. Necesitas `CurrentAttack` y `combat.Stun`.
+
+## 88. Golpear a mucha velocidad
+
+**Dónde:** `WhusAI.HuntDash` y `BossVolley.MoveAway`.
+
+**Problema.** La embestida va a 50 por segundo. A 60 FPS son 0,8 por frame, menos que el jugador, y no se lo salta. Con un tirón a 10 FPS serían 5 de golpe: antes estaría delante, después detrás, y nunca encima.
+
+**Solución.** No se comprueba dónde está, sino todo el tramo recorrido: un rectángulo desde la posición anterior hasta la nueva. Da igual a cuántos FPS vaya el juego. Se llama detección continua.
+
+**Un golpe por embestida.** `struck` evita repetirlo. Por lo mismo se apaga el daño por contacto: si no, un parry pararía dos ataques a la vez, el tramo y el cuerpo.
+
+**Cuchillas con estados.** Las que vuelven pasan por tres momentos: salir, frenarse y volver. `slowUntil` y `returning` dicen en cuál está cada una. La vuelta usa el mismo `Move` que las de Nhoi: basta con darle otra dirección y la distancia exacta hasta el origen, y desaparece al llegar.
+
+**Un anillo sin collider.** `BossFireRing` mide la distancia del jugador al centro. Si se parece al radio, está en el fuego. Es más sencillo que un collider con agujero.
+
+**Para practicar.** Cambia `bladePause` a 1,5 en el prefab de Whus y mira qué ocurre si lanza otro ataque mientras las cuchillas siguen fuera.

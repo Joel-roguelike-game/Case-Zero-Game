@@ -9,6 +9,7 @@ using UnityEngine;
  * - Cada una desaparece al recorrer su distancia, al salir de la sala, al hacer daño o
  *   con un parry.
  * - Todo el grupo cuenta como un solo ataque para el parry.
+ * - Con ReturnTo, al final de su recorrido se frenan y vuelven a un punto.
  */
 public class BossVolley : MonoBehaviour
 {
@@ -20,7 +21,14 @@ public class BossVolley : MonoBehaviour
         public Vector2 position;
         public Vector2 direction;
         public float distance;
+
+        // Solo con ReturnTo. 0 mientras no ha llegado al final
+        public float slowUntil;
+        public bool returning;
     }
+
+    // Mientras se frenan van a esta parte de su velocidad
+    private const float SlowPart = 0.1f;
 
     public bool Launched { get; private set; }
 
@@ -30,6 +38,8 @@ public class BossVolley : MonoBehaviour
     private Vector2 size;
     private float damage;
     private float speed;
+    private Vector2? returnPoint;
+    private float returnPause;
 
     // size.x es el largo de cada cuchilla, y size.y, su ancho
     public static BossVolley Create(EnemyCombat source, float damage, Vector2 size, float speed)
@@ -48,6 +58,13 @@ public class BossVolley : MonoBehaviour
     {
         foreach (BossVolley volley in FindObjectsByType<BossVolley>(FindObjectsSortMode.None))
             Destroy(volley.gameObject);
+    }
+
+    // Al llegar al final, o a una pared, se frenan pause segundos y vuelven a point
+    public void ReturnTo(Vector2 point, float pause)
+    {
+        returnPoint = point;
+        returnPause = pause;
     }
 
     // position es el centro de la cuchilla. Sin distance, llega hasta el borde de la sala
@@ -97,6 +114,12 @@ public class BossVolley : MonoBehaviour
 
     private void Move(Blade blade)
     {
+        if (returnPoint.HasValue && !blade.returning)
+        {
+            MoveAway(blade);
+            return;
+        }
+
         float step = Mathf.Min(speed * Time.deltaTime, blade.distance);
         blade.position += blade.direction * step;
         blade.distance -= step;
@@ -108,6 +131,38 @@ public class BossVolley : MonoBehaviour
 
         if (float.IsInfinity(blade.distance) && outside && goingAway)
             blade.distance = 0f;
+    }
+
+    // La ida de las que vuelven
+    private void MoveAway(Blade blade)
+    {
+        bool slowed = blade.slowUntil > 0f;
+        float step = slowed ? speed * SlowPart * Time.deltaTime : Mathf.Min(speed * Time.deltaTime, blade.distance);
+        Vector2 next = blade.position + (blade.direction * step);
+        Vector2 inside = RunManager.Instance.Combat.ClampInside(next, 0f);
+        blade.position = inside;
+
+        if (!slowed)
+        {
+            blade.distance -= step;
+
+            if (blade.distance <= 0f || inside != next)
+            {
+                blade.slowUntil = Time.time + returnPause;
+
+                // Con 0 desaparecería
+                blade.distance = float.PositiveInfinity;
+            }
+        }
+        else if (Time.time >= blade.slowUntil)
+        {
+            Vector2 back = returnPoint.Value - blade.position;
+            blade.returning = true;
+            blade.direction = back.normalized;
+            blade.distance = back.magnitude;
+        }
+
+        Draw(blade);
     }
 
     // Con el dash u otra invulnerabilidad el jugador la atraviesa, y la cuchilla sigue

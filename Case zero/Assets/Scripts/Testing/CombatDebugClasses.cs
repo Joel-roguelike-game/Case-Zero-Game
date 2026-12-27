@@ -202,7 +202,7 @@ public static partial class CombatDebug
         health.TakeDamage(20f);
         string error = Same(player.currentHp, 100f) ? CheckArmor("tras 20 de daño", 10f) : $"tiene {player.currentHp:F0} de vida y deberían ser 100";
 
-        // Por encima del máximo, que es 90. Entre golpes hay 1 s de invulnerabilidad
+        // Por encima del máximo, que es 90. Entre golpes hay 0,5 s de invulnerabilidad
         for (int i = 0; i < 2; i++)
         {
             yield return new WaitForSeconds(1.1f);

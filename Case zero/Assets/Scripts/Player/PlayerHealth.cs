@@ -23,7 +23,7 @@ public class PlayerHealth : MonoBehaviour
     private float timeSinceLastHit;
     
     [Header("Invulnerability")]
-    public float invulDuration = 1f;
+    public float invulDuration = 0.5f;
     public float blinkInterval = 0.1f;
 
     [Tooltip("Tiempo mínimo para que el mismo ataque continuo vuelva a contar como parry. Algo menor que el cooldown de contacto (1 s).")]

@@ -357,6 +357,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90c8d067d601c954a9a5a14d93976462, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  invulDuration: 1
+  invulDuration: 0.5
   blinkInterval: 0.1
   lifestealCooldown: 1

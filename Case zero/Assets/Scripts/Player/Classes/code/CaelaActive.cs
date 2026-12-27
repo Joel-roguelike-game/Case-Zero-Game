@@ -37,17 +37,17 @@ public class CaelaActive : SOClassActive
     [Tooltip("Parte del coste, de 0 a 1, si nadie la golpea.")]
     public float focusOnMiss = 0.5f;
 
-    [Header("Pistas clave, en orden (la 4, por diseñar)")]
+    [Header("Pistas clave, en orden")]
     [Tooltip("1: sustituye a focusCost.")]
     public float upgradedCost = 150f;
     [Tooltip("2: sustituye a duration.")]
     public float upgradedDuration = 2f;
-    [Tooltip("2: sustituye a counterPercent, y es sobre la suma de los dos daños.")]
-    public float upgradedCounter = 400f;
-    [Tooltip("2: sustituye a explosionPercent, también sobre la suma.")]
-    public float upgradedExplosion = 175f;
     [Tooltip("3: parte de la vida máxima que cura contraatacar.")]
     public float counterHeal = 0.2f;
+    [Tooltip("4: sustituye a counterPercent, y es sobre la suma de los dos daños.")]
+    public float upgradedCounter = 400f;
+    [Tooltip("4: sustituye a explosionPercent, también sobre la suma.")]
+    public float upgradedExplosion = 175f;
 
     private readonly HashSet<PlayerStats> retaliating = new();
 
@@ -63,9 +63,9 @@ public class CaelaActive : SOClassActive
     public override string[] GetUpgrades() => new[]
     {
         $"Cuesta {upgradedCost:0.#} de focus, en vez de {focusCost:0.#}.",
-        $"Represalia dura {upgradedDuration:0.#} s. Devuelves un {upgradedCounter:0.#} % de la suma de tus dos daños, en vez de un {counterPercent:0.#} % del más alto, y un {upgradedExplosion:0.#} % de esa suma a los enemigos cercanos.",
+        $"Represalia dura {upgradedDuration:0.#} s, en vez de {duration:0.#} s.",
         $"Al devolver el golpe te curas un {counterHeal * 100f:0.#} % de tu vida máxima.",
-        null
+        $"Devuelves un {upgradedCounter:0.#} % de la suma de tus dos daños, en vez de un {counterPercent:0.#} % del más alto, y un {upgradedExplosion:0.#} % de esa suma a los enemigos cercanos."
     };
 
     public override float GetFocusCost(PlayerStats stats) => stats.ActiveUpgrades >= 1 ? upgradedCost : focusCost;
@@ -118,7 +118,7 @@ public class CaelaActive : SOClassActive
         health.StartSkillInvulnerability(safeTime);
 
         // Hit gasta la marca que acaba de dejar el parry: el enemigo no queda marcado
-        bool useSum = stats.ActiveUpgrades >= 2;
+        bool useSum = stats.ActiveUpgrades >= 4;
         float damage = useSum ? stats.caCDmg.Current + stats.distDmg.Current : Mathf.Max(stats.caCDmg.Current, stats.distDmg.Current);
         PlayerAttack.Hit(stats, enemy, 0f, useSum ? upgradedCounter : counterPercent, damage, 0f);
         PlayerAttack.Explode(stats, enemy.transform.position, explosionRadius, damage * (useSum ? upgradedExplosion : explosionPercent) / 100f, ExplosionColor, enemy);

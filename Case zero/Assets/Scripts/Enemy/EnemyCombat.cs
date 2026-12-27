@@ -44,6 +44,9 @@ public class EnemyCombat : MonoBehaviour
     public float contactDamageCooldown = 1f;
     private bool canDealContactDamage = true;
 
+    // Un jefe lo desactiva en los ataques en los que su cuerpo golpea de otra forma
+    [HideInInspector] public bool dealsContactDamage = true;
+
     [Header("Attack Pause")]
     [Tooltip("Tiempo sin lanzar ataques después de hacer daño al jugador.")]
     public float attackPauseAfterDamage = 1.5f;
@@ -343,7 +346,21 @@ public class EnemyCombat : MonoBehaviour
 
         float extraTime = source != null ? source.Items.ExtraBrokenTime : 0f;
         stabilityRoutine = StartCoroutine(RegenerateStability(stabilityRegenDelay + extraTime));
+
+        if (boss != null)
+            boss.OnStabilityBroken();
+
         return true;
+    }
+
+    // Pierde estabilidad sin recibir un golpe, como un jefe con un parry
+    public void LoseStability(float amount, PlayerStats source)
+    {
+        if (health.isDead || IsInvulnerable)
+            return;
+
+        if (HandleStability(amount, source))
+            CombatEvents.OnStabilityBroken?.Invoke(source, this);
     }
 
     /*
@@ -375,7 +392,7 @@ public class EnemyCombat : MonoBehaviour
      */
     private void OnTriggerStay2D(Collider2D other)
     {
-        if (!canDealContactDamage || IsParalyzed)
+        if (!canDealContactDamage || !dealsContactDamage || IsParalyzed)
             return;
 
         if (!other.CompareTag("Player"))

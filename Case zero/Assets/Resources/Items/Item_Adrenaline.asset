@@ -19,7 +19,7 @@ MonoBehaviour:
   - stat: 6
     value: 18
   - stat: 9
-    value: 18
-  moveSpeed: 5
+    value: 6
+  moveSpeed: 1.67
   duration: 6
   maxStacks: 2

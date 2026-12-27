@@ -147,22 +147,16 @@ public class NhoiAI : Boss
             PlayerHealth health = hit.GetComponent<PlayerHealth>();
 
             if (health.TakeDamage(BladeDamage, combat) && !health.IsDead)
-                PullPlayer(hit);
+                PullPlayer();
 
             return;
         }
     }
 
-    /*
-     * Dos cuadrados se tocan cuando su separación en un eje es la suma de sus mitades. En
-     * diagonal eso ocurre con los centros más lejos: por eso se divide.
-     */
-    private void PullPlayer(Collider2D playerCollider)
+    private void PullPlayer()
     {
         Vector2 direction = DirectionToPlayer;
-        float halves = GetComponent<Collider2D>().bounds.extents.x + playerCollider.bounds.extents.x;
-        float target = (halves / Mathf.Max(Mathf.Abs(direction.x), Mathf.Abs(direction.y))) + pullGap;
-        float distance = DistanceToPlayer - target;
+        float distance = DistanceToPlayer - GetDistanceForGap(direction, pullGap);
 
         if (distance > 0f)
             player.GetComponent<PlayerMovement>().Lunge(-direction, distance, pullTime);
@@ -311,15 +305,5 @@ public class NhoiAI : Boss
         AttackVisuals.Place(mark, center, size, angle);
         AttackVisuals.SetAlpha(mark, alpha);
         mark.enabled = true;
-    }
-
-    private static float GetAngle(Vector2 direction)
-    {
-        return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-    }
-
-    private static Vector2 GetDirection(float angle)
-    {
-        return new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
     }
 }

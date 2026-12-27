@@ -88,6 +88,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
 - Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
+- Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale desde el piso 4. Sin arte.
 
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
@@ -112,7 +113,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Nivel de enemigos y jefes según el piso, con 1 nivel de diferencia como máximo dentro de una sala y con vida, daño y estabilidad escalados.
 - Experiencia al matar y subida de nivel del jugador, hasta el 30: más vida y daño.
 - Pistas de nivel: al completar la sala se elige una mejora entre 3 por cada nivel subido, con 5 rarezas. Las cartas se pueden cambiar por oro.
-- Pistas clave: al terminar los pisos impares se elige una mejora de la pasiva o de la activa, 4 por run. Falta por diseñar la cuarta de la activa de Caela.
+- Pistas clave: al terminar los pisos impares se elige una mejora de la pasiva o de la activa, 4 por run.
 - Sistema de estabilidad, con relleno progresivo tras la rotura.
 - Aturdimiento de los enemigos normales al romperles la estabilidad (2 s) o al bloquearlos con un parry (1 s).
 - Sistema de muerte de enemigos.

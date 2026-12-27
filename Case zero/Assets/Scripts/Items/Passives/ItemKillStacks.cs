@@ -24,7 +24,7 @@ public class ItemKillStacks : SOItem
     private Charge[] charges;
 
     public override string PassiveText =>
-        $"Matar a un enemigo aumenta tu velocidad de movimiento un {moveSpeed:0.#} % durante {duration:0.#} s. " +
+        $"Matar a un enemigo aumenta tu velocidad de movimiento un {moveSpeed:0.##} % durante {duration:0.#} s. " +
         $"Se acumula {maxStacks} veces, y cada carga tiene su propio tiempo.";
 
     public override void OnKill(EnemyCombat enemy)

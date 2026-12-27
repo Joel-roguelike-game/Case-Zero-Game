@@ -180,16 +180,13 @@ public static partial class CombatDebug
                 error ??= $"{c.name} no tiene 4 mejoras de cada";
 
             player.LoadClass(c);
-            Upgrade(1, c.name == "Class_Caela" ? 3 : 2);
+            Upgrade(1, 2);
             bool finished = false;
             GameMenu.Instance.OpenKeyClue(player, () => finished = true);
             yield return new WaitForSecondsRealtime(0.8f);
 
-            // La cuarta activa de Caela aún no está diseñada
-            string expected = c.name == "Class_Caela" ? "Passive2" : "Passive2 Active3";
-
-            if (GetKeyRows() != expected)
-                error ??= $"{c.name} deja elegir [{GetKeyRows()}] y debería ser [{expected}]";
+            if (GetKeyRows() != "Passive2 Active3")
+                error ??= $"{c.name} deja elegir [{GetKeyRows()}] y debería ser [Passive2 Active3]";
 
             while (!finished)
                 yield return null;
@@ -291,7 +288,7 @@ public static partial class CombatDebug
         float first = passive.GetArmor(player);
         float firstDamage = player.caCDmg.Current;
 
-        // El máximo es 120. Entre golpes hay 1 s de invulnerabilidad
+        // El máximo es 120. Entre golpes hay 0,5 s de invulnerabilidad
         for (int i = 0; i < 2; i++)
         {
             yield return new WaitForSeconds(1.1f);
@@ -505,7 +502,6 @@ public static partial class CombatDebug
     private static IEnumerator TestKeyCaelaActive()
     {
         Upgrade(0, 4);
-        int upgrades = player.ActiveUpgrades;
         List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(2.5f, 0f), new Vector2(4.5f, 0f));
         PlayerHealth health = player.GetComponent<PlayerHealth>();
         yield return new WaitForSeconds(0.2f);
@@ -521,9 +517,7 @@ public static partial class CombatDebug
         List<float> explosion = weaponHits.FindAll(hit => hit.target == targets[1]).ConvertAll(hit => hit.damage);
         string error = CheckHits("quien la golpea", targets[0], 1080f);
 
-        if (upgrades != 3)
-            error = $"tiene {upgrades} mejoras de activa y el máximo es 3: la cuarta está por diseñar";
-        else if (!Same(focus, 150f))
+        if (!Same(focus, 150f))
             error = $"quedan {focus:F0} de focus y deberían ser 150";
         else if (explosion.Count != 1 || !Same(explosion[0], 94.5f))
             error ??= $"el de al lado recibe [{ToText(explosion)}] y debería recibir 94,5";
@@ -565,11 +559,19 @@ public static partial class CombatDebug
         else if (!Same(player.currentHp, 49.6f))
             error ??= $"el Mordisco deja la vida en {player.currentHp:F1} y debería ser 49,6: un 12 % de 80";
 
-        // Hay tres a su alcance, y solo pasa a los dos más cercanos
+        // Hay tres a su alcance, y solo pasan 50 a los dos más cercanos. El que tenía 15 la recibe
+        // entera, y el que tenía 30 se queda en el límite, 70: un 40 % más que la del muerto
+        Zhex.AddWound(player, targets[1], 15f);
         targets[0].GetComponent<EnemyStats>().currentHealth = 1f;
         PlayerAttack.HitDirect(player, targets[0], 10f);
-        error ??= CheckWounds("tras morir el primero", targets.GetRange(1, 3), 65f, 65f, 0f);
-        Report(CaseKeyZhexPassive, error, "guarda el 100 %, contagia un 30 %, el Mordisco deja la mitad y 20 de Hambre, y la plaga va a dos");
+        error ??= CheckWounds("tras morir el primero", targets.GetRange(1, 3), 70f, 65f, 0f);
+
+        // Ahora solo queda uno a su alcance: 65 más 70, sin límite
+        targets[3].transform.position += Vector3.right * 20f;
+        targets[1].GetComponent<EnemyStats>().currentHealth = 1f;
+        PlayerAttack.HitDirect(player, targets[1], 10f);
+        error ??= CheckWounds("con uno solo cerca", targets.GetRange(2, 2), 135f, 0f);
+        Report(CaseKeyZhexPassive, error, "guarda el 100 %, contagia un 30 %, el Mordisco deja la mitad y 20 de Hambre, y la plaga va a dos, hasta un 40 % más, o entera a uno");
     }
 
     // El primero sale de la zona enseguida, y el segundo se queda hasta el final

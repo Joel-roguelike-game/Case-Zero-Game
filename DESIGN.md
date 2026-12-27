@@ -78,6 +78,7 @@ En el código, la energía se llama `stamina`.
 ### Defensa
 
 - Parry: ventana de 0,3 s (Joel, 26-12-2026; antes, 0,35).
+- Tras recibir daño: 0,5 s de invulnerabilidad (Joel, 27-12-2026; antes, 1).
 - Esquiva: 0,5 s de invulnerabilidad (Joel, 26-12-2026; antes, 0,4).
 - Parry y esquiva comparten un cooldown de 1,5 s: usar uno bloquea también el otro (Joel, 24-12-2026; el 26-12-2026 lo sube de 1 a 1,5). La energía ya limita su uso, y son difíciles de usar.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
@@ -99,7 +100,7 @@ En el código, la energía se llama `stamina`.
 
 | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|
-| 15 s | 20 s, al terminar | 3 s | 10 s | 12 s |
+| 15 s | 20 s, al terminar | 5 s (Joel, 27-12-2026; antes, 3) | 10 s | 12 s |
 
 - El cooldown cuenta desde que se usa la habilidad, no desde que acaba (Claude, por confirmar).
 - Cada clase tiene un focus máximo.
@@ -210,8 +211,8 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 | Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 85 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
 | Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 25 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
 | Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Cada carga, 0,75 de multiplicador y un 25 % de daño | Tras un parry con éxito, 0,75 s de espera | Un mismo parry da hasta 2 cargas |
-| Caela | Activa | Cuesta 150 | Represalia dura 2 s y devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos | Contraatacar cura un 20 % de la vida máxima | Por diseñar |
-| Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
+| Caela | Activa | Cuesta 150 | Represalia dura 2 s | Contraatacar cura un 20 % de la vida máxima | Devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos |
+| Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos. Si llega a los 2, la herida de cada uno no puede quedar más de un 40 % por encima de la del muerto. Si solo hay 1, la recibe entera, sin límite | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
 | Zhex | Activa | Cuesta 200 | Herida del 500 % | La ralentización sigue 3 s al salir, y solo 0,25 s quieto | Al terminar, un Mordisco a todos los que tocaron la zona, sin gastar Hambre |
 
 Reglas de Claude, por confirmar:
@@ -219,13 +220,13 @@ Reglas de Claude, por confirmar:
 - **Xeno:** la activa cura según toda la coraza que había, aunque conserve una parte. Lo conservado sigue sumando daño mientras dura.
 - **Blade:** el 35 % vale también para la explosión del eco, como ya pasaba con el 25 %. Las muertes por la explosión cuentan como muertes del eco. El eco que deja la activa no cambia la espera del dash.
 - **Caela:** los 12 s son hasta perder la primera carga; las siguientes se pierden cada 8 s. El 175 % es también de la suma de los dos daños. Si nadie la golpea recupera la mitad de lo que ha pagado: 75.
-- **Zhex:** en la plaga, cada uno de los 2 recibe la herida entera, como está escrito. El Mordisco del ritual respeta el máximo de cura del 12 % y, con la cuarta de la pasiva, también gasta solo la mitad. La ralentización dura 3 s más también para los que están dentro cuando acaba la zona.
+- **Zhex:** quien ya supera el límite de la plaga no pierde herida, pero se reactiva igual. El Mordisco del ritual respeta el máximo de cura del 12 % y, con la cuarta de la pasiva, también gasta solo la mitad. La ralentización dura 3 s más también para los que están dentro cuando acaba la zona.
 
-Riesgos de equilibrio que ve Claude, para decidir jugando:
-- **Zhex, plaga a 2:** cada muerte duplica la herida total. En un grupo grande crece sin límite, y el Mordisco no tiene máximo. Propuesta: que se la repartan.
-- **Blade, activa 1:** con un eco siempre en la sala y 3 s de cooldown, puede encadenar teletransportes mientras tenga focus.
-- **Caela, activa 2:** pasa de 5 veces un daño a 4 veces la suma de los dos: es un 60 % más, y con el doble de tiempo para recibir el golpe.
-- **Blade, pasiva 1:** da ecos más a menudo, pero no más tiempo con eco. Es la más floja de las 39.
+La primera de la pasiva de Blade busca comodidad, no daño: recolocar antes el eco (Joel, 27-12-2026).
+
+Dudas de equilibrio de Claude, para decidir jugando:
+- **Zhex, plaga a 2:** con todos los enemigos heridos por igual, el límite puede hacerla algo peor que no tenerla. Tres con 100: sin la mejora quedan 200 y 100, y con ella, 140 y 140. Gana cuando los de alrededor tienen poca herida.
+- **Blade, activa 1:** el eco que deja dura menos de 5 s, que es el cooldown. Sirve para seguir atacando, pero no para volver a teletransportarse a él.
 
 ### Futuras
 
@@ -421,14 +422,16 @@ Estimación con pistas, sin evoluciones ni objetos. Es cuántos golpes más que 
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Enemigo normal | x1,3 | x1,6 | x2 | x2,4 | x2,9 | x3,5 | x4,4 | x5,5 |
-| Jefe | - | x2,6 | - | x3,5 | - | x5 | - | x8 |
+| Enemigo normal | x1,5 | x2,2 | x3,1 | x4,2 | x5,7 | x7 | x8,2 | x8,8 |
+| Jefe (Nhoi) | - | x4 | - | x6,8 | - | x9,3 | - | x10,1 |
 
-Es la estimación con la vida y el daño por nivel del 26-12-2026. Con el 7 % fijo, el piso 8 quedaba en x8 y su jefe, en x11,5. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
+Es la estimación del 26-12-2026, ajustada a la vida enemiga del 27-12-2026. Con la vida anterior, el piso 8 quedaba en x5,5 y su jefe, en x8. No cuenta que el daño fijo del arma no sube, así que las armas con mucho daño fijo, como la Pistola, notan menos los niveles.
 
 El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos, y los objetos: los 6 juntos deberían dar algo más de x3. Joel quiere que los objetos sean fuertes. Con seis buenos salen entre x3 y x3,3 (estimación de Claude, sin comprobar jugando).
 
 ### Objetos
+
+La velocidad de movimiento que dan los objetos es un tercio de la primera versión (Joel, 27-12-2026). Las tablas ya llevan el valor nuevo.
 
 Decidido por Joel el 25-12-2026:
 - Se llevan 6 como máximo. Salen de los maletines (más abajo) y se recogen con la tecla de interactuar.
@@ -477,22 +480,22 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 | Mango profesional | +22,5 % energía, +1,125 mult. de parry |
 | Vela ritual | +30 % daño CaC, +22,5 % ganancia de focus |
 | Hoja de plata | +30 % daño CaC, +15 puntos prob. crítico |
-| Gatillo suave | +15 % vel. de ataque a distancia, +15 % vel. de movimiento |
+| Gatillo suave | +15 % vel. de ataque a distancia, +5 % vel. de movimiento |
 | Raíces extrañas | +18 % vida, +18 % regen. de energía |
-| Mil cortes | +15 % vel. de ataque CaC, +15 % vel. de movimiento |
+| Mil cortes | +15 % vel. de ataque CaC, +5 % vel. de movimiento |
 
 **Únicos**
 
 | Objeto | Estadísticas | Pasiva |
 |---|---|---|
-| Adrenalina | +18 % vel. de ataque a distancia, +18 % vel. de movimiento | Matar da +5 % de vel. de movimiento durante 6 s. Hasta 2 cargas, cada una con su tiempo |
+| Adrenalina | +18 % vel. de ataque a distancia, +6 % vel. de movimiento | Matar da +1,67 % de vel. de movimiento durante 6 s. Hasta 2 cargas, cada una con su tiempo |
 | Espejo agrietado | +36 % daño CaC, +1,2 mult. de parry | Un parry acertado devuelve un 20 % de la energía máxima, una vez por parry |
-| Manto de la secta | +36 % daño CaC, +27 % ganancia de focus | Al usar la activa, +20 % de vel. de movimiento durante 3 s |
+| Manto de la secta | +36 % daño CaC, +27 % ganancia de focus | Al usar la activa, +6,67 % de vel. de movimiento durante 3 s |
 | Chapa de detective polvorienta | +36 % daño a distancia, +27 % ganancia de focus | Al empezar cada sala, un 15 % del focus máximo |
 | Corazón puro | +19,2 % vida, +30 % energía | Una vez por piso, si un golpe deja la vida por debajo del 25 %, cura hasta el 50 %. No evita la muerte |
 | Munición plateada | +36 % daño a distancia, +36 puntos daño crítico | Matar con un crítico a distancia devuelve un 3 % de la munición máxima |
 | Cartel de se busca: Veyra | +36 % daño a distancia, +0,9 mult. de rotura | El enemigo con más vida actual de la sala recibe un 12 % más de daño |
-| Figurita de Whus | +18 % vel. de ataque CaC, +18 % vel. de movimiento | Tras esquivar, +20 % de daño durante 1 s |
+| Figurita de Whus | +18 % vel. de ataque CaC, +6 % vel. de movimiento | Tras esquivar, +20 % de daño durante 1 s |
 | Ganas de vivir | +19,2 % vida, +36 % daño a distancia | Con la mitad de la vida o menos, +12 % de daño |
 
 **Legendarios**
@@ -504,11 +507,11 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 | Hoja cristalizada | +40 % daño CaC, +20 % vel. de ataque CaC, +20 puntos prob. crítico | Los golpes CaC hacen sangrar: un 20 % del daño CaC por segundo, 5 s |
 | Figurita de Rhak | +40 % daño CaC, +40 % daño a distancia, +1 mult. de rotura | Romper la estabilidad de un enemigo provoca una explosión de 3 m de diámetro: un 200 % del daño más alto |
 | Peluche de foca | +22 % vida, +35 % energía, +1,5 mult. de parry | +5 % a los dos daños por cada 200 de oro que se lleve. Máximo, 100 % |
-| Chapa de detective senior | +40 % daño a distancia, +20 % vel. de movimiento, +30 % ganancia de focus | Matar da 5 de focus fijo y, durante 5 s, +10 puntos de crítico y +20 de daño crítico |
-| Munición espectral | +40 % daño a distancia, +20 % vel. de ataque a distancia, +20 % vel. de movimiento | Cada impacto a distancia daña a otro enemigo a 5 m o menos, con un 25 % de ese daño |
+| Chapa de detective senior | +40 % daño a distancia, +6,67 % vel. de movimiento, +30 % ganancia de focus | Matar da 5 de focus fijo y, durante 5 s, +10 puntos de crítico y +20 de daño crítico |
+| Munición espectral | +40 % daño a distancia, +20 % vel. de ataque a distancia, +6,67 % vel. de movimiento | Cada impacto a distancia daña a otro enemigo a 5 m o menos, con un 25 % de ese daño |
 | Corazón inquebrantable | +22 % vida, +35 % energía, +40 % daño CaC | Un golpe mortal deja con 1 de vida y 4 s de invulnerabilidad. Se recarga al matar a un jefe |
 | Munición matavampiros | +22 % vida, +40 % daño a distancia, +40 puntos daño crítico | Los enemigos por debajo del 35 % de vida reciben un 20 % más de daño a distancia |
-| Cartel de se busca: Jarek | +40 % daño CaC, +20 % vel. de ataque CaC, +20 % vel. de movimiento | Matar da +20 % a las dos vel. de ataque durante 4 s |
+| Cartel de se busca: Jarek | +40 % daño CaC, +20 % vel. de ataque CaC, +6,67 % vel. de movimiento | Matar da +20 % a las dos vel. de ataque durante 4 s |
 
 **Reliquias**
 
@@ -517,8 +520,8 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 | El abismo | +25 % vida, +25 % regen. de energía, +50 % daño CaC | Los enemigos por debajo del 20 % de vida mueren. A los jefes les hace, una vez, un 500 % del daño más alto |
 | El nacimiento de Elias | +50 % daño CaC, +40 % ganancia de focus, +25 % regen. de energía | Al usar la activa, devuelve un 25 % del focus gastado y, por cada punto, +0,1 % a los dos daños durante 5 s |
 | Fatiga al contacto | +50 % daño CaC, +50 % daño a distancia, +1,5 mult. de rotura | La estabilidad sigue rota 2,5 s más |
-| Frenetismo | +50 % daño a distancia, +25 % vel. de ataque a distancia, +30 % vel. de movimiento, -20 % vida | La mitad de la vel. de movimiento extra se suma a las dos vel. de ataque |
-| Máscara de Liar | +50 % daño CaC, +25 % vel. de ataque CaC, +30 % vel. de movimiento | Esquivar deja una copia que explota a los 0,5 s: un 100 % del daño más alto a 3 m o menos |
+| Frenetismo | +50 % daño a distancia, +25 % vel. de ataque a distancia, +10 % vel. de movimiento, -20 % vida | La mitad de la vel. de movimiento extra se suma a las dos vel. de ataque |
+| Máscara de Liar | +50 % daño CaC, +25 % vel. de ataque CaC, +10 % vel. de movimiento | Esquivar deja una copia que explota a los 0,5 s: un 100 % del daño más alto a 3 m o menos |
 | Alma de Phel | +50 % daño CaC, +25 % vel. de ataque CaC, +60 puntos daño crítico | Los golpes CaC hacen sangrar a quien no tenga un daño con el tiempo: un 50 % del daño CaC por segundo, 3 s |
 | Ojo de Virelia | +50 % daño a distancia, +30 puntos prob. crítico, +60 puntos daño crítico | Cada punto de crítico por encima de 100 da 2,5 de daño crítico |
 
@@ -650,6 +653,29 @@ Reglas:
 - El identificador de un desafío publicado no cambia nunca, aunque cambie su texto.
 - Un desbloqueo conseguido no se retira, aunque después cambie el desafío.
 
+### Dificultades y medallas (Joel, 27-12-2026)
+
+**Idea a futuro: no hacerla todavía.**
+
+- En el lobby se podrá subir la dificultad de los enemigos. En la más alta, el último jefe será de nivel 30. Por eso la curva de vida (sección 6) está pensada hasta ese nivel, aunque hoy solo se llega al 19.
+- Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.
+- Para jugar en una dificultad hacen falta las dos cosas: que ese personaje tenga la medalla de la anterior y un número de medallas de esa anterior entre todos los personajes.
+- Las medallas van en el archivo de guardado.
+
+| Dificultad | Medalla que da | Medalla que necesita el personaje | Medallas de ese tipo en total |
+|---|---|---|---|
+| 1 | Bronce | - | - |
+| 2 | Plata | Bronce | 2 |
+| 3 | Oro | Plata | 3 |
+| 4 | Diamante | Oro | 4 |
+| 5 | Rubí | Diamante | 5 |
+
+**Así lo ha entendido Claude, por confirmar:**
+- Son 5 dificultades contando la normal, una por medalla. Joel habló de subirla "hasta 5 veces".
+- Joel dijo "el jefe en el cuarto piso" a nivel 30. Con 8 pisos, se entiende el cuarto jefe, el del piso 8.
+- Con 5 personajes, la última dificultad exige tener el diamante con todos.
+- Falta decidir cuántos niveles sube cada dificultad.
+
 ### Estadísticas por personaje
 
 Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerla antes. El archivo guardaría las runs, las bajas y el daño total de cada personaje. Un desafío añadido más tarde podría contar así lo ya jugado, pero solo desde que se empiecen a guardar.
@@ -706,25 +732,25 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 | Enemigos | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 | Jefe | - | 7 | - | 11 | - | 15 | - | 19 |
 
-- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,30. El 6, x1,28, y desde ahí 0,02 menos por nivel hasta x1,20, que se mantiene desde el 10 (Joel, 26-12-2026; antes bajaba hasta x1,08).
+- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,40. El 6, x1,375, y desde ahí 0,025 menos por nivel hasta x1,05, que se mantiene desde el 19 (Joel, 27-12-2026; antes empezaba en x1,30).
 - **Daño:** 12 % de la base por nivel (Joel, 26-12-2026; ese día probó el 7 % y se quedaba corto).
 - **Firmeza:** 3 % de la base por nivel.
 
 | Vida a nivel | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 |---|---|---|---|---|---|---|---|---|---|
-| Respecto al 1 | x1 | x1,69 | x2,86 | x4,61 | x6,97 | x10,03 | x14,45 | x20,81 | x29,96 |
-| Squishy | 30 | 51 | 86 | 138 | 209 | 301 | 433 | 624 | 899 |
-| Necromancer | 50 | 85 | 143 | 230 | 348 | 502 | 722 | 1040 | 1498 |
-| Shooter | 70 | 118 | 200 | 322 | 488 | 702 | 1011 | 1457 | 2097 |
-| Bruiser | 80 | 135 | 228 | 369 | 557 | 803 | 1156 | 1665 | 2397 |
-| Trapper | 100 | 169 | 286 | 461 | 697 | 1003 | 1445 | 2081 | 2996 |
-| Abomination | 200 | 338 | 571 | 921 | 1394 | 2007 | 2890 | 4162 | 5993 |
+| Respecto al 1 | x1 | x1,96 | x3,84 | x7,13 | x12,28 | x19,58 | x28,78 | x38,88 | x48,12 |
+| Squishy | 30 | 59 | 115 | 214 | 368 | 587 | 863 | 1167 | 1444 |
+| Necromancer | 50 | 98 | 192 | 357 | 614 | 979 | 1439 | 1944 | 2406 |
+| Shooter | 70 | 137 | 269 | 499 | 860 | 1370 | 2014 | 2722 | 3368 |
+| Bruiser | 80 | 157 | 307 | 570 | 983 | 1566 | 2302 | 3111 | 3850 |
+| Trapper | 100 | 196 | 384 | 713 | 1228 | 1958 | 2878 | 3888 | 4812 |
+| Abomination | 200 | 392 | 768 | 1426 | 2457 | 3915 | 5755 | 7777 | 9624 |
 
-Daño de cada tipo a nivel 1. Es la mitad del que tenían (Joel, 26-12-2026). El de Trapper es también el de su charco:
+Daño de cada tipo a nivel 1. Es un 50 % más que antes, salvo el jefe, que no cambia (Joel, 27-12-2026). El de Trapper es también el de su charco:
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
 |---|---|---|---|---|---|
-| 5 | 5 | 7,5 | 6 | 2 | 12,5 |
+| 7,5 | 7,5 | 11,25 | 9 | 3 | 18,75 |
 
 ### Facciones y jefes
 
@@ -738,16 +764,44 @@ Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los d
 
 Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3, descansa de 3 a 5 s.
 
+Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se ajustará al probarlos. Salen en orden, uno en cada piso par:
+
+| Nhoi | Whus | Rhak | Phel |
+|---|---|---|---|
+| 900 | 1200 | 1500 | 2000 |
+
+Mientras falten jefes, los pisos siguientes repiten el último que haya: ahora, Whus en el 4, el 6 y el 8 (Claude, por confirmar).
+
+### Cambio de facción (Joel, 27-12-2026)
+
+**Idea muy avanzada: no hacerla hasta tener al menos dos facciones.**
+
+- Cada run empieza contra una facción al azar.
+- Al terminar los pisos 1, 3, 5 y 7 hay tres puertas: una para seguir contra la misma facción y dos para cambiar a otras. Elegir en el piso 1 no tiene coste ni bonificación.
+- **Cambiar:** el siguiente jefe es el primero de la facción nueva. Se pierden los efectos positivos y los negativos, y la facción abandonada no vuelve a salir en esa run.
+- **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte. Da más experiencia y un efecto negativo nuevo.
+
+| Seguir al terminar el piso | Experiencia extra | Efecto negativo | Jefe siguiente |
+|---|---|---|---|
+| 1 | - | - | El primero, en el piso 2 |
+| 3 | +25 % | El primero | El segundo, en el piso 4 |
+| 5 | +50 %, en vez del 25 | Uno más | El tercero, en el piso 6 |
+| 7 | +100 %, en vez del 50 | El último | El cuarto, en el piso 8 |
+
+- Efectos negativos posibles: más daño enemigo, más vida enemiga, enemigos nuevos o un efecto sobre el jugador.
+- **Por qué:** más variedad, misiones desbloqueables y más riesgo a cambio de una build mejor. Más experiencia es más daño base, que es lo que multiplican objetos, pistas y armas. Por eso los últimos jefes de cada facción tienen a propósito mucha más vida y daño.
+- Por decidir: qué bonificación toca si se cambia de facción y después se sigue contra la nueva. Claude entiende que se empieza otra vez por el 25 %.
+
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
 Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 900 de vida y 150 de firmeza, y hace 18 de daño con las cuchillas y 15 con el cuerpo (Joel lo bajó el 26-12-2026; antes, 1500, 300, 30 y 25). En cada piso, antes del 50 % más de daño del último umbral:
 
 | Piso | Nivel | Vida | Cuchilla | Cuerpo | Firmeza |
 |---|---|---|---|---|---|
-| 2 | 7 | 4145 | 31 | 26 | 177 |
-| 4 | 11 | 9031 | 40 | 33 | 195 |
-| 6 | 15 | 18727 | 48 | 40 | 213 |
-| 8 | 19 | 38832 | 57 | 47 | 231 |
+| 2 | 7 | 6418 | 31 | 26 | 177 |
+| 4 | 11 | 17619 | 40 | 33 | 195 |
+| 6 | 15 | 34996 | 48 | 40 | 213 |
+| 8 | 19 | 48884 | 57 | 47 | 231 |
 
 | Ataque | Cuándo | Qué hace |
 |---|---|---|
@@ -765,6 +819,33 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 - Cruz: el destino se fija al terminar la carga.
 - Velocidad: 5 al andar, 28 y 32 en las embestidas, 22 las cuchillas de la jaula y 28 las demás.
 - Recompensa: 75 de focus y de 80 a 120 de oro.
+
+### Ángel Fantasmal: Whus (Joel, 27-12-2026)
+
+Segundo jefe. En nivel 1 tiene 1200 de vida y 200 de firmeza. Todos sus golpes hacen 25 de daño, salvo el rayo, 22,5, y el fuego blanco, 15. En el piso 4 es de nivel 11:
+
+| Nivel | Vida | Firmeza | Golpes | Rayo | Fuego | Golpes con el 20 % de vida o menos |
+|---|---|---|---|---|---|---|
+| 11 | 23491 | 260 | 55 | 49,5 | 33 | 82,5 |
+
+| Ataque | Qué hace |
+|---|---|
+| Regreso | 7 cuchillas en abanico hacia el jugador. A los 10 de recorrido, o en la pared, se frenan 0,5 s y vuelven a donde salieron |
+| Llamada | 2 s quieto. Después invoca 4 Necromancers, uno en cada esquina |
+| Estallido | Se teletransporta a 1 del jugador y carga 4 s una zona que crece hasta 6. Destello 0,5 s antes de estallar. Su borde queda en llamas 12 s, y solo dañan al jugador |
+| Rayo | Carga 1 s y dispara hacia donde estaba el jugador al empezar. Gira hacia él a 90 grados por segundo durante 5 s, o hasta que cambia de umbral o se rompe su estabilidad |
+| Acecho | Desde el 60 % de vida. Se vuelve invisible e inalcanzable, reaparece a 8 del jugador y embiste a los 0,5 s. De 4 a 6 veces, una por segundo. Cada parry le quita 50 de firmeza sin pararlo. Si se queda sin firmeza, queda aturdido 3 s |
+
+**Valores y reglas que puso Claude, por confirmar:**
+- Acecho: Joel escribió 5 repeticiones y también de 4 a 6. Se usa de 4 a 6. No sale con la estabilidad ya rota. Romperla con golpes también lo para.
+- Llamada: no la repite mientras quede vivo alguno de los 4, porque cada uno invoca 2 Bruisers cada 3 s. Ninguno da recompensa.
+- Sin distancias mínimas ni máximas: cualquier ataque puede salir en cualquier momento.
+- 1 s de pausa después de cada ataque, porque casi todos duran más que los 1,5 s del ritmo común.
+- Regreso: 120 grados de abanico, 0,5 s de aviso y velocidad 28.
+- Estallido: los 6 son de radio, desde su centro. El fuego ocupa 1 de ancho y quema como mucho una vez por segundo.
+- Rayo: 1,2 de ancho, hasta la pared. Repite el daño cada 0,5 s, al acabar la invulnerabilidad del jugador.
+- Acecho: velocidad 50, y sigue 4,5 más allá del jugador.
+- Esbirros de los umbrales y recompensa, los mismos que Nhoi.
 
 ---
 

@@ -115,7 +115,7 @@ public static partial class CombatDebug
         PrepareRoom();
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 5f, ["Bruiser"] = 5f, ["Shooter"] = 7.5f, ["Trapper"] = 6f, ["Necromancer"] = 2f, ["Abomination"] = 12.5f
+            ["Squishy"] = 7.5f, ["Bruiser"] = 7.5f, ["Shooter"] = 11.25f, ["Trapper"] = 9f, ["Necromancer"] = 3f, ["Abomination"] = 18.75f
         };
         string error = null;
 

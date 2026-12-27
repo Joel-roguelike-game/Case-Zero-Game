@@ -62,8 +62,10 @@ public class ZhexPassive : SOClassPassive
     public float upgradedSpread = 30f;
     [Tooltip("2: sustituye a woundPercent.")]
     public float upgradedWound = 100f;
-    [Tooltip("3: enemigos a los que pasa la herida de uno muerto. Cada uno la recibe entera.")]
+    [Tooltip("3: enemigos a los que pasa la herida de uno muerto.")]
     public int upgradedPlagueTargets = 2;
+    [Tooltip("3: si llega a varios, máximo con el que queda cada uno, sobre la herida del muerto. 1.4 es un 40 % más.")]
+    public float upgradedPlagueLimit = 1.4f;
     [Tooltip("4: parte de la herida que gasta el Mordisco. El daño no cambia.")]
     public float upgradedBiteCost = 0.5f;
     [Tooltip("4: Hambre que queda después del Mordisco.")]
@@ -91,7 +93,7 @@ public class ZhexPassive : SOClassPassive
     {
         $"El contagio pasa a los demás un {upgradedSpread:0.#} % de la herida mayor, en vez de un {spreadPercent:0.#} %.",
         $"Tus disparos guardan como herida un {upgradedWound:0.#} % de su daño, en vez de un {woundPercent:0.#} %.",
-        $"La herida de un enemigo muerto pasa entera a los {upgradedPlagueTargets} enemigos más cercanos.",
+        $"La herida de un enemigo muerto pasa a los {upgradedPlagueTargets} enemigos más cercanos. Si llega a más de uno, la herida de cada uno no puede superar así en más de un {(upgradedPlagueLimit - 1f) * 100f:0.#} % la del muerto.",
         $"El Mordisco hace el mismo daño, pero gasta solo un {upgradedBiteCost * 100f:0.#} % de cada herida, y te deja con {hungerAfterBite:0.#} de Hambre."
     };
 
@@ -163,10 +165,19 @@ public class ZhexPassive : SOClassPassive
             EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange, reached);
 
             if (nearest == null)
-                return;
+                break;
 
             reached.Add(nearest);
-            AddWound(stats, nearest, left);
+        }
+
+        foreach (EnemyCombat target in reached)
+        {
+            // Con varios, sin este límite cada muerte duplicaría la herida total de un grupo
+            float added = reached.Count > 1 ? Mathf.Min(left, (left * upgradedPlagueLimit) - EnemyDotController.GetWoundAmount(target)) : left;
+            AddWound(stats, target, added);
+
+            // También si ya estaba en el límite y no ha recibido nada
+            EnemyDotController.GetWound(target).KeepActive(pauseTime);
         }
     }
 

@@ -126,8 +126,8 @@ public static partial class CombatDebug
     {
         // Al acabar cada piso
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
-        float[] bruiserHealth = { 135f, 228f, 369f, 557f, 803f, 1156f, 1665f, 2397f };
-        Dictionary<int, float> bossHealth = new() { [7] = 4145f, [11] = 9031f, [15] = 18727f, [19] = 38832f };
+        float[] bruiserHealth = { 157f, 307f, 570f, 983f, 1566f, 2302f, 3111f, 3850f };
+        Dictionary<int, float> bossHealth = new() { [7] = 6418f, [11] = 17619f, [15] = 34996f, [19] = 48884f };
 
         PrepareRoom();
         RunManager run = RunManager.Instance;
@@ -154,8 +154,8 @@ public static partial class CombatDebug
             int level = run.GetEnemyLevel(false);
             bruiser.InitializeFromLevel(level);
 
-            // 5 de daño y 50 de firmeza a nivel 1
-            float damage = 5f * (1f + (0.12f * (level - 1)));
+            // 7,5 de daño y 50 de firmeza a nivel 1
+            float damage = 7.5f * (1f + (0.12f * (level - 1)));
             float stability = 50f * (1f + (0.03f * (level - 1)));
 
             if (level != levels[i] || run.GetEnemyLevel(true) != level + 2)

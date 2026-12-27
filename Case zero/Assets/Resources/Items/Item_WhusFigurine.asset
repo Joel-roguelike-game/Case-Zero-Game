@@ -19,6 +19,6 @@ MonoBehaviour:
   - stat: 5
     value: 18
   - stat: 9
-    value: 18
+    value: 6
   damage: 20
   duration: 1

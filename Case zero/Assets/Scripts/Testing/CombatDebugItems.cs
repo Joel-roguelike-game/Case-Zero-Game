@@ -356,7 +356,7 @@ public static partial class CombatDebug
         yield return null;
         yield return null;
 
-        if (!Near(player.atkSpeedCaC.Current, player.atkSpeedCaC.Base * 1.15f) || !Near(player.atkSpeedDist.Current, player.atkSpeedDist.Base * 1.4f) || !Near(player.maxHP.Current, player.maxHP.Base * 0.8f))
+        if (!Near(player.atkSpeedCaC.Current, player.atkSpeedCaC.Base * 1.05f) || !Near(player.atkSpeedDist.Current, player.atkSpeedDist.Base * 1.3f) || !Near(player.maxHP.Current, player.maxHP.Base * 0.8f))
             error ??= $"Frenetismo: velocidades {player.atkSpeedCaC.Current:F2} y {player.atkSpeedDist.Current:F2}, vida {player.maxHP.Current:F0}";
 
         HoldOnly("WhusFigurine");
@@ -534,8 +534,11 @@ public static partial class CombatDebug
         for (int i = 0; i < 3; i++)
             adrenaline.OnKill(a);
 
-        if (!Near(player.moveSpeed.Current, player.moveSpeed.Base * 1.28f))
-            error ??= $"Adrenalina: 3 muertes dejan la velocidad en {player.moveSpeed.Current:F2} y debería ser {player.moveSpeed.Base * 1.28f:F2}";
+        // 6 % del objeto y dos cargas de 1,67 %
+        float adrenalineSpeed = player.moveSpeed.Base * 1.0934f;
+
+        if (!Near(player.moveSpeed.Current, adrenalineSpeed))
+            error ??= $"Adrenalina: 3 muertes dejan la velocidad en {player.moveSpeed.Current:F2} y debería ser {adrenalineSpeed:F2}";
 
         // Con el focus lleno, bajarle la vida a mano no confunde a la comprobación del focus
         RefillPlayer();

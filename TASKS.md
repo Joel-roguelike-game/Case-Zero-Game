@@ -17,10 +17,13 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Pistas clave (**pendiente de probar**): panel al terminar los pisos 1, 3, 5 y 7, 39 mejoras y Xeno más débil. Pruebas: apartado "Pistas clave" del menú (F1), con "Xeno: Implacable" y las de Zhex, que también cambian.
-2. Diseñar la cuarta pista clave de la activa de Caela. Hasta entonces, el panel la enseña como "Por diseñar" y no deja elegirla.
+1. Pistas clave (**pendiente de probar**): panel al terminar los pisos 1, 3, 5 y 7, 40 mejoras y Xeno más débil. Con ellas, cooldown de Blade a 5 s y límite en la plaga de Zhex. Pruebas: apartado "Pistas clave" del menú (F1), con "Xeno: Implacable" y las de Zhex, que también cambian.
+2. Más dificultad (**pendiente de probar**): vida enemiga por nivel desde x1,40 hasta un mínimo de x1,05 en el nivel 19, 50 % más de daño base salvo el jefe, y velocidad de movimiento de los objetos a un tercio. Las pistas clave ya no salen con la izquierda iluminada. Pruebas (F1): daño base, nivel de los enemigos, objetos de daño y objetos al matar.
+3. Segundo jefe: Whus (**pendiente de probar**), con sus cinco ataques, en los pisos 4, 6 y 8. Invulnerabilidad tras un golpe, de 1 a 0,5 s. Pruebas: apartado "Whus" del menú (F1), y repetir las de Nhoi.
 
 ## 3. Siguiente
+
+- Estabilidad que quitan los ecos de Blade (**pronto**, Joel, 27-12-2026): la explosión suma la rotura de las dos armas, y con armas rápidas, como la daga y el subfusil, no quita casi nada. Idea de Joel: multiplicarla por la cadencia del arma, o algo parecido.
 
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
 
@@ -34,11 +37,13 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 **Fase 5**
 - Vendedor con objetos en la sala de descanso: el actual vende munición y pistas.
 - Icono propio de cada objeto: ahora se ve el de su primera estadística.
-- Más jefes: hoy los de los cuatro pisos pares son Nhoi.
+- Rhak y Phel, los otros dos jefes de los Ángeles Caídos: hasta entonces, Whus repite en los pisos 6 y 8.
 - Arte de Nhoi y esbirros propios de los Ángeles Caídos.
 
 **Fase 6**
 - Segunda facción.
+- Cambio de facción entre pisos, con bonificación por seguir (DESIGN.md, sección 6). Necesita dos facciones.
+- Dificultades en el lobby y medallas por personaje (DESIGN.md, sección 5). Idea a futuro: no hacerla antes.
 - Estadísticas por personaje en el archivo de guardado (DESIGN.md, sección 5). Idea para una fase muy avanzada: no hacerla antes.
 
 **Sin fase asignada**
@@ -77,9 +82,11 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Reglas que puso Claude en Caela y Zhex | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en pociones, cooldowns, descanso y nivel dentro de la sala | Nada | DESIGN.md, secciones 2, 3, 5 y 6 |
 | Reglas que puso Claude en Levee y Xeno | Nada | DESIGN.md, sección 3 |
-| Reglas que puso Claude en las pistas clave, y si la plaga de Zhex a 2 enemigos se reparte | Nada | DESIGN.md, sección 3 |
+| Reglas que puso Claude en las pistas clave, y si el límite de la plaga de Zhex la hace peor en grupos heridos | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en el herrero, los avisos, la separación de enemigos, el focus y las puertas | Nada | DESIGN.md, secciones 2, 4, 5 y 6 |
-| Si la vida del jefe del piso 8 es demasiada: con el mínimo de x1,20 pasa de 19684 a 38832 | Nada | DESIGN.md, sección 6 |
+| Si la vida del jefe del piso 8 es demasiada: con la curva del 27-12-2026 pasa de 38832 a 48884 | Nada | DESIGN.md, sección 6 |
+| Reglas que puso Claude en Whus | Nada | DESIGN.md, sección 6 |
+| Si el charco del Trapper debe tener su propio ritmo: con 0,5 s de invulnerabilidad hace el doble de daño por segundo | Nada | DESIGN.md, sección 2 |
 | Si evolucionar cambia los objetos que aparecen | Objetos de la fase 5 | DESIGN.md, sección 1. Joel quitó la regla de la sección 4 |
 
 ## 6. Registro de sesiones
@@ -87,10 +94,10 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-27
-- **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números.
-- **Probado:** Joel lo da todo por `BIEN`. Alguna prueba de Zhex daba `MAL` por esos 3 números. Las pistas clave, sin probar en Unity: solo compiladas.
-- **Commits:** "feature: rework de Caela y Zhex", sin subir. Pistas clave, sin commit.
-- **Siguiente paso:** probar las pistas clave y diseñar la que falta de Caela.
+- **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números. Tras verlo Joel: límite del 40 % en la plaga a 2, salvo si solo llega a uno, activa de Caela reordenada con la cuarta, y cooldown de Blade de 3 a 5 s. Por último, más vida y daño enemigos, menos velocidad en los objetos y panel de pistas clave sin selección inicial. La vida, con la curva de Joel (mínimo x1,05 en el nivel 19). Segundo jefe, Whus, con 10 pruebas, e invulnerabilidad tras un golpe de 0,5 s.
+- **Probado:** Joel lo da todo por `BIEN`. Alguna prueba de Zhex daba `MAL` por esos 3 números. Las pistas clave, la dificultad y Whus, sin probar en Unity: solo compilados.
+- **Commits:** "feature: rework de Caela y Zhex", sin subir. "feature: pistas clave de las 5 clases y ajustes de Xeno", sin subir. Los últimos ajustes, sin commit.
+- **Siguiente paso:** probar las pistas clave, la dificultad y Whus.
 
 ### 2026-12-26
 - **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. Después, rework de Levee y Xeno, barra de la pasiva (también para el eco de Blade) y doble estabilidad tras un parry. 11 pruebas nuevas. Tras jugarlo Joel: herrero, puertas sin repetir, enemigos que no se pisan, destello en embestidas y disparos, supervivencia que se adelanta, botín dentro de la sala y números nuevos de enemigos, niveles, focus y objetos. 7 pruebas más. Por último, daño por nivel progresivo y pistas del vendedor, con 1 prueba más. Xeno pasa de 5 a 10 de daño base y su coraza ya no se pierde con el tiempo; la vida que quita su activa también la llena. Textos de las habilidades de tú, cooldown de dash y parry de 1 a 1,5 s, y protección de 0,5 y 0,3 s.

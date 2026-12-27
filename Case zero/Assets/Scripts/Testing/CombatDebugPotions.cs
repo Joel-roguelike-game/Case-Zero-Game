@@ -21,7 +21,7 @@ public static partial class CombatDebug
     // El de Xeno es el de los primeros 5 s. El completo se mira en su propia prueba
     private static readonly Dictionary<string, float> expectedCooldowns = new()
     {
-        ["Class_Levee"] = 15f, ["Class_Xeno"] = 5f, ["Class_Blade"] = 3f, ["Class_Caela"] = 10f, ["Class_Zhex"] = 12f
+        ["Class_Levee"] = 15f, ["Class_Xeno"] = 5f, ["Class_Blade"] = 5f, ["Class_Caela"] = 10f, ["Class_Zhex"] = 12f
     };
 
     private static readonly Dictionary<string, int> expectedMaxAmmo = new()
@@ -199,7 +199,7 @@ public static partial class CombatDebug
         }
 
         UseClass("Class_Levee");
-        Report(CaseCooldowns, error, "Levee 15, Xeno 5 al empezar, Blade 3, Caela 10 y Zhex 12");
+        Report(CaseCooldowns, error, "Levee 15, Xeno 5 al empezar, Blade 5, Caela 10 y Zhex 12");
     }
 
     // =========================

@@ -19,7 +19,7 @@ MonoBehaviour:
   - stat: 2
     value: 40
   - stat: 9
-    value: 20
+    value: 6.67
   - stat: 10
     value: 30
   focus: 5

@@ -710,7 +710,7 @@ Dos ataques:
 
 Alterna aleatoriamente ambos ataques y utiliza attackCooldown. También guarda nextAttackTime, por si un parry corta la corrutina.
 
-### Jefes: Boss y NhoiAI
+### Jefes: Boss, NhoiAI y WhusAI
 
 Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada uno hereda de ella y añade sus ataques. Diseño y valores en DESIGN.md, sección 6.
 - **Ataques:** AddAttack(nombre, canUse, run) registra uno. canUse recibe la distancia al jugador y el nombre del ataque anterior; run es su corrutina. Se elige al azar entre los posibles, sin repetir el anterior si hay otro.
@@ -718,11 +718,15 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - **Umbrales:** EnemyCombat.ReceiveHit llama a Boss.LimitDamage() antes del daño, para que un golpe no se salte ninguno, y a OnDamaged() después. PassGate() sube Phase (de 0 a 4), aturde al jefe y lo hace invulnerable. Mientras lo es, ReceiveHit no hace nada.
 - **Interrupción:** Stun() apaga Boss, y OnDisable llama a FinishAttack(), que ejecuta el ClearAttack() de cada jefe.
 - Haste multiplica velocidades y divide tiempos de carga desde el 40 %. IsUpgraded activa las mejoras del 60 %. Un ataque nuevo debe usar los dos.
+- pauseAfterAttack es una espera mínima después de cada ataque, para los que duran más que attackInterval.
+- **Ayudas:** Strike() golpea al jugador si está entre unos colliders y dice si ha hecho daño o lo ha parado un parry. SetHidden() oculta al jefe, apaga su collider y lo hace invulnerable. OnStabilityBroken() avisa cuando se rompe su estabilidad: por sí sola no hace nada.
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
+- WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability().
+- BossFireRing es el anillo de fuego que deja el Estallido. Boss.ClearLeftovers() quita anillos y cuchillas al morir el jefe o cambiar de sala.
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 
-Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms.
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso.
 
 ### Salas: SORoom y RoomCombat
 
