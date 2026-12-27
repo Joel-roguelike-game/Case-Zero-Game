@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: Zhex Active
   m_EditorClassIdentifier: Assembly-CSharp::ZhexActive
   abilityName: "Ritual"
-  description: "Creas en el cursor una zona que llena de semillas a los enemigos que la tocan y los deja paralizados, salvo a los jefes. Al acabar, devoras todas las semillas y te curas por cada enemigo alcanzado."
-  focusCost: 300
-  cooldown: 20
+  description: "Te quedas quieto un momento y creas en el cursor una zona que hiere una vez a cada enemigo que la toca y te da Hambre. Dentro, los enemigos van m\xE1s lentos y sus heridas no dejan de sangrar."
+  focusCost: 250
+  cooldown: 12
+  castTime: 0.75
   duration: 3
-  radius: 3
-  seeds: 3
+  radius: 4
+  woundPercent: 400
+  hungerPerEnemy: 10
+  maxHunger: 40
+  slow: 0.4
+  bossSlow: 0.2

@@ -1,28 +1,36 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /*
  * ZhexActive (Ritual)
  *
- * Crea una zona donde está el cursor. ZhexRitualZone planta semillas, paraliza y, al
- * terminar, devora.
+ * El jugador se queda quieto un momento y después aparece una zona donde esté el cursor.
+ * ZhexRitualZone hiere, ralentiza y da Hambre.
  */
 [CreateAssetMenu(menuName = "Classes/Actives/ZhexActive")]
 public class ZhexActive : SOClassActive
 {
+    [Tooltip("Segundos quieto antes de que aparezca la zona.")]
+    public float castTime = 0.75f;
     public float duration = 3f;
-    public float radius = 3f;
-    [Tooltip("Semillas que recibe cada enemigo al tocar la zona.")]
-    public int seeds = 3;
+    public float radius = 4f;
+    [Tooltip("Herida al tocar la zona, sobre la suma del daño a distancia y cuerpo a cuerpo.")]
+    public float woundPercent = 400f;
+
+    [Header("Hambre")]
+    public float hungerPerEnemy = 10f;
+    public float maxHunger = 40f;
+
+    [Header("Ralentización (de 0 a 1)")]
+    public float slow = 0.4f;
+    public float bossSlow = 0.2f;
 
     public override string GetDetails(SOPlayerClass c)
     {
-        ZhexPassive passive = (ZhexPassive)c.passive;
-
-        return $"Creas en el cursor una zona de {radius:0.#} m de radio que dura {duration:0.#} s.\n" +
-               $"Cada enemigo que toca la zona recibe {seeds} semillas y queda paralizado hasta que acaba. Los jefes no se paralizan.\n" +
-               $"Al acabar, devoras las semillas de todos los que la han tocado y te curas un {passive.devourHeal * 100f:0.#} % de la vida máxima por cada uno.\n" +
-               "Si alguno muere antes, te cura igual, pero sus semillas no pasan a otro enemigo.";
+        return $"Te quedas quieto {castTime:0.##} s y después aparece en el cursor una zona de {radius:0.#} m de radio que dura {duration:0.#} s.\n" +
+               $"Cada enemigo que la toca recibe, una sola vez, una herida del {woundPercent:0.#} % de la suma de tus dos daños ({(c.caCDmg + c.distDmg) * woundPercent / 100f:0.#} a nivel 1) y te da {hungerPerEnemy:0.#} de Hambre, hasta {maxHunger:0.#} por ritual.\n" +
+               $"Dentro, los enemigos se mueven un {slow * 100f:0.#} % más lento, un {bossSlow * 100f:0.#} % los jefes, y sus heridas no se pausan.";
     }
 
     public override void Activar(PlayerStats stats)
@@ -31,16 +39,26 @@ public class ZhexActive : SOClassActive
             return;
 
         stats.SetActiveCooldown(this, cooldown);
+        stats.StartCoroutine(Run(stats));
+    }
+
+    private IEnumerator Run(PlayerStats stats)
+    {
+        stats.moveSpeed.SetFixed(this, 0f);
+        stats.Effects.Add(this, StatType.MoveSpeed, castTime, false);
+        yield return new WaitForSeconds(castTime);
+        stats.moveSpeed.RemoveModifiers(this);
         Cast(stats, Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue()));
     }
 
     public void Cast(PlayerStats stats, Vector2 position)
     {
-        ZhexRitualZone.Create(stats, (ZhexPassive)stats.classPassive, position, radius, duration, seeds);
+        ZhexRitualZone.Create(stats, this, position);
     }
 
     public override void Deactivate(PlayerStats stats)
     {
+        stats.moveSpeed.RemoveModifiers(this);
         ZhexRitualZone.Clear();
     }
 }

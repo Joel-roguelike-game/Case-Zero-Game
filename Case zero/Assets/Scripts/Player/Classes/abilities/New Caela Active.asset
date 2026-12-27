@@ -13,10 +13,15 @@ MonoBehaviour:
   m_Name: New Caela Active
   m_EditorClassIdentifier: Assembly-CSharp::CaelaActive
   abilityName: "La vigilante de Ephidra"
-  description: "Durante unos segundos te mueves despacio, pero bloqueas todos los ataques. Cada uno cuenta como un parry y te da una carga. Al acabar, tu siguiente golpe es m\xE1s fuerte por cada carga que tengas, si no tardas en darlo."
-  focusCost: 225
-  cooldown: 15
-  duration: 3
-  moveSpeedSlowPercent: -0.5
-  cacBonusPerCharge: 0.5
-  distBonusPerCharge: 0.4
+  description: "Gastas todo tu \xCDmpetu para entrar en Represalia durante un instante. Si un enemigo te golpea, le devuelves un golpe enorme que adem\xE1s explota, y recuperas parte del \xCDmpetu. Si nadie te golpea, recuperas menos y la mitad del focus. Necesitas al menos tres cargas."
+  focusCost: 200
+  cooldown: 10
+  minCharges: 3
+  duration: 1
+  counterPercent: 500
+  explosionPercent: 200
+  explosionRadius: 3
+  safeTime: 0.3
+  chargesOnCounter: 2
+  chargesOnMiss: 1
+  focusOnMiss: 0.5

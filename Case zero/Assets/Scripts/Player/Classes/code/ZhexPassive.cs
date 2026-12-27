@@ -1,149 +1,264 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 /*
  * ZhexPassive (El quinto devorador)
  *
- * - Bala de sangre: tras 5 disparos, el siguiente planta una semilla a quien acierte.
- * - Semilla: daño por segundo. Máximo 3 por enemigo; plantar renueva la duración de todas.
- * - Plaga: si un enemigo muere con semillas, el más cercano recibe una. En el ritual no
- *   hay plaga: cuenta como devorado, y cura.
- * - Devorar: un golpe melee a un enemigo con 2 semillas o más las gasta, hace de una vez
- *   más daño del que les quedaba y cura.
+ * - Herida: cada disparo que acierta guarda parte de su daño en el enemigo, y WoundDot lo
+ *   va haciendo por segundos.
+ * - Contagio: un golpe melee a varios enemigos pasa a los demás parte de la herida mayor.
+ * - Plaga: si un enemigo muere herido, lo que quedaba pasa al más cercano.
+ * - Hambre: la barra sube mientras haya enemigos sufriendo daño con el tiempo. Llena, ya no
+ *   baja.
+ * - Mordisco: con la barra llena, el siguiente golpe melee devora las heridas de todos los
+ *   golpeados, hace su daño de una vez y cura.
  *
- * Las semillas las guarda cada enemigo en EnemyDotController. ZhexActive usa Plant y Devour.
+ * Las heridas las guarda cada enemigo en EnemyDotController. ZhexRitualZone usa AddWound y
+ * GainHunger.
  */
 [CreateAssetMenu(menuName = "Classes/Passives/ZhexPassive")]
 public class ZhexPassive : SOClassPassive
 {
-    private static readonly Color BloodColor = new Color(0.5f, 0f, 0.05f);
+    private static readonly Color HungerColor = new Color(0.55f, 0.03f, 0.15f);
+    private static readonly Color HungerTextColor = new Color(0.9f, 0.3f, 0.4f);
 
-    [Header("Bala de sangre")]
-    [Tooltip("Disparos normales antes de cada bala de sangre.")]
-    public int shotsBeforeBlood = 5;
+    [Header("Herida")]
+    [Tooltip("Parte del daño de cada disparo que se guarda.")]
+    public float woundPercent = 75f;
+    [Tooltip("Parte de la herida que hace cada segundo.")]
+    public float tickPercent = 25f;
+    [Tooltip("Máximo por segundo, sobre la suma del daño a distancia y cuerpo a cuerpo.")]
+    public float maxTickPercent = 150f;
+    [Tooltip("Si en un segundo fuera a hacer menos que esto, hace todo lo que queda.")]
+    public float minTick = 1f;
+    [Tooltip("Segundos sin recibir un disparo hasta que se pausa.")]
+    public float pauseTime = 2f;
 
-    [Header("Semilla")]
-    [Tooltip("Daño por segundo de cada semilla, sobre el daño de un disparo.")]
-    public float seedPercent = 33f;
-    public float seedDuration = 8f;
-    public int maxSeeds = 3;
+    [Header("Contagio y plaga")]
+    [Tooltip("Parte de la herida mayor que reciben los demás golpeados.")]
+    public float spreadPercent = 20f;
+    public float plagueRange = 6f;
 
-    [Header("Plaga")]
-    public float plagueRange = 5f;
+    [Header("Hambre")]
+    public float maxHunger = 100f;
+    [Tooltip("Por segundo, con un enemigo sufriendo.")]
+    public float hungerPerSecond = 6f;
+    public float hungerPerExtraEnemy = 2f;
+    public float maxHungerPerSecond = 14f;
+    [Tooltip("Segundos sin ningún enemigo sufriendo hasta que baja.")]
+    public float hungerLossDelay = 8f;
+    public float hungerLossPerSecond = 10f;
 
-    [Header("Devorar")]
-    public int seedsToDevour = 2;
-    [Tooltip("Sobre el daño que les quedaba a las semillas.")]
-    public float devourPercent = 125f;
-    [Tooltip("Vida máxima que cura, de 0 a 1.")]
-    public float devourHeal = 0.02f;
+    [Header("Mordisco")]
+    [Tooltip("Sobre lo que le quedaba a cada herida.")]
+    public float bitePercent = 200f;
+    [Tooltip("Vida máxima que cura por enemigo devorado, de 0 a 1.")]
+    public float healPerEnemy = 0.04f;
+    public float maxHeal = 0.2f;
 
-    // Disparos normales desde la última bala de sangre
-    private readonly Dictionary<PlayerStats, int> shotCounts = new();
+    private class State
+    {
+        public float hunger;
+        public float lastSuffering;
+    }
+
+    private readonly Dictionary<PlayerStats, State> states = new();
 
     public override string GetDetails(SOPlayerClass c)
     {
-        SOWeapon weapon = c.weaponRanged;
-        float seed = (weapon.flatDamage + (c.distDmg * weapon.damagePercent / 100f)) * weapon.pellets * seedPercent / 100f;
+        return $"Cada disparo que acierta guarda en el enemigo un {woundPercent:0.#} % de su daño como herida, sin máximo.\n" +
+               $"Cada segundo, la herida hace un {tickPercent:0.#} % de lo que queda y lo gasta. Como mucho hace un {maxTickPercent:0.#} % de la suma de tus dos daños ({(c.caCDmg + c.distDmg) * maxTickPercent / 100f:0.#} a nivel 1). Tras {pauseTime:0.#} s sin que le dispares se pausa, pero no se pierde.\n" +
+               $"Si golpeas cuerpo a cuerpo a varios enemigos, los demás reciben un {spreadPercent:0.#} % de la herida mayor, sin pasar de ella, y sus heridas en pausa se reactivan.\n" +
+               $"Si un enemigo muere herido, lo que quedaba pasa al más cercano a {plagueRange:0.#} m o menos.\n" +
+               $"Tu Hambre sube {hungerPerSecond:0.#} por segundo con un enemigo sufriendo daño con el tiempo y {hungerPerExtraEnemy:0.#} más por cada otro, hasta {maxHungerPerSecond:0.#}. Tras {hungerLossDelay:0.#} s sin ninguno, baja {hungerLossPerSecond:0.#} por segundo.\n" +
+               $"Con {maxHunger:0.#} de Hambre ya no baja, y tu siguiente golpe cuerpo a cuerpo a un enemigo herido es un Mordisco. Devoras las heridas de todos los que golpeas, haces de golpe un {bitePercent:0.#} % de lo que quedaba y te curas un {healPerEnemy * 100f:0.#} % de la vida máxima por cada uno, hasta un {maxHeal * 100f:0.#} %.";
+    }
 
-        return $"Tras {shotsBeforeBlood} disparos, acierten o no, el siguiente es una bala de sangre, que planta una semilla.\n" +
-               $"La semilla hace un {seedPercent:0.#} % del daño de un disparo por segundo, durante {seedDuration:0.#} s ({seed:0.#} por segundo a nivel 1). Puedes plantar hasta {maxSeeds} por enemigo, y plantar otra renueva la duración de todas.\n" +
-               $"Si golpeas cuerpo a cuerpo a un enemigo con {seedsToDevour} semillas o más, las devoras. Eso hace de golpe un {devourPercent:0.#} % del daño que les quedaba, sin crítico, y te cura un {devourHeal * 100f:0.#} % de la vida máxima.\n" +
-               $"Si un enemigo muere con semillas, el más cercano a {plagueRange:0.#} m o menos recibe una.";
+    public override ClassMeter? GetMeter(PlayerStats stats)
+    {
+        if (!states.TryGetValue(stats, out State state))
+            return null;
+
+        bool full = state.hunger >= maxHunger;
+
+        return new ClassMeter("Hambre", state.hunger, maxHunger, full ? Color.white : HungerColor)
+        {
+            textColor = full ? Color.white : HungerTextColor
+        };
     }
 
     public override void Activate(PlayerStats stats)
     {
-        shotCounts[stats] = 0;
-        CombatEvents.OnPlayerShot += OnShot;
+        State state = states[stats] = new State { lastSuffering = Time.time };
+        CombatEvents.OnPlayerHit += OnPlayerHit;
         CombatEvents.OnMeleeHit += OnMeleeHit;
         CombatEvents.OnEnemyKilled += OnEnemyKilled;
+        stats.StartCoroutine(Tick(state));
     }
 
     public override void Deactivate(PlayerStats stats)
     {
-        CombatEvents.OnPlayerShot -= OnShot;
+        CombatEvents.OnPlayerHit -= OnPlayerHit;
         CombatEvents.OnMeleeHit -= OnMeleeHit;
         CombatEvents.OnEnemyKilled -= OnEnemyKilled;
-        shotCounts.Remove(stats);
+        states.Remove(stats);
     }
 
-    // Cuentan todos los disparos, acierten o no
-    private void OnShot(PlayerStats stats, Shot shot)
+    // =========================
+    // HERIDA
+    // =========================
+
+    public float GetMaxTick(PlayerStats stats) => (stats.caCDmg.Current + stats.distDmg.Current) * maxTickPercent / 100f;
+
+    public void AddWound(PlayerStats stats, EnemyCombat enemy, float amount)
     {
-        if (!shotCounts.TryGetValue(stats, out int count))
-            return;
-
-        if (count < shotsBeforeBlood)
-        {
-            shotCounts[stats] = count + 1;
-            return;
-        }
-
-        shotCounts[stats] = 0;
-        shot.color = BloodColor;
-        shot.onFirstHit = enemy => Plant(stats, enemy, 1);
+        EnemyDotController.AddWound(enemy, stats, this, amount);
     }
 
-    private void OnMeleeHit(PlayerStats stats, EnemyCombat enemy)
+    // ctx.damage ya es el daño final: con crítico, parry, rotura y objetos
+    private void OnPlayerHit(PlayerStats stats, DamageContext ctx)
     {
-        if (shotCounts.ContainsKey(stats))
-            Devour(stats, enemy, seedsToDevour);
+        if (states.ContainsKey(stats) && ctx.attackType == AttackType.Ranged)
+            AddWound(stats, ctx.target, ctx.damage * woundPercent / 100f);
     }
 
-    // El enemigo muerto conserva sus semillas, y ya no está en la lista de vivos
+    // El enemigo muerto conserva su herida, y ya no está en la lista de vivos
     private void OnEnemyKilled(PlayerStats stats, EnemyCombat enemy)
     {
-        if (!shotCounts.ContainsKey(stats) || EnemyDotController.GetStacks(enemy, DotType.Seed) == 0)
+        if (!states.ContainsKey(stats))
             return;
 
-        // No se llama a Devour: ya está muerto, y sus semillas pueden estar a mitad de su
-        // propio daño, así que no se pueden quitar de la lista
-        if (ZhexRitualZone.HasTouched(enemy))
+        float left = EnemyDotController.GetWoundAmount(enemy);
+        EnemyCombat nearest = left > 0f ? EnemyCombat.FindNearest(enemy.transform.position, plagueRange) : null;
+
+        if (nearest != null)
+            AddWound(stats, nearest, left);
+    }
+
+    // =========================
+    // GOLPES CUERPO A CUERPO
+    // =========================
+
+    private void OnMeleeHit(PlayerStats stats, IReadOnlyList<EnemyCombat> enemies)
+    {
+        if (!states.TryGetValue(stats, out State state))
+            return;
+
+        if (state.hunger >= maxHunger && Bite(stats, enemies))
         {
-            stats.GetComponent<PlayerHealth>().HealPercent(devourHeal);
+            state.hunger = 0f;
+            state.lastSuffering = Time.time;
             return;
         }
 
-        EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange);
-
-        if (nearest != null)
-            Plant(stats, nearest, 1);
-    }
-
-    public void Plant(PlayerStats stats, EnemyCombat enemy, int seeds)
-    {
-        EnemyDotController.Apply(enemy, DotType.Seed, stats, GetSeedDamage(stats), seedDuration, seeds, maxSeeds);
+        Spread(stats, enemies);
     }
 
     /*
-     * Un disparo de escopeta son todos sus perdigones. Usa los valores del arma, sin los
-     * cambios de la pasiva de una evolución, como el disparo dorado de la Magnum.
+     * Nadie supera por contagio la herida de quien contagia: sin ese límite, golpear a un
+     * grupo haría crecer todas las heridas sin fin.
      */
-    public float GetSeedDamage(PlayerStats stats)
+    private void Spread(PlayerStats stats, IReadOnlyList<EnemyCombat> enemies)
     {
-        SOWeapon weapon = stats.weaponRanged;
-        float pellet = weapon.flatDamage + (stats.distDmg.Current * weapon.damagePercent / 100f);
-        return pellet * weapon.pellets * seedPercent / 100f;
-    }
-
-    /*
-     * Gasta las semillas del enemigo si tiene minSeeds o más. No es crítico ni cuenta como
-     * golpe, y no toca sus otros daños con el tiempo, como el sangrado de la Guadaña.
-     */
-    public void Devour(PlayerStats stats, EnemyCombat enemy, int minSeeds)
-    {
-        if (enemy.health.isDead || EnemyDotController.GetStacks(enemy, DotType.Seed) < minSeeds)
+        if (enemies.Count < 2)
             return;
 
-        // Se quitan antes de hacer daño: si lo mata, no hay semillas para la plaga
-        float remaining = enemy.GetComponent<EnemyDotController>().Consume(DotType.Seed);
+        EnemyCombat source = null;
+        float most = 0f;
 
-        DamageContext ctx = DamageCalculator.CreatePureDamage(stats, remaining * devourPercent / 100f, false);
-        ctx.triggersOnHit = false;
-        ctx.textColor = StatusDot.GetColor(DotType.Seed);
-        enemy.ReceiveHit(ctx, 0f, 1f);
+        foreach (EnemyCombat enemy in enemies)
+        {
+            float amount = enemy.health.isDead ? 0f : EnemyDotController.GetWoundAmount(enemy);
 
-        stats.GetComponent<PlayerHealth>().HealPercent(devourHeal);
+            if (amount > most)
+            {
+                source = enemy;
+                most = amount;
+            }
+        }
+
+        if (source == null)
+            return;
+
+        foreach (EnemyCombat enemy in enemies)
+        {
+            if (enemy.health.isDead)
+                continue;
+
+            if (enemy != source)
+                AddWound(stats, enemy, Mathf.Min(most * spreadPercent / 100f, most - EnemyDotController.GetWoundAmount(enemy)));
+
+            EnemyDotController.GetWound(enemy).KeepActive(pauseTime);
+        }
+    }
+
+    // Devuelve si ha devorado alguna herida: si no, la barra sigue llena
+    private bool Bite(PlayerStats stats, IReadOnlyList<EnemyCombat> enemies)
+    {
+        int devoured = 0;
+
+        foreach (EnemyCombat enemy in enemies)
+        {
+            if (enemy.health.isDead || enemy.IsInvulnerable)
+                continue;
+
+            // Se quita antes de hacer daño: si lo mata, no hay herida para la plaga
+            float wound = EnemyDotController.ConsumeWound(enemy);
+
+            if (wound <= 0f)
+                continue;
+
+            devoured++;
+            PlayerAttack.HitExact(stats, enemy, wound * bitePercent / 100f, StatusDot.GetColor(DotType.Wound));
+        }
+
+        stats.GetComponent<PlayerHealth>().HealPercent(Mathf.Min(devoured * healPerEnemy, maxHeal));
+        return devoured > 0;
+    }
+
+    // =========================
+    // HAMBRE
+    // =========================
+
+    public float GetHunger(PlayerStats stats) => states.TryGetValue(stats, out State state) ? state.hunger : 0f;
+
+    public void GainHunger(PlayerStats stats, float amount)
+    {
+        if (states.TryGetValue(stats, out State state))
+            state.hunger = Mathf.Min(state.hunger + amount, maxHunger);
+    }
+
+    private IEnumerator Tick(State state)
+    {
+        while (true)
+        {
+            UpdateHunger(state);
+            yield return null;
+        }
+    }
+
+    private void UpdateHunger(State state)
+    {
+        int suffering = 0;
+
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+            if (EnemyDotController.IsSuffering(enemy))
+                suffering++;
+
+        if (suffering > 0)
+            state.lastSuffering = Time.time;
+
+        // Llena espera al Mordisco, sin subir ni bajar
+        if (state.hunger >= maxHunger)
+            return;
+
+        if (suffering > 0)
+        {
+            float perSecond = Mathf.Min(hungerPerSecond + ((suffering - 1) * hungerPerExtraEnemy), maxHungerPerSecond);
+            state.hunger = Mathf.Min(state.hunger + (perSecond * Time.deltaTime), maxHunger);
+        }
+        else if (Time.time >= state.lastSuffering + hungerLossDelay)
+            state.hunger = Mathf.Max(state.hunger - (hungerLossPerSecond * Time.deltaTime), 0f);
     }
 }

@@ -56,7 +56,7 @@ public class PlayerPotions : MonoBehaviour
 
     /*
      * Empieza a beber. Devuelve false si no puede: sin pociones, con la vida llena o a
-     * mitad de un parry o del bloqueo de Caela.
+     * mitad de un parry o de la Represalia de Caela.
      */
     public bool TryDrink()
     {

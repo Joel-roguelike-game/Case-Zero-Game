@@ -45,6 +45,9 @@ public class PlayerMovement : MonoBehaviour
 
     // Una sola para los dos: usar el dash también bloquea el parry, y al revés
     private bool defenseReady = true;
+
+    // La espera del último parry. Empieza siendo parryCooldown y un éxito puede acortarla
+    private float currentParryCooldown;
     public bool isDashing = false;
 
     // Dash de la Katana
@@ -228,6 +231,7 @@ public class PlayerMovement : MonoBehaviour
 
         defenseReady = false;
         isParrying = true;
+        currentParryCooldown = parryCooldown;
 
         // === SLOW DEL 80% (queda al 20%) ===
         stats.moveSpeed.SetPercent(this, -0.8f);
@@ -239,8 +243,19 @@ public class PlayerMovement : MonoBehaviour
         stats.moveSpeed.RemoveModifiers(this);
         isParrying = false;
 
-        yield return new WaitForSeconds(parryCooldown);
+        float start = Time.time;
+
+        // Se mira en cada frame: el éxito puede llegar con la espera ya empezada
+        while (Time.time < start + currentParryCooldown)
+            yield return null;
+
         defenseReady = true;
+    }
+
+    // Acorta la espera del parry en marcha. Nunca la alarga
+    public void ShortenParryCooldown(float seconds)
+    {
+        currentParryCooldown = Mathf.Min(currentParryCooldown, seconds);
     }
 
 }

@@ -5,7 +5,7 @@
  * de un golpe melee o los perdigones de un disparo.
  *
  * El primer impacto fija el valor y los demás lo repiten. Así, un bonus que se gasta
- * con el primer impacto, como el de la activa de Caela, vale para el ataque entero.
+ * con el primer impacto vale para el ataque entero.
  */
 public class SharedDamage
 {

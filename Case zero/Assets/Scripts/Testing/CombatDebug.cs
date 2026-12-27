@@ -24,14 +24,14 @@ using Object = UnityEngine.Object;
  * - Las armas base melee y las 10 evoluciones (CombatDebugWeapons.cs), y los bloques con munición de las esquinas.
  * - El oro, lo que sueltan las cajas y las estadísticas al terminar la run.
  * - Que la run se guarda en su archivo al terminar.
- * - Las activas de Levee y Caela.
+ * - La activa de Levee.
+ * - Caela y Zhex (CombatDebugCaela.cs y CombatDebugZhex.cs).
  * - El jefe Nhoi (CombatDebugBoss.cs).
  * - El doctor, la tienda, el focus de los jefes y la ficha de personaje (CombatDebugRest.cs).
  * - Las pociones, los cooldowns de las habilidades y la munición (CombatDebugPotions.cs).
  * - La experiencia, los niveles, los enemigos por piso y las pistas (CombatDebugProgress.cs).
  * - Los objetos, los maletines y el despacho (CombatDebugItems.cs).
  * - Que el HUD se dibuja, muestra los valores reales del jugador y cabe en la ventana.
- * - Que el robo de vida de Caela cura lo previsto.
  * - Que un enemigo muerto deja de actuar hasta que desaparece.
  *
  * - F1: menú de pruebas. F2: prepara la siguiente prueba (CombatDebugMenu.cs).
@@ -49,25 +49,6 @@ using Object = UnityEngine.Object;
  */
 public static partial class CombatDebug
 {
-    /*
-     * PlayerAttack avisa antes y después de intentar el robo de vida de cada golpe.
-     */
-    [Conditional("UNITY_EDITOR")]
-    public static void BeforeLifesteal(PlayerStats owner)
-    {
-#if UNITY_EDITOR
-        hpBeforeLifesteal = owner.currentHp;
-#endif
-    }
-
-    [Conditional("UNITY_EDITOR")]
-    public static void AfterLifesteal(PlayerStats owner)
-    {
-#if UNITY_EDITOR
-        CheckLifesteal(owner);
-#endif
-    }
-
     /*
      * WeaponHandler avisa de cada disparo; EnemyMeleeAttack y EnemyCombat, de los golpes enemigos.
      */
@@ -358,10 +339,6 @@ public static partial class CombatDebug
     }
 
 #if UNITY_EDITOR
-    // Valores pedidos en el diseño, independientes de los configurados en el juego
-    private const float ExpectedLifesteal = 0.025f;
-    private const float ExpectedCooldown = 1f;
-
     private const string SaveKey = "CaseZero.CombatDebug.Hud2";
 
     private const string CaseMenu = "menú principal en pausa";
@@ -390,7 +367,6 @@ public static partial class CombatDebug
     private const string CaseFocusHit = "focus al quitar un 25 % de vida";
     private const string CaseFocusKill = "focus al matar";
     private const string CaseFocusSummon = "un enemigo invocado no da focus";
-    private const string CaseCaela = "el bonus de Caela vale para todos";
     private const string CaseStatsPanel = "panel de estadísticas (TAB)";
     private const string CaseDefense = "esquiva y parry comparten cooldown";
     private const string CaseBlocks = "6 cajas: esquinas y paredes";
@@ -421,7 +397,7 @@ public static partial class CombatDebug
     {
         CaseMenu, CaseSettings, CaseStart, CaseDeath, CaseRestart, CaseBackToMenu,
         CaseClassSelect, CasePause, CaseResume, CaseQuitRun, CaseChangeClass, CaseBeginRun,
-        CaseCaela, CaseLevee, CaseFocusHit, CaseFocusKill, CaseFocusSummon,
+        CaseLevee, CaseFocusHit, CaseFocusKill, CaseFocusSummon,
         CaseSpread, CaseStrikeMiss, CaseStrikeParry,
         CaseBlocks, CaseBlockMelee, CaseGoldPicked, CaseGold, CaseNoReward,
         CaseWavesDone, CaseSurvivalEnd, CaseNextRoom, CaseVendor,
@@ -518,9 +494,6 @@ public static partial class CombatDebug
     private static int good;
     private static int bad;
 
-    private static float hpBeforeLifesteal;
-    private static float lastHealTime;
-
     [DefaultExecutionOrder(1000)]
     private class Runner : MonoBehaviour
     {
@@ -583,7 +556,6 @@ public static partial class CombatDebug
         player = null;
         classAfterReload = null;
         keepTestOnLoad = false;
-        lastHealTime = -999f;
         watches.Clear();
         classes.Clear();
         good = 0;
@@ -1894,39 +1866,6 @@ public static partial class CombatDebug
     }
 
     // =========================
-    // ROBO DE VIDA
-    // =========================
-
-    private static void CheckLifesteal(PlayerStats owner)
-    {
-        int charges = GetCharges(owner);
-        bool onCooldown = Time.time < lastHealTime + ExpectedCooldown;
-        bool shouldHeal = charges > 0 && !onCooldown;
-
-        float full = owner.maxHP.Current * ExpectedLifesteal * charges;
-        float room = owner.maxHP.Current - hpBeforeLifesteal;
-        float expected = shouldHeal ? Mathf.Min(full, room) : 0f;
-        float healed = owner.currentHp - hpBeforeLifesteal;
-
-        if (shouldHeal)
-            lastHealTime = Time.time;
-
-        string detail =
-            $"{charges} cargas, vida {hpBeforeLifesteal:F1} -> {owner.currentHp:F1} de {owner.maxHP.Current:F0}: " +
-            $"cura {healed:F2} (se espera {expected:F2}{(charges > 0 && onCooldown ? ", ya curó hace menos de 1 s" : "")})";
-
-        if (Mathf.Abs(healed - expected) > 0.01f)
-            Fail("Robo de vida: " + detail);
-        else if (charges > 0)
-            Pass("Robo de vida: " + detail);
-    }
-
-    private static int GetCharges(PlayerStats owner)
-    {
-        return owner.classPassive is CaelaPassive passive ? passive.GetCharges(owner) : 0;
-    }
-
-    // =========================
     // MUERTE DE ENEMIGOS
     // =========================
 
@@ -2043,7 +1982,6 @@ public static partial class CombatDebug
                 player.LoadClass(classAfterReload);
 
             classAfterReload = null;
-            lastHealTime = -999f;
         }
 
         CountRunTime();

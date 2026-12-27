@@ -136,7 +136,7 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Parálisis que provoca el jugador: una habilidad, romper la estabilidad o un parry. A los
+     * Parálisis que provoca el jugador al romper la estabilidad o con un parry. A los
      * jefes no les afecta.
      */
     public void Paralyze(float seconds)
@@ -225,10 +225,10 @@ public class EnemyCombat : MonoBehaviour
             return;
 
         bool broken = HandleStability(stabilityBreak, ctx.source);
-        float damageMultiplier = GetDamageTakenMultiplier();
+        float damageMultiplier = ctx.isExact ? 1f : GetDamageTakenMultiplier();
 
         // Los aumentos de daño de los objetos
-        if (ctx.source != null && !ctx.isFinal)
+        if (ctx.source != null && !ctx.isFinal && !ctx.isExact)
             damageMultiplier *= ctx.source.Items.GetDamageMultiplier(this, ctx);
 
         float finalDamage = ctx.damage * damageMultiplier;

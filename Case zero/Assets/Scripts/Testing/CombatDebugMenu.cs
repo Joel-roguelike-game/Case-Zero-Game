@@ -70,7 +70,8 @@ public static partial class CombatDebug
     private static readonly List<TestGroup> testGroups = new()
     {
         new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests()).Append(CreateLowHealthTest())),
-        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest()).Concat(CreateZhexTests()).Append(CreateRitualDeathTest())),
+        new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest())),
+        new TestGroup("Caela y Zhex", CreateCaelaTests().Concat(CreateZhexTests())),
         new TestGroup("Levee, Xeno y medidor", CreateClassTests()),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
         new TestGroup("Objetos y maletines", CreateItemTests()),
@@ -243,8 +244,6 @@ public static partial class CombatDebug
     {
         new MenuTest { name = CaseDefense, prepare = PrepareDefense,
             help = "Automática: dash y parry, al revés, y cuánto protege cada uno. Espera 13 segundos sin tocar nada." },
-        new MenuTest { name = CaseCaela, prepare = PrepareCaela,
-            help = "Automática: activa de Caela y golpe a 3 enemigos. Espera 5 segundos sin atacar." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
             help = "Pon el cursor cerca del enemigo y pulsa E: se marca al más cercano. La barra se llena de rojo." },
         new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
@@ -391,13 +390,6 @@ public static partial class CombatDebug
     {
         PrepareRoom();
         runner.StartCoroutine(TestSaveFile());
-    }
-
-    private static void PrepareCaela()
-    {
-        PrepareRoom();
-        UseClass("Class_Caela");
-        runner.StartCoroutine(TestCaela());
     }
 
     private static void PrepareSummon()
@@ -705,40 +697,6 @@ public static partial class CombatDebug
     }
 
     /*
-     * Da un golpe melee hacia la derecha y apunta quién lo recibe y cuánto daño.
-     */
-    private static IEnumerator Slash(List<DamageContext> hits)
-    {
-        void OnHit(PlayerStats source, DamageContext ctx)
-        {
-            hits.Add(ctx);
-        }
-
-        WeaponHandler handler = Handler;
-        MeleeSlash slash = handler.Strike(Vector2.right, handler.CreateMeleeHit());
-        CombatEvents.OnPlayerHit += OnHit;
-
-        // Con tiempo límite, para no dejar OnHit suscrito si algo falla
-        float end = Time.time + 2f;
-
-        while (slash != null && Time.time < end)
-            yield return null;
-
-        CombatEvents.OnPlayerHit -= OnHit;
-    }
-
-    // Cada uno de los 3 enemigos debe recibir exactamente un golpe
-    private static bool HitsAllOnce(List<DamageContext> hits)
-    {
-        HashSet<EnemyCombat> targets = new();
-
-        foreach (DamageContext hit in hits)
-            targets.Add(hit.target);
-
-        return hits.Count == 3 && targets.Count == 3;
-    }
-
-    /*
      * Peor caso: con la activa de Levee en marcha, que recompensa la muerte de su marca.
      */
     private static IEnumerator TestNoReward()
@@ -891,48 +849,6 @@ public static partial class CombatDebug
             Fail("Guardado: un archivo dañado se acepta como bueno");
         else
             PassCase(CaseSaveFile, "vacío a cero, lectura idéntica y archivo dañado rechazado");
-    }
-
-    /*
-     * Usa la activa de verdad: una carga de parry, 3 s de bloqueo y dos golpes. El
-     * primero lleva el bonus en los 3 enemigos; el segundo ya no.
-     */
-    private static IEnumerator TestCaela()
-    {
-        List<DamageContext> first = new();
-        List<DamageContext> second = new();
-        SpawnMeleeTargets(new Vector2(2f, -0.6f), new Vector2(2f, 0f), new Vector2(2f, 0.6f));
-        yield return new WaitForSeconds(0.5f);
-
-        // Sin críticos, para poder comparar el daño
-        object noCrit = new();
-        player.critChance.SetFixed(noCrit, 0f);
-
-        // Sin controles: si el jugador se mueve, los golpes salen desde otro sitio
-        SetPlayerControls(false);
-        CombatEvents.OnParrySuccess?.Invoke(player);
-        player.TryActivate();
-        yield return new WaitForSeconds(3.3f);
-        yield return Slash(first);
-        yield return Slash(second);
-        player.critChance.RemoveModifiers(noCrit);
-        SetPlayerControls(true);
-
-        if (!HitsAllOnce(first) || !HitsAllOnce(second))
-        {
-            Fail($"Caela: {first.Count} y {second.Count} golpes, y deberían ser 3 y 3");
-            yield break;
-        }
-
-        bool same = first.TrueForAll(hit => Mathf.Abs(hit.damage - first[0].damage) < 0.01f);
-        string detail = $"{string.Join(" / ", first.ConvertAll(hit => hit.damage.ToString("F1")))} y sin bonus {second[0].damage:F1}";
-
-        if (!same)
-            Fail($"Caela: el bonus no llega a todos: {detail}");
-        else if (first[0].damage <= second[0].damage + 0.01f)
-            Fail($"Caela: el bonus no se aplica o no se gasta: {detail}");
-        else
-            PassCase(CaseCaela, detail);
     }
 
     /*

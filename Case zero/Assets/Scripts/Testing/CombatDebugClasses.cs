@@ -312,7 +312,7 @@ public static partial class CombatDebug
     private static IEnumerator TestMeter()
     {
         (string className, string label)[] expected =
-            { ("Levee", "Deducción"), ("Xeno", "Coraza"), ("Blade", "Eco"), ("Caela", null), ("Zhex", null) };
+            { ("Levee", "Deducción"), ("Xeno", "Coraza"), ("Blade", "Eco"), ("Caela", "Ímpetu"), ("Zhex", "Hambre") };
         PassiveMeter meter = Object.FindFirstObjectByType<PassiveMeter>(FindObjectsInactive.Include);
         string error = null;
 
@@ -334,7 +334,7 @@ public static partial class CombatDebug
                 error ??= $"al eco le quedan {Meter.value:F1} s en la barra y deberían ser 4,2";
         }
 
-        Report(CaseMeter, error, "Deducción, Coraza y Eco. Caela y Zhex, sin barra");
+        Report(CaseMeter, error, "Deducción, Coraza, Eco, Ímpetu y Hambre");
     }
 
     private static IEnumerator TestParryStability()

@@ -13,13 +13,10 @@ MonoBehaviour:
   m_Name: New Caela Passive
   m_EditorClassIdentifier: Assembly-CSharp::CaelaPassive
   abilityName: "Esp\xEDritu luchador"
-  description: "Tu parry cuesta menos energ\xEDa y se recupera antes. Cada ataque que bloqueas te da una carga durante unos segundos. Las cargas aumentan tu da\xF1o, acortan a\xFAn m\xE1s la espera del parry y hacen que te cures al golpear."
-  baseParryCooldownReduction: 0.2
-  baseParryCostReduction: 0.5
-  maxCharges: 3
-  chargeDuration: 6
-  cacBonusPerCharge: 0.3
-  distBonusPerCharge: 0.25
-  lifestealPerCharge: 0.025
-  moveSpeedPerCharge: 0.1
-  parryCooldownPerCharge: 0.1
+  description: "Tu parry cuesta muy poca energ\xEDa y, si bloqueas un ataque, vuelves a tenerlo antes. Cada parry con \xE9xito te da una carga de \xCDmpetu, que aumenta tu da\xF1o y lo fuerte que pegas a quien acabas de bloquear. Si dejas de hacer parries, las cargas se pierden poco a poco."
+  parryCostPercent: 25
+  successCooldown: 1
+  maxCharges: 4
+  chargeDuration: 8
+  parryMultiplierPerCharge: 0.5
+  damagePercentPerCharge: 20

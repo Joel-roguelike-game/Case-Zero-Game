@@ -29,6 +29,9 @@ public abstract class SOClassActive : ScriptableObject
     // Si está en marcha y pulsarla otra vez la termina. El HUD lo avisa
     public virtual bool CanStop(PlayerStats stats) => false;
 
+    // Lo que falta para poder usarla, aparte del focus y el cooldown. null si nada. Lo muestra el HUD
+    public virtual string GetMissing(PlayerStats stats) => null;
+
     /*
      * Limpia lo que la activa tenga en marcha: eventos, efectos sobre enemigos y estado.
      * Se llama al cambiar de clase y al destruir al jugador. PlayerStats detiene

@@ -81,7 +81,7 @@ En el código, la energía se llama `stamina`.
 - Esquiva: 0,5 s de invulnerabilidad (Joel, 26-12-2026; antes, 0,4).
 - Parry y esquiva comparten un cooldown de 1,5 s: usar uno bloquea también el otro (Joel, 24-12-2026; el 26-12-2026 lo sube de 1 a 1,5). La energía ya limita su uso, y son difíciles de usar.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
-- Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden (Caela).
+- Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden: a Caela, un parry con éxito se la deja en 1 s.
 - Un parry deja al enemigo 1 s sin moverse ni atacar (Joel, 26-12-2026).
 - Reglas de Claude, por confirmar: solo aturde al dueño del ataque bloqueado, no a los demás. Si es una bala o un charco, también a su dueño, esté donde esté. A los jefes no.
 - Un borde rojo rodea la pantalla, más intenso cuanta menos vida queda (Joel, 26-12-2026).
@@ -99,7 +99,7 @@ En el código, la energía se llama `stamina`.
 
 | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|
-| 15 s | 20 s, al terminar | 3 s | 15 s | 20 s |
+| 15 s | 20 s, al terminar | 3 s | 10 s | 12 s |
 
 - El cooldown cuenta desde que se usa la habilidad, no desde que acaba (Claude, por confirmar).
 - Cada clase tiene un focus máximo.
@@ -128,8 +128,8 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
 | Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 500 / 600 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
-| Caela | 80 | 60 | 15 / 15 | 10 | 40 | 225 / 225 | Lanza, ballesta |
-| Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 300 / 400 | Hoz, rifle |
+| Caela | 70 | 60 | 15 / 15 | 10 | 40 | 200 / 300 | Lanza, ballesta |
+| Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 250 / 400 | Hoz, rifle |
 
 Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
 
@@ -158,38 +158,50 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 | Levee | Deducción | Morado; rojo llena | Cargas, o los segundos de espera |
 | Xeno | Coraza | Verde claro | Coraza actual y máxima |
 | Blade | Eco | Negro | Tiempo de vida del eco, que es también lo que falta para dejar otro |
-
-Caela y Zhex no tienen de momento: Joel los probará y los rehará. Blade se queda como está.
+| Caela | Ímpetu | Rojo fuerte | Cargas, hasta 4 |
+| Zhex | Hambre | Granate; blanco llena | De 0 a 100 |
 
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
 - El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 75 % más rápido que Blade (Joel, 25-12-2026): 7 disparos por cada 4.
 - Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
-**Caela: parry y cargas**
-- Pasiva: el parry cuesta la mitad y su cooldown baja un 20 %. Cada parry da una carga de 6 s, hasta 3. Cada carga da +30 % de daño melee, +25 % a distancia, **2,5 % de robo de vida** y 10 % menos de cooldown de parry.
-- Activa: 3 s de bloqueo con la velocidad **fija** al 50 %. Cada golpe bloqueado cuenta como parry. El siguiente golpe suma 50 % del daño melee o 40 % a distancia por carga, a todos los enemigos que alcance.
+**Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados)
+- Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 1 s; fallarlo, en los 1,5 s de siempre.
+- Un parry con éxito da 1 carga de Ímpetu, aunque bloquee varios ataques. Máximo 4. Cada una suma 0,5 al multiplicador de parry y un 20 % a los dos daños. Se pierde una cada 8 s sin conseguir ninguna.
+- Activa, La vigilante de Ephidra: solo con 3 o 4 cargas. Las gasta todas y entra 1 s en Represalia, que bloquea como un parry y conserva el efecto de las cargas hasta que acaba.
+- Al primer enemigo que la golpee le devuelve un 500 % del mayor de sus dos daños, con el multiplicador de parry. El golpe explota: 200 % a los demás en 3 unidades, sin ese multiplicador. Recupera 2 cargas, y el enemigo no queda marcado para otro golpe.
+- Si nadie la golpea, recupera 1 carga y la mitad del focus.
+- Reglas de Claude, por confirmar:
+  - Al contraatacar no recibe daño durante 0,3 s. Sin eso, rodeada, el siguiente golpe llegaría en el mismo instante.
+  - El contraataque puede ser crítico, no quita estabilidad y sí aturde 1 s, como cualquier parry. La explosión no es un golpe: ni crítico ni estabilidad.
+  - Durante Represalia se puede mover y atacar con normalidad.
+  - El ataque devuelto cuenta como un parry para los objetos.
+  - Si el ataque es una bala, la explosión sale donde está quien la disparó.
 
-**Zhex: daño en el tiempo (DoT)** (versión de Joel del 24-12-2026)
-- Bala de sangre: cada 5 disparos, el siguiente planta 1 semilla además de su daño. Cuentan todos los disparos.
-- Semilla: por segundo, un 33 % del daño de un disparo del arma, durante 8 s. Máximo 3 por enemigo. Plantar otra renueva la duración de todas.
-- Plaga: si un enemigo muere con semillas, el más cercano a 5 unidades o menos recibe una sola, con la duración renovada.
-- Devorar: un golpe melee a un enemigo con 2 semillas o más las elimina, hace de golpe el 125 % del daño que les quedaba y cura un 2 % de la vida máxima. No puede ser crítico.
-- Activa, Ritual: zona redonda de 3 s en el cursor. Los enemigos que la tocan reciben 3 semillas y quedan paralizados sin atacar, salvo los jefes. Al acabar, devora a todos los que la han tocado.
-- Si un enemigo tocado por el ritual muere antes de que acabe, cuenta como devorado y cura igual (Joel, 25-12-2026). En ese caso no hay plaga, y vale lo mate lo que lo mate (Claude, por confirmar).
+Mejoras de pistas de Caela: por diseñar.
 
-Valores y reglas que puso Claude para Zhex, por confirmar:
-- El radio del ritual es de 3 unidades.
-- La bala de sangre no cuenta para la siguiente: son los disparos 6, 12, 18...
-- El daño de las semillas no es crítico. La versión anterior decía que sí y la nueva no lo menciona.
-- Un disparo de escopeta son todos sus perdigones. No cuentan los cambios de la pasiva de una evolución.
-- Devorar cura un 2 % por cada enemigo, también en el ritual. El ritual devora aunque quede una sola semilla.
-- Un enemigo paralizado tampoco hace daño por contacto, y pierde el ataque que tuviera a medias.
-- Los rebotes de los Chakrams no devoran: solo el golpe directo.
+**Zhex: heridas y hambre** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados)
+- Pasiva, El quinto devorador. **Herida:** cada disparo que acierta guarda en el enemigo un 75 % de su daño final, sin máximo. Cada segundo hace un 25 % de lo que queda y lo resta. Un segundo no puede hacer más del 150 % de la suma de los dos daños: 27 a nivel 1. A los 5 s sin recibir un disparo (Joel, tras probarlo; antes, 2) se pausa, pero no se pierde.
+- **Contagio:** un golpe cuerpo a cuerpo a varios enemigos suma a los demás un 20 % de la herida mayor, también a los que no tenían, y reactiva las que estaban en pausa. Nadie puede superar así la herida de quien contagia.
+- **Plaga:** si un enemigo muere herido, lo que quedaba pasa al más cercano a 6 unidades o menos.
+- **Hambre:** de 0 a 100. Sube 6 por segundo con un enemigo sufriendo cualquier daño con el tiempo y 3 más por cada otro (Joel; antes, 2), hasta 14. Una herida en pausa no cuenta. Tras 8 s sin ninguno, baja 10 por segundo. Al llegar a 100 ya no baja.
+- **Mordisco:** con 100, el siguiente golpe cuerpo a cuerpo a un enemigo herido devora las heridas de todos los golpeados y hace de golpe el 200 % de lo que quedaba. Cura un 4 % de la vida máxima por enemigo, hasta un 12 % (Joel; antes, 20 %). No es crítico, no contagia y deja la barra a 0.
+- Ni la herida ni el Mordisco se vuelven a multiplicar por nada.
+- Activa, Ritual: 0,75 s quieto y después una zona de 4 unidades en el cursor, durante 3 s. Cada enemigo que la toca recibe, una vez, una herida del 400 % de la suma de los dos daños y da 10 de Hambre, hasta 40 por ritual. Dentro van un 40 % más lentos (20 % los jefes) y su herida no se pausa.
+- Reglas de Claude, por confirmar:
+  - Cuando un segundo fuera a hacer menos de 1 de daño, la herida hace todo lo que queda y termina.
+  - El disparo que mata no deja herida: la plaga solo pasa la que ya tenía.
+  - La plaga y el contagio reactivan la herida 5 s, como un disparo.
+  - Un golpe cuerpo a cuerpo a un solo enemigo no reactiva su herida.
+  - Un jefe invulnerable no gasta herida ni puede ser devorado.
+  - Durante los 0,75 s del Ritual se puede atacar y hacer parry. El dash protege, pero no mueve. La zona sale donde esté el cursor al acabar.
+  - Un punto bajo el enemigo crece con la herida, y se apaga en pausa.
+  - Los rebotes de los Chakrams no contagian ni devoran: solo el golpe directo.
 
-Mejoras de pistas de Zhex, sin hacer (son de la fase 4):
-- Pasiva: devorar con un golpe planta una semilla a todos los golpeados / las semillas duran 10 s / la bala de sangre atraviesa, y con el Francotirador planta 2 / devorar estalla también los DoT de otras fuentes.
-- Activa: el ritual dura 1 s y cuesta 200 / 25 % más de DoT durante 10 s al lanzarlo / al terminar, cada enemigo tocado lanza una bala de sangre a los que no / al terminar, planta 3 semillas después de devorar.
+Mejoras de pistas de Zhex (Joel, 27-12-2026), sin hacer: las pistas clave aún no existen.
+- Pasiva: el contagio pasa un 30 % / la herida guarda el 100 % / la plaga llega a los 2 más cercanos (Claude propone que se la repartan) / el Mordisco gasta solo el 50 % de las heridas y deja la barra en 40.
+- Activa: cuesta 200 / la herida del ritual es mayor (el número se decidirá: era para una herida del 150 %, y ahora es del 400 %) / la ralentización dura 3 s al salir / al terminar, un Mordisco automático que no gasta Hambre.
 
 Cada clase tiene 4 mejoras de pasiva y 4 de activa, que se obtienen con pistas clave. Ninguna está implementada.
 
@@ -258,7 +270,7 @@ El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La c
 
 **Munición máxima (Joel, 25-12-2026; el doble que antes):** Fusil automático 700, Escopeta automática 320, Francotirador 160, Destrozadora 240 y Magnum 300. Armas base: escopeta 160, pistola 400, ballesta 100, subfusil 800 y rifle 200.
 
-Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; el de Zhex, negro, con un borde blanco para que se lea sobre el fondo.
+Color de los números del daño con el tiempo: quemadura, naranja; sangrado, rojo sangre; la herida de Zhex y su Mordisco, negro, con un borde blanco para que se lea sobre el fondo.
 
 ### Valores que puso Claude, por confirmar
 
@@ -315,7 +327,7 @@ El daño por nivel de esta tabla va del nivel 2 al 25:
 | Levee | 7 | 0,7 a 1,75 | 1,05 a 2,63 | 163 / 233 / 303 |
 | Xeno | 8,4 | 0,7 a 1,75 | 0,7 a 1,75 | 196 / 280 / 364 |
 | Blade | 5,6 | 0,91 a 2,28 | 0,77 a 1,93 | 130 / 186 / 242 |
-| Caela | 5,6 | 1,05 a 2,63 | 1,05 a 2,63 | 130 / 186 / 242 |
+| Caela | 4,9 | 1,05 a 2,63 | 1,05 a 2,63 | 114 / 163 / 212 |
 | Zhex | 5,6 | 0,56 a 1,4 | 0,7 a 1,75 | 130 / 186 / 242 |
 
 ### Experiencia (aprobado por Joel el 25-12-2026)

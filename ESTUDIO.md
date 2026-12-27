@@ -90,7 +90,7 @@ skillInvulUntil = Mathf.Max(skillInvulUntil, Time.time + duration);
 
 ## 5. Una prueba que fallaba sin que fallara el juego
 
-**Dónde:** `CombatDebugMenu.TestCaela`.
+**Dónde:** una prueba antigua de Caela, ya borrada. Hoy lo hace `CombatDebugWeapons.RunWeaponTest`.
 
 La prueba dio `MAL` dos veces y después `BIEN`. La pista estaba en la consola: en los intentos malos Caela acababa con 3 cargas y en el bueno con 1. La prueba solo da una, así que las otras venían de tocar a los enemigos: el jugador se había movido, y el golpe salía desde otro sitio.
 
@@ -455,6 +455,8 @@ Antes todos los golpes costaban 10, y las armas rápidas se quedaban sin energí
 
 ## 21. Zhex: tres reglas que comparten un dato
 
+> Las semillas ya no existen: hoy Zhex usa heridas (apartados 76 a 78). La versión de aquí está en git, en `b39d84b`.
+
 **Dónde:** `ZhexPassive`, `StatusDot` y `EnemyDotController`.
 
 Plaga, devorar y ritual parecen tres sistemas, pero los tres hacen la misma pregunta: ¿cuántas semillas tiene este enemigo y cuánto daño les queda? Por eso las semillas las guarda el enemigo, y no Zhex.
@@ -485,7 +487,7 @@ En su lugar se apagan los scripts y se detienen sus corrutinas.
 - **Volver a empezar bien.** Si el Squishy estaba cargando, su variable `attacking` se quedaría en `true` y no atacaría nunca más. Por eso cada IA la reinicia en `OnDisable`.
 - **Encender solo lo apagado.** Se guarda una lista. Si se encendieran todos, volvería a activarse alguno que ya estaba apagado por otro motivo.
 
-**Para practicar.** Cambia `seeds` y `radius` en `Zhex Active`. Después intenta la mejora "las semillas duran 10 s": ¿basta con cambiar un número del asset?
+**Para practicar.** Haz que los jefes también queden aturdidos por un parry, pero la mitad de tiempo.
 
 ## 23. Barras que no son rectángulos
 
@@ -533,7 +535,7 @@ Antes había dos variables, `canDash` y `canParry`, y cada acción miraba la suy
 2. Termina la acción y la corrutina espera su cooldown.
 3. Vuelve a `true`, y las dos quedan libres a la vez.
 
-**Por qué siguen existiendo `dashCooldown` y `parryCooldown`.** Lo compartido es el bloqueo, no la duración. Caela reduce solo el del parry: tras un parry recupera antes las dos acciones, y tras un dash espera lo mismo que todos.
+**Por qué siguen existiendo `dashCooldown` y `parryCooldown`.** Lo compartido es el bloqueo, no la duración. Caela reduce solo el del parry: tras un parry con éxito recupera antes las dos acciones, y tras un dash espera lo mismo que todos.
 
 **El valor del Inspector gana.** En el código, `dashCooldown` ya valía 1, pero el prefab del jugador tenía guardado 2,5 y Unity usa ese. Para cambiar un campo público hay que mirar también el prefab.
 
@@ -773,6 +775,8 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 
 ## 40. Morir por una semilla del ritual
 
+> De la versión antigua de Zhex, con semillas. La idea sobre las listas sigue valiendo.
+
 **Dónde:** `ZhexPassive.OnEnemyKilled` y `ZhexRitualZone.HasTouched`.
 
 **Problema.** El ritual curaba al terminar, y solo por los que seguían vivos. Con enemigos débiles, las semillas los mataban antes y no curaba nada.
@@ -780,8 +784,6 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 **Solución.** Al morir un enemigo con semillas, la pasiva pregunta si lo tocó algún ritual. Si es así, cura; si no, hay plaga, como siempre.
 
 **Por qué no se llama a `Devour`.** `Devour` quita las semillas de la lista de daños del enemigo. Pero la muerte puede venir de una de ellas, mientras `EnemyDotController` está recorriendo esa misma lista. Quitar elementos de una lista a mitad de recorrido se salta alguno o da error. Como ya está muerto, basta con curar.
-
-**Para practicar.** Haz que morir en el ritual cure el doble que devorar.
 
 ## 41. Variar sin mover la media
 
@@ -1133,13 +1135,13 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 
 **Quién sabe qué.** La pasiva sabe cuántas cargas hay, pero no de píxeles. `PassiveMeter` sabe dibujar, pero no qué es la coraza. Entre los dos viaja `ClassMeter`, unos pocos datos: nombre, valor, máximo y color.
 
-**`virtual`, no `abstract`.** `GetMeter` ya devuelve `null` en la clase base. Caela y Zhex no escriben nada y no tienen barra. El día que la tengan, basta con un `override`.
+**`virtual`, no `abstract`.** `GetMeter` ya devuelve `null` en la clase base. Al principio, Caela y Zhex no escribían nada y no tenían barra. Para dársela bastó con un `override` en cada una.
 
 **`struct` en vez de `class`.** Se crea uno en cada frame. Un `struct` no deja basura en memoria que Unity tenga que limpiar después. `ClassMeter?`, con interrogación, permite además que valga "nada".
 
 **Negro sobre oscuro.** La barra de Blade no se vería sobre el fondo de la partida. El hueco de la barra es gris claro, y su texto, blanco.
 
-**Para practicar.** Pon a Zhex una barra con los disparos que faltan para la bala de sangre. Pista: `shotCounts`.
+**Para practicar.** Haz que la barra de Caela cambie de color cuando ya puede usar su activa.
 
 ## 65. Dos pruebas que fallaban solas
 
@@ -1292,3 +1294,81 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 **La prueba no lee los campos.** Compara con 1,5, 0,5 y 0,3 escritos a mano. Si leyera el campo, un cambio por error saldría `BIEN`.
 
 **Para practicar.** Haz lo mismo con los 20 de energía del dash, que siguen escritos a mano en `TryDash` y en el tutorial. El parry ya lo tiene: `parryStaminaCost`.
+
+## 76. Una herida guarda daño, no tiempo
+
+**Dónde:** `WoundDot`, `BaseDotInstance` y `EnemyDotController`.
+
+**Dos daños con el tiempo muy distintos.** Un sangrado sabe cuánto hace por segundo y cuántos segundos le quedan. La herida solo sabe **cuánto daño queda**: cada segundo hace un cuarto y lo resta. Meter las dos cosas en `StatusDot` lo llenaría de `if`, así que cada una tiene su clase. Lo común está en `BaseDotInstance`: `Tick`, `IsPaused` e `IsFinished`. El controlador recorre la lista sin saber cuál es cuál.
+
+**Por qué nunca crece sin fin.** Si haces un cuarto de lo que queda, cuanto mayor es la herida, más deprisa se vacía. Disparando con el rifle entran unos 18 por segundo, y se estabiliza cuando un cuarto de la herida son esos 18.
+
+**Por qué nunca llegaría a cero.** El 75 % de algo siempre es algo: 4, 3, 2,25... Por eso, si un segundo fuera a hacer menos de `minTick`, sale todo de una vez.
+
+**Pausar es una hora, no un interruptor.** `activeUntil` guarda hasta cuándo está activa, y cada disparo la retrasa `pauseTime` segundos. No hace falta ningún código que "pause": cuando pasa la hora, `IsPaused` ya da `true`. El Ritual usa lo mismo: mientras el enemigo está dentro, la retrasa un poco en cada frame.
+
+**Restar antes de golpear.** `Tick` quita el daño de `Amount` y después golpea. Si ese golpe lo mata, la plaga lee `Amount` y pasa solo lo que quedaba. Al revés, pasaría un daño que ya se ha hecho.
+
+**No multiplicar dos veces.** La herida guarda el daño **final** del disparo, con su crítico. `HitExact` marca `isExact`, y `ReceiveHit` se salta los aumentos de los objetos y los del enemigo.
+
+**Para practicar.** Haz que cada segundo salga un tercio en vez de un cuarto. ¿En qué valor se estabiliza ahora con el rifle?
+
+## 77. Un aviso con todos los golpeados
+
+**Dónde:** `CombatEvents.OnMeleeHit`, `MeleeArea.Hit` y `ZhexPassive`.
+
+**Problema.** `OnMeleeHit` avisaba una vez por enemigo. Para contagiar hay que saber quién tiene la herida mayor **de todos los golpeados**, y con el primer aviso aún no se conocen los demás.
+
+**Solución.** `MeleeArea` los apunta en `hitNow` y avisa una sola vez, con la lista. Solo lo escuchaba Zhex, así que se cambió el evento en vez de crear otro parecido.
+
+**`IReadOnlyList`.** Quien escucha puede recorrer la lista, pero no añadir ni quitar. Es la lista de verdad de `MeleeArea`, no una copia.
+
+**El límite del contagio.** Se suma `Mathf.Min(20 % de la mayor, lo que le falta para igualarla)`. Sin lo segundo, tres enemigos se contagiarían entre ellos en cada golpe y sus heridas crecerían para siempre.
+
+**Mordisco o contagio.** `Bite` devuelve si ha devorado algo. Si golpeas con la barra llena a enemigos sin herida, da `false` y la barra sigue llena.
+
+**Para practicar.** Haz que el Mordisco dé 5 de Hambre por cada enemigo devorado. Cuidado con el orden: la barra se pone a 0 después.
+
+## 78. Dos ralentizaciones a la vez
+
+**Dónde:** `EnemyStats.SetSlow`, `EnemyBolts` y `ZhexRitualZone`.
+
+**Problema.** La Destrozadora escribía directamente `speedMultiplier = 0.7`. Si el Ritual hacía lo mismo con 0,6, ganaba el último, y al acabar uno devolvía la velocidad a 1 aunque el otro siguiera.
+
+**Solución.** La misma idea que `StatValue` en el jugador: cada origen guarda lo suyo en un diccionario y el total se calcula con todos. Quitar uno no toca los demás. Ahora `SpeedMultiplier` solo se puede leer desde fuera (`private set`), así que nadie puede volver a escribirlo a mano.
+
+**Quién ha salido de la zona.** `ZhexRitualZone` guarda quién estaba dentro en el frame anterior (`inside`) y lo compara con quién está ahora. El que falta, ha salido: se le quita. `touched` es otra lista, y nunca se vacía: por eso volver a entrar no hiere otra vez.
+
+**`OnDisable` limpia siempre.** Da igual si la zona acaba, cambias de sala o mueres: al destruirla, los de dentro recuperan su velocidad.
+
+**Para practicar.** Es la mejora de pista de Joel: que la ralentización dure 3 s al salir. Pista: guarda en un diccionario la hora a la que quitarla.
+
+## 79. Gastar las cargas sin perder su efecto
+
+**Dónde:** `CaelaPassive.StartRetaliation`, `EndRetaliation` y `SetCharges`.
+
+**Problema.** La activa gasta todo el Ímpetu, y la barra debe quedar a 0. Pero el contraataque tiene que llevar todavía el daño y el multiplicador de esas cargas.
+
+**Solución.** Dos números: `charges`, lo que se ve, y `held`, las cargas gastadas que aún hacen efecto. El bonus sale del mayor de los dos. `held` sirve además para saber si está en Represalia: mientras no sea 0, los parries no dan cargas.
+
+**Quién hace qué.** La activa no toca los modificadores de daño: le pide a la pasiva que empiece y que termine. Si los pusieran las dos, habría que recordar quitarlos en dos sitios.
+
+**El orden del contraataque.** Primero golpea, después explota y al final llama a `EndRetaliation`. Si terminara antes, los dos golpes saldrían sin el bonus.
+
+**No dejar marca.** Un parry marca al enemigo para que el siguiente golpe haga más daño. `PlayerAttack.Hit` gasta esa marca al golpear, así que el contraataque lleva el multiplicador y a la vez la quita. No hizo falta código para eso.
+
+**Para practicar.** Haz que con 4 cargas la explosión llegue a 4 unidades. Pista: al activarla, todavía puedes preguntar `GetCharges`.
+
+## 80. Acortar una espera que ya ha empezado
+
+**Dónde:** `PlayerMovement.ParryRoutine` y `ShortenParryCooldown`.
+
+**Problema.** `WaitForSeconds(1.5f)` no se puede cambiar una vez empezado. Pero no se sabe si el parry ha tenido éxito hasta que llega el ataque, y puede llegar con la espera en marcha: bloquea 0,3 s y la postura dura 0,15.
+
+**Solución.** Un bucle que en cada frame pregunta si ya ha pasado `currentParryCooldown`. Si el valor baja a mitad, la espera termina antes. Usa `Mathf.Min`, así que nunca la alarga.
+
+**Un evento que dice quién.** `OnParrySuccess` solo llevaba al jugador. Represalia necesita saber a quién devolver el golpe, y `PlayerHealth` ya lo tenía en la mano: bastó con pasarlo.
+
+**Un parry, una carga.** `canGain` se enciende al pulsar (`OnParry`) y se apaga con el primer éxito. Es el mismo truco que `used` en el Espejo agrietado.
+
+**Para practicar.** Haz que bloquear 3 ataques en un mismo parry dé 2 cargas. ¿Te sigue valiendo un `bool`?

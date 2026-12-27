@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
@@ -38,9 +39,10 @@ public class EnemyStats : MonoBehaviour
     public float currentHealth;
     public float currentStability;
 
-    // Ralentizaciones. moveSpeed no cambia
-    [HideInInspector] public float speedMultiplier = 1f;
-    public float CurrentSpeed => moveSpeed * speedMultiplier;
+    // Parte de la velocidad que quita cada origen, de 0 a 1. moveSpeed no cambia
+    private readonly Dictionary<object, float> slows = new();
+    public float SpeedMultiplier { get; private set; } = 1f;
+    public float CurrentSpeed => moveSpeed * SpeedMultiplier;
 
     [Header("Stability State")]
     public bool stabilityBroken;
@@ -62,6 +64,30 @@ public class EnemyStats : MonoBehaviour
         firstDamage = baseDamage;
         firstStability = baseStability;
         InitializeFromLevel(level);
+    }
+
+    /*
+     * Ralentiza al enemigo hasta llamar a RemoveSlow. Cada origen tiene la suya, y se
+     * multiplican entre sí: con un 30 % y un 40 % queda al 42 %.
+     */
+    public void SetSlow(object source, float part)
+    {
+        slows[source] = part;
+        UpdateSpeed();
+    }
+
+    public void RemoveSlow(object source)
+    {
+        slows.Remove(source);
+        UpdateSpeed();
+    }
+
+    private void UpdateSpeed()
+    {
+        SpeedMultiplier = 1f;
+
+        foreach (float slow in slows.Values)
+            SpeedMultiplier *= 1f - slow;
     }
 
     /*

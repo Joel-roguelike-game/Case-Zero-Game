@@ -484,11 +484,11 @@ public static partial class CombatDebug
         HoldOnly("CrackedMirror");
         player.currentStamina = 0f;
         CombatEvents.OnParry?.Invoke(player);
-        CombatEvents.OnParrySuccess?.Invoke(player);
-        CombatEvents.OnParrySuccess?.Invoke(player);
+        CombatEvents.OnParrySuccess?.Invoke(player, null);
+        CombatEvents.OnParrySuccess?.Invoke(player, null);
         float once = player.currentStamina / player.maxStamina.Current;
         CombatEvents.OnParry?.Invoke(player);
-        CombatEvents.OnParrySuccess?.Invoke(player);
+        CombatEvents.OnParrySuccess?.Invoke(player, null);
         float twice = player.currentStamina / player.maxStamina.Current;
 
         if (!Near(once, 0.2f) || !Near(twice, 0.4f))

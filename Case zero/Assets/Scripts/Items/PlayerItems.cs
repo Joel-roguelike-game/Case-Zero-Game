@@ -171,7 +171,7 @@ public class PlayerItems : MonoBehaviour
             items.ForEach(item => item.OnParry());
     }
 
-    private void OnParrySuccess(PlayerStats source)
+    private void OnParrySuccess(PlayerStats source, EnemyCombat enemy)
     {
         if (IsMine(source))
             items.ForEach(item => item.OnParrySuccess());

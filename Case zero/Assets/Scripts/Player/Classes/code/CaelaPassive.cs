@@ -2,229 +2,157 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/*
+ * CaelaPassive (Espíritu luchador)
+ *
+ * - El parry cuesta menos energía, y uno con éxito acorta su espera.
+ * - Cada parry con éxito da una carga de Ímpetu, una sola aunque bloquee varios ataques.
+ * - Cada carga suma daño y multiplicador de parry. Sin ganar ninguna, se pierden de una en
+ *   una.
+ *
+ * CaelaActive gasta las cargas con StartRetaliation, que conserva su efecto hasta
+ * EndRetaliation.
+ */
 [CreateAssetMenu(menuName = "Classes/Passives/CaelaPassive")]
 public class CaelaPassive : SOClassPassive
 {
-    [Header("Parry Base Modifiers")]
-    [Range(0f, 1f)] public float baseParryCooldownReduction = 0.20f;
-    [Range(0f, 1f)] public float baseParryCostReduction = 0.50f;
+    private static readonly Color MeterColor = new Color(1f, 0.08f, 0.08f);
 
-    [Header("Willpower Charges")]
-    public int maxCharges = 3;
-    public float chargeDuration = 6f;
+    [Header("Parry")]
+    [Tooltip("Energía que cuesta, sobre la normal.")]
+    public float parryCostPercent = 25f;
+    [Tooltip("Segundos sin parry ni dash después de un parry con éxito. Uno fallado espera lo normal.")]
+    public float successCooldown = 1f;
 
-    [Header("Per Charge Bonuses")]
-    public float cacBonusPerCharge = 0.30f;
-    public float distBonusPerCharge = 0.25f;
-    public float lifestealPerCharge = 0.025f;
-    public float parryCooldownPerCharge = 0.10f;
-
-    private class Charge
-    {
-        public float expiry;
-    }
+    [Header("Ímpetu")]
+    public int maxCharges = 4;
+    [Tooltip("Segundos sin ganar ninguna carga hasta perder una.")]
+    public float chargeDuration = 8f;
+    [Tooltip("Se suma al multiplicador de parry.")]
+    public float parryMultiplierPerCharge = 0.5f;
+    [Tooltip("Daño cuerpo a cuerpo y a distancia.")]
+    public float damagePercentPerCharge = 20f;
 
     private class State
     {
-        public List<Charge> charges = new();
-        public int appliedStacks;
-        public Coroutine tickRoutine;
-        public float baseParryCooldown;
-        public float baseParryStaminaCost;
+        public int charges;
+        public float nextLoss;
+
+        // Se apaga con la primera carga y vuelve al pulsar otro parry
+        public bool canGain;
+
+        // Cargas gastadas en Represalia, que siguen haciendo efecto. 0 fuera de ella
+        public int held;
+        public float baseParryCost;
     }
 
     private readonly Dictionary<PlayerStats, State> states = new();
 
-    // =========================
-    // ACTIVATE / DEACTIVATE
-    // =========================
-
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Tu parry cuesta un {baseParryCostReduction * 100f:0.#} % menos de energía y su espera es un {baseParryCooldownReduction * 100f:0.#} % más corta.\n" +
-               $"Cada ataque bloqueado con un parry te da una carga de {chargeDuration:0.#} s, hasta {maxCharges}. Con el máximo, renueva la más antigua.\n" +
-               $"Por cada carga obtienes {cacBonusPerCharge * 100f:0.#} % de daño cuerpo a cuerpo, {distBonusPerCharge * 100f:0.#} % de daño a distancia y un {parryCooldownPerCharge * 100f:0.#} % menos de espera del parry.\n" +
-               $"Además, por cada carga, golpear te cura un {lifestealPerCharge * 100f:0.#} % de la vida máxima, como mucho una vez por segundo.\n" +
-               $"Con {maxCharges} cargas son {cacBonusPerCharge * maxCharges * 100f:0.#} %, {distBonusPerCharge * maxCharges * 100f:0.#} % y {lifestealPerCharge * maxCharges * 100f:0.#} % de cura.";
+        return $"Tu parry cuesta solo un {parryCostPercent:0.#} % de su energía. Si bloqueas algún ataque, vuelves a tener parry y dash en {successCooldown:0.#} s.\n" +
+               $"Cada parry con éxito te da una carga de Ímpetu, hasta {maxCharges}. Es una por parry, aunque bloquees varios ataques.\n" +
+               $"Por cada carga obtienes +{parryMultiplierPerCharge:0.#} al multiplicador de parry y un {damagePercentPerCharge:0.#} % más de daño cuerpo a cuerpo y a distancia.\n" +
+               $"Con {maxCharges} cargas son +{parryMultiplierPerCharge * maxCharges:0.#} y un {damagePercentPerCharge * maxCharges:0.#} %.\n" +
+               $"Pierdes una carga cada {chargeDuration:0.#} s si no consigues ninguna nueva.";
+    }
+
+    public override ClassMeter? GetMeter(PlayerStats stats)
+    {
+        return new ClassMeter("Ímpetu", GetCharges(stats), maxCharges, MeterColor);
     }
 
     public override void Activate(PlayerStats stats)
     {
-        Debug.Log("[CaelaPassive] ✅ Espíritu Luchador ACTIVADO");
-
         PlayerMovement movement = stats.GetComponent<PlayerMovement>();
-        if (movement == null)
-        {
-            Debug.LogError("[CaelaPassive] ❌ PlayerMovement no encontrado");
-            return;
-        }
-
+        State state = states[stats] = new State { baseParryCost = movement.parryStaminaCost };
+        movement.parryStaminaCost = state.baseParryCost * parryCostPercent / 100f;
+        CombatEvents.OnParry += OnParry;
         CombatEvents.OnParrySuccess += OnParrySuccess;
-
-        State state = new State();
-        states[stats] = state;
-
-        // Guardamos valores base
-        state.baseParryCooldown = movement.parryCooldown;
-        state.baseParryStaminaCost = movement.parryStaminaCost;
-
-        // Aplicamos reducción base
-        movement.parryCooldown =
-            state.baseParryCooldown * (1f - baseParryCooldownReduction);
-
-        movement.parryStaminaCost =
-            state.baseParryStaminaCost * (1f - baseParryCostReduction);
-
-        Debug.Log(
-            $"[CaelaPassive] Base Parry CD: {movement.parryCooldown} | " +
-            $"Base Stamina Cost: {movement.parryStaminaCost}"
-        );
+        stats.StartCoroutine(Tick(stats, state));
     }
 
     public override void Deactivate(PlayerStats stats)
     {
-        Debug.Log("[CaelaPassive] ❌ Espíritu Luchador DESACTIVADO");
-
+        CombatEvents.OnParry -= OnParry;
         CombatEvents.OnParrySuccess -= OnParrySuccess;
 
         if (!states.TryGetValue(stats, out State state))
             return;
 
-        RemoveBonuses(stats);
-
-        PlayerMovement movement = stats.GetComponent<PlayerMovement>();
-        if (movement != null)
-        {
-            movement.parryCooldown = state.baseParryCooldown;
-            movement.parryStaminaCost = state.baseParryStaminaCost;
-        }
-
-        if (state.tickRoutine != null)
-            stats.StopCoroutine(state.tickRoutine);
-
+        stats.GetComponent<PlayerMovement>().parryStaminaCost = state.baseParryCost;
+        stats.caCDmg.RemoveModifiers(this);
+        stats.distDmg.RemoveModifiers(this);
+        stats.parryMultiplier.RemoveModifiers(this);
         states.Remove(stats);
     }
 
+    public int GetCharges(PlayerStats stats) => states.TryGetValue(stats, out State state) ? state.charges : 0;
+
     // =========================
-    // PARRY SUCCESS
+    // PARRY
     // =========================
 
-    private void OnParrySuccess(PlayerStats stats)
+    private void OnParry(PlayerStats stats)
+    {
+        if (states.TryGetValue(stats, out State state))
+            state.canGain = true;
+    }
+
+    // Durante Represalia, el ataque bloqueado es cosa de CaelaActive
+    private void OnParrySuccess(PlayerStats stats, EnemyCombat enemy)
+    {
+        if (!states.TryGetValue(stats, out State state) || state.held > 0 || !state.canGain)
+            return;
+
+        state.canGain = false;
+        stats.GetComponent<PlayerMovement>().ShortenParryCooldown(successCooldown);
+        SetCharges(stats, state, state.charges + 1);
+    }
+
+    // =========================
+    // CARGAS
+    // =========================
+
+    // Gasta todas las cargas, sin perder todavía su efecto
+    public void StartRetaliation(PlayerStats stats)
     {
         if (!states.TryGetValue(stats, out State state))
             return;
 
-        CleanupExpired(state);
-
-        if (state.charges.Count >= maxCharges)
-        {
-            state.charges.Sort((a, b) => a.expiry.CompareTo(b.expiry));
-            state.charges[0].expiry = Time.time + chargeDuration;
-            stats.Effects.Add(state.charges[0], StatType.AllDamage, chargeDuration);
-            Debug.Log("[CaelaPassive] 🔁 Carga renovada (límite)");
-        }
-        else
-        {
-            Charge charge = new Charge { expiry = Time.time + chargeDuration };
-            state.charges.Add(charge);
-            stats.Effects.Add(charge, StatType.AllDamage, chargeDuration);
-            Debug.Log("[CaelaPassive] ➕ Nueva carga");
-        }
-
-        if (state.tickRoutine == null)
-            state.tickRoutine = stats.StartCoroutine(ChargeTick(stats, state));
-
-        UpdateBonuses(stats, state);
+        state.held = state.charges;
+        SetCharges(stats, state, 0);
     }
 
-    // =========================
-    // CHARGES
-    // =========================
-
-    private IEnumerator ChargeTick(PlayerStats stats, State state)
+    // Quita el efecto de las cargas gastadas y devuelve algunas
+    public void EndRetaliation(PlayerStats stats, int returned)
     {
-        Debug.Log("[CaelaPassive] ⏱ Control de expiración iniciado");
-
-        while (state.charges.Count > 0)
-        {
-            CleanupExpired(state);
-            UpdateBonuses(stats, state);
-            yield return new WaitForSeconds(0.2f);
-        }
-
-        state.tickRoutine = null;
-        Debug.Log("[CaelaPassive] ⌛ Todas las cargas expiradas");
-    }
-
-    private void CleanupExpired(State state)
-    {
-        for (int i = state.charges.Count - 1; i >= 0; i--)
-        {
-            if (Time.time >= state.charges[i].expiry)
-            {
-                state.charges.RemoveAt(i);
-                Debug.Log("[CaelaPassive] ⌛ Carga expirada");
-            }
-        }
-    }
-
-    // =========================
-    // BONUSES
-    // =========================
-
-    private void UpdateBonuses(PlayerStats stats, State state)
-    {
-        int newStacks = state.charges.Count;
-
-        if (newStacks == state.appliedStacks)
+        if (!states.TryGetValue(stats, out State state))
             return;
 
-        ApplyBonuses(stats, newStacks);
-        state.appliedStacks = newStacks;
+        state.held = 0;
+        SetCharges(stats, state, returned);
+    }
 
-        PlayerMovement movement = stats.GetComponent<PlayerMovement>();
-        if (movement != null)
+    private void SetCharges(PlayerStats stats, State state, int charges)
+    {
+        state.charges = Mathf.Clamp(charges, 0, maxCharges);
+        state.nextLoss = Time.time + chargeDuration;
+
+        int active = Mathf.Max(state.charges, state.held);
+        stats.caCDmg.SetPercent(this, active * damagePercentPerCharge / 100f);
+        stats.distDmg.SetPercent(this, active * damagePercentPerCharge / 100f);
+        stats.parryMultiplier.SetFlat(this, active * parryMultiplierPerCharge);
+    }
+
+    private IEnumerator Tick(PlayerStats stats, State state)
+    {
+        while (true)
         {
-            float finalCooldown =
-                state.baseParryCooldown
-                * (1f - baseParryCooldownReduction)
-                * (1f - newStacks * parryCooldownPerCharge);
+            if (state.charges > 0 && Time.time >= state.nextLoss)
+                SetCharges(stats, state, state.charges - 1);
 
-            movement.parryCooldown = Mathf.Max(0.2f, finalCooldown);
-
-            Debug.Log(
-                $"[CaelaPassive] 🛡 Parry CD recalculado: {movement.parryCooldown}"
-            );
+            yield return null;
         }
-
-        Debug.Log($"[CaelaPassive] 🔼 Cargas: {newStacks}/{maxCharges}");
-    }
-
-    private void ApplyBonuses(PlayerStats stats, int stacks)
-    {
-        stats.caCDmg.SetPercent(this, cacBonusPerCharge * stacks);
-        stats.distDmg.SetPercent(this, distBonusPerCharge * stacks);
-
-        // lifestealPercent va en porcentaje (2.5 = 2,5 %) y lifestealPerCharge, en fracción (0.025)
-        stats.lifestealPercent.SetFlat(this, lifestealPerCharge * 100f * stacks);
-
-        Debug.Log(
-            $"[CaelaPassive] Bonus ({stacks}) → " +
-            $"CaC +{cacBonusPerCharge * stacks * 100}% | " +
-            $"Dist +{distBonusPerCharge * stacks * 100}% | " +
-            $"LS +{lifestealPerCharge * stacks * 100}%"
-        );
-    }
-
-    private void RemoveBonuses(PlayerStats stats)
-    {
-        stats.caCDmg.RemoveModifiers(this);
-        stats.distDmg.RemoveModifiers(this);
-        stats.lifestealPercent.RemoveModifiers(this);
-    }
-
-    public int GetCharges(PlayerStats stats)
-    {
-        return states.TryGetValue(stats, out State s) ? s.charges.Count : 0;
     }
 }

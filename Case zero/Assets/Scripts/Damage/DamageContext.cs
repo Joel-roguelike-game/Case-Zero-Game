@@ -20,6 +20,9 @@ public class DamageContext
     // Parte de un daño que ya llevaba los aumentos del jugador: no se vuelven a aplicar
     public bool isFinal;
 
+    // Llega tal cual: tampoco lo cambia lo que aumenta el daño que recibe el enemigo
+    public bool isExact;
+
     // Daño con el tiempo: su número sale aparte, con este color
     public Color? textColor;
 

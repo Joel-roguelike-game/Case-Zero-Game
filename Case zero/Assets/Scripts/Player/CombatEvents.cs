@@ -1,5 +1,6 @@
 // CombatEvents.cs
 using System;
+using System.Collections.Generic;
 
 public static class CombatEvents
 {
@@ -7,11 +8,13 @@ public static class CombatEvents
     public static Action<PlayerStats, DamageContext> OnPlayerHit;
     // Todo el daño del jugador, también el de pasivas que no lanzan OnPlayerHit
     public static Action<PlayerStats, DamageContext> OnDamageDealt;
-    // Cada enemigo alcanzado por un golpe melee, después de recibir su daño
-    public static Action<PlayerStats, EnemyCombat> OnMeleeHit;
+    // Los enemigos alcanzados a la vez por un golpe melee, después de recibir su daño. Uno que
+    // entre más tarde en la zona del golpe llega en otro aviso
+    public static Action<PlayerStats, IReadOnlyList<EnemyCombat>> OnMeleeHit;
     // Una vez por disparo, antes de crear sus proyectiles: quien escucha puede cambiarlo
     public static Action<PlayerStats, Shot> OnPlayerShot;
-    public static Action<PlayerStats> OnParrySuccess;
+    // Al bloquear un ataque, con el enemigo que lo lanzó. Puede haber varios en el mismo parry
+    public static Action<PlayerStats, EnemyCombat> OnParrySuccess;
     public static Action<PlayerStats> OnDash;
     public static Action<PlayerStats> OnParry;
     // Al empezar a beber

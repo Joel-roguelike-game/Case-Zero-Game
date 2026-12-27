@@ -27,6 +27,9 @@ public class MeleeArea
 
     // Ya golpeados por este ataque: cada uno recibe daño una sola vez
     private readonly HashSet<EnemyCombat> alreadyHit = new();
+
+    // Los golpeados en este frame
+    private readonly List<EnemyCombat> hitNow = new();
     private readonly SharedDamage damage = new();
 
     // El dibujo es hijo de parent, y desaparece con él. onHit avisa de cada enemigo golpeado
@@ -73,6 +76,7 @@ public class MeleeArea
     {
         EnemyCombat nearest = null;
         Bounds nearestBody = default;
+        hitNow.Clear();
 
         foreach (Collider2D col in FindColliders())
         {
@@ -99,6 +103,9 @@ public class MeleeArea
 
         if (nearest != null && alreadyHit.Count == 0)
             Damage(nearest, nearestBody);
+
+        if (hitNow.Count > 0)
+            CombatEvents.OnMeleeHit?.Invoke(owner, hitNow);
     }
 
     // progress va de 0 a 1 mientras dura el golpe
@@ -122,10 +129,10 @@ public class MeleeArea
     private void Damage(EnemyCombat enemy, Bounds body)
     {
         alreadyHit.Add(enemy);
+        hitNow.Add(enemy);
         float percent = ReachesOuter(body) ? hit.outerDamagePercent : hit.damagePercent;
         PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Melee, damageMultiplier, damage, percent);
         onHit?.Invoke(enemy);
-        CombatEvents.OnMeleeHit?.Invoke(owner, enemy);
     }
 
     private float GetDistance(Bounds body)

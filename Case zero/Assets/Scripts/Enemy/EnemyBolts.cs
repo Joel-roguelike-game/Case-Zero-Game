@@ -70,12 +70,16 @@ public class EnemyBolts : MonoBehaviour
 
     private void ApplyEffects()
     {
-        stats.speedMultiplier = 1f - (slowPerBolt * bolts.Count);
-
         if (bolts.Count > 0)
+        {
+            stats.SetSlow(this, slowPerBolt * bolts.Count);
             combat.AddDamageTakenModifier(this, damageTakenPerBolt * bolts.Count);
+        }
         else
+        {
+            stats.RemoveSlow(this);
             combat.RemoveDamageTakenModifier(this);
+        }
     }
 
     private SpriteRenderer CreateVisual()

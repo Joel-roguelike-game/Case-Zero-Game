@@ -24,9 +24,6 @@ public class Shot
 
     public WeaponPassive passive;
 
-    // Para efectos de la clase: una vez por enemigo, aunque reciba varios perdigones
-    public Action<EnemyCombat> onFirstHit;
-
     // Sustituye al primer impacto del disparo entero, como el disparo definitivo de Levee
     public Action<EnemyCombat> firstImpact;
     public readonly SharedDamage damage = new();
@@ -45,9 +42,6 @@ public class Shot
     {
         hits.TryGetValue(enemy, out int count);
         hits[enemy] = count + 1;
-
-        if (count == 0)
-            onFirstHit?.Invoke(enemy);
 
         // El jugador puede haber cambiado de arma con la bala en el aire
         if (passive != null)

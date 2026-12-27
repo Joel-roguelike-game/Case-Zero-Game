@@ -11,7 +11,8 @@ using UnityEngine;
  * - Aplica el golpe mediante EnemyCombat.ReceiveHit.
  * - Intenta el robo de vida.
  *
- * El daño de los objetos que no es un golpe va por HitDirect y Explode.
+ * El daño que no es un golpe va por HitDirect y Explode, y el que ya es definitivo, como
+ * la herida de Zhex, por HitExact.
  */
 public static class PlayerAttack
 {
@@ -97,9 +98,7 @@ public static class PlayerAttack
 
         enemy.ReceiveHit(ctx, stabilityBreak, owner.stabilityMultiplier.Current);
 
-        CombatDebug.BeforeLifesteal(owner);
         owner.GetComponent<PlayerHealth>()?.TryApplyLifesteal();
-        CombatDebug.AfterLifesteal(owner);
     }
 
     /*
@@ -115,15 +114,31 @@ public static class PlayerAttack
     }
 
     /*
-     * Daña a los enemigos cuyo cuerpo toca el círculo. Recorre una copia: al morir salen
-     * de Alive.
+     * Como HitDirect, pero nada cambia la cantidad: ni los objetos ni los aumentos de daño
+     * que tenga puestos el enemigo. Su número sale aparte, con ese color.
      */
-    public static void Explode(PlayerStats owner, Vector2 center, float radius, float damage, Color color)
+    public static void HitExact(PlayerStats owner, EnemyCombat enemy, float damage, Color textColor)
+    {
+        DamageContext ctx = DamageCalculator.CreatePureDamage(owner, damage, false);
+        ctx.triggersOnHit = false;
+        ctx.isExact = true;
+        ctx.textColor = textColor;
+        enemy.ReceiveHit(ctx, 0f, 1f);
+    }
+
+    /*
+     * Daña a los enemigos cuyo cuerpo toca el círculo, menos a ignored. Recorre una copia:
+     * al morir salen de Alive.
+     */
+    public static void Explode(PlayerStats owner, Vector2 center, float radius, float damage, Color color, EnemyCombat ignored = null)
     {
         FadingVisual.CreateCircle(center, radius, color);
 
         foreach (EnemyCombat enemy in new List<EnemyCombat>(EnemyCombat.Alive))
         {
+            if (enemy == ignored)
+                continue;
+
             Bounds body = enemy.GetComponent<Collider2D>().bounds;
             Vector2 nearest = body.ClosestPoint(new Vector3(center.x, center.y, body.center.z));
 

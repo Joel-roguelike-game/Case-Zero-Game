@@ -4,24 +4,27 @@ public enum DotType
 {
     Burn,
     Bleed,
-    Seed
+    Wound
 }
 
 /*
  * StatusDot
  *
- * Quemadura, sangrado o semillas de Zhex: daño fijo una vez por segundo, con números de su color. No es
- * crítico, no rompe la estabilidad y no cuenta como golpe: así no gasta el bonus de
- * Caela ni la marca del parry.
+ * Quemadura o sangrado: daño fijo una vez por segundo, con números de su color. No es
+ * crítico, no rompe la estabilidad y no cuenta como golpe: así no gasta la marca del parry.
+ * La herida de Zhex funciona de otra manera y está en WoundDot.
  */
 public class StatusDot : BaseDotInstance
 {
     private const float TickInterval = 1f;
 
     public readonly DotType type;
-    public int Stacks { get; private set; }
     private PlayerStats owner;
     private float damagePerTick;
+    private float remainingDuration;
+
+    public override bool IsFinished => remainingDuration <= 0f;
+    public float RemainingDamage => damagePerTick * Mathf.Ceil(remainingDuration);
 
     public StatusDot(DotType type)
     {
@@ -29,9 +32,8 @@ public class StatusDot : BaseDotInstance
     }
 
     // Al repetirlo se renueva, sin adelantar ni retrasar el siguiente daño
-    public void Refresh(PlayerStats player, float damage, float duration, int stacks, int maxStacks)
+    public void Refresh(PlayerStats player, float damage, float duration)
     {
-        Stacks = Mathf.Min(Stacks + stacks, maxStacks);
         owner = player;
         damagePerTick = damage;
         remainingDuration = duration;
@@ -47,20 +49,10 @@ public class StatusDot : BaseDotInstance
         tickTimer -= TickInterval;
         remainingDuration -= TickInterval;
 
-        DamageContext ctx = DamageCalculator.CreatePureDamage(owner, damagePerTick * Stacks, false);
+        DamageContext ctx = DamageCalculator.CreatePureDamage(owner, damagePerTick, false);
         ctx.triggersOnHit = false;
         ctx.textColor = GetColor(type);
         enemy.ReceiveHit(ctx, 0f, 1f);
-    }
-
-    public float RemainingDamage => damagePerTick * Stacks * Mathf.Ceil(remainingDuration);
-
-    // Devuelve el daño que quedaba por hacer
-    public override float Explode()
-    {
-        float total = RemainingDamage;
-        remainingDuration = 0f;
-        return total;
     }
 
     public static Color GetColor(DotType type)

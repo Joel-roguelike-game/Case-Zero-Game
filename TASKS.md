@@ -17,18 +17,19 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Pistas clave: diseñar las de Levee y Xeno tras su rework.
+1. Pistas clave: diseñar las de Levee, Xeno y Caela tras su rework.
 
 ## 3. Siguiente
 
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
-- Rework de Caela y Zhex, con su barra: cuando Joel los haya probado y diseñado. Blade se queda como está.
+
+- Poner al día las pruebas de Zhex (herida, contagio y Hambre) con los 3 números que cambió Joel: fallan por eso, no por el juego.
 
 ## 4. Más adelante
 
 **Fase 4**
 - Ajustar los números de la progresión jugando. Todos están en `Resources/Progression`.
-- Pistas clave: 4 mejoras de pasiva y 4 de activa por clase. Las de Levee y Xeno están por diseñar tras su rework.
+- Pistas clave: 4 mejoras de pasiva y 4 de activa por clase. Las de Levee, Xeno y Caela están por diseñar tras su rework. Las de Zhex las ha escrito Joel (DESIGN.md, sección 3).
 
 **Fase 5**
 - Vendedor con objetos en la sala de descanso: el actual vende munición y pistas.
@@ -73,7 +74,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 | Reglas que puso Claude en objetos y maletines, como que la supervivencia mejorada del final de piso dé uno | Nada | DESIGN.md, sección 5 |
 | Reglas que puso Claude en las pistas | Nada | DESIGN.md, sección 5 |
 | Valores que puso Claude en Nhoi | Nada | DESIGN.md, sección 6 |
-| Valores que puso Claude en Zhex | Nada | DESIGN.md, sección 3 |
+| Reglas que puso Claude en Caela y Zhex | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en pociones, cooldowns, descanso y nivel dentro de la sala | Nada | DESIGN.md, secciones 2, 3, 5 y 6 |
 | Reglas que puso Claude en Levee y Xeno | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en el herrero, los avisos, la separación de enemigos, el focus y las puertas | Nada | DESIGN.md, secciones 2, 4, 5 y 6 |
@@ -83,6 +84,12 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 ## 6. Registro de sesiones
 
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
+
+### 2026-12-27
+- **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %.
+- **Probado:** Joel lo da todo por `BIEN`. Alguna prueba de Zhex da `MAL` por esos 3 números, que aún espera los antiguos.
+- **Commits:** "feature: rework de Caela y Zhex", sin subir.
+- **Siguiente paso:** las pistas clave.
 
 ### 2026-12-26
 - **Hecho:** Joel baja a Nhoi la vida, la firmeza y el daño. Daño enemigo por nivel, del 12 % al 7 %. Mitad de daño del resto de enemigos, aturdimiento por rotura y por parry, borde rojo con poca vida, Xeno más débil y paneles de objetos más rápidos. Corregido el `MAL` del Bruiser que golpeaba a un jugador ya muerto, que era del comprobador. Después, rework de Levee y Xeno, barra de la pasiva (también para el eco de Blade) y doble estabilidad tras un parry. 11 pruebas nuevas. Tras jugarlo Joel: herrero, puertas sin repetir, enemigos que no se pisan, destello en embestidas y disparos, supervivencia que se adelanta, botín dentro de la sala y números nuevos de enemigos, niveles, focus y objetos. 7 pruebas más. Por último, daño por nivel progresivo y pistas del vendedor, con 1 prueba más. Xeno pasa de 5 a 10 de daño base y su coraza ya no se pierde con el tiempo; la vida que quita su activa también la llena. Textos de las habilidades de tú, cooldown de dash y parry de 1 a 1,5 s, y protección de 0,5 y 0,3 s.

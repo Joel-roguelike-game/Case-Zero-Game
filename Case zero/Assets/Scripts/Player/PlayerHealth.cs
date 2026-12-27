@@ -168,7 +168,7 @@ public class PlayerHealth : MonoBehaviour
 
     /*
      * Cuenta el parry una sola vez por ataque. Un ataque continuo, como un charco,
-     * solo vuelve a contar tras parryRepeatInterval (durante el bloqueo de Caela).
+     * solo vuelve a contar tras parryRepeatInterval.
      */
     private void TryCountParry(EnemyCombat source, Object attackKey)
     {
@@ -182,7 +182,7 @@ public class PlayerHealth : MonoBehaviour
         parriedAttacks[attackKey] = Time.time;
 
         source.SetParryAffected();
-        CombatEvents.OnParrySuccess?.Invoke(stats);
+        CombatEvents.OnParrySuccess?.Invoke(stats, source);
         SlowMotionController.Instance.TriggerParrySlow();
     }
 
@@ -232,7 +232,7 @@ public class PlayerHealth : MonoBehaviour
 
     /*
      * Activa la invulnerabilidad del parry. Si ya hay una más larga
-     * (bloqueo de Caela), no la acorta.
+     * (Represalia de Caela), no la acorta.
      */
     public void StartParryInvulnerability(float duration)
     {
@@ -241,6 +241,12 @@ public class PlayerHealth : MonoBehaviour
             parriedAttacks.Clear();
 
         parryInvulUntil = Mathf.Max(parryInvulUntil, Time.time + duration);
+    }
+
+    // La corta antes de tiempo. Las otras invulnerabilidades siguen
+    public void EndParryInvulnerability()
+    {
+        parryInvulUntil = -1f;
     }
 
     /*

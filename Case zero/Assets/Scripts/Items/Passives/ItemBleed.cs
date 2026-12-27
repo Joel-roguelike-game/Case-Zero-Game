@@ -13,7 +13,7 @@ public class ItemBleed : SOItem
     [Tooltip("Daño por segundo, sobre el daño cuerpo a cuerpo.")]
     public float damagePercent = 20f;
     public float duration = 5f;
-    [Tooltip("Solo a los enemigos que no tengan ya sangrado, quemadura ni semillas.")]
+    [Tooltip("Solo a los enemigos que no tengan ya sangrado, quemadura ni herida de Zhex.")]
     public bool onlyWithoutDot;
 
     public override string PassiveText =>

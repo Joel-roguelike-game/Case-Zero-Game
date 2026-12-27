@@ -21,7 +21,7 @@ public class ItemParryStamina : SOItem
         used = false;
     }
 
-    // El bloqueo de Caela también cuenta como un parry
+    // La Represalia de Caela también cuenta como un parry
     public override void OnActiveUsed(float focus)
     {
         used = false;

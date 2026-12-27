@@ -116,12 +116,12 @@ Current = (Base + FlatBonus) * max(0, 1 + PercentBonus)
 
 Cada modificador pertenece a un origen (el efecto que lo aplica):
 - SetFlat(origen, valor) y SetPercent(origen, valor): añaden el modificador o sustituyen el anterior del mismo origen.
-- SetFixed(origen, valor): fija el resultado e ignora los demás modificadores mientras dure (bloqueo de Caela).
+- SetFixed(origen, valor): fija el resultado e ignora los demás modificadores mientras dure (el Ritual de Zhex, que lo deja quieto).
 - RemoveModifiers(origen): quita solo lo que aplicó ese origen.
 - SetBase(valor): cambia la Base y conserva los modificadores. Solo lo usa la subida de nivel.
 - Preview(plano, porcentaje): cuánto valdría Current con ese modificador de más, sin aplicarlo.
 
-Las pasivas y el parry usan `this` como origen. Las activas de Caela y Blade crean uno por lanzamiento, para no pisarse a sí mismas.
+Las pasivas y el parry usan `this` como origen. La activa de Blade crea uno por lanzamiento, para no pisarse a sí misma.
 
 ### SOPlayerClass
 
@@ -177,8 +177,9 @@ ScriptableObject abstracto para activas.
 - abilityName y description: textos de la ficha. La pasiva tiene los mismos.
 - cooldown: segundos desde que se usa. Cada activa comprueba IsActiveReady() y, tras gastar el focus, llama a SetActiveCooldown(this, cooldown).
 - Activar(PlayerStats stats).
-- Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive, XenoActive y CaelaActive.
+- Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive, XenoActive, CaelaActive y ZhexActive.
 - CanStop(PlayerStats stats): opcional. Si pulsar otra vez la termina, como la de Xeno. PlayerHUD muestra entonces "Terminar".
+- GetMissing(PlayerStats stats): opcional. Lo que falta para usarla, aparte de focus y cooldown, como el Ímpetu de Caela. PlayerHUD muestra "Falta ...".
 
 PlayerStats llama a Deactivate de la activa y de la pasiva, detiene sus corrutinas y reinicia sus cooldowns al cambiar de clase y al destruir al jugador. El estado de una habilidad se guarda por jugador en un diccionario y se borra en Deactivate.
 
@@ -251,7 +252,7 @@ Flujo:
 4. Se reduce la velocidad del jugador un 80 % durante 0,15 s.
 5. PlayerHealth activa una ventana de invulnerabilidad de 0,3 s (parryInvulnerability).
 6. Se recupera la velocidad.
-7. Se aplica el cooldown común: parryCooldown (1,5 s; Caela lo reduce).
+7. Se aplica el cooldown común: parryCooldown (1,5 s). ShortenParryCooldown() la acorta con la espera ya en marcha: lo usa Caela tras un parry con éxito.
 
 Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
 
@@ -291,13 +292,13 @@ Al recibir un ataque, TakeDamage comprueba en este orden:
 2. Otra invulnerabilidad activa (daño, dash o habilidad): ignora el ataque.
 3. Ninguna: aplica el daño.
 
-Cada ataque cuenta una sola vez por parry. Un proyectil se identifica por sí mismo; el resto de ataques, por su enemigo. Durante un bloqueo largo (Caela), el mismo enemigo vuelve a contar cada 0,9 s (parryRepeatInterval).
+Cada ataque cuenta una sola vez por parry. Un proyectil se identifica por sí mismo; el resto de ataques, por su enemigo. Con el mismo parry aún activo, el mismo enemigo vuelve a contar a los 0,9 s (parryRepeatInterval). EndParryInvulnerability() lo corta antes: lo usa la Represalia de Caela.
 
 TakeDamage() devuelve si ha quitado vida. El tirón de Nhoi lo usa para no atraer a quien lo evita.
 
 Cuando cuenta un parry:
 - Marca y aturde al enemigo mediante EnemyCombat.SetParryAffected().
-- Lanza CombatEvents.OnParrySuccess.
+- Lanza CombatEvents.OnParrySuccess, con el enemigo.
 - Activa SlowMotionController.
 
 ---
@@ -419,7 +420,7 @@ Proyectil del jugador.
 Responsabilidades:
 - Movimiento lineal.
 - Tiempo de vida.
-- Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños. Con Shot.onFirstHit avisa de cada enemigo golpeado, una vez por disparo.
+- Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños.
 - Se detiene en lo primero que golpea: un enemigo o un bloque. Con Shot.pierces atraviesa enemigos, pero no bloques.
 - Los proyectiles de los ecos no tienen Shot: hacen el daño normal del arma.
 - Destrucción tras impacto.
@@ -452,15 +453,16 @@ Ninguna puede pasar de 25 (SOWeapon.SpreadLimit), salvo la Escopeta automática:
 Clase estática por la que pasan todos los ataques del jugador: MeleeSlash, MeleeSlashEco, Projectile y la explosión de BladeEcho.
 
 - HitWithWeapon(): golpe con el arma melee o a distancia equipada, con un multiplicador opcional (1,25 en los ecos).
-- SharedDamage: daño del jugador que comparten todos los impactos de un mismo ataque (enemigos de un melee o perdigones de un disparo). Lo fija el primer impacto, así que un bonus que se gasta con él, como el de Caela, vale para todo el ataque.
-- Hit(): golpe con valores propios. Lo usa la explosión de Blade, que combina las dos armas.
-- HitDirect() y Explode(): daño de los objetos, a uno o a los que toque un círculo. No es un golpe: sin crítico, ni parry, ni estabilidad, ni OnPlayerHit. Así una pasiva no se activa a sí misma sin fin.
+- SharedDamage: daño del jugador que comparten todos los impactos de un mismo ataque (enemigos de un melee o perdigones de un disparo). Lo fija el primer impacto, así que un bonus que se gasta con él vale para todo el ataque.
+- Hit(): golpe con valores propios. Lo usan la explosión de Blade, que combina las dos armas, y el contraataque de Caela.
+- HitDirect() y Explode(): daño de los objetos, a uno o a los que toque un círculo. No es un golpe: sin crítico, ni parry, ni estabilidad, ni OnPlayerHit. Así una pasiva no se activa a sí misma sin fin. Explode() puede ignorar a un enemigo.
+- HitExact(): daño que ya es definitivo (DamageContext.isExact): no lo cambian los objetos ni los aumentos de daño que sufra el enemigo. Lo usan la herida y el Mordisco de Zhex.
 
 En cada golpe: consume la marca de parry (que dobla la estabilidad que quita, ParryStabilityMultiplier), calcula el daño con DamageCalculator, llama a EnemyCombat.ReceiveHit e intenta el robo de vida.
 
 ### DamageCalculator
 
-Clase estática que solo calcula. La usan PlayerAttack y, para daño ya calculado, las habilidades de Zhex.
+Clase estática que solo calcula. La usan PlayerAttack y, para daño ya calculado, StatusDot.
 
 Método:
 CalculatePlayerDamage()
@@ -504,7 +506,7 @@ Devuelve DamageContext (clase, no struct):
 
 DamageCalculator solo calcula: no lanza eventos.
 
-CreatePureDamage(): crea un DamageContext con un daño ya calculado. Lo usan las habilidades de Zhex.
+CreatePureDamage(): crea un DamageContext con un daño ya calculado. Lo usan HitDirect, HitExact y StatusDot.
 
 DamageResult (SDamageResult.cs) sigue en el proyecto, pero ya no se utiliza.
 
@@ -944,20 +946,20 @@ Durante un parry exitoso:
 | Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere, LeveePassive.SkipWait | 300 / 450 |
 | Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, que da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 500 / 600 |
 | Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
-| Caela | Parry más barato y frecuente; cada parry exitoso da una carga de daño y robo de vida | Bloqueo de 3 s con parry; potencia el siguiente golpe según las cargas | 225 / 225 |
-| Zhex | Uno de cada 6 disparos planta una semilla (DoT). Un golpe melee devora 2 o más. Si el enemigo muere con ellas, saltan; si lo tocó el ritual (ZhexRitualZone.HasTouched), curan | Zona en el cursor (ZhexRitualZone) que planta 3 semillas, paraliza y devora al terminar | 300 / 400 |
+| Caela | Parry más barato. Cada parry con éxito da una carga de Ímpetu: daño y multiplicador de parry | Gasta las cargas (CaelaPassive.StartRetaliation, que conserva su efecto) y bloquea 1 s. Si la golpean, OnParrySuccess le dice quién, y contraataca y explota. Acaba con EndRetaliation, que devuelve cargas | 200 / 300 |
+| Zhex | Los disparos dejan herida (WoundDot). El melee la contagia o, con el Hambre llena, la devora. Al morir, pasa a otro | 0,75 s quieto y después una zona en el cursor (ZhexRitualZone) que hiere, ralentiza y da Hambre | 250 / 400 |
 
 ### CombatEvents
 
 | Evento | Quién lo lanza | Quién lo escucha |
 |---|---|---|
 | OnPlayerAttack | WeaponHandler (melee), Projectile (ranged) | BladePassive |
-| OnPlayerShot | WeaponHandler, una vez por disparo y antes de crear los proyectiles. Se puede cambiar el Shot | ZhexPassive, LeveePassive |
-| OnMeleeHit | MeleeArea, por cada enemigo y después del daño | ZhexPassive |
-| OnPlayerHit | EnemyCombat.ReceiveHit | LeveePassive, CaelaActive, PlayerItems |
-| OnParrySuccess | PlayerHealth | CaelaPassive, PlayerItems |
+| OnPlayerShot | WeaponHandler, una vez por disparo y antes de crear los proyectiles. Se puede cambiar el Shot | LeveePassive |
+| OnMeleeHit | MeleeArea, una vez con todos los enemigos golpeados en ese frame, después del daño. Si otro entra más tarde en la zona del golpe, se lanza de nuevo solo con él | ZhexPassive |
+| OnPlayerHit | EnemyCombat.ReceiveHit | LeveePassive, ZhexPassive, PlayerItems |
+| OnParrySuccess | PlayerHealth, con el enemigo que atacó | CaelaPassive, CaelaActive (solo en Represalia), PlayerItems |
 | OnDash | PlayerMovement | BladePassive, ClaymorePassive, PlayerItems |
-| OnParry | PlayerMovement | ClaymorePassive, PlayerItems |
+| OnParry | PlayerMovement | ClaymorePassive, CaelaPassive, PlayerItems |
 | OnPotion | PlayerPotions, al empezar a beber | ClaymorePassive |
 | OnDashEvade | Nadie | Nadie |
 | OnEnemyKilled | EnemyCombat.ReceiveHit | RunManager (bajas, experiencia y oro), ZhexPassive, PlayerItems |
@@ -972,14 +974,16 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 
 ### DoT
 
-- BaseDotInstance: clase base con duración, Tick() y Explode().
-- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene: Apply() lo añade con el primer DoT. GetStacks() cuenta y Consume() quita los de un tipo y devuelve el daño que les quedaba. Dibuja un punto bajo el enemigo por cada semilla.
-- StatusDot: quemadura, sangrado o semillas de Zhex (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración, salvo que al que ya tiene le quede más daño por hacer. Las semillas suman hasta 3 acumulaciones (Stacks), con una sola duración. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
-- EnemyBolts: virotes de la Destrozadora. Cambia EnemyStats.speedMultiplier y el daño que recibe el enemigo. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
+- BaseDotInstance: clase base con Tick(), IsPaused e IsFinished.
+- EnemyDotController: lista de DoT de un enemigo. Ningún prefab lo tiene: se añade con el primer DoT. Apply() pone quemaduras y sangrados; AddWound(), GetWound() y ConsumeWound(), la herida de Zhex. HasAny() dice si tiene alguno, e IsSuffering(), si alguno le está haciendo daño ahora. Dibuja bajo el enemigo un punto que crece con la herida.
+- StatusDot: quemadura o sangrado (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración, salvo que al que ya tiene le quede más daño por hacer. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
+- WoundDot: herida de Zhex. Guarda una cantidad en vez de una duración: cada segundo hace una parte y la resta. Se pausa sola si nadie llama a Add() o KeepActive(). Los números están en ZhexPassive.
+- EnemyBolts: virotes de la Destrozadora. Ralentiza y cambia el daño que recibe el enemigo.
+- Ralentizar: EnemyStats.SetSlow(origen, parte) y RemoveSlow(origen). Las de distintos orígenes se multiplican. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
 
 ### Parálisis y aturdimiento
 
-EnemyCombat.Paralyze() es la parálisis que causa el jugador (el ritual de Zhex, romper la estabilidad o un parry), y no afecta a los jefes. Si coinciden varias, cuenta la que acabe más tarde. Usa Stun(), que los jefes también se aplican a sí mismos. Stun() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
+EnemyCombat.Paralyze() es la parálisis que causa el jugador (romper la estabilidad o un parry), y no afecta a los jefes. Si coinciden varias, cuenta la que acabe más tarde. Usa Stun(), que los jefes también se aplican a sí mismos. Stun() apaga los scripts del enemigo que cumplen IEnemyBehaviour, detiene sus corrutinas y los enciende al terminar. Cada uno deja sus variables como al principio en OnDisable. Una IA nueva debe implementar IEnemyBehaviour. Mientras dura, el enemigo tampoco daña por contacto.
 
 ---
 

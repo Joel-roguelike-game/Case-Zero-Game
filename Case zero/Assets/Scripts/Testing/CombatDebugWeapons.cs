@@ -682,11 +682,11 @@ public static partial class CombatDebug
 
         List<float> times = new();
         yield return FireShots(1, times);
-        float oneBolt = stats.speedMultiplier;
+        float oneBolt = stats.SpeedMultiplier;
         yield return FireShots(3, times);
-        float fullBolts = stats.speedMultiplier;
+        float fullBolts = stats.SpeedMultiplier;
         yield return new WaitForSeconds(6.2f);
-        float noBolts = stats.speedMultiplier;
+        float noBolts = stats.SpeedMultiplier;
         yield return FireShots(1, times);
 
         float damage = RangedDamage(180f);

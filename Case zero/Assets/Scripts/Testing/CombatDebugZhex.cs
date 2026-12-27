@@ -11,99 +11,149 @@ using UnityEngine;
  */
 public static partial class CombatDebug
 {
-    private const string CaseZhexShot = "Zhex: bala de sangre y semilla";
-    private const string CaseZhexDevour = "Zhex: máximo 3 semillas y devorar";
+    private const string CaseZhexWound = "Zhex: herida, pausa y reactivarla";
+    private const string CaseZhexTick = "Zhex: máximo por segundo y final de la herida";
+    private const string CaseZhexSpread = "Zhex: contagio";
     private const string CaseZhexPlague = "Zhex: plaga al morir";
+    private const string CaseZhexHunger = "Zhex: cómo sube y baja el Hambre";
+    private const string CaseZhexBite = "Zhex: Mordisco";
     private const string CaseZhexRitual = "Zhex: ritual";
 
-    // Rifle con el daño de Zhex: 12 + 125 % de 10. Cada semilla hace el 33 %
+    // Rifle con el daño de Zhex: 12 + 125 % de 10. La herida guarda el 75 %
     private const float ZhexShot = 24.5f;
-    private const float ZhexSeed = 8.085f;
+    private const float ZhexWound = 18.375f;
 
     private static List<MenuTest> CreateZhexTests() => new()
     {
-        new MenuTest { name = CaseZhexShot, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexShot),
-            help = "Automática (11 s): 6 disparos. El sexto es rojo y planta una semilla, con 8 números negros." },
-        new MenuTest { name = CaseZhexDevour, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexDevour),
-            help = "Automática: un golpe a dos enemigos. Devora al de 3 semillas y no al de 1." },
+        new MenuTest { name = CaseZhexWound, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexWound),
+            help = "Automática (6 s): un disparo, dos números negros y la herida se pausa. Otro disparo la reactiva." },
+        new MenuTest { name = CaseZhexTick, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexTick),
+            help = "Automática (2 s): una herida enorme hace 27 y una muy pequeña sale de golpe." },
+        new MenuTest { name = CaseZhexSpread, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexSpread),
+            help = "Automática (4 s): un golpe a tres enemigos. Mira cómo aparece el punto rojo en los demás." },
         new MenuTest { name = CaseZhexPlague, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexPlague),
-            help = "Automática (3 s): un enemigo muere con semillas y el más cercano recibe una." },
+            help = "Automática (3 s): un enemigo muere herido y su herida pasa al más cercano." },
+        new MenuTest { name = CaseZhexHunger, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexHunger),
+            help = "Automática (14 s): mira la barra granate. Sube cada vez más deprisa, espera 8 s y baja." },
+        new MenuTest { name = CaseZhexBite, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexBite),
+            help = "Automática (2 s): la barra se pone blanca y un golpe devora dos heridas y cura." },
         new MenuTest { name = CaseZhexRitual, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexRitual),
-            help = "Automática (5 s): el Bruiser se queda quieto 3 segundos, es devorado y vuelve a andar." }
+            help = "Automática (6 s): primero la activa de verdad, donde tengas el cursor. Después, un ritual sobre 5 enemigos." }
     };
 
     private static ZhexPassive Zhex => (ZhexPassive)player.classPassive;
 
-    private static int Seeds(EnemyCombat enemy)
+    private static float Wound(EnemyCombat enemy) => EnemyDotController.GetWoundAmount(enemy);
+
+    private static bool IsWoundPaused(EnemyCombat enemy) => EnemyDotController.GetWound(enemy)?.IsPaused ?? true;
+
+    // Como CheckDot, pero cada vez puede ser un daño distinto
+    private static string CheckWoundHits(string enemyName, EnemyCombat enemy, params float[] expected)
     {
-        return EnemyDotController.GetStacks(enemy, DotType.Seed);
+        List<DamageContext> hits = DotHits(enemy);
+        bool same = hits.Count == expected.Length;
+
+        for (int i = 0; same && i < expected.Length; i++)
+            same = Same(hits[i].damage, expected[i]) && hits[i].textColor.Value == Color.black;
+
+        return same ? null : $"{enemyName} recibe [{ToText(hits.ConvertAll(hit => hit.damage))}] de herida y debería recibir [{ToText(expected)}] en negro";
     }
 
-    private static IEnumerator TestZhexShot()
+    private static string CheckWounds(string moment, List<EnemyCombat> enemies, params float[] expected)
     {
-        EnemyCombat target = SpawnMeleeTargets(new Vector2(3f, 0f))[0];
-        yield return new WaitForSeconds(0.2f);
+        List<float> wounds = enemies.ConvertAll(Wound);
 
-        // Con la cadencia del Rifle serían 6 segundos solo de disparos
-        player.atkSpeedDist.SetFixed(noCritSource, 5f);
-        yield return FireShots(5, new List<float>());
-        int before = Seeds(target);
-        yield return FireShots(1, new List<float>());
-        int after = Seeds(target);
-        player.atkSpeedDist.RemoveModifiers(noCritSource);
-        yield return new WaitForSeconds(8.5f);
+        for (int i = 0; i < expected.Length; i++)
+            if (!Same(wounds[i], expected[i]))
+                return $"{moment} las heridas son [{ToText(wounds)}] y deberían ser [{ToText(expected)}]";
 
-        string error =
-            CheckHits("el enemigo", target, ZhexShot, ZhexShot, ZhexShot, ZhexShot, ZhexShot, ZhexShot) ??
-            CheckDot("el enemigo", target, 8, ZhexSeed, DotType.Seed);
-
-        if (before != 0 || after != 1)
-            error = $"{before} semillas tras 5 disparos y {after} tras 6, y deberían ser 0 y 1";
-
-        Report(CaseZhexShot, error, $"la sexta bala planta, y la semilla hace 8 veces {ZhexSeed:F1}");
+        return null;
     }
 
     /*
-     * Todo ocurre antes del primer segundo: ninguna semilla llega a hacer daño, y el único
-     * daño negro es el de devorar.
+     * Un disparo deja 18,375. En dos segundos hace 4,59 y 3,45, y se pausa con 10,34. Otro
+     * disparo la sube a 28,71 y vuelve a hacer daño.
      */
-    private static IEnumerator TestZhexDevour()
+    private static IEnumerator TestZhexWound()
     {
-        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(1.8f, 0f), new Vector2(1.8f, 1.2f));
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(3f, 0f));
         yield return new WaitForSeconds(0.2f);
 
-        player.currentHp = 40f;
-        EnemyDotController.Apply(targets[0], DotType.Bleed, player, 1f, 3f);
-        Zhex.Plant(player, targets[0], 2);
-        Zhex.Plant(player, targets[0], 2);
-        Zhex.Plant(player, targets[1], 1);
-        int most = Seeds(targets[0]);
+        yield return FireShots(1, new List<float>());
+        float left = ZhexWound * 0.75f * 0.75f;
+        yield return new WaitForSeconds(3.2f);
+        string error =
+            CheckHits("el enemigo", targets[0], ZhexShot) ??
+            CheckWoundHits("con un disparo", targets[0], ZhexWound * 0.25f, ZhexWound * 0.75f * 0.25f) ??
+            CheckWounds("en pausa,", targets, left);
+
+        if (!IsWoundPaused(targets[0]))
+            error ??= "la herida no se pausa a los 2 s sin disparos";
+
+        weaponHits.Clear();
+        yield return FireShots(1, new List<float>());
+
+        if (IsWoundPaused(targets[0]))
+            error ??= "otro disparo no la reactiva";
+
+        yield return new WaitForSeconds(1.1f);
+        error ??= CheckWoundHits("al reactivarla", targets[0], (left + ZhexWound) * 0.25f);
+        Report(CaseZhexWound, error, $"guarda {ZhexWound:F1}, hace el 25 % por segundo y se pausa sin perderse");
+    }
+
+    // El primero recibe además un 50 % más de daño de todo: a la herida no debe afectarle
+    private static IEnumerator TestZhexTick()
+    {
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(3f, 1f), new Vector2(3f, -1f));
+        targets[0].AddDamageTakenModifier(runner, 0.5f);
+        yield return new WaitForSeconds(0.2f);
+
+        Zhex.AddWound(player, targets[0], 200f);
+        Zhex.AddWound(player, targets[1], 3.9f);
+        yield return new WaitForSeconds(1.3f);
+
+        string error =
+            CheckWoundHits("el de 200", targets[0], 27f) ??
+            CheckWoundHits("el de 3,9", targets[1], 3.9f) ??
+            CheckWounds("después", targets, 173f, 0f);
+
+        Report(CaseZhexTick, error, "como mucho 27 por segundo, y el resto pequeño sale de golpe");
+    }
+
+    /*
+     * El primero llega con 56,25 y en pausa; el segundo, sin herida, y el tercero, con 56.
+     * El tercero solo puede subir hasta 56,25.
+     */
+    private static IEnumerator TestZhexSpread()
+    {
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(1.8f, 0f), new Vector2(1.8f, 1.2f), new Vector2(1.8f, -1.2f));
+        yield return new WaitForSeconds(0.2f);
+
+        Zhex.AddWound(player, targets[0], 100f);
+        yield return new WaitForSeconds(2.3f);
+        bool paused = IsWoundPaused(targets[0]);
+        Zhex.AddWound(player, targets[2], 56f);
         MeleeWithFullStamina(Vector2.right);
         yield return new WaitForSeconds(0.4f);
 
-        float devoured = ZhexSeed * 3f * 8f * 1.25f;
         float melee = MeleeDamage(115.5f);
         string error =
             CheckHits("el primero", targets[0], melee) ??
             CheckHits("el segundo", targets[1], melee) ??
-            CheckDot("el de 3 semillas", targets[0], 1, devoured, DotType.Seed) ??
-            CheckDot("el de 1 semilla", targets[1], 0, 0f, DotType.Seed);
+            CheckHits("el tercero", targets[2], melee) ??
+            CheckWounds("tras el golpe", targets, 56.25f, 11.25f, 56.25f);
 
-        if (most != 3)
-            error = $"acumula {most} semillas y el máximo es 3";
-        else if (Seeds(targets[0]) != 0 || Seeds(targets[1]) != 1)
-            error = $"quedan {Seeds(targets[0])} y {Seeds(targets[1])} semillas, y deberían ser 0 y 1";
-        else if (EnemyDotController.GetStacks(targets[0], DotType.Bleed) != 1)
-            error = "devorar también gasta el sangrado";
-        else if (!Same(player.currentHp, 41.6f))
-            error = $"la vida pasa de 40 a {player.currentHp:F1} y debería ser 41,6";
+        if (!paused)
+            error ??= "la herida no estaba en pausa antes del golpe";
+        else if (IsWoundPaused(targets[0]))
+            error ??= "el golpe no reactiva la herida en pausa";
 
-        Report(CaseZhexDevour, error, $"devorar 3 semillas hace {devoured:F1}, cura un 2 % y respeta el sangrado");
+        Report(CaseZhexSpread, error, "un 20 % de la mayor a los demás, sin pasar de ella, y la reactiva");
     }
 
     /*
      * Dos muertes: en la primera hay un enemigo a 2 y otro a 3,5; en la segunda, el único
-     * que queda está a 6.
+     * que queda está a 6,5.
      */
     private static IEnumerator TestZhexPlague()
     {
@@ -111,71 +161,154 @@ public static partial class CombatDebug
         yield return new WaitForSeconds(0.2f);
 
         targets[0].GetComponent<EnemyStats>().currentHealth = 1f;
-        Zhex.Plant(player, targets[0], 3);
+        Zhex.AddWound(player, targets[0], 100f);
         yield return new WaitForSeconds(1.2f);
         bool firstDead = targets[0].health.isDead;
-        int near = Seeds(targets[1]);
-        int far = Seeds(targets[2]);
+        float near = Wound(targets[1]);
+        float far = Wound(targets[2]);
 
-        targets[2].transform.position = targets[1].transform.position + (Vector3.up * 6f);
+        targets[2].transform.position = targets[1].transform.position + (Vector3.up * 6.5f);
         targets[1].GetComponent<EnemyStats>().currentHealth = 1f;
         yield return new WaitForSeconds(1.2f);
         bool secondDead = targets[1].health.isDead;
-        int outside = Seeds(targets[2]);
+        float outside = Wound(targets[2]);
 
         string error = null;
 
         if (!firstDead || !secondDead)
-            error = "las semillas no matan a los enemigos";
-        else if (near != 1 || far != 0)
-            error = $"el más cercano recibe {near} semillas y el otro {far}, y deberían ser 1 y 0";
-        else if (outside != 0)
-            error = "salta a un enemigo que está a 6 unidades, y el máximo es 5";
+            error = "la herida no mata a los enemigos";
+        else if (!Same(near, 75f) || !Same(far, 0f))
+            error = $"el más cercano recibe {near:F1} y el otro {far:F1}, y deberían ser 75 y 0";
+        else if (outside > 0f)
+            error = "salta a un enemigo que está a 6,5 unidades, y el máximo es 6";
 
-        Report(CaseZhexPlague, error, "salta una semilla al más cercano, y no pasa de 5 unidades");
+        Report(CaseZhexPlague, error, "lo que quedaba salta al más cercano, y no pasa de 6 unidades");
     }
 
     /*
-     * El tercer daño de las semillas coincide con el final del ritual: puede salir antes de
-     * devorar o quedar dentro de lo devorado. Las dos cosas son correctas.
+     * Un enemigo: 6 por segundo. Dos: 8. Seis: 14, que es el máximo. Una quemadura cuenta
+     * como una herida.
+     */
+    private static IEnumerator TestZhexHunger()
+    {
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(3f, 2f), new Vector2(3f, 1f), new Vector2(3f, 0f),
+            new Vector2(3f, -1f), new Vector2(4.5f, 1f), new Vector2(4.5f, -1f));
+        List<float> gains = new();
+        yield return new WaitForSeconds(0.2f);
+
+        foreach (int count in new[] { 1, 2, 6 })
+        {
+            for (int i = 0; i < count; i++)
+                EnemyDotController.Apply(targets[i], DotType.Burn, player, 1f, 10f);
+
+            yield return null;
+            float before = Zhex.GetHunger(player);
+            float start = Time.time;
+            yield return new WaitForSeconds(1f);
+            gains.Add((Zhex.GetHunger(player) - before) / (Time.time - start));
+        }
+
+        RemoveEnemies();
+        yield return null;
+        float top = Zhex.GetHunger(player);
+        yield return new WaitForSeconds(7.5f);
+        float kept = Zhex.GetHunger(player);
+        yield return new WaitForSeconds(1.5f);
+        float lost = kept - Zhex.GetHunger(player);
+
+        string error = null;
+
+        if (Mathf.Abs(gains[0] - 6f) > 0.3f || Mathf.Abs(gains[1] - 8f) > 0.3f || Mathf.Abs(gains[2] - 14f) > 0.3f)
+            error = $"sube [{ToText(gains)}] por segundo con 1, 2 y 6 enemigos, y debería ser [6 / 8 / 14]";
+        else if (!Same(top, kept))
+            error = $"baja de {top:F1} a {kept:F1} antes de los 8 s";
+        else if (Mathf.Abs(lost - 10f) > 1f)
+            error = $"en 1 s pierde {lost:F1} y debería perder 10";
+
+        Report(CaseZhexHunger, error, "6, 8 y 14 por segundo, y baja 10 por segundo a los 8 s");
+    }
+
+    // Todo ocurre antes del primer segundo: ninguna herida llega a hacer daño por su cuenta
+    private static IEnumerator TestZhexBite()
+    {
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(1.8f, 0f), new Vector2(1.8f, 1.2f), new Vector2(1.8f, -1.2f));
+        yield return new WaitForSeconds(0.2f);
+
+        player.currentHp = 40f;
+        Zhex.GainHunger(player, 150f);
+        float full = Zhex.GetHunger(player);
+        bool white = Meter.color == Color.white;
+
+        // Sin heridas no hay nada que devorar: la barra debe seguir llena
+        MeleeWithFullStamina(Vector2.right);
+        yield return new WaitForSeconds(0.8f);
+        float kept = Zhex.GetHunger(player);
+
+        Zhex.AddWound(player, targets[0], 100f);
+        Zhex.AddWound(player, targets[1], 40f);
+        MeleeWithFullStamina(Vector2.right);
+        yield return new WaitForSeconds(0.4f);
+
+        string error =
+            CheckWoundHits("el de 100", targets[0], 200f) ??
+            CheckWoundHits("el de 40", targets[1], 80f) ??
+            CheckWoundHits("el que no tenía", targets[2]) ??
+            CheckWounds("tras el Mordisco", targets, 0f, 0f, 0f);
+
+        if (!Same(full, 100f) || !white)
+            error = $"al llenarse vale {full:F0} y debería valer 100, con la barra blanca";
+        else if (!Same(kept, 100f))
+            error = $"golpear a enemigos sin herida la deja en {kept:F0} y debería seguir en 100";
+        else if (!Same(Zhex.GetHunger(player), 0f))
+            error ??= $"después queda {Zhex.GetHunger(player):F0} de Hambre y debería quedar 0";
+        else if (!Same(player.currentHp, 46.4f))
+            error ??= $"la vida pasa de 40 a {player.currentHp:F1} y debería ser 46,4";
+
+        Report(CaseZhexBite, error, "el doble de cada herida, un 4 % de vida por cada una y no contagia");
+    }
+
+    /*
+     * Primero se lanza de verdad, sin enemigos: la zona sale donde esté el cursor. Después,
+     * una zona sobre 5 enemigos, con otro fuera. La herida de 72 hace 18, 13,5 y 10,1: el
+     * tercer daño solo sale si dentro no se pausa.
      */
     private static IEnumerator TestZhexRitual()
     {
-        EnemyCombat outsider = SpawnMeleeTargets(new Vector2(0f, 5f))[0];
-        GameObject bruiser = SpawnEnemy("Bruiser");
-        EnemyStats stats = bruiser.GetComponent<EnemyStats>();
-        EnemyCombat target = bruiser.GetComponent<EnemyCombat>();
-        stats.baseHealth = 100000f;
-        stats.currentHealth = stats.baseHealth;
+        float speed = player.moveSpeed.Current;
+        player.TryActivate();
+        float casting = player.moveSpeed.Current;
+        bool early = Object.FindFirstObjectByType<ZhexRitualZone>() != null;
+        yield return new WaitForSeconds(0.85f);
+        bool created = Object.FindFirstObjectByType<ZhexRitualZone>() != null;
+        float after = player.moveSpeed.Current;
+        float focus = player.currentFocus;
+        ZhexRitualZone.Clear();
 
-        ((ZhexActive)player.classActive).Cast(player, bruiser.transform.position);
+        List<EnemyCombat> targets = SpawnMeleeTargets(new Vector2(2f, 0f), new Vector2(2f, 1.2f), new Vector2(2f, -1.2f),
+            new Vector2(3.2f, 0.6f), new Vector2(3.2f, -0.6f), new Vector2(-4f, 0f));
+        EnemyStats inside = targets[0].GetComponent<EnemyStats>();
+        EnemyStats outside = targets[5].GetComponent<EnemyStats>();
         yield return new WaitForSeconds(0.2f);
-        int planted = Seeds(target);
-        Vector2 start = bruiser.transform.position;
-        yield return new WaitForSeconds(2.6f);
-        float movedInside = Vector2.Distance(start, bruiser.transform.position);
-        yield return new WaitForSeconds(0.5f);
-        int left = Seeds(target);
-        start = bruiser.transform.position;
-        yield return new WaitForSeconds(0.6f);
-        float movedAfter = Vector2.Distance(start, bruiser.transform.position);
 
-        List<float> hits = DotHits(target).ConvertAll(hit => hit.damage);
-        int ticks = hits.Count - 1;
-        string error = null;
+        ((ZhexActive)player.classActive).Cast(player, player.transform.position + (Vector3.right * 2.5f));
+        yield return new WaitForSeconds(0.1f);
+        string error = CheckWounds("al tocar la zona", targets, 72f, 72f, 72f, 72f, 72f, 0f);
+        float hunger = Zhex.GetHunger(player);
+        float slowed = inside.SpeedMultiplier;
+        float normal = outside.SpeedMultiplier;
+        yield return new WaitForSeconds(4.2f);
+        error ??= CheckWoundHits("el de dentro", targets[0], 18f, 13.5f, 10.125f);
 
-        if (planted != 3 || Seeds(outsider) != 0)
-            error = $"planta {planted} semillas dentro y {Seeds(outsider)} fuera, y deberían ser 3 y 0";
-        else if (movedInside > 0.01f)
-            error = $"el Bruiser se mueve {movedInside:F2} estando paralizado";
-        else if (left != 0)
-            error = $"al terminar quedan {left} semillas";
-        else if (ticks < 2 || ticks > 3 || !Same(hits[ticks], ZhexSeed * 3f * (8 - ticks) * 1.25f))
-            error = $"daño [{ToText(hits)}], y deberían ser 2 o 3 de {ZhexSeed * 3f:F1} y el 125 % de lo que queda";
-        else if (movedAfter < 0.1f)
-            error = "el Bruiser no vuelve a moverse al terminar";
+        if (!Same(casting, 0f) || !Same(after, speed) || early || !created)
+            error = $"al lanzarlo va a {casting:F1} y después a {after:F1} (normal {speed:F1}), y la zona {(created ? "" : "no ")}aparece{(early ? " antes de tiempo" : "")}";
+        else if (!Same(focus, 150f))
+            error = $"quedan {focus:F0} de focus y deberían ser 150";
+        else if (hunger < 40f || hunger > 44f)
+            error ??= $"5 enemigos dan {hunger:F1} de Hambre y el máximo por ritual es 40";
+        else if (!Same(slowed, 0.6f) || !Same(normal, 1f) || !Same(inside.SpeedMultiplier, 1f))
+            error ??= $"velocidad {slowed:F2} dentro, {normal:F2} fuera y {inside.SpeedMultiplier:F2} al acabar. Deberían ser 0,60, 1 y 1";
 
-        Report(CaseZhexRitual, error, $"3 semillas, 3 s quieto y daño {ToText(hits)}");
+        Report(CaseZhexRitual, error, "0,75 s quieto, herida de 72, 40 de Hambre y un 40 % más lentos");
     }
 }
 #endif

@@ -4,16 +4,18 @@ using UnityEngine;
 /*
  * EnemyDotController
  *
- * Daño con el tiempo de un enemigo. Se añade solo al recibir el primero.
+ * Daño con el tiempo de un enemigo: quemadura, sangrado y la herida de Zhex. Se añade solo
+ * al recibir el primero.
  */
 public class EnemyDotController : MonoBehaviour
 {
-    private const float SeedMarkSize = 0.3f;
-    private const float SeedMarkSpacing = 0.4f;
-    private static readonly Color SeedMarkColor = new Color(0.5f, 0f, 0.05f);
+    private const float MinMarkSize = 0.25f;
+    private const float MaxMarkSize = 0.75f;
+    private const float PausedAlpha = 0.35f;
+    private static readonly Color WoundMarkColor = new Color(0.5f, 0f, 0.05f);
 
-    private List<BaseDotInstance> dots = new();
-    private readonly List<SpriteRenderer> seedMarks = new();
+    private readonly List<BaseDotInstance> dots = new();
+    private SpriteRenderer woundMark;
 
     private EnemyCombat enemy;
 
@@ -28,40 +30,83 @@ public class EnemyDotController : MonoBehaviour
         {
             dots[i].Tick(enemy);
 
-            if (dots[i].remainingDuration <= 0)
+            if (dots[i].IsFinished)
                 dots.RemoveAt(i);
         }
 
         // El propio daño de esta vuelta puede haberlo matado
         if (!enemy.health.isDead)
-            UpdateSeedMarks();
+            UpdateWoundMark();
+    }
+
+    private static EnemyDotController GetOrAdd(EnemyCombat enemy)
+    {
+        return enemy.TryGetComponent(out EnemyDotController controller) ? controller : enemy.gameObject.AddComponent<EnemyDotController>();
     }
 
     /*
-     * Aplica daño con el tiempo. Un enemigo solo tiene uno de cada tipo: repetirlo renueva
-     * su duración y, si maxStacks lo permite, suma acumulaciones. Sin acumulaciones, uno
-     * flojo no sustituye a otro al que le quede más daño: pueden venir de dos sitios, como
-     * la Guadaña y un objeto.
+     * Aplica una quemadura o un sangrado. Un enemigo solo tiene uno de cada tipo: repetirlo
+     * renueva su duración. Uno flojo no sustituye a otro al que le quede más daño: pueden
+     * venir de dos sitios, como la Guadaña y un objeto.
      */
-    public static void Apply(EnemyCombat enemy, DotType type, PlayerStats owner, float damagePerTick, float duration, int stacks = 1, int maxStacks = 1)
+    public static void Apply(EnemyCombat enemy, DotType type, PlayerStats owner, float damagePerTick, float duration)
     {
         if (enemy.health.isDead)
             return;
 
-        if (!enemy.TryGetComponent(out EnemyDotController controller))
-            controller = enemy.gameObject.AddComponent<EnemyDotController>();
-
-        StatusDot dot = controller.Find(type);
+        EnemyDotController controller = GetOrAdd(enemy);
+        StatusDot dot = (StatusDot)controller.dots.Find(d => d is StatusDot status && status.type == type);
 
         if (dot == null)
         {
             dot = new StatusDot(type);
             controller.dots.Add(dot);
         }
-        else if (maxStacks == 1 && damagePerTick * duration < dot.RemainingDamage)
+        else if (damagePerTick * duration < dot.RemainingDamage)
             return;
 
-        dot.Refresh(owner, damagePerTick, duration, stacks, maxStacks);
+        dot.Refresh(owner, damagePerTick, duration);
+    }
+
+    // Suma a la herida del enemigo, o se la abre si no tenía
+    public static void AddWound(EnemyCombat enemy, PlayerStats owner, ZhexPassive rules, float amount)
+    {
+        if (enemy.health.isDead || amount <= 0f)
+            return;
+
+        WoundDot wound = GetWound(enemy);
+
+        if (wound == null)
+        {
+            wound = new WoundDot(owner, rules);
+            GetOrAdd(enemy).dots.Add(wound);
+        }
+
+        wound.Add(amount);
+    }
+
+    // null si no tiene. Un enemigo muerto conserva la suya: la lee la plaga de Zhex
+    public static WoundDot GetWound(EnemyCombat enemy)
+    {
+        return enemy.TryGetComponent(out EnemyDotController controller) ? (WoundDot)controller.dots.Find(d => d is WoundDot) : null;
+    }
+
+    public static float GetWoundAmount(EnemyCombat enemy)
+    {
+        WoundDot wound = GetWound(enemy);
+        return wound != null ? wound.Amount : 0f;
+    }
+
+    // Quita la herida y devuelve lo que quedaba
+    public static float ConsumeWound(EnemyCombat enemy)
+    {
+        WoundDot wound = GetWound(enemy);
+
+        if (wound == null)
+            return 0f;
+
+        enemy.GetComponent<EnemyDotController>().dots.Remove(wound);
+        return wound.Amount;
     }
 
     public static bool HasAny(EnemyCombat enemy)
@@ -69,61 +114,47 @@ public class EnemyDotController : MonoBehaviour
         return enemy.TryGetComponent(out EnemyDotController controller) && controller.dots.Count > 0;
     }
 
-    public static int GetStacks(EnemyCombat enemy, DotType type)
+    // Tiene alguno haciéndole daño ahora: una herida en pausa no cuenta
+    public static bool IsSuffering(EnemyCombat enemy)
     {
-        StatusDot dot = enemy.TryGetComponent(out EnemyDotController controller) ? controller.Find(type) : null;
-        return dot != null ? dot.Stacks : 0;
+        return enemy.TryGetComponent(out EnemyDotController controller) && controller.dots.Exists(dot => !dot.IsPaused);
     }
 
-    // Quita los de ese tipo y devuelve el daño que les quedaba
-    public float Consume(DotType type)
+    /*
+     * Un punto bajo el enemigo: cuanto mayor es la herida, más grande. En pausa, casi
+     * transparente.
+     */
+    private void UpdateWoundMark()
     {
-        StatusDot dot = Find(type);
+        WoundDot wound = GetWound(enemy);
 
-        if (dot == null)
-            return 0f;
-
-        dots.Remove(dot);
-        return dot.Explode();
-    }
-
-    private StatusDot Find(DotType type)
-    {
-        return (StatusDot)dots.Find(d => d is StatusDot status && status.type == type);
-    }
-
-    // Un punto bajo el enemigo por semilla: Zhex necesita saber si tiene suficientes
-    private void UpdateSeedMarks()
-    {
-        int seeds = GetStacks(enemy, DotType.Seed);
-
-        while (seedMarks.Count > seeds)
-            RemoveSeedMark();
-
-        while (seedMarks.Count < seeds)
+        if (wound == null)
         {
-            Bounds body = GetComponent<Collider2D>().bounds;
-            float x = body.center.x + ((seedMarks.Count - 1) * SeedMarkSpacing);
-            SpriteRenderer mark = AttackVisuals.CreateSector(transform, 360f);
-            AttackVisuals.Place(mark, new Vector2(x, body.min.y - 0.25f), Vector2.one * SeedMarkSize, 0f);
-            mark.color = SeedMarkColor;
-            seedMarks.Add(mark);
+            RemoveWoundMark();
+            return;
         }
+
+        if (woundMark == null)
+            woundMark = AttackVisuals.CreateSector(transform, 360f);
+
+        Bounds body = GetComponent<Collider2D>().bounds;
+        float size = Mathf.Lerp(MinMarkSize, MaxMarkSize, wound.Intensity);
+        AttackVisuals.Place(woundMark, new Vector2(body.center.x, body.min.y - 0.35f), Vector2.one * size, 0f);
+        woundMark.color = WoundMarkColor;
+        AttackVisuals.SetAlpha(woundMark, wound.IsPaused ? PausedAlpha : 1f);
     }
 
-    private void RemoveSeedMark()
+    private void RemoveWoundMark()
     {
-        SpriteRenderer mark = seedMarks[^1];
-        seedMarks.RemoveAt(seedMarks.Count - 1);
+        if (woundMark != null)
+            Destroy(woundMark.gameObject);
 
-        if (mark != null)
-            Destroy(mark.gameObject);
+        woundMark = null;
     }
 
-    // Al morir. Las semillas siguen en la lista: las lee la plaga de Zhex
+    // Al morir
     private void OnDisable()
     {
-        while (seedMarks.Count > 0)
-            RemoveSeedMark();
+        RemoveWoundMark();
     }
 }

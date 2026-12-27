@@ -4,9 +4,9 @@ using UnityEngine;
 /*
  * ZhexRitualZone
  *
- * Zona del ritual de Zhex. El primer contacto de cada enemigo le planta semillas y lo
- * paraliza hasta que la zona acaba. Entonces devora a todos los que la han tocado. Si
- * uno muere antes con semillas, ZhexPassive lo da por devorado y cura igual.
+ * Zona del ritual de Zhex. El primer contacto de cada enemigo le abre una herida y da
+ * Hambre. Mientras está dentro va más lento y su herida no se pausa. Los números están en
+ * ZhexActive.
  */
 public class ZhexRitualZone : MonoBehaviour
 {
@@ -14,46 +14,35 @@ public class ZhexRitualZone : MonoBehaviour
     private const int ZoneOrder = 10;
     private static readonly Color ZoneColor = new Color(0.35f, 0f, 0.08f, 0.6f);
 
+    // Se renueva en cada frame. El margen cubre un frame lento
+    private const float KeepActiveTime = 0.2f;
+
     private PlayerStats owner;
     private ZhexPassive passive;
-    private float radius;
+    private ZhexActive rules;
     private float endTime;
-    private int seeds;
+    private float hungerGiven;
 
     private readonly HashSet<EnemyCombat> touched = new();
+    private HashSet<EnemyCombat> inside = new();
 
-    private static readonly List<ZhexRitualZone> zones = new();
-
-    public static bool HasTouched(EnemyCombat enemy) => zones.Exists(zone => zone.touched.Contains(enemy));
-
-    private void OnEnable()
-    {
-        zones.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        zones.Remove(this);
-    }
-
-    public static void Create(PlayerStats owner, ZhexPassive passive, Vector2 position, float radius, float duration, int seeds)
+    public static void Create(PlayerStats owner, ZhexActive rules, Vector2 position)
     {
         ZhexRitualZone zone = new GameObject("ZhexRitual").AddComponent<ZhexRitualZone>();
         zone.transform.position = position;
         zone.owner = owner;
-        zone.passive = passive;
-        zone.radius = radius;
-        zone.endTime = Time.time + duration;
-        zone.seeds = seeds;
+        zone.passive = (ZhexPassive)owner.classPassive;
+        zone.rules = rules;
+        zone.endTime = Time.time + rules.duration;
 
         // Un sector de 360 grados es un círculo
         SpriteRenderer visual = AttackVisuals.CreateSector(zone.transform, 360f);
-        AttackVisuals.Place(visual, position, Vector2.one * (radius * 2f), 0f);
+        AttackVisuals.Place(visual, position, Vector2.one * (rules.radius * 2f), 0f);
         visual.color = ZoneColor;
         visual.sortingOrder = ZoneOrder;
     }
 
-    // Sin devorar: al cambiar de sala, de personaje o morir
+    // Al cambiar de sala, de personaje o morir
     public static void Clear()
     {
         foreach (ZhexRitualZone zone in FindObjectsByType<ZhexRitualZone>(FindObjectsSortMode.None))
@@ -64,25 +53,52 @@ public class ZhexRitualZone : MonoBehaviour
     {
         if (Time.time >= endTime)
         {
-            Finish();
+            Destroy(gameObject);
             return;
         }
 
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, radius))
-            if (col.TryGetComponent(out EnemyCombat enemy) && !enemy.health.isDead && touched.Add(enemy))
-            {
-                passive.Plant(owner, enemy, seeds);
-                enemy.Paralyze(endTime - Time.time);
-            }
+        HashSet<EnemyCombat> now = new();
+
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, rules.radius))
+            if (col.TryGetComponent(out EnemyCombat enemy) && !enemy.health.isDead)
+                now.Add(enemy);
+
+        foreach (EnemyCombat enemy in inside)
+            if (!now.Contains(enemy))
+                RemoveSlow(enemy);
+
+        foreach (EnemyCombat enemy in now)
+        {
+            if (touched.Add(enemy))
+                Touch(enemy);
+
+            EnemyDotController.GetWound(enemy)?.KeepActive(KeepActiveTime);
+            enemy.GetComponent<EnemyStats>().SetSlow(this, enemy.IsBoss ? rules.bossSlow : rules.slow);
+        }
+
+        inside = now;
     }
 
-    private void Finish()
+    // Una vez por enemigo, aunque salga y vuelva a entrar
+    private void Touch(EnemyCombat enemy)
     {
-        // Con una basta: el jugador puede haber devorado antes, y la plaga deja solo una
-        foreach (EnemyCombat enemy in touched)
-            if (enemy != null)
-                passive.Devour(owner, enemy, 1);
+        passive.AddWound(owner, enemy, (owner.caCDmg.Current + owner.distDmg.Current) * rules.woundPercent / 100f);
 
-        Destroy(gameObject);
+        float hunger = Mathf.Min(rules.hungerPerEnemy, rules.maxHunger - hungerGiven);
+        hungerGiven += hunger;
+        passive.GainHunger(owner, hunger);
+    }
+
+    // Al terminar o quitarla, los que siguen dentro recuperan su velocidad
+    private void OnDisable()
+    {
+        foreach (EnemyCombat enemy in inside)
+            RemoveSlow(enemy);
+    }
+
+    private void RemoveSlow(EnemyCombat enemy)
+    {
+        if (enemy != null)
+            enemy.GetComponent<EnemyStats>().RemoveSlow(this);
     }
 }

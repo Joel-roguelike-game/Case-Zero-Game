@@ -15,14 +15,13 @@ public static partial class CombatDebug
     private const string CasePotion = "beber una poción";
     private const string CasePotionHit = "beber recibiendo daño";
     private const string CaseCooldowns = "cooldown de las 5 habilidades";
-    private const string CaseRitualDeath = "morir en el ritual también cura";
     private const string CaseAmmo = "munición máxima y de las cajas";
     private const string CaseLevelSpread = "niveles distintos en la misma sala";
 
     // El de Xeno es el de los primeros 5 s. El completo se mira en su propia prueba
     private static readonly Dictionary<string, float> expectedCooldowns = new()
     {
-        ["Class_Levee"] = 15f, ["Class_Xeno"] = 5f, ["Class_Blade"] = 3f, ["Class_Caela"] = 15f, ["Class_Zhex"] = 20f
+        ["Class_Levee"] = 15f, ["Class_Xeno"] = 5f, ["Class_Blade"] = 3f, ["Class_Caela"] = 10f, ["Class_Zhex"] = 12f
     };
 
     private static readonly Dictionary<string, int> expectedMaxAmmo = new()
@@ -42,9 +41,6 @@ public static partial class CombatDebug
 
     private static MenuTest CreateCooldownTest() => new MenuTest { name = CaseCooldowns, prepare = PrepareCooldowns,
         help = "Automática (3 s): usa las 5 habilidades. Mira los segundos sobre el círculo de focus." };
-
-    private static MenuTest CreateRitualDeathTest() => new MenuTest { name = CaseRitualDeath, prepare = PrepareRitualDeath,
-        help = "Automática (2 s): un enemigo muere por las semillas antes de acabar el ritual." };
 
     private static MenuTest CreateAmmoTest() => new MenuTest { name = CaseAmmo, prepare = PrepareAmmo,
         help = "Automática: máximos de las 10 armas y 2000 cajas de cada una." };
@@ -159,11 +155,11 @@ public static partial class CombatDebug
     private static void PrepareCooldowns()
     {
         PrepareRoom();
-        SpawnStillEnemy("Abomination");
-        runner.StartCoroutine(TestCooldowns());
+        EnemyCombat target = SpawnStillEnemy("Abomination").GetComponent<EnemyCombat>();
+        runner.StartCoroutine(TestCooldowns(target));
     }
 
-    private static IEnumerator TestCooldowns()
+    private static IEnumerator TestCooldowns(EnemyCombat target)
     {
         string error = null;
 
@@ -175,6 +171,10 @@ public static partial class CombatDebug
             // Blade necesita un eco al que ir
             if (expected.Key == "Class_Blade")
                 CombatEvents.OnDash?.Invoke(player);
+
+            // Caela necesita Ímpetu
+            if (expected.Key == "Class_Caela")
+                GiveCharges(4, target);
 
             player.TryActivate();
 
@@ -199,40 +199,7 @@ public static partial class CombatDebug
         }
 
         UseClass("Class_Levee");
-        Report(CaseCooldowns, error, "Levee 15, Xeno 5 al empezar, Blade 3, Caela 15 y Zhex 20");
-    }
-
-    private static void PrepareRitualDeath()
-    {
-        PrepareRoom();
-        UseClass("Class_Zhex");
-        runner.StartCoroutine(TestRitualDeath());
-    }
-
-    private static IEnumerator TestRitualDeath()
-    {
-        EnemyCombat target = SpawnStillEnemy("Bruiser").GetComponent<EnemyCombat>();
-        EnemyCombat outsider = SpawnStillEnemy("Bruiser").GetComponent<EnemyCombat>();
-
-        // Fuera de la zona, que mide 3, y al alcance de la plaga, que llega a 5
-        outsider.transform.position = target.transform.position + (Vector3.up * 4.2f);
-        yield return new WaitForSeconds(0.2f);
-
-        player.currentHp = 40f;
-        target.GetComponent<EnemyStats>().currentHealth = 1f;
-        ((ZhexActive)player.classActive).Cast(player, target.transform.position);
-        yield return new WaitForSeconds(1.5f);
-        string error = null;
-
-        if (target != null && !target.health.isDead)
-            error = "las semillas no lo matan";
-        else if (!Same(player.currentHp, 41.6f))
-            error = $"de 40 de vida pasa a {player.currentHp:F1} y debería pasar a 41,6";
-        else if (Seeds(outsider) != 0)
-            error = "además de curar, la semilla salta al otro enemigo";
-
-        ZhexRitualZone.Clear();
-        Report(CaseRitualDeath, error, "cura un 2 % sin esperar al final");
+        Report(CaseCooldowns, error, "Levee 15, Xeno 5 al empezar, Blade 3, Caela 10 y Zhex 12");
     }
 
     // =========================
