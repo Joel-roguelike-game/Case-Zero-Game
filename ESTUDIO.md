@@ -1634,4 +1634,6 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 
 **Dónde viven los números.** Las pistas estaban solo en el código. Ahora están también en `Resources/Progression.asset`, y **ganan las del asset**: para ajustarlas, usa el Inspector. Lo mismo vale para el eco y las habilidades de Blade.
 
+**Una prueba que falla no siempre señala un fallo del juego.** "Efecto de cada pista" decía que las pistas seguían puestas en la run siguiente. En realidad comparaba la vida de Caela con un 80 escrito a mano, y su rework la dejó en 70. Ahora compara con `pClass.maxHP`: si una prueba copia un número del juego, se rompe cada vez que lo cambias.
+
 **Para practicar.** Pon `BlockSpacing` a 6 y ejecuta la prueba de las 6 cajas. ¿Cuántas salen, y por qué no se queda colgado el juego?

@@ -1871,17 +1871,17 @@ public static partial class CombatDebug
     }
 
     /*
-     * Una sola vez: pide repetir las que han cambiado con las pistas rebajadas, Blade y las
-     * cajas (27-12-2026).
+     * Una sola vez: pide repetir las de la Katana y los Chakrams, que han cambiado de daño, y la de
+     * las pistas, que fallaba por error suyo (28-12-2026).
      */
     private static void AskToRepeat()
     {
-        const string repeatKey = SaveKey + ".Repeat20261227";
+        const string repeatKey = SaveKey + ".Repeat20261228";
 
         if (UnityEditor.EditorPrefs.GetBool(repeatKey))
             return;
 
-        foreach (string name in new[] { CaseBlocks, CaseGateAmmo, CaseTimedAmmo, CaseClueChances, CaseClueEffects, CaseEchoAttacks, CaseKeyBladeActive })
+        foreach (string name in new[] { CaseKatana, CaseChakram, CaseClueEffects })
             tested.Remove(name);
 
         UnityEditor.EditorPrefs.SetBool(repeatKey, true);

@@ -333,7 +333,7 @@ public static partial class CombatDebug
 
         player.LoadClass(player.pClass);
 
-        if (!Same(player.maxHP.Current, 80f))
+        if (!Same(player.maxHP.Current, player.pClass.maxHP))
             error ??= "las pistas siguen puestas en la run siguiente";
 
         Report(CaseClueEffects, error, "las 11 estadísticas mejoran lo que dice la carta");

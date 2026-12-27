@@ -15,7 +15,7 @@ public class KatanaPassive : WeaponPassive
     public float dashDuration = 0.14f;
     [Tooltip("Segundos de invulnerabilidad después de terminar el dash.")]
     public float extraInvulnerability = 0.2f;
-    public float dashDamagePercent = 270f;
+    public float dashDamagePercent = 300f;
     public float dashWidth = 1.5f;
 
     private PlayerMovement movement;

@@ -402,11 +402,11 @@ public static partial class CombatDebug
         Handler.TryMelee(Vector2.right);
         yield return new WaitForSeconds(0.5f);
 
-        float dash = MeleeDamage(270f);
+        float dash = MeleeDamage(300f);
         string error =
             CheckHits("el primero", targets[0], dash) ??
             CheckHits("el segundo", targets[1], dash) ??
-            CheckHits("el tercero", targets[2], MeleeDamage(90f), dash);
+            CheckHits("el tercero", targets[2], MeleeDamage(100f), dash);
 
         if (attacksInDash)
             error = "se puede atacar durante el dash";
@@ -573,7 +573,7 @@ public static partial class CombatDebug
         Handler.TryMelee(Vector2.right);
         yield return new WaitForSeconds(1.5f);
 
-        float hit = MeleeDamage(210f);
+        float hit = MeleeDamage(175f);
         string error =
             CheckHits("el golpeado", targets[0], hit) ??
             CheckHits("el primer rebote", targets[1], hit / 2f) ??

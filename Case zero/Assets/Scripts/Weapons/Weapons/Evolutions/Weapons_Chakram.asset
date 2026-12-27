@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: Chakrams
   category: 0
   isEvolution: 1
-  damagePercent: 210
+  damagePercent: 175
   flatDamage: 4.6
   stabilityBreak: 8
   attackSpeed: 2

@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponName: Katana
   category: 0
   isEvolution: 1
-  damagePercent: 90
+  damagePercent: 100
   flatDamage: 2.9
   stabilityBreak: 5.4
   attackSpeed: 3

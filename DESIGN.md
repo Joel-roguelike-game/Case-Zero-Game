@@ -280,11 +280,11 @@ El porcentaje se aplica al daño cuerpo a cuerpo o a distancia de la clase. La c
 
 | Evolución | Forma y alcance | Daño | Cadencia | Pasiva | Clases |
 |---|---|---|---|---|---|
-| Katana | Como la Espada | 90 % | 3 | El ataque es un dash corto hacia el cursor que daña a todos un 270 %, sin poder atacar mientras dura y con invulnerabilidad hasta 0,2 s después. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
+| Katana | Como la Espada | 100 % | 3 | El ataque es un dash corto hacia el cursor que daña a todos un 300 %, sin poder atacar mientras dura y con invulnerabilidad hasta 0,2 s después. Vuelve a estar listo tras 2 s sin atacar cuerpo a cuerpo | Levee, Selmon, Nyx, Blade, Kurai |
 | Claymore | Como la Maza. Cargada, estocada | 400 % | 0,5 | Se mantiene para cargar, de 0,5 a 3 s, con un 40 % menos de velocidad. Cada 0,1 s suma 3,3 % de alcance (máximo 100 %) y 15 % de daño (máximo 850 %). Golpea al soltar. Esquivar o hacer parry cancela la carga | Levee, Selmon, Nyx, Xeno, Morph |
 | Guadaña | Como la Maza | 330 % con un 10 % menos: 297 % | 1 | Atravesar enemigos con el dash los hace sangrar 3 s: 50 % del ataque cuerpo a cuerpo cada segundo. Uno por enemigo: repetirlo renueva la duración. Tras hacer sangrar, el siguiente ataque cuerpo a cuerpo, y solo ese, es un giro de 360 grados | Caela, Archivista, Zhex, Astra |
 | Alabarda | Como la Espada | 225 % | 1,25 | 50 % más de alcance. Con el borde exterior hace un 325 %, que tiene prioridad | Xeno, Morph, Caela, Archivista |
-| Chakrams | Como la Daga | 175 % con un 20 % más: 210 % | 2 | Golpea a un solo enemigo. Al acertar, un proyectil rebota entre enemigos a menos de 5 m, hasta 3 veces | Blade, Kurai, Zhex, Astra |
+| Chakrams | Como la Daga | 175 % | 2 | Golpea a un solo enemigo. Al acertar, un proyectil rebota entre enemigos a menos de 5 m, hasta 3 veces | Blade, Kurai, Zhex, Astra |
 | Fusil automático | - | 45 % | 4,5 | Precisión del 85 %. Mejora al disparar seguido: 1 s, 50 % / 4,8 / 90 %; 2 s, 55 % / 5,1 / 95 %; 3 s, 60 % / 5,5 / 100 %. Se pierde tras 0,5 s sin disparar | Levee, Kurai, Morph, Blade, Nyx |
 | Escopeta automática | - | 10 % por perdigón | 2 | 12 perdigones en 60 grados. Si aciertan 6 o más a un enemigo, lo queman 3 s: 50 % del ataque a distancia cada segundo | Blade, Nyx, Xeno, Archivista, Morph |
 | Francotirador | - | 275 % | 0,8 | Atraviesa enemigos. Los que van detrás del primero reciben un 400 % | Zhex, Virex, Caela, Astra |
@@ -302,7 +302,7 @@ Color de los números del daño con el tiempo: quemadura, naranja; sangrado, roj
 Joel no los había definido. Se cambian en el asset del arma o en el prefab de su pasiva.
 
 - **Katana:** el dash avanza 3 unidades en 0,14 s. El golpe normal es de 110 grados; el documento de Joel dice 110 y también 120.
-- **Guadaña y Chakrams:** el documento da un daño y además un cambio (-10 % y +20 %). Se han aplicado los dos.
+- **Guadaña:** el documento da un daño y además un cambio (-10 %). Se han aplicado los dos.
 - **Alabarda:** el borde exterior es el último cuarto del alcance.
 - **Chakrams:** cada rebote hace la mitad y no repite enemigo.
 - **Fusil automático:** cada 1 % de precisión que falta son 0,6 grados. Con el 85 % se abre 9 grados.
@@ -318,7 +318,7 @@ Joel no los había definido. Se cambian en el asset del arma o en el prefab de s
 Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
 
 - **Energía:** a cadencia máxima, todas gastan 15 por segundo y se recuperan unos 10. Sin energía, cada arma baja a unos dos tercios de su daño por segundo, y se mantiene el orden entre ellas. La Claymore no recupera energía mientras carga (Joel, 24-12-2026).
-- **Chakrams:** 420 a un objetivo, más los rebotes. Es la más alta. Propuesta: 140 % en total, que da 280.
+- **Katana y Chakrams (Joel, 28-12-2026):** la Katana sube de 90 a 100 % y su dash, de 270 a 300 %. Los Chakrams bajan de 210 a 175 %: hacen 350 a un objetivo, más los rebotes, y siguen por encima de la Katana (300). Claude proponía 140 %, pero Joel prefiere que el cambio se note menos.
 - **Alabarda:** 406 con la punta. Propuesta: 200 % y 300 %.
 - **Claymore:** cargar 3 s y esperar 2 s da 170; sin cargar, 200. Propuesta: tras un golpe cargado, esperar solo 0,5 s.
 - **Magnum:** unos 229 con los críticos de Levee, frente a 396 del Fusil al máximo. Propuesta: recargar en 2 s.
