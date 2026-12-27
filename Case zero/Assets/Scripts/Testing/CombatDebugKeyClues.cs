@@ -48,7 +48,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseKeyCaelaPassive, prepare = () => PrepareWeapon("Class_Caela", null, TestKeyCaelaPassive),
             help = "Automática (15 s): un parry a dos ataques da 2 cargas. La primera se pierde a los 12 s." },
         new MenuTest { name = CaseKeyCaelaActive, prepare = () => PrepareWeapon("Class_Caela", null, TestKeyCaelaActive),
-            help = "Automática (2 s): espera 1,5 s en Represalia, devuelve 1080 y se cura." },
+            help = "Automática (2 s): espera 1,5 s en Represalia, devuelve 691 y se cura." },
         new MenuTest { name = CaseKeyZhexPassive, prepare = () => PrepareWeapon("Class_Zhex", null, TestKeyZhexPassive),
             help = "Automática (1 s): contagio, Mordisco y una herida que pasa a dos enemigos." },
         new MenuTest { name = CaseKeyZhexActive, prepare = () => PrepareWeapon("Class_Zhex", null, TestKeyZhexActive),
@@ -474,7 +474,7 @@ public static partial class CombatDebug
         float multiplier = player.parryMultiplier.Current;
         yield return WaitForNextParry(start, waits);
 
-        GiveCharges(4, targets[0]);
+        GiveCharges(8, targets[0]);
         float mostDamage = player.distDmg.Current;
         float mostMultiplier = player.parryMultiplier.Current;
         yield return new WaitForSeconds(11.7f);
@@ -483,21 +483,21 @@ public static partial class CombatDebug
         int left = Caela.GetCharges(player);
         string error = null;
 
-        if (first != 2 || !Same(damage, 22.5f) || !Same(multiplier, 4.5f))
-            error = $"un parry a tres ataques da {first} cargas, daño {damage:F1} y x{multiplier:F2}. Deberían ser 2, 22,5 y x4,5";
+        if (first != 2 || !Same(damage, 15f) || !Same(multiplier, 3.375f))
+            error = $"un parry a tres ataques da {first} cargas, daño {damage:F1} y x{multiplier:F3}. Deberían ser 2, 15 y x3,375";
         else if (Mathf.Abs(waits[0] - 0.65f) > 0.1f)
             error = $"tarda {waits[0]:F2} s en poder hacer otro y deberían ser 0,65";
-        else if (!Same(mostDamage, 30f) || !Same(mostMultiplier, 6f))
-            error = $"con 4 cargas tiene {mostDamage:F1} de daño y x{mostMultiplier:F1}, y deberían ser 30 y x6";
-        else if (kept != 4 || left != 3)
-            error = $"antes de los 12 s tiene {kept} cargas y después {left}, y deberían ser 4 y 3";
+        else if (!Same(mostDamage, 24f) || !Same(mostMultiplier, 4.5f))
+            error = $"con 8 cargas tiene {mostDamage:F1} de daño y x{mostMultiplier:F1}, y deberían ser 24 y x4,5";
+        else if (kept != 8 || left != 7)
+            error = $"antes de los 12 s tiene {kept} cargas y después {left}, y deberían ser 8 y 7";
 
-        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,5 s de espera, x6 y el doble de daño con 4, y 12 s hasta perder la primera");
+        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,5 s de espera, x4,5 y el doble de daño con 8, y 12 s hasta perder la primera");
     }
 
     /*
-     * Con 4 cargas tiene 27 de cada daño, 54 en total, y multiplicador x5. El contraataque hace
-     * 54 · 4 · 5 y la explosión, 54 · 1,75.
+     * Con 8 cargas tiene 21,6 de cada daño, 43,2 en total, y multiplicador x4. El contraataque
+     * hace 43,2 · 4 · 4 y la explosión, 43,2 · 1,75.
      */
     private static IEnumerator TestKeyCaelaActive()
     {
@@ -506,7 +506,7 @@ public static partial class CombatDebug
         PlayerHealth health = player.GetComponent<PlayerHealth>();
         yield return new WaitForSeconds(0.2f);
 
-        GiveCharges(4, targets[1]);
+        GiveCharges(8, targets[1]);
         targets[1].ConsumeParryAffected();
         player.currentHp = 20f;
         player.TryActivate();
@@ -515,16 +515,16 @@ public static partial class CombatDebug
         health.TakeDamage(10f, targets[0]);
         float hp = player.currentHp;
         List<float> explosion = weaponHits.FindAll(hit => hit.target == targets[1]).ConvertAll(hit => hit.damage);
-        string error = CheckHits("quien la golpea", targets[0], 1080f);
+        string error = CheckHits("quien la golpea", targets[0], 691.2f);
 
         if (!Same(focus, 150f))
             error = $"quedan {focus:F0} de focus y deberían ser 150";
-        else if (explosion.Count != 1 || !Same(explosion[0], 94.5f))
-            error ??= $"el de al lado recibe [{ToText(explosion)}] y debería recibir 94,5";
+        else if (explosion.Count != 1 || !Same(explosion[0], 75.6f))
+            error ??= $"el de al lado recibe [{ToText(explosion)}] y debería recibir 75,6";
         else if (Mathf.Abs(hp - 34f) > 0.5f)
             error ??= $"contraatacar la deja con {hp:F1} de vida y deberían ser 34";
 
-        Report(CaseKeyCaelaActive, error, "150 de focus, 2 s, devuelve 1080, explota por 94,5 y cura 14");
+        Report(CaseKeyCaelaActive, error, "150 de focus, 2 s, devuelve 691, explota por 75,6 y cura 14");
     }
 
     /*

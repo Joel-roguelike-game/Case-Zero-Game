@@ -109,6 +109,7 @@ public class EnemyCombat : MonoBehaviour
     private void OnEnable()
     {
         Alive.Add(this);
+        CombatClock.Resume();
     }
 
     private void OnDisable()

@@ -16,7 +16,11 @@ MonoBehaviour:
   description: "Tu parry cuesta muy poca energ\xEDa y, si bloqueas un ataque, vuelves a tenerlo antes. Cada parry con \xE9xito te da una carga de \xCDmpetu, que aumenta tu da\xF1o y lo fuerte que pegas a quien acabas de bloquear. Si dejas de hacer parries, las cargas se pierden poco a poco."
   parryCostPercent: 25
   successCooldown: 0.7
-  maxCharges: 4
+  maxCharges: 8
   chargeDuration: 8
-  parryMultiplierPerCharge: 0.5
-  damagePercentPerCharge: 20
+  lossInterval: 4
+  parryMultiplierPerCharge: 0.125
+  damagePercentPerCharge: 10
+  upgradedMultiplier: 0.1875
+  upgradedDamagePercent: 12.5
+  upgradedCooldown: 0.5

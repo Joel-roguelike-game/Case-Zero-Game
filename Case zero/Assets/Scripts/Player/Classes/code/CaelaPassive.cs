@@ -26,21 +26,23 @@ public class CaelaPassive : SOClassPassive
     public float successCooldown = 0.7f;
 
     [Header("Ímpetu")]
-    public int maxCharges = 4;
-    [Tooltip("Segundos sin ganar ninguna carga hasta perder una.")]
+    public int maxCharges = 8;
+    [Tooltip("Segundos sin ganar ninguna carga hasta perder la primera. Solo cuentan en combate.")]
     public float chargeDuration = 8f;
+    [Tooltip("Segundos entre una pérdida y la siguiente.")]
+    public float lossInterval = 4f;
     [Tooltip("Se suma al multiplicador de parry.")]
-    public float parryMultiplierPerCharge = 0.5f;
+    public float parryMultiplierPerCharge = 0.125f;
     [Tooltip("Daño cuerpo a cuerpo y a distancia.")]
-    public float damagePercentPerCharge = 20f;
+    public float damagePercentPerCharge = 10f;
 
     [Header("Pistas clave, en orden")]
-    [Tooltip("1: segundos hasta perder la primera carga. Las siguientes siguen con chargeDuration.")]
+    [Tooltip("1: segundos hasta perder la primera carga. Las siguientes siguen con lossInterval.")]
     public float upgradedFirstLoss = 12f;
     [Tooltip("2: sustituye a parryMultiplierPerCharge.")]
-    public float upgradedMultiplier = 0.75f;
+    public float upgradedMultiplier = 0.1875f;
     [Tooltip("2: sustituye a damagePercentPerCharge.")]
-    public float upgradedDamagePercent = 25f;
+    public float upgradedDamagePercent = 12.5f;
     [Tooltip("3: sustituye a successCooldown.")]
     public float upgradedCooldown = 0.5f;
     [Tooltip("4: cargas que puede dar un mismo parry si bloquea varios ataques.")]
@@ -65,15 +67,15 @@ public class CaelaPassive : SOClassPassive
     {
         return $"Tu parry cuesta solo un {parryCostPercent:0.#} % de su energía. Si bloqueas algún ataque, vuelves a tener parry y dash en {successCooldown:0.#} s.\n" +
                $"Cada parry con éxito te da una carga de Ímpetu, hasta {maxCharges}. Es una por parry, aunque bloquees varios ataques.\n" +
-               $"Por cada carga obtienes +{parryMultiplierPerCharge:0.#} al multiplicador de parry y un {damagePercentPerCharge:0.#} % más de daño cuerpo a cuerpo y a distancia.\n" +
+               $"Por cada carga obtienes +{parryMultiplierPerCharge:0.###} al multiplicador de parry y un {damagePercentPerCharge:0.#} % más de daño cuerpo a cuerpo y a distancia.\n" +
                $"Con {maxCharges} cargas son +{parryMultiplierPerCharge * maxCharges:0.#} y un {damagePercentPerCharge * maxCharges:0.#} %.\n" +
-               $"Pierdes una carga cada {chargeDuration:0.#} s si no consigues ninguna nueva.";
+               $"Tras {chargeDuration:0.#} s sin conseguir ninguna, pierdes una carga cada {lossInterval:0.#} s. Entre combates no se pierden.";
     }
 
     public override string[] GetUpgrades() => new[]
     {
         $"Tus cargas empiezan a perderse a los {upgradedFirstLoss:0.#} s sin conseguir ninguna, en vez de a los {chargeDuration:0.#} s.",
-        $"Cada carga suma {upgradedMultiplier:0.##} al multiplicador de parry y un {upgradedDamagePercent:0.#} % a tus dos daños, en vez de {parryMultiplierPerCharge:0.##} y un {damagePercentPerCharge:0.#} %.",
+        $"Con todas las cargas sumas +{upgradedMultiplier * maxCharges:0.##} al multiplicador de parry y un {upgradedDamagePercent * maxCharges:0.#} % a tus dos daños, en vez de +{parryMultiplierPerCharge * maxCharges:0.##} y un {damagePercentPerCharge * maxCharges:0.#} %.",
         $"Tras un parry con éxito vuelves a tener parry y dash en {upgradedCooldown:0.##} s, en vez de {successCooldown:0.##} s.",
         $"Si un mismo parry bloquea varios ataques, te da hasta {upgradedGains} cargas."
     };
@@ -157,10 +159,10 @@ public class CaelaPassive : SOClassPassive
 
     private void SetCharges(PlayerStats stats, State state, int charges)
     {
-        // Perder una no alarga la espera de la siguiente
         bool gained = charges >= state.charges;
+        float firstLoss = stats.PassiveUpgrades >= 1 ? upgradedFirstLoss : chargeDuration;
         state.charges = Mathf.Clamp(charges, 0, maxCharges);
-        state.nextLoss = Time.time + (gained && stats.PassiveUpgrades >= 1 ? upgradedFirstLoss : chargeDuration);
+        state.nextLoss = CombatClock.Now + (gained ? firstLoss : lossInterval);
 
         int active = Mathf.Max(state.charges, state.held);
         bool stronger = stats.PassiveUpgrades >= 2;
@@ -174,7 +176,7 @@ public class CaelaPassive : SOClassPassive
     {
         while (true)
         {
-            if (state.charges > 0 && Time.time >= state.nextLoss)
+            if (state.charges > 0 && CombatClock.Now >= state.nextLoss)
                 SetCharges(stats, state, state.charges - 1);
 
             yield return null;

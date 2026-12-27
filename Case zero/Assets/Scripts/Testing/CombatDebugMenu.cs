@@ -572,6 +572,9 @@ public static partial class CombatDebug
         BossVolley.Clear();
         RemoveEnemies();
 
+        // La prueba anterior pudo dejar una sala completada
+        CombatClock.Resume();
+
         // Los niveles y las pistas de otra prueba cambiarían los daños esperados
         player.LoadClass(player.pClass);
         ResetWeapons();

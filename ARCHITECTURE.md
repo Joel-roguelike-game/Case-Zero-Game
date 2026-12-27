@@ -750,6 +750,7 @@ RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() crea el maletín, si toca, y lanza el evento Cleared. Toca si la sala lo tiene siempre (SORoom.alwaysHasCase) o si RunManager puso HasExtraCase antes de empezarla. El oro es SORoom.caseGold.
 - StartRoom() lanza OnRoomStarted.
+- StartRoom() y Complete() paran CombatClock, y EnemyCombat.OnEnable lo pone en marcha. CombatClock.Now son los segundos de combate: lo usan LeveePassive, CaelaPassive y ZhexPassive para perder cargas. Los cooldowns usan Time.time.
 
 - Lo crea RunManager, que le asigna cada sala.
 - Las esperas usan el tiempo del juego: nada empieza hasta salir del menú.

@@ -18,7 +18,7 @@ public class CaelaActive : SOClassActive
     private static readonly Color ExplosionColor = new Color(1f, 0.15f, 0.1f, 0.6f);
 
     [Tooltip("Cargas de Ímpetu necesarias.")]
-    public int minCharges = 3;
+    public int minCharges = 6;
     [Tooltip("Segundos que dura Represalia.")]
     public float duration = 1f;
 
@@ -32,8 +32,8 @@ public class CaelaActive : SOClassActive
     public float safeTime = 0.3f;
 
     [Header("Lo que recupera")]
-    public int chargesOnCounter = 2;
-    public int chargesOnMiss = 1;
+    public int chargesOnCounter = 4;
+    public int chargesOnMiss = 2;
     [Tooltip("Parte del coste, de 0 a 1, si nadie la golpea.")]
     public float focusOnMiss = 0.5f;
 
@@ -57,7 +57,7 @@ public class CaelaActive : SOClassActive
                "Represalia bloquea los ataques como un parry.\n" +
                $"Al primer enemigo que te golpee le devuelves un {counterPercent:0.#} % de tu daño más alto, cuerpo a cuerpo o a distancia, con el multiplicador de parry. El golpe explota y hace un {explosionPercent:0.#} % a los demás enemigos a {explosionRadius:0.#} m o menos.\n" +
                $"Al devolver el golpe termina Represalia, recuperas {chargesOnCounter} cargas y no recibes daño durante {safeTime:0.#} s.\n" +
-               $"Si nadie te golpea, recuperas {chargesOnMiss} carga y {focusCost * focusOnMiss:0.#} de focus.";
+               $"Si nadie te golpea, recuperas {chargesOnMiss} cargas y {focusCost * focusOnMiss:0.#} de focus.";
     }
 
     public override string[] GetUpgrades() => new[]

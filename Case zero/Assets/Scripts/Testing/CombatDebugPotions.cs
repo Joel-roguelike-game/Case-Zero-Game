@@ -174,7 +174,7 @@ public static partial class CombatDebug
 
             // Caela necesita Ímpetu
             if (expected.Key == "Class_Caela")
-                GiveCharges(4, target);
+                GiveCharges(6, target);
 
             player.TryActivate();
 

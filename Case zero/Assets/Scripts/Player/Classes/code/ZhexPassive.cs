@@ -112,7 +112,7 @@ public class ZhexPassive : SOClassPassive
 
     public override void Activate(PlayerStats stats)
     {
-        State state = states[stats] = new State { lastSuffering = Time.time };
+        State state = states[stats] = new State { lastSuffering = CombatClock.Now };
         CombatEvents.OnPlayerHit += OnPlayerHit;
         CombatEvents.OnMeleeHit += OnMeleeHit;
         CombatEvents.OnEnemyKilled += OnEnemyKilled;
@@ -193,7 +193,7 @@ public class ZhexPassive : SOClassPassive
         if (state.hunger >= maxHunger && Bite(stats, enemies))
         {
             state.hunger = stats.PassiveUpgrades >= 4 ? hungerAfterBite : 0f;
-            state.lastSuffering = Time.time;
+            state.lastSuffering = CombatClock.Now;
             return;
         }
 
@@ -299,7 +299,7 @@ public class ZhexPassive : SOClassPassive
                 suffering++;
 
         if (suffering > 0)
-            state.lastSuffering = Time.time;
+            state.lastSuffering = CombatClock.Now;
 
         // Llena espera al Mordisco, sin subir ni bajar
         if (state.hunger >= maxHunger)
@@ -310,7 +310,7 @@ public class ZhexPassive : SOClassPassive
             float perSecond = Mathf.Min(hungerPerSecond + ((suffering - 1) * hungerPerExtraEnemy), maxHungerPerSecond);
             state.hunger = Mathf.Min(state.hunger + (perSecond * Time.deltaTime), maxHunger);
         }
-        else if (Time.time >= state.lastSuffering + hungerLossDelay)
+        else if (!CombatClock.Paused && CombatClock.Now >= state.lastSuffering + hungerLossDelay)
             state.hunger = Mathf.Max(state.hunger - (hungerLossPerSecond * Time.deltaTime), 0f);
     }
 }

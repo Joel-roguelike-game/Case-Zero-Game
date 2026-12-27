@@ -62,11 +62,12 @@ public class LeveePassive : SOClassPassive
     {
         public int stacks;
         public float nextStackTime;
-        public float nextLossTime;
 
-        public bool full;
+        // Estas dos, en segundos de combate (CombatClock)
+        public float nextLossTime;
         public float fullSince;
 
+        public bool full;
         public float lockedUntil;
         public bool skipNextWait;
 
@@ -84,7 +85,8 @@ public class LeveePassive : SOClassPassive
                $"Un crítico da 1 de deducción cada {stackInterval:0.#} s. Cada una aumenta la velocidad en un {speedPerStack * 100f:0.#} %.\n" +
                $"Tras {lossDelay:0.#} s sin ganar deducción, pierde una carga cada {lossInterval:0.#} s.\n" +
                $"Con {maxStacks} dejan de perderse y {finisherDelay:0.#} s después, tu siguiente disparo es un disparo deductor. Este hace un {finisherPercent:0.#} % de su daño y pierdes todas las cargas. Si es crítico, los demás enemigos en la sala reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
-               $"Si no usas el disparo deductor, Deducción se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.";
+               $"Si no usas el disparo deductor, Deducción se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.\n" +
+               "Entre combates, Deducción no se pierde ni se vacía sola.";
     }
 
     public override string[] GetUpgrades() => new[]
@@ -140,12 +142,12 @@ public class LeveePassive : SOClassPassive
     {
         while (true)
         {
-            if (state.full && Time.time >= state.fullSince + fullDuration)
+            if (state.full && CombatClock.Now >= state.fullSince + fullDuration)
                 Empty(stats, state);
-            else if (!state.full && state.stacks > 0 && Time.time >= state.nextLossTime)
+            else if (!state.full && state.stacks > 0 && CombatClock.Now >= state.nextLossTime)
             {
                 state.stacks--;
-                state.nextLossTime = Time.time + lossInterval;
+                state.nextLossTime = CombatClock.Now + lossInterval;
                 ApplySpeed(stats, state);
             }
 
@@ -166,7 +168,7 @@ public class LeveePassive : SOClassPassive
             return;
 
         state.nextStackTime = Time.time + stackInterval;
-        state.nextLossTime = Time.time + lossDelay;
+        state.nextLossTime = CombatClock.Now + lossDelay;
         state.stacks++;
 
         if (state.stacks >= maxStacks)
@@ -205,7 +207,7 @@ public class LeveePassive : SOClassPassive
     private static void SetFull(State state)
     {
         state.full = true;
-        state.fullSince = Time.time;
+        state.fullSince = CombatClock.Now;
     }
 
     // Solo para la barra llena: es lo que empieza la espera
@@ -240,7 +242,7 @@ public class LeveePassive : SOClassPassive
      */
     private void OnShot(PlayerStats stats, Shot shot)
     {
-        if (!states.TryGetValue(stats, out State state) || !state.full || Time.time < state.fullSince + finisherDelay)
+        if (!states.TryGetValue(stats, out State state) || !state.full || CombatClock.Now < state.fullSince + finisherDelay)
             return;
 
         // Se guarda ahora: al vaciar la barra se pierde velocidad y, con ella, crítico

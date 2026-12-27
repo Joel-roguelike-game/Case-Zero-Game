@@ -17,8 +17,8 @@ MonoBehaviour:
   weaponRanged: {fileID: 11400000, guid: d8367c6c61185bf4db9e3c8ad0b6385a, type: 2}
   maxHP: 70
   maxStamina: 60
-  caCDmg: 15
-  distDmg: 15
+  caCDmg: 12
+  distDmg: 12
   critChance: 10
   critDamage: 150
   moveSpeed: 10

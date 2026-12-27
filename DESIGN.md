@@ -129,7 +129,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
 | Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 650 / 650 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
-| Caela | 70 | 60 | 15 / 15 | 10 | 40 | 200 / 300 | Lanza, ballesta |
+| Caela | 70 | 60 | 12 / 12 | 10 | 40 | 200 / 300 | Lanza, ballesta |
 | Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 250 / 400 | Hoz, rifle |
 
 Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
@@ -159,20 +159,22 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 | Levee | Deducción | Morado; rojo llena | Cargas, o los segundos de espera |
 | Xeno | Coraza | Verde claro | Coraza actual y máxima |
 | Blade | Eco | Negro | Tiempo de vida del eco, que es también lo que falta para dejar otro |
-| Caela | Ímpetu | Rojo fuerte | Cargas, hasta 4 |
+| Caela | Ímpetu | Rojo fuerte | Cargas, hasta 8 |
 | Zhex | Hambre | Granate; blanco llena | De 0 a 100 |
+
+**Pausa entre combates (Joel, 27-12-2026).** Desde que termina una sala hasta que aparecen los primeros enemigos de la siguiente no corre el tiempo para perder Ímpetu, deducción ni Hambre, ni los 6 s de la barra roja de Levee. Sí siguen los cooldowns, los 12 s sin poder llenar Deducción, el eco de Blade, los efectos de los objetos y la vida que gasta la activa de Xeno.
 
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
 - El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 75 % más rápido que Blade (Joel, 25-12-2026): 7 disparos por cada 4.
 - Activa: se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
-**Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados)
+**Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados; ese día la rebaja: daño base de 15 a 12, y el doble de cargas con menos efecto cada una)
 - Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 0,7 s; fallarlo, en el segundo de siempre (Joel, 27-12-2026, al bajar la de todos; antes, 1 y 1,5).
-- Un parry con éxito da 1 carga de Ímpetu, aunque bloquee varios ataques. Máximo 4. Cada una suma 0,5 al multiplicador de parry y un 20 % a los dos daños. Se pierde una cada 8 s sin conseguir ninguna.
-- Activa, La vigilante de Ephidra: solo con 3 o 4 cargas. Las gasta todas y entra 1 s en Represalia, que bloquea como un parry y conserva el efecto de las cargas hasta que acaba.
-- Al primer enemigo que la golpee le devuelve un 500 % del mayor de sus dos daños, con el multiplicador de parry. El golpe explota: 200 % a los demás en 3 unidades, sin ese multiplicador. Recupera 2 cargas, y el enemigo no queda marcado para otro golpe.
-- Si nadie la golpea, recupera 1 carga y la mitad del focus.
+- Un parry con éxito da 1 carga de Ímpetu, aunque bloquee varios ataques. Máximo 8. Cada una suma 0,125 al multiplicador de parry y un 10 % a los dos daños: con todas, +1 y un 80 %. Tras 8 s sin conseguir ninguna se pierde una, y después otra cada 4 s.
+- Activa, La vigilante de Ephidra: solo con 6 cargas o más. Las gasta todas y entra 1 s en Represalia, que bloquea como un parry y conserva el efecto de las cargas hasta que acaba.
+- Al primer enemigo que la golpee le devuelve un 500 % del mayor de sus dos daños, con el multiplicador de parry. El golpe explota: 200 % a los demás en 3 unidades, sin ese multiplicador. Recupera 4 cargas, y el enemigo no queda marcado para otro golpe.
+- Si nadie la golpea, recupera 2 cargas y la mitad del focus.
 - Reglas de Claude, por confirmar:
   - Al contraatacar no recibe daño durante 0,3 s. Sin eso, rodeada, el siguiente golpe llegaría en el mismo instante.
   - El contraataque puede ser crítico, no quita estabilidad y sí aturde 1 s, como cualquier parry. La explosión no es un golpe: ni crítico ni estabilidad.
@@ -210,7 +212,7 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 | Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 500 | Un 50 % de lo que pierde es coraza |
 | Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 85 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
 | Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 25 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
-| Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Cada carga, 0,75 de multiplicador y un 25 % de daño | Tras un parry con éxito, 0,5 s de espera | Un mismo parry da hasta 2 cargas |
+| Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Con todas las cargas, +1,5 de multiplicador y un 100 % de daño | Tras un parry con éxito, 0,5 s de espera | Un mismo parry da hasta 2 cargas |
 | Caela | Activa | Cuesta 150 | Represalia dura 2 s | Contraatacar cura un 20 % de la vida máxima | Devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos |
 | Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos. Si llega a los 2, la herida de cada uno no puede quedar más de un 40 % por encima de la del muerto. Si solo hay 1, la recibe entera, sin límite | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
 | Zhex | Activa | Cuesta 200 | Herida del 500 % | La ralentización sigue 3 s al salir, y solo 0,25 s quieto | Al terminar, un Mordisco a todos los que tocaron la zona, sin gastar Hambre |
@@ -219,7 +221,7 @@ Reglas de Claude, por confirmar:
 - **Levee:** con varios marcados, basta con que muera uno para quitar la espera. Un marcado recibe la parte de otro, pero no la vuelve a repartir. La probabilidad de crítico que se suma es la que tenía al disparar, con sus 6 cargas.
 - **Xeno:** la activa cura según toda la coraza que había, aunque conserve una parte. Lo conservado sigue sumando daño mientras dura.
 - **Blade:** el 35 % vale también para la explosión del eco, como ya pasaba con el 25 %. Las muertes por la explosión cuentan como muertes del eco. El eco que deja la activa no cambia la espera del dash.
-- **Caela:** los 12 s son hasta perder la primera carga; las siguientes se pierden cada 8 s. El 175 % es también de la suma de los dos daños. Si nadie la golpea recupera la mitad de lo que ha pagado: 75.
+- **Caela:** los 12 s son hasta perder la primera carga; las siguientes se pierden cada 4 s. El 175 % es también de la suma de los dos daños. Si nadie la golpea recupera la mitad de lo que ha pagado: 75.
 - **Zhex:** quien ya supera el límite de la plaga no pierde herida, pero se reactiva igual. El Mordisco del ritual respeta el máximo de cura del 12 % y, con la cuarta de la pasiva, también gasta solo la mitad. La ralentización dura 3 s más también para los que están dentro cuando acaba la zona.
 
 La primera de la pasiva de Blade busca comodidad, no daño: recolocar antes el eco (Joel, 27-12-2026).
@@ -351,7 +353,7 @@ El daño por nivel de esta tabla va del nivel 2 al 25:
 | Levee | 7 | 0,7 a 1,75 | 1,05 a 2,63 | 163 / 233 / 303 |
 | Xeno | 8,4 | 0,7 a 1,75 | 0,7 a 1,75 | 196 / 280 / 364 |
 | Blade | 5,6 | 0,91 a 2,28 | 0,77 a 1,93 | 130 / 186 / 242 |
-| Caela | 4,9 | 1,05 a 2,63 | 1,05 a 2,63 | 114 / 163 / 212 |
+| Caela | 4,9 | 0,84 a 2,1 | 0,84 a 2,1 | 114 / 163 / 212 |
 | Zhex | 5,6 | 0,56 a 1,4 | 0,7 a 1,75 | 130 / 186 / 242 |
 
 ### Experiencia (aprobado por Joel el 25-12-2026)

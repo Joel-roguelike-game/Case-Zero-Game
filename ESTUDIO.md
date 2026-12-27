@@ -1579,3 +1579,21 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Una espera con reloj.** `nextHunt` guarda la hora a la que podrá repetirse, y `canUse` la compara. No hace falta ir restando tiempo, y sigue contando aunque el jefe esté aturdido.
 
 **Para practicar.** Haz que los 30 s cuenten desde que termina el ataque. ¿Dónde pondrías la línea para que valga también si lo aturdes a mitad?
+
+## 94. Un reloj que se para
+
+**Dónde:** `CombatClock`, `RoomCombat`, `EnemyCombat.OnEnable` y las pasivas de Levee, Caela y Zhex.
+
+**Problema.** Las cargas guardan la hora a la que se pierden: `Time.time + 8`. Entre salas `Time.time` sigue avanzando, y al entrar en la siguiente ya habrían caducado.
+
+**Idea.** En vez de pausar cada contador, se cambia el reloj que miran. `CombatClock.Now` es `Time.time` menos lo que han durado las pausas. Cada pasiva solo cambia `Time.time` por `CombatClock.Now`, y otro personaje con cargas haría lo mismo.
+
+**Con números.** La carga caduca a los 100 s de combate. La sala acaba en el 97 y tardas 40 s en volver a pelear. El reloj sigue en 97 al aparecer el primer enemigo: te quedan los mismos 3 s.
+
+**Quién lo mueve.** Lo para `RoomCombat` al completar una sala y al empezar otra. Lo pone en marcha el primer enemigo que aparece, sin que la sala tenga que saber de qué tipo es. En el lobby y en el descanso no hay enemigos, así que sigue parado.
+
+**El caso del Hambre.** No caduca de golpe: baja un poco en cada frame con `Time.deltaTime`. Si ya estaba bajando al acabar la sala, parar el reloj no bastaba, porque la hora límite ya había pasado. Por eso `ZhexPassive` mira también `Paused`.
+
+**Dividir una carga en dos.** Con 8 cargas que valen la mitad, perder una cada 8 s sería perder poder a la mitad de velocidad. Por eso, después de la primera, ahora se pierden cada 4 s. Al cambiar la cantidad hay que revisar todo lo que se cuenta en cargas: lo que pide la definitiva, lo que devuelve y las pistas clave.
+
+**Para practicar.** Haz que también se pause la espera del eco de Blade. ¿Qué dos líneas de `BladePassive` cambiarías? ¿Le vendría bien o mal?

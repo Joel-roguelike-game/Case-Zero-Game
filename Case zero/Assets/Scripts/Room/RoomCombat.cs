@@ -117,6 +117,7 @@ public class RoomCombat : MonoBehaviour
     public void StartRoom()
     {
         StopRoom();
+        CombatClock.Pause();
         ClearBlocks();
         ClearInteractables();
 
@@ -255,6 +256,7 @@ public class RoomCombat : MonoBehaviour
     public void Complete()
     {
         StopRoom();
+        CombatClock.Pause();
         IsCleared = true;
 
         if (HasExtraCase || room.alwaysHasCase)
