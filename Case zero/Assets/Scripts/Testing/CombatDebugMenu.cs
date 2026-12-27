@@ -73,6 +73,7 @@ public static partial class CombatDebug
         new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest())),
         new TestGroup("Caela y Zhex", CreateCaelaTests().Concat(CreateZhexTests())),
         new TestGroup("Levee, Xeno y medidor", CreateClassTests()),
+        new TestGroup("Pistas clave", CreateKeyClueTests()),
         new TestGroup("Armas y munición", CreateWeaponTests().Concat(CreateShootingTests()).Append(CreateAmmoTest())),
         new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
@@ -453,9 +454,9 @@ public static partial class CombatDebug
         CompleteRoom();
     }
 
-    private static void SetRoomNumber(int roomNumber)
+    private static void SetRoomNumber(int roomNumber, bool keyClue = true)
     {
-        RunManager.Instance.SetRoomNumber(roomNumber);
+        RunManager.Instance.SetRoomNumber(roomNumber, keyClue);
         roomsCounted = roomNumber;
     }
 
@@ -472,7 +473,8 @@ public static partial class CombatDebug
 
         for (int number = 1; number <= floorEnds[^1]; number++)
         {
-            SetRoomNumber(number);
+            // Sin pista clave: las puertas se abren al momento
+            SetRoomNumber(number, false);
             CompleteRoom();
 
             if (doorsFailed)

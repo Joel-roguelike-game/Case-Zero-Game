@@ -72,6 +72,11 @@ public class PlayerStats : MonoBehaviour
     // Pistas sin elegir. Cada una guarda el nivel desde el que se subió: de él salen sus rarezas
     public Queue<int> PendingClues { get; } = new();
 
+    // Pistas clave elegidas de cada habilidad. Van en orden, así que basta con saber cuántas
+    public const int KeyCluesPerAbility = 4;
+    public int PassiveUpgrades { get; private set; }
+    public int ActiveUpgrades { get; private set; }
+
     // === RUNTIME ===
     public float currentHp;
     public float currentStamina;
@@ -206,6 +211,8 @@ public class PlayerStats : MonoBehaviour
         gold = data.gold;
         goldEarned = 0;
         PendingClues.Clear();
+        PassiveUpgrades = 0;
+        ActiveUpgrades = 0;
         RerollCost = SOProgression.Current.rerollCost;
         Potions.Refill();
         ApplyLevel();
@@ -283,6 +290,33 @@ public class PlayerStats : MonoBehaviour
         currentHp += maxHP.Current - healthBefore;
         currentStamina += maxStamina.Current - staminaBefore;
         RerollCost = SOProgression.Current.rerollCost;
+    }
+
+    /*
+     * Mejora la activa o la pasiva con su siguiente pista clave. Cada habilidad mira cuántas
+     * tiene cuando las necesita: solo hace falta avisar a la activa.
+     */
+    public void ApplyKeyClue(bool active)
+    {
+        if (!CanUpgrade(active))
+            return;
+
+        if (!active)
+        {
+            PassiveUpgrades++;
+            return;
+        }
+
+        ActiveUpgrades++;
+        classActive.OnUpgraded(this);
+    }
+
+    // Si le queda alguna y la siguiente está diseñada
+    public bool CanUpgrade(bool active)
+    {
+        int next = active ? ActiveUpgrades : PassiveUpgrades;
+        string[] upgrades = active ? classActive.GetUpgrades() : classPassive.GetUpgrades();
+        return next < upgrades.Length && upgrades[next] != null;
     }
 
     /*

@@ -34,7 +34,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue }
 
     public static GameMenu Instance { get; private set; }
 
@@ -95,6 +95,8 @@ public class GameMenu : MonoBehaviour
     private ReplaceScreen replace;
     private RectTransform smithScreen;
     private SmithScreen smith;
+    private RectTransform keyClueScreen;
+    private KeyClueScreen keyClues;
     private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
@@ -129,6 +131,7 @@ public class GameMenu : MonoBehaviour
     // Quién elige pistas y qué hacer al terminar
     private PlayerStats cluePlayer;
     private Action cluesFinished;
+    private Action keyClueFinished;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -385,6 +388,25 @@ public class GameMenu : MonoBehaviour
             ShowNextClue();
     }
 
+    /*
+     * Una sola elección, al terminar un piso impar. No se puede cerrar sin elegir.
+     */
+    public void OpenKeyClue(PlayerStats player, Action onFinished)
+    {
+        cluePlayer = player;
+        keyClueFinished = onFinished;
+        StopGame();
+        keyClues.Open(player);
+        Show(MenuScreen.KeyClue);
+    }
+
+    private void ChooseKeyClue(bool active)
+    {
+        cluePlayer.ApplyKeyClue(active);
+        Resume();
+        keyClueFinished();
+    }
+
     private void Pause()
     {
         StopGame();
@@ -555,6 +577,7 @@ public class GameMenu : MonoBehaviour
         tutorialScreen.gameObject.SetActive(screen == MenuScreen.Tutorial);
         replaceScreen.gameObject.SetActive(screen == MenuScreen.ItemReplace);
         smithScreen.gameObject.SetActive(screen == MenuScreen.Smith);
+        keyClueScreen.gameObject.SetActive(screen == MenuScreen.KeyClue);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -750,6 +773,9 @@ public class GameMenu : MonoBehaviour
 
         smithScreen = CreateScreen("Smith", "Elige una evolución", pauseBackground);
         smith = SmithScreen.Create(smithScreen, buttonColor, Resume);
+
+        keyClueScreen = CreateScreen("KeyClue", "", menuBackground);
+        keyClues = KeyClueScreen.Create(keyClueScreen, buttonColor, ChooseKeyClue);
     }
 
     private void BuildSaveScreen()

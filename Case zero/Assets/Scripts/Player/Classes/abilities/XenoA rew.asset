@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::XenoActive
   abilityName: "Implacable"
   description: "Gastas toda tu coraza para curarte. Mientras dura, tus golpes llegan m\xE1s lejos y haces m\xE1s da\xF1o con las dos armas. A los pocos segundos empieza a costarte vida, que vuelve a darte coraza, hasta que la termines o te quede poca."
-  focusCost: 500
+  focusCost: 650
   cooldown: 20
   heal: 20
-  healPerArmor: 0.5
+  healPerArmor: 0.3
   meleeRangeBonus: 1
   meleeDamageBonus: 0.3
   rangedDamageBonus: 0.4
   freeTime: 5
   drainPerSecond: 0.04
+  armorPerDrain: 0.3
   minHealth: 0.25

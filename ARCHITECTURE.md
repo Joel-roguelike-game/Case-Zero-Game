@@ -86,6 +86,7 @@ También contiene:
 - level
 - xP
 - PendingClues (pistas sin elegir)
+- PassiveUpgrades y ActiveUpgrades (pistas clave elegidas de cada habilidad, de 0 a 4)
 - currentHp
 - gold
 - currentStamina
@@ -97,6 +98,7 @@ Además gestiona:
 - GainXp(): suma experiencia y sube los niveles que correspondan. Cada uno llama a ApplyLevel(), que cambia la Base de vida y daños, y deja una pista en PendingClues.
 - Potions, Items y Effects: los PlayerPotions, PlayerItems y PlayerEffects que crea en Awake.
 - ApplyClue() y GetStat(StatType): aplican una pista y dan la estadística que mejora. GetStat() lo usan también los objetos.
+- ApplyKeyClue() y CanUpgrade(): dan la siguiente pista clave de la pasiva o de la activa, y dicen si queda alguna.
 - ConsumeStamina() y ConsumeFocus(). Este lanza OnActiveUsed: solo gastan focus las activas.
 - RestoreFocus(): cantidad exacta, sin la ganancia de focus.
 - GainFocus() y GainAmmo(): no pasan del máximo. El de munición es weaponRanged.maxAmmo; si ya está llena, GainAmmo() devuelve false.
@@ -148,6 +150,17 @@ Están en la carpeta Progression.
 Recorrido: OnEnemyKilled -> RunManager llama a GainXp() -> el nivel desde el que se sube entra en PendingClues -> Cleared -> RunManager.ChooseClues() espera clueDelay y a que no haya otro menú -> GameMenu.OpenClues() ofrece una elección por cada pendiente -> OpenDoors().
 
 LoadClass() borra niveles y pistas. Una estadística nueva en las pistas necesita su valor en StatType, siempre al final porque los assets guardan su número, su línea en PlayerStats.GetStat(), sus tramos en SOProgression y un icono con el mismo nombre en Resources/StatIcons.
+
+### Pistas clave: KeyClueScreen y GetUpgrades
+
+- Van siempre en orden, así que basta con un número por habilidad: PassiveUpgrades y ActiveUpgrades, en PlayerStats. LoadClass() los pone a 0.
+- Cada habilidad pregunta cuántas tiene justo cuando usa el valor, como stats.PassiveUpgrades >= 2 ? upgradedWound : woundPercent. Los valores mejorados son campos suyos, bajo "Pistas clave" en el Inspector. No se cambia el ScriptableObject: la mejora seguiría puesta en la run siguiente.
+- GetUpgrades() da los 4 textos, escritos a partir de esos campos. null es una mejora por diseñar: el panel la enseña, pero no se puede elegir.
+- Lo que hay que cambiar una sola vez va en SOClassActive.OnUpgraded(), como el focus máximo de Blade.
+- El coste puede cambiar: se lee con GetFocusCost(stats), no con focusCost. Lo usan el HUD y las activas.
+- **KeyClueScreen:** dibuja las 8 y solo deja pulsar la siguiente de cada lado.
+
+Recorrido: Cleared -> RunManager.ChooseClues() -> GameMenu.OpenClues(), que sigue al momento si no hay pistas de nivel -> RunManager.ChooseKeyClue() -> si HasKeyClue, GameMenu.OpenKeyClue() -> OpenDoors(). keyClueFloor evita que un piso la dé dos veces.
 
 ### Objetos: SOItem, PlayerItems y PlayerEffects
 
@@ -407,11 +420,11 @@ Golpe compartido por MeleeSlash y MeleeSlashEco, con las medidas de un MeleeHit.
 
 ### MeleeSlashEco
 
-Versión de MeleeSlash usada por los ecos de Blade: el golpe del arma, desde el eco y siempre en 360 grados, sin los efectos de la pasiva al acertar. Aplica un multiplicador de daño y no lanza OnPlayerAttack.
+Versión de MeleeSlash usada por los ecos de Blade: el golpe del arma, desde el eco y siempre en 360 grados, sin los efectos de la pasiva al acertar. Aplica un multiplicador de daño, puede sumar alcance (BladeEcho.extraReach) y no lanza OnPlayerAttack.
 
 ### BladeEcho
 
-Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,75) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab.
+Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,75) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab. BladePassive.CreateEcho() cambia en cada eco los que mejoran las pistas clave, y Explode() devuelve si ha roto la estabilidad de alguien. Sus golpes, balas y explosión llaman a BladePassive.OnEchoHit(), que premia las muertes.
 
 ### Projectile
 
@@ -422,7 +435,7 @@ Responsabilidades:
 - Tiempo de vida.
 - Detección de enemigos y golpe mediante PlayerAttack. En cada frame revisa con CircleCastAll todo el tramo que va a recorrer: a 90 unidades/s, esperar a OnTriggerEnter2D dejaba pasar enemigos pequeños.
 - Se detiene en lo primero que golpea: un enemigo o un bloque. Con Shot.pierces atraviesa enemigos, pero no bloques.
-- Los proyectiles de los ecos no tienen Shot: hacen el daño normal del arma.
+- Los proyectiles de los ecos no tienen Shot: hacen el daño normal del arma por echoDamageMultiplier.
 - Destrucción tras impacto.
 - Lanzar OnPlayerAttack en Start, salvo si es un proyectil de eco.
 
@@ -768,7 +781,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
-- Al recibir Cleared, si hay pistas pendientes se eligen primero (sección 3, Niveles y pistas). Tras el último jefe no se eligen.
+- Al recibir Cleared, si hay pistas pendientes se eligen primero y, al final de un piso impar, una pista clave (sección 3). Tras el último jefe no se eligen.
 - Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
@@ -838,12 +851,13 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 
 ### GameMenu
 
-Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith y None durante la partida.
+Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith, KeyClue y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
 - Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
+- OpenKeyClue() muestra KeyClue para una sola elección y después llama a la función que recibe. Escape tampoco la cierra.
 - OpenBoughtClue(), que llama Vendor.BuyClue() tras cobrar, muestra una sola elección en la misma pantalla, sin tocar PendingClues, y vuelve a la tienda. clueVendor distingue los dos casos.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
@@ -943,8 +957,8 @@ Durante un parry exitoso:
 
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
-| Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere, LeveePassive.SkipWait | 300 / 450 |
-| Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, que da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 500 / 600 |
+| Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor, o a varios: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere uno, LeveePassive.SkipWait | 300 / 450 |
+| Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, y una parte da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 650 / 650 |
 | Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 100 / 200 |
 | Caela | Parry más barato. Cada parry con éxito da una carga de Ímpetu: daño y multiplicador de parry | Gasta las cargas (CaelaPassive.StartRetaliation, que conserva su efecto) y bloquea 1 s. Si la golpean, OnParrySuccess le dice quién, y contraataca y explota. Acaba con EndRetaliation, que devuelve cargas | 200 / 300 |
 | Zhex | Los disparos dejan herida (WoundDot). El melee la contagia o, con el Hambre llena, la devora. Al morir, pasa a otro | 0,75 s quieto y después una zona en el cursor (ZhexRitualZone) que hiere, ralentiza y da Hambre | 250 / 400 |
@@ -979,7 +993,7 @@ CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe 
 - StatusDot: quemadura o sangrado (DotType), un daño por segundo. Uno de cada tipo por enemigo; repetirlo renueva la duración, salvo que al que ya tiene le quede más daño por hacer. No es crítico, no lanza OnPlayerHit y no gasta la marca de parry. DamageContext.textColor da color a su número.
 - WoundDot: herida de Zhex. Guarda una cantidad en vez de una duración: cada segundo hace una parte y la resta. Se pausa sola si nadie llama a Add() o KeepActive(). Los números están en ZhexPassive.
 - EnemyBolts: virotes de la Destrozadora. Ralentiza y cambia el daño que recibe el enemigo.
-- Ralentizar: EnemyStats.SetSlow(origen, parte) y RemoveSlow(origen). Las de distintos orígenes se multiplican. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
+- Ralentizar: EnemyStats.SetSlow(origen, parte) y RemoveSlow(origen), o RemoveSlowAfter(origen, segundos) para que se quite sola más tarde. Las de distintos orígenes se multiplican. Las IA usan EnemyStats.CurrentSpeed, no moveSpeed.
 
 ### Parálisis y aturdimiento
 

@@ -14,6 +14,12 @@ public abstract class SOClassPassive : ScriptableObject
      */
     public abstract string GetDetails(SOPlayerClass c);
 
+    /*
+     * Lo que hace cada una de sus 4 pistas clave, en orden. null si aún no está diseñada: el
+     * panel la enseña, pero no deja elegirla.
+     */
+    public abstract string[] GetUpgrades();
+
     // Lo que muestra la barra de la pasiva en el HUD. Sin valor, no hay barra
     public virtual ClassMeter? GetMeter(PlayerStats stats) => null;
 

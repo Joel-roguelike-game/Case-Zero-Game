@@ -1304,6 +1304,7 @@ public static partial class CombatDebug
                 break;
 
             case GameMenu.MenuScreen.ClueSelect:
+            case GameMenu.MenuScreen.KeyClue:
             case GameMenu.MenuScreen.ClassDetails:
             case GameMenu.MenuScreen.Shop:
             case GameMenu.MenuScreen.Controls:
@@ -1588,7 +1589,7 @@ public static partial class CombatDebug
 
     private static float GetFocusCost()
     {
-        return player.classActive != null ? player.classActive.focusCost : player.maxFocus.Current;
+        return player.classActive != null ? player.classActive.GetFocusCost(player) : player.maxFocus.Current;
     }
 
     /*

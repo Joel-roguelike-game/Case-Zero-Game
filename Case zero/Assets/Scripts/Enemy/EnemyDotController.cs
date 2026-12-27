@@ -97,16 +97,21 @@ public class EnemyDotController : MonoBehaviour
         return wound != null ? wound.Amount : 0f;
     }
 
-    // Quita la herida y devuelve lo que quedaba
-    public static float ConsumeWound(EnemyCombat enemy)
+    // Quita esa parte de la herida, de 0 a 1, y devuelve toda la que había
+    public static float ConsumeWound(EnemyCombat enemy, float part = 1f)
     {
         WoundDot wound = GetWound(enemy);
 
         if (wound == null)
             return 0f;
 
-        enemy.GetComponent<EnemyDotController>().dots.Remove(wound);
-        return wound.Amount;
+        float amount = wound.Amount;
+        wound.Remove(part);
+
+        if (wound.IsFinished)
+            enemy.GetComponent<EnemyDotController>().dots.Remove(wound);
+
+        return amount;
     }
 
     public static bool HasAny(EnemyCombat enemy)

@@ -126,7 +126,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
 |---|---|---|---|---|---|---|---|
 | Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
-| Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 500 / 600 | Maza, escopeta |
+| Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 650 / 650 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 100 / 200 | Daga, subfusil |
 | Caela | 70 | 60 | 15 / 15 | 10 | 40 | 200 / 300 | Lanza, ballesta |
 | Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 250 / 400 | Hoz, rifle |
@@ -147,9 +147,9 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Xeno: golpes recibidos convertidos en daño** (rework de Joel, 26-12-2026)
 - Pasiva, El Inmortal: gana como coraza un 50 % del daño recibido, hasta un 75 % de la vida máxima. Suma un 7,5 % de la coraza a los dos daños. No se pierde con el tiempo: dura hasta usar la activa.
-- Activa, Implacable: gasta toda la coraza y cura 20 más un 50 % de ella. Mientras dura, los golpes no dan coraza, tiene el doble de alcance cuerpo a cuerpo y hace un 30 % más de daño cuerpo a cuerpo y un 40 % más a distancia. A los 5 s empieza a perder un 4 % de la vida máxima por segundo, y un 50 % de lo que pierde se convierte en coraza (Joel, 26-12-2026). Termina al quedar con un 25 %, o al pulsar otra vez, sin gastar focus. Solo se puede terminar a mano pasados 5 s, y los 20 s de cooldown empiezan al terminar.
+- Activa, Implacable: gasta toda la coraza y cura 20 más un 30 % de ella (Joel, 27-12-2026; antes, 50 %). Mientras dura, los golpes no dan coraza, tiene el doble de alcance cuerpo a cuerpo y hace un 30 % más de daño cuerpo a cuerpo y un 40 % más a distancia. A los 5 s empieza a perder un 4 % de la vida máxima por segundo, y un 30 % de lo que pierde se convierte en coraza (Joel, 27-12-2026; antes, 50 %). Termina al quedar con un 25 %, o al pulsar otra vez, sin gastar focus. Solo se puede terminar a mano pasados 5 s, y los 20 s de cooldown empiezan al terminar.
 - Reglas de Claude, por confirmar: la coraza no reduce el daño, solo lo que Joel describe; el alcance y el daño extra siguen mientras pierde vida; esa pérdida da coraza, pero no cuenta como golpe para los objetos.
-- El 26-12-2026 Joel le bajó antes la vida de 150 a 120: era con diferencia la clase más fácil.
+- El 26-12-2026 Joel le bajó antes la vida de 150 a 120: era con diferencia la clase más fácil. El 27-12-2026 le subió además el coste de la activa de 500 a 650 y el focus máximo de 600 a 650, para hacer sitio a las pistas clave.
 
 **Barra de la pasiva** (Joel, 26-12-2026). Sobre los huecos de objetos, con su nombre y sus cargas:
 
@@ -179,8 +179,6 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
   - El ataque devuelto cuenta como un parry para los objetos.
   - Si el ataque es una bala, la explosión sale donde está quien la disparó.
 
-Mejoras de pistas de Caela: por diseñar.
-
 **Zhex: heridas y hambre** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados)
 - Pasiva, El quinto devorador. **Herida:** cada disparo que acierta guarda en el enemigo un 75 % de su daño final, sin máximo. Cada segundo hace un 25 % de lo que queda y lo resta. Un segundo no puede hacer más del 150 % de la suma de los dos daños: 27 a nivel 1. A los 5 s sin recibir un disparo (Joel, tras probarlo; antes, 2) se pausa, pero no se pierde.
 - **Contagio:** un golpe cuerpo a cuerpo a varios enemigos suma a los demás un 20 % de la herida mayor, también a los que no tenían, y reactiva las que estaban en pausa. Nadie puede superar así la herida de quien contagia.
@@ -199,11 +197,35 @@ Mejoras de pistas de Caela: por diseñar.
   - Un punto bajo el enemigo crece con la herida, y se apaga en pausa.
   - Los rebotes de los Chakrams no contagian ni devoran: solo el golpe directo.
 
-Mejoras de pistas de Zhex (Joel, 27-12-2026), sin hacer: las pistas clave aún no existen.
-- Pasiva: el contagio pasa un 30 % / la herida guarda el 100 % / la plaga llega a los 2 más cercanos (Claude propone que se la repartan) / el Mordisco gasta solo el 50 % de las heridas y deja la barra en 40.
-- Activa: cuesta 200 / la herida del ritual es mayor (el número se decidirá: era para una herida del 150 %, y ahora es del 400 %) / la ralentización dura 3 s al salir / al terminar, un Mordisco automático que no gasta Hambre.
+### Pistas clave: mejoras de cada clase (Joel, 27-12-2026)
 
-Cada clase tiene 4 mejoras de pasiva y 4 de activa, que se obtienen con pistas clave. Ninguna está implementada.
+Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orden: para la 3 hacen falta la 1 y la 2. Los números sustituyen a los normales.
+
+| Clase | | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Levee | Pasiva | Lanzar el disparo deductor da un 5 % de la munición máxima | Disparo deductor al 350 % | La sala recibe un 40 % | Siempre crítico, y toda la probabilidad de crítico se suma al daño crítico, solo en ese disparo |
+| Levee | Activa | Los demás reciben un 15 % | Marca hasta a 2 | Los marcados reciben un 65 % más | Marca hasta a 3 |
+| Xeno | Pasiva | Al usar la activa conserva un 25 % de la coraza | Un 75 % del daño recibido es coraza | Coraza máxima, el 100 % de la vida máxima | Un 10 % de la coraza a los dos daños |
+| Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 500 | Un 50 % de lo que pierde es coraza |
+| Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 85 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
+| Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 25 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
+| Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Cada carga, 0,75 de multiplicador y un 25 % de daño | Tras un parry con éxito, 0,75 s de espera | Un mismo parry da hasta 2 cargas |
+| Caela | Activa | Cuesta 150 | Represalia dura 2 s y devuelve un 400 % de la suma de los dos daños, y un 175 % a los cercanos | Contraatacar cura un 20 % de la vida máxima | Por diseñar |
+| Zhex | Pasiva | Contagia un 30 % | La herida guarda el 100 % | La plaga pasa a los 2 más cercanos | El Mordisco gasta solo el 50 % de las heridas, con el mismo daño, y deja 20 de Hambre |
+| Zhex | Activa | Cuesta 200 | Herida del 500 % | La ralentización sigue 3 s al salir, y solo 0,25 s quieto | Al terminar, un Mordisco a todos los que tocaron la zona, sin gastar Hambre |
+
+Reglas de Claude, por confirmar:
+- **Levee:** con varios marcados, basta con que muera uno para quitar la espera. Un marcado recibe la parte de otro, pero no la vuelve a repartir. La probabilidad de crítico que se suma es la que tenía al disparar, con sus 6 cargas.
+- **Xeno:** la activa cura según toda la coraza que había, aunque conserve una parte. Lo conservado sigue sumando daño mientras dura.
+- **Blade:** el 35 % vale también para la explosión del eco, como ya pasaba con el 25 %. Las muertes por la explosión cuentan como muertes del eco. El eco que deja la activa no cambia la espera del dash.
+- **Caela:** los 12 s son hasta perder la primera carga; las siguientes se pierden cada 8 s. El 175 % es también de la suma de los dos daños. Si nadie la golpea recupera la mitad de lo que ha pagado: 75.
+- **Zhex:** en la plaga, cada uno de los 2 recibe la herida entera, como está escrito. El Mordisco del ritual respeta el máximo de cura del 12 % y, con la cuarta de la pasiva, también gasta solo la mitad. La ralentización dura 3 s más también para los que están dentro cuando acaba la zona.
+
+Riesgos de equilibrio que ve Claude, para decidir jugando:
+- **Zhex, plaga a 2:** cada muerte duplica la herida total. En un grupo grande crece sin límite, y el Mordisco no tiene máximo. Propuesta: que se la repartan.
+- **Blade, activa 1:** con un eco siempre en la sala y 3 s de cooldown, puede encadenar teletransportes mientras tenga focus.
+- **Caela, activa 2:** pasa de 5 veces un daño a 4 veces la suma de los dos: es un 60 % más, y con el doble de tiempo para recibir el golpe.
+- **Blade, pasiva 1:** da ecos más a menudo, pero no más tiempo con eco. Es la más floja de las 39.
 
 ### Futuras
 
@@ -305,7 +327,8 @@ Daño por cadencia, en % por segundo. Las armas base hacen entre 110 y 180.
 ### Pistas
 
 - **De nivel:** una elección entre 3 por cada nivel ganado, al terminar la sala. Mejoran estadísticas y tienen rareza (más abajo, "Pistas de nivel").
-- **Clave:** mejoran la pasiva o la activa. Las dan los jefes y eventos especiales.
+- **Clave** (Joel, 27-12-2026): mejoran la pasiva o la activa. Al terminar cada piso impar (1, 3, 5 y 7), antes de poder bajar, sale un panel con las 8 mejoras del personaje a la vista. Solo se puede elegir la siguiente de la pasiva o la siguiente de la activa. Son 4 elecciones por run: 4 de la misma, 3 y 1, o 2 y 2. Las mejoras están en la sección 3.
+  - Reglas de Claude, por confirmar: salen después de las pistas de nivel, no se pueden cambiar por oro y no se puede cerrar el panel sin elegir.
 - **De pacto:** un beneficio fuerte y una penalización fuerte. Solo en salas de pacto.
 
 ### Niveles del jugador (aprobado por Joel el 25-12-2026)
@@ -769,7 +792,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Facciones | 1 | 5 más |
 | Jefes | 1, Nhoi. Se aprobó con 2 fases y Joel lo ha pedido con 4 umbrales | Resto |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
-| Pistas | De nivel, 5 rarezas (Joel, 25-12-2026; se aprobaron 3) | Clave y pacto |
+| Pistas | De nivel, 5 rarezas (Joel, 25-12-2026; se aprobaron 3), y clave (Joel, 27-12-2026) | Pacto |
 | Objetos | 48 con sus pasivas (Joel, 25-12-2026; se aprobaron unos 10, solo estadísticas) | Nuevos, con el visto bueno de Joel |
 
 Aplazar también las ideas opcionales del GDD: tipos de munición, elementos, misiones, salas secretas y objetos entre runs.

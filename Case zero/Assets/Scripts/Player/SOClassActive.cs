@@ -24,7 +24,21 @@ public abstract class SOClassActive : ScriptableObject
      */
     public abstract string GetDetails(SOPlayerClass c);
 
+    /*
+     * Lo que hace cada una de sus 4 pistas clave, en orden. null si aún no está diseñada: el
+     * panel la enseña, pero no deja elegirla.
+     */
+    public abstract string[] GetUpgrades();
+
     public abstract void Activar(PlayerStats stats);
+
+    // Lo que cuesta ahora: algunas pistas clave lo bajan
+    public virtual float GetFocusCost(PlayerStats stats) => focusCost;
+
+    // Al elegir una pista clave suya, por si cambia algo en ese momento
+    public virtual void OnUpgraded(PlayerStats stats)
+    {
+    }
 
     // Si está en marcha y pulsarla otra vez la termina. El HUD lo avisa
     public virtual bool CanStop(PlayerStats stats) => false;

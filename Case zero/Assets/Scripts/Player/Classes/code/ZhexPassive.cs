@@ -57,6 +57,18 @@ public class ZhexPassive : SOClassPassive
     public float healPerEnemy = 0.04f;
     public float maxHeal = 0.2f;
 
+    [Header("Pistas clave, en orden")]
+    [Tooltip("1: sustituye a spreadPercent.")]
+    public float upgradedSpread = 30f;
+    [Tooltip("2: sustituye a woundPercent.")]
+    public float upgradedWound = 100f;
+    [Tooltip("3: enemigos a los que pasa la herida de uno muerto. Cada uno la recibe entera.")]
+    public int upgradedPlagueTargets = 2;
+    [Tooltip("4: parte de la herida que gasta el Mordisco. El daño no cambia.")]
+    public float upgradedBiteCost = 0.5f;
+    [Tooltip("4: Hambre que queda después del Mordisco.")]
+    public float hungerAfterBite = 20f;
+
     private class State
     {
         public float hunger;
@@ -74,6 +86,14 @@ public class ZhexPassive : SOClassPassive
                $"Tu Hambre sube {hungerPerSecond:0.#} por segundo con un enemigo sufriendo daño con el tiempo y {hungerPerExtraEnemy:0.#} más por cada otro, hasta {maxHungerPerSecond:0.#}. Tras {hungerLossDelay:0.#} s sin ninguno, baja {hungerLossPerSecond:0.#} por segundo.\n" +
                $"Con {maxHunger:0.#} de Hambre ya no baja, y tu siguiente golpe cuerpo a cuerpo a un enemigo herido es un Mordisco. Devoras las heridas de todos los que golpeas, haces de golpe un {bitePercent:0.#} % de lo que quedaba y te curas un {healPerEnemy * 100f:0.#} % de la vida máxima por cada uno, hasta un {maxHeal * 100f:0.#} %.";
     }
+
+    public override string[] GetUpgrades() => new[]
+    {
+        $"El contagio pasa a los demás un {upgradedSpread:0.#} % de la herida mayor, en vez de un {spreadPercent:0.#} %.",
+        $"Tus disparos guardan como herida un {upgradedWound:0.#} % de su daño, en vez de un {woundPercent:0.#} %.",
+        $"La herida de un enemigo muerto pasa entera a los {upgradedPlagueTargets} enemigos más cercanos.",
+        $"El Mordisco hace el mismo daño, pero gasta solo un {upgradedBiteCost * 100f:0.#} % de cada herida, y te deja con {hungerAfterBite:0.#} de Hambre."
+    };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
     {
@@ -120,7 +140,7 @@ public class ZhexPassive : SOClassPassive
     private void OnPlayerHit(PlayerStats stats, DamageContext ctx)
     {
         if (states.ContainsKey(stats) && ctx.attackType == AttackType.Ranged)
-            AddWound(stats, ctx.target, ctx.damage * woundPercent / 100f);
+            AddWound(stats, ctx.target, ctx.damage * (stats.PassiveUpgrades >= 2 ? upgradedWound : woundPercent) / 100f);
     }
 
     // El enemigo muerto conserva su herida, y ya no está en la lista de vivos
@@ -130,10 +150,24 @@ public class ZhexPassive : SOClassPassive
             return;
 
         float left = EnemyDotController.GetWoundAmount(enemy);
-        EnemyCombat nearest = left > 0f ? EnemyCombat.FindNearest(enemy.transform.position, plagueRange) : null;
 
-        if (nearest != null)
+        if (left <= 0f)
+            return;
+
+        int count = stats.PassiveUpgrades >= 3 ? upgradedPlagueTargets : 1;
+        HashSet<EnemyCombat> reached = new();
+
+        // reached: nadie la recibe dos veces
+        for (int i = 0; i < count; i++)
+        {
+            EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange, reached);
+
+            if (nearest == null)
+                return;
+
+            reached.Add(nearest);
             AddWound(stats, nearest, left);
+        }
     }
 
     // =========================
@@ -147,7 +181,7 @@ public class ZhexPassive : SOClassPassive
 
         if (state.hunger >= maxHunger && Bite(stats, enemies))
         {
-            state.hunger = 0f;
+            state.hunger = stats.PassiveUpgrades >= 4 ? hungerAfterBite : 0f;
             state.lastSuffering = Time.time;
             return;
         }
@@ -181,40 +215,47 @@ public class ZhexPassive : SOClassPassive
         if (source == null)
             return;
 
+        float percent = stats.PassiveUpgrades >= 1 ? upgradedSpread : spreadPercent;
+
         foreach (EnemyCombat enemy in enemies)
         {
             if (enemy.health.isDead)
                 continue;
 
             if (enemy != source)
-                AddWound(stats, enemy, Mathf.Min(most * spreadPercent / 100f, most - EnemyDotController.GetWoundAmount(enemy)));
+                AddWound(stats, enemy, Mathf.Min(most * percent / 100f, most - EnemyDotController.GetWoundAmount(enemy)));
 
             EnemyDotController.GetWound(enemy).KeepActive(pauseTime);
         }
     }
 
-    // Devuelve si ha devorado alguna herida: si no, la barra sigue llena
-    private bool Bite(PlayerStats stats, IReadOnlyList<EnemyCombat> enemies)
+    /*
+     * Devuelve si ha devorado alguna herida: si no, la barra sigue llena. No toca el Hambre:
+     * también lo usa el final del ritual.
+     */
+    public bool Bite(PlayerStats stats, IEnumerable<EnemyCombat> enemies)
     {
-        int devoured = 0;
+        float spent = stats.PassiveUpgrades >= 4 ? upgradedBiteCost : 1f;
+        Dictionary<EnemyCombat, float> wounds = new();
 
+        // Primero se gastan todas y después se hace el daño: si uno muere, lo que le quede
+        // pasa a otro por la plaga, y no debe devorarse también en este mismo Mordisco
         foreach (EnemyCombat enemy in enemies)
         {
-            if (enemy.health.isDead || enemy.IsInvulnerable)
+            if (enemy == null || enemy.health.isDead || enemy.IsInvulnerable)
                 continue;
 
-            // Se quita antes de hacer daño: si lo mata, no hay herida para la plaga
-            float wound = EnemyDotController.ConsumeWound(enemy);
+            float wound = EnemyDotController.ConsumeWound(enemy, spent);
 
-            if (wound <= 0f)
-                continue;
-
-            devoured++;
-            PlayerAttack.HitExact(stats, enemy, wound * bitePercent / 100f, StatusDot.GetColor(DotType.Wound));
+            if (wound > 0f)
+                wounds[enemy] = wound;
         }
 
-        stats.GetComponent<PlayerHealth>().HealPercent(Mathf.Min(devoured * healPerEnemy, maxHeal));
-        return devoured > 0;
+        foreach (KeyValuePair<EnemyCombat, float> wound in wounds)
+            PlayerAttack.HitExact(stats, wound.Key, wound.Value * bitePercent / 100f, StatusDot.GetColor(DotType.Wound));
+
+        stats.GetComponent<PlayerHealth>().HealPercent(Mathf.Min(wounds.Count * healPerEnemy, maxHeal));
+        return wounds.Count > 0;
     }
 
     // =========================

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,8 +9,8 @@ using UnityEngine.InputSystem;
  *
  * - Llena la barra de deducción.
  * - Marca al enemigo más cercano al cursor: recibe más daño, y los demás enemigos reciben una
- *   parte del que recibe él.
- * - Si muere marcado, Levee se salta la espera para volver a llenar la barra.
+ *   parte del que recibe él. Con sus pistas clave marca hasta a 3.
+ * - Si muere uno marcado, Levee se salta la espera para volver a llenar la barra.
  */
 [CreateAssetMenu(menuName = "Classes/Actives/LeveeActive")]
 public class LeveeActive : SOClassActive
@@ -21,10 +22,24 @@ public class LeveeActive : SOClassActive
     [Tooltip("Parte del daño del marcado que reciben los demás.")]
     public float sharedPart = 0.1f;
 
-    // Enemigo marcado por cada jugador
-    private readonly Dictionary<PlayerStats, EnemyCombat> targets = new();
+    [Header("Pistas clave, en orden")]
+    [Tooltip("1: sustituye a sharedPart.")]
+    public float upgradedSharedPart = 0.15f;
+    [Tooltip("2: enemigos marcados a la vez.")]
+    public int upgradedTargets = 2;
+    [Tooltip("3: sustituye a damageBonus.")]
+    public float upgradedDamageBonus = 0.65f;
+    [Tooltip("4: enemigos marcados a la vez.")]
+    public int maxTargets = 3;
 
-    public EnemyCombat GetTarget(PlayerStats stats) => targets.TryGetValue(stats, out EnemyCombat target) ? target : null;
+    // Enemigos marcados por cada jugador. Al morir salen de la lista
+    private readonly Dictionary<PlayerStats, List<EnemyCombat>> targets = new();
+
+    // Mientras se reparte el daño de un marcado
+    private bool sharing;
+
+    // El primero que marcó, o null
+    public EnemyCombat GetTarget(PlayerStats stats) => targets.TryGetValue(stats, out List<EnemyCombat> marked) && marked.Count > 0 ? marked[0] : null;
 
     public override string GetDetails(SOPlayerClass c)
     {
@@ -33,6 +48,14 @@ public class LeveeActive : SOClassActive
                $"El enemigo marcado recibe un {damageBonus * 100f:0.#} % más de daño, y los demás enemigos, un {sharedPart * 100f:0.#} % del que reciba él.\n" +
                "Si muere el enemigo marcado, se salta la espera para volver a ganar deducción.";
     }
+
+    public override string[] GetUpgrades() => new[]
+    {
+        $"Los demás enemigos reciben un {upgradedSharedPart * 100f:0.#} % del daño del marcado, en vez de un {sharedPart * 100f:0.#} %.",
+        $"Marcas hasta a {upgradedTargets} enemigos a la vez.",
+        $"Los enemigos marcados reciben un {upgradedDamageBonus * 100f:0.#} % más de daño, en vez de un {damageBonus * 100f:0.#} %.",
+        $"Marcas hasta a {maxTargets} enemigos a la vez."
+    };
 
     public override void Deactivate(PlayerStats stats)
     {
@@ -45,83 +68,100 @@ public class LeveeActive : SOClassActive
         if (!stats.IsActiveReady(this))
             return;
 
-        EnemyCombat target = FindEnemyNearCursor();
+        int count = stats.ActiveUpgrades >= 4 ? maxTargets : stats.ActiveUpgrades >= 2 ? upgradedTargets : 1;
+        List<EnemyCombat> marked = FindEnemiesNearCursor(count);
 
-        if (target == null || !stats.ConsumeFocus(focusCost))
+        if (marked.Count == 0 || !stats.ConsumeFocus(focusCost))
             return;
 
         stats.SetActiveCooldown(this, cooldown);
-        CombatDebug.LeveeMarked(target);
         ((LeveePassive)stats.classPassive).Fill(stats);
-        stats.StartCoroutine(Run(stats, target));
+        stats.StartCoroutine(Run(stats, marked));
     }
 
-    private IEnumerator Run(PlayerStats stats, EnemyCombat target)
+    private IEnumerator Run(PlayerStats stats, List<EnemyCombat> marked)
     {
-        targets[stats] = target;
-        target.AddDamageTakenModifier(this, damageBonus);
+        targets[stats] = marked;
+
+        foreach (EnemyCombat enemy in marked)
+        {
+            enemy.AddDamageTakenModifier(this, stats.ActiveUpgrades >= 3 ? upgradedDamageBonus : damageBonus);
+            CombatDebug.LeveeMarked(enemy);
+        }
+
         CombatEvents.OnDamageDealt += OnDamageDealt;
         float end = Time.time + duration;
 
-        while (Time.time < end && target && !target.health.isDead)
+        while (Time.time < end && marked.Count > 0)
+        {
             yield return null;
-
-        // Si lo mata la sala o desaparece con ella, no hay recompensa
-        if (target && target.health.isDead && !target.health.KilledByRoom)
-            ((LeveePassive)stats.classPassive).SkipWait(stats);
+            RemoveDead(stats, marked);
+        }
 
         Unmark(stats);
+    }
+
+    // Basta con que muera uno. Si lo mata la sala o desaparece con ella, no hay recompensa
+    private static void RemoveDead(PlayerStats stats, List<EnemyCombat> marked)
+    {
+        for (int i = marked.Count - 1; i >= 0; i--)
+        {
+            EnemyCombat enemy = marked[i];
+
+            if (enemy && !enemy.health.isDead)
+                continue;
+
+            marked.RemoveAt(i);
+
+            if (enemy && !enemy.health.KilledByRoom)
+                ((LeveePassive)stats.classPassive).SkipWait(stats);
+        }
     }
 
     private void Unmark(PlayerStats stats)
     {
         CombatEvents.OnDamageDealt -= OnDamageDealt;
 
-        if (targets[stats])
-            targets[stats].RemoveDamageTakenModifier(this);
+        foreach (EnemyCombat enemy in targets[stats])
+            if (enemy)
+                enemy.RemoveDamageTakenModifier(this);
 
         targets.Remove(stats);
     }
 
     /*
-     * Lo que reciben los demás también lanza OnDamageDealt, pero ninguno es el marcado: no se
-     * repite sin fin. isFinal: ese daño ya llevaba los aumentos del jugador.
+     * Lo que reciben los demás también lanza OnDamageDealt, y entre ellos puede haber otro
+     * marcado. sharing evita que se lo devuelvan sin fin. isFinal: ese daño ya llevaba los
+     * aumentos del jugador.
      */
     private void OnDamageDealt(PlayerStats stats, DamageContext ctx)
     {
-        EnemyCombat target = GetTarget(stats);
-
-        if (target == null || ctx.target != target)
+        if (sharing || !targets.TryGetValue(stats, out List<EnemyCombat> marked) || !marked.Contains(ctx.target))
             return;
 
+        float part = stats.ActiveUpgrades >= 1 ? upgradedSharedPart : sharedPart;
+        sharing = true;
+
         foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
-            if (other != target)
-                PlayerAttack.HitDirect(stats, other, ctx.damage * sharedPart, true);
+            if (other != ctx.target)
+                PlayerAttack.HitDirect(stats, other, ctx.damage * part, true);
+
+        sharing = false;
     }
 
     /*
-     * Enemigo vivo más cercano al cursor. Recorre la lista de enemigos en vez de preguntar a
+     * Los count enemigos vivos más cercanos al cursor, del más cercano al más lejano. Recorre la lista de enemigos en vez de preguntar a
      * la física, que podía devolver otro collider, como el de los límites de la sala.
      */
-    private static EnemyCombat FindEnemyNearCursor()
+    private static List<EnemyCombat> FindEnemiesNearCursor(int count)
     {
         Vector2 cursor = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        EnemyCombat nearest = null;
-        float nearestDistance = float.MaxValue;
+        return EnemyCombat.Alive.OrderBy(GetDistance).Take(count).ToList();
 
-        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+        // Hasta su borde: con el cursor encima, la distancia es 0
+        float GetDistance(EnemyCombat enemy)
         {
-            // Hasta su borde: con el cursor encima, la distancia es 0
-            Vector2 edge = enemy.GetComponent<Collider2D>().bounds.ClosestPoint(cursor);
-            float distance = Vector2.Distance(cursor, edge);
-
-            if (distance >= nearestDistance)
-                continue;
-
-            nearest = enemy;
-            nearestDistance = distance;
+            return Vector2.Distance(cursor, enemy.GetComponent<Collider2D>().bounds.ClosestPoint(cursor));
         }
-
-        return nearest;
     }
 }

@@ -238,12 +238,12 @@ public static partial class CombatDebug
         health.TakeDamage(60f);
         player.TryActivate();
 
-        // 60 + 20 + la mitad de los 30 de coraza
-        string error = Same(player.currentHp, 95f) ? null : $"queda con {player.currentHp:F1} de vida y deberían ser 95";
+        // 60 + 20 + un 30 % de los 30 de coraza
+        string error = Same(player.currentHp, 89f) ? null : $"queda con {player.currentHp:F1} de vida y deberían ser 89";
         error ??= CheckArmorGone("al usarla") ?? CheckBoost("al usarla", true);
 
-        if (!Same(player.currentFocus, 100f))
-            error ??= $"quedan {player.currentFocus:F0} de focus y deberían ser 100";
+        if (!Same(player.currentFocus, 0f))
+            error ??= $"quedan {player.currentFocus:F0} de focus y deberían ser 0";
 
         yield return new WaitForSeconds(1.2f);
         health.TakeDamage(5f);
@@ -252,17 +252,17 @@ public static partial class CombatDebug
 
         yield return new WaitForSeconds(3.6f);
 
-        if (!Same(player.currentHp, 90f))
-            error ??= $"antes de los 5 s tiene {player.currentHp:F1} de vida y deberían ser 90";
+        if (!Same(player.currentHp, 84f))
+            error ??= $"antes de los 5 s tiene {player.currentHp:F1} de vida y deberían ser 84";
 
         yield return new WaitForSeconds(2.2f);
 
         // 2 s a 4,8 por segundo
-        if (Mathf.Abs(player.currentHp - 80.4f) > 1.5f)
-            error ??= $"2 s después tiene {player.currentHp:F1} de vida y deberían ser unos 80";
+        if (Mathf.Abs(player.currentHp - 74.4f) > 1.5f)
+            error ??= $"2 s después tiene {player.currentHp:F1} de vida y deberían ser unos 74";
 
-        // Ha perdido vida desde los 90 que tenía: la mitad es coraza
-        error ??= CheckArmor("mientras pierde vida", (90f - player.currentHp) * 0.5f, 1.3f, 1.4f);
+        // Ha perdido vida desde los 84 que tenía: un 30 % es coraza
+        error ??= CheckArmor("mientras pierde vida", (84f - player.currentHp) * 0.3f, 1.3f, 1.4f);
 
         // El mínimo es 30
         player.currentHp = 31f;

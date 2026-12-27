@@ -35,7 +35,7 @@ La intención es construir una experiencia de acción con profundidad mecánica 
 7. Mejora sus estadísticas, armas y habilidades.
 8. Avanza hacia nuevos encuentros y desafíos.
 
-NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel, elegir pistas y conseguir objetos. Un herrero evoluciona las armas en las salas de descanso. Faltan las pistas clave.
+NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de nivel, elegir pistas de nivel y clave, y conseguir objetos. Un herrero evoluciona las armas en las salas de descanso.
 
 ## 3. Estado actual del proyecto
 
@@ -112,6 +112,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Nivel de enemigos y jefes según el piso, con 1 nivel de diferencia como máximo dentro de una sala y con vida, daño y estabilidad escalados.
 - Experiencia al matar y subida de nivel del jugador, hasta el 30: más vida y daño.
 - Pistas de nivel: al completar la sala se elige una mejora entre 3 por cada nivel subido, con 5 rarezas. Las cartas se pueden cambiar por oro.
+- Pistas clave: al terminar los pisos impares se elige una mejora de la pasiva o de la activa, 4 por run. Falta por diseñar la cuarta de la activa de Caela.
 - Sistema de estabilidad, con relleno progresivo tras la rotura.
 - Aturdimiento de los enemigos normales al romperles la estabilidad (2 s) o al bloquearlos con un parry (1 s).
 - Sistema de muerte de enemigos.
@@ -128,11 +129,11 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, la activa de Levee, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee, Xeno, Caela y Zhex, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, la activa de Levee, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas de nivel y clave, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee, Xeno, Caela y Zhex, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
-- Sistema de progresión y builds: hay niveles, pistas de nivel y objetos, pero no pistas clave.
+- Sistema de progresión y builds: hay niveles, pistas de nivel, pistas clave y objetos, pero no pistas de pacto.
 
 Estos elementos tienen estructuras de datos o código, pero no su funcionalidad completa.
 

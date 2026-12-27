@@ -15,12 +15,13 @@ public class MeleeSlashEco : MonoBehaviour
     private float timer;
     private MeleeArea area;
 
-    public void Init(PlayerStats player, Transform echo, Vector2 direction, float damageMultiplier)
+    public void Init(PlayerStats player, Transform echo, Vector2 direction, float damageMultiplier, float extraReach)
     {
         MeleeHit hit = player.GetComponent<WeaponHandler>().CreateMeleeHit();
         hit.shape = MeleeShape.Cone;
         hit.angle = 360f;
-        area = new MeleeArea(player, hit, echo.position, direction, transform, HitboxColor, damageMultiplier);
+        hit.reach += extraReach;
+        area = new MeleeArea(player, hit, echo.position, direction, transform, HitboxColor, damageMultiplier, enemy => BladePassive.OnEchoHit(player, enemy));
     }
 
     private void Update()

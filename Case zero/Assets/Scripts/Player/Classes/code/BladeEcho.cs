@@ -16,6 +16,8 @@ public class BladeEcho : MonoBehaviour
     public float echoDamageMultiplier = 1.25f;
     [Tooltip("Cuánto más rápido dispara que el jugador: 0.75 es un 75 % más.")]
     public float fireRateBonus = 0.75f;
+    [Tooltip("Unidades que se suman al alcance cuerpo a cuerpo. Lo cambia una pista clave.")]
+    public float extraReach;
 
     [Header("Explosión")]
     public float explosionRadius = 3f;
@@ -128,7 +130,8 @@ public class BladeEcho : MonoBehaviour
             owner,
             transform,
             direction,
-            echoDamageMultiplier
+            echoDamageMultiplier,
+            extraReach
         );
     }
 
@@ -149,16 +152,22 @@ public class BladeEcho : MonoBehaviour
         p.owner = owner;
         p.direction = direction;
         p.isEchoProjectile = true;
+        p.echoDamageMultiplier = echoDamageMultiplier;
     }
 
-    public void Explode()
+    // Devuelve si ha roto la estabilidad de algún enemigo
+    public bool Explode()
     {
+        bool broken = false;
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, explosionRadius);
 
         foreach (var col in hits)
         {
             EnemyCombat enemy = col.GetComponent<EnemyCombat>();
             if (!enemy || enemy.health.isDead) continue;
+
+            EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
+            bool wasBroken = enemyStats.stabilityBroken;
 
             // Con el daño de ambas armas
             PlayerAttack.Hit(
@@ -170,8 +179,12 @@ public class BladeEcho : MonoBehaviour
                 (owner.weaponMelee.stabilityBreak + owner.weaponRanged.stabilityBreak) * explosionStability,
                 echoDamageMultiplier
             );
+
+            broken |= !wasBroken && enemyStats.stabilityBroken;
+            BladePassive.OnEchoHit(owner, enemy);
         }
 
         Destroy(gameObject);
+        return broken;
     }
 }

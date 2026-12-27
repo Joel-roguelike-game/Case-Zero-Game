@@ -37,6 +37,18 @@ public class CaelaActive : SOClassActive
     [Tooltip("Parte del coste, de 0 a 1, si nadie la golpea.")]
     public float focusOnMiss = 0.5f;
 
+    [Header("Pistas clave, en orden (la 4, por diseñar)")]
+    [Tooltip("1: sustituye a focusCost.")]
+    public float upgradedCost = 150f;
+    [Tooltip("2: sustituye a duration.")]
+    public float upgradedDuration = 2f;
+    [Tooltip("2: sustituye a counterPercent, y es sobre la suma de los dos daños.")]
+    public float upgradedCounter = 400f;
+    [Tooltip("2: sustituye a explosionPercent, también sobre la suma.")]
+    public float upgradedExplosion = 175f;
+    [Tooltip("3: parte de la vida máxima que cura contraatacar.")]
+    public float counterHeal = 0.2f;
+
     private readonly HashSet<PlayerStats> retaliating = new();
 
     public override string GetDetails(SOPlayerClass c)
@@ -48,6 +60,16 @@ public class CaelaActive : SOClassActive
                $"Si nadie te golpea, recuperas {chargesOnMiss} carga y {focusCost * focusOnMiss:0.#} de focus.";
     }
 
+    public override string[] GetUpgrades() => new[]
+    {
+        $"Cuesta {upgradedCost:0.#} de focus, en vez de {focusCost:0.#}.",
+        $"Represalia dura {upgradedDuration:0.#} s. Devuelves un {upgradedCounter:0.#} % de la suma de tus dos daños, en vez de un {counterPercent:0.#} % del más alto, y un {upgradedExplosion:0.#} % de esa suma a los enemigos cercanos.",
+        $"Al devolver el golpe te curas un {counterHeal * 100f:0.#} % de tu vida máxima.",
+        null
+    };
+
+    public override float GetFocusCost(PlayerStats stats) => stats.ActiveUpgrades >= 1 ? upgradedCost : focusCost;
+
     public override string GetMissing(PlayerStats stats)
     {
         return stats.classPassive is CaelaPassive passive && passive.GetCharges(stats) < minCharges ? "Ímpetu" : null;
@@ -55,7 +77,7 @@ public class CaelaActive : SOClassActive
 
     public override void Activar(PlayerStats stats)
     {
-        if (!stats.IsActiveReady(this) || retaliating.Contains(stats) || GetMissing(stats) != null || !stats.ConsumeFocus(focusCost))
+        if (!stats.IsActiveReady(this) || retaliating.Contains(stats) || GetMissing(stats) != null || !stats.ConsumeFocus(GetFocusCost(stats)))
             return;
 
         stats.SetActiveCooldown(this, cooldown);
@@ -66,23 +88,24 @@ public class CaelaActive : SOClassActive
     {
         CaelaPassive passive = (CaelaPassive)stats.classPassive;
         PlayerHealth health = stats.GetComponent<PlayerHealth>();
+        float time = stats.ActiveUpgrades >= 2 ? upgradedDuration : duration;
 
         // Un parry a medias termina aquí: Represalia empieza de cero
         health.EndParryInvulnerability();
-        health.StartParryInvulnerability(duration);
+        health.StartParryInvulnerability(time);
         passive.StartRetaliation(stats);
-        stats.Effects.Add(this, StatType.ParryMultiplier, duration);
+        stats.Effects.Add(this, StatType.ParryMultiplier, time);
         retaliating.Add(stats);
         CombatEvents.OnParrySuccess += OnParrySuccess;
 
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(time);
 
         // Ya ha contraatacado
         if (!Stop(stats))
             yield break;
 
         passive.EndRetaliation(stats, chargesOnMiss);
-        stats.RestoreFocus(focusCost * focusOnMiss);
+        stats.RestoreFocus(GetFocusCost(stats) * focusOnMiss);
     }
 
     private void OnParrySuccess(PlayerStats stats, EnemyCombat enemy)
@@ -95,9 +118,13 @@ public class CaelaActive : SOClassActive
         health.StartSkillInvulnerability(safeTime);
 
         // Hit gasta la marca que acaba de dejar el parry: el enemigo no queda marcado
-        float highest = Mathf.Max(stats.caCDmg.Current, stats.distDmg.Current);
-        PlayerAttack.Hit(stats, enemy, 0f, counterPercent, highest, 0f);
-        PlayerAttack.Explode(stats, enemy.transform.position, explosionRadius, highest * explosionPercent / 100f, ExplosionColor, enemy);
+        bool useSum = stats.ActiveUpgrades >= 2;
+        float damage = useSum ? stats.caCDmg.Current + stats.distDmg.Current : Mathf.Max(stats.caCDmg.Current, stats.distDmg.Current);
+        PlayerAttack.Hit(stats, enemy, 0f, useSum ? upgradedCounter : counterPercent, damage, 0f);
+        PlayerAttack.Explode(stats, enemy.transform.position, explosionRadius, damage * (useSum ? upgradedExplosion : explosionPercent) / 100f, ExplosionColor, enemy);
+
+        if (stats.ActiveUpgrades >= 3)
+            health.HealPercent(counterHeal);
 
         // Al final: los dos golpes llevan el efecto del Ímpetu gastado
         ((CaelaPassive)stats.classPassive).EndRetaliation(stats, chargesOnCounter);

@@ -6,7 +6,8 @@ using UnityEngine;
  * CaelaPassive (Espíritu luchador)
  *
  * - El parry cuesta menos energía, y uno con éxito acorta su espera.
- * - Cada parry con éxito da una carga de Ímpetu, una sola aunque bloquee varios ataques.
+ * - Cada parry con éxito da una carga de Ímpetu, una sola aunque bloquee varios ataques. Con
+ *   su última pista clave, hasta dos.
  * - Cada carga suma daño y multiplicador de parry. Sin ganar ninguna, se pierden de una en
  *   una.
  *
@@ -33,13 +34,25 @@ public class CaelaPassive : SOClassPassive
     [Tooltip("Daño cuerpo a cuerpo y a distancia.")]
     public float damagePercentPerCharge = 20f;
 
+    [Header("Pistas clave, en orden")]
+    [Tooltip("1: segundos hasta perder la primera carga. Las siguientes siguen con chargeDuration.")]
+    public float upgradedFirstLoss = 12f;
+    [Tooltip("2: sustituye a parryMultiplierPerCharge.")]
+    public float upgradedMultiplier = 0.75f;
+    [Tooltip("2: sustituye a damagePercentPerCharge.")]
+    public float upgradedDamagePercent = 25f;
+    [Tooltip("3: sustituye a successCooldown.")]
+    public float upgradedCooldown = 0.75f;
+    [Tooltip("4: cargas que puede dar un mismo parry si bloquea varios ataques.")]
+    public int upgradedGains = 2;
+
     private class State
     {
         public int charges;
         public float nextLoss;
 
-        // Se apaga con la primera carga y vuelve al pulsar otro parry
-        public bool canGain;
+        // Cargas que aún puede dar el parry en marcha
+        public int gainsLeft;
 
         // Cargas gastadas en Represalia, que siguen haciendo efecto. 0 fuera de ella
         public int held;
@@ -56,6 +69,14 @@ public class CaelaPassive : SOClassPassive
                $"Con {maxCharges} cargas son +{parryMultiplierPerCharge * maxCharges:0.#} y un {damagePercentPerCharge * maxCharges:0.#} %.\n" +
                $"Pierdes una carga cada {chargeDuration:0.#} s si no consigues ninguna nueva.";
     }
+
+    public override string[] GetUpgrades() => new[]
+    {
+        $"Tus cargas empiezan a perderse a los {upgradedFirstLoss:0.#} s sin conseguir ninguna, en vez de a los {chargeDuration:0.#} s.",
+        $"Cada carga suma {upgradedMultiplier:0.##} al multiplicador de parry y un {upgradedDamagePercent:0.#} % a tus dos daños, en vez de {parryMultiplierPerCharge:0.##} y un {damagePercentPerCharge:0.#} %.",
+        $"Tras un parry con éxito vuelves a tener parry y dash en {upgradedCooldown:0.##} s, en vez de {successCooldown:0.##} s.",
+        $"Si un mismo parry bloquea varios ataques, te da hasta {upgradedGains} cargas."
+    };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
     {
@@ -96,17 +117,17 @@ public class CaelaPassive : SOClassPassive
     private void OnParry(PlayerStats stats)
     {
         if (states.TryGetValue(stats, out State state))
-            state.canGain = true;
+            state.gainsLeft = stats.PassiveUpgrades >= 4 ? upgradedGains : 1;
     }
 
     // Durante Represalia, el ataque bloqueado es cosa de CaelaActive
     private void OnParrySuccess(PlayerStats stats, EnemyCombat enemy)
     {
-        if (!states.TryGetValue(stats, out State state) || state.held > 0 || !state.canGain)
+        if (!states.TryGetValue(stats, out State state) || state.held > 0 || state.gainsLeft <= 0)
             return;
 
-        state.canGain = false;
-        stats.GetComponent<PlayerMovement>().ShortenParryCooldown(successCooldown);
+        state.gainsLeft--;
+        stats.GetComponent<PlayerMovement>().ShortenParryCooldown(stats.PassiveUpgrades >= 3 ? upgradedCooldown : successCooldown);
         SetCharges(stats, state, state.charges + 1);
     }
 
@@ -136,13 +157,17 @@ public class CaelaPassive : SOClassPassive
 
     private void SetCharges(PlayerStats stats, State state, int charges)
     {
+        // Perder una no alarga la espera de la siguiente
+        bool gained = charges >= state.charges;
         state.charges = Mathf.Clamp(charges, 0, maxCharges);
-        state.nextLoss = Time.time + chargeDuration;
+        state.nextLoss = Time.time + (gained && stats.PassiveUpgrades >= 1 ? upgradedFirstLoss : chargeDuration);
 
         int active = Mathf.Max(state.charges, state.held);
-        stats.caCDmg.SetPercent(this, active * damagePercentPerCharge / 100f);
-        stats.distDmg.SetPercent(this, active * damagePercentPerCharge / 100f);
-        stats.parryMultiplier.SetFlat(this, active * parryMultiplierPerCharge);
+        bool stronger = stats.PassiveUpgrades >= 2;
+        float damagePart = active * (stronger ? upgradedDamagePercent : damagePercentPerCharge) / 100f;
+        stats.caCDmg.SetPercent(this, damagePart);
+        stats.distDmg.SetPercent(this, damagePart);
+        stats.parryMultiplier.SetFlat(this, active * (stronger ? upgradedMultiplier : parryMultiplierPerCharge));
     }
 
     private IEnumerator Tick(PlayerStats stats, State state)

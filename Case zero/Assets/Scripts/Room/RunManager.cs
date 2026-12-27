@@ -21,7 +21,8 @@ using static UIBuilder;
  * - Al cruzar una, limpia la sala y empieza la elegida. El jugador conserva todo.
  * - Cuenta el tiempo, las bajas, el daño y el número de sala.
  * - Los enemigos dan experiencia al morir, y algunos sueltan oro.
- * - Al completar una sala, si hay pistas pendientes, se eligen antes de abrir las puertas.
+ * - Al completar una sala, si hay pistas pendientes, se eligen antes de abrir las puertas. Al
+ *   terminar un piso impar, además, una pista clave.
  * - Al terminar la run convierte el oro conseguido en conocimiento y lo guarda junto
  *   al tiempo. El oro se pierde.
  *
@@ -90,6 +91,9 @@ public class RunManager : MonoBehaviour
     private SORoom lobbyRoom;
     private SORoom officeRoom;
     private Coroutine clueRoutine;
+
+    // Último piso que ya ha dado su pista clave
+    private int keyClueFloor;
     private Image fade;
 
     private readonly List<SORoom> rooms = new();
@@ -331,10 +335,12 @@ public class RunManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Para las pruebas: llegar al último piso jugando llevaría 87 salas
-    public void SetRoomNumber(int roomNumber)
+    // Para las pruebas: llegar al último piso jugando llevaría 87 salas. Con keyClue a false,
+    // completar esa sala abre las puertas sin pasar por la pista clave
+    public void SetRoomNumber(int roomNumber, bool keyClue = true)
     {
         RoomNumber = roomNumber;
+        keyClueFloor = keyClue ? 0 : Floor;
     }
 #endif
 
@@ -416,10 +422,13 @@ public class RunManager : MonoBehaviour
     // PUERTAS
     // =========================
 
+    // Los pisos 1, 3, 5 y 7 terminan con una
+    private bool HasKeyClue => RunStarted && keyClueFloor != Floor && GetPlacement(RoomNumber) == RoomPlacement.EndOfOddFloor;
+
     private void OnRoomCleared()
     {
         // Tras el último jefe ya no servirían para nada
-        if (stats.PendingClues.Count > 0 && !IsRunComplete)
+        if ((stats.PendingClues.Count > 0 || HasKeyClue) && !IsRunComplete)
             clueRoutine = StartCoroutine(ChooseClues());
         else
             OpenDoors();
@@ -438,7 +447,20 @@ public class RunManager : MonoBehaviour
 
         // Un charco o una bala que quede en la sala todavía puede matarlo
         if (!player.IsDead)
-            GameMenu.Instance.OpenClues(stats, OpenDoors);
+            GameMenu.Instance.OpenClues(stats, ChooseKeyClue);
+    }
+
+    // Después de las de nivel. OpenClues llega aquí al momento si no había ninguna
+    private void ChooseKeyClue()
+    {
+        if (!HasKeyClue)
+        {
+            OpenDoors();
+            return;
+        }
+
+        keyClueFloor = Floor;
+        GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
     }
 
     private void OpenDoors()

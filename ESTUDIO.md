@@ -1372,3 +1372,86 @@ Así, cada crítico aplaza la pérdida de todas, y al dejar de acertar bajan poc
 **Un parry, una carga.** `canGain` se enciende al pulsar (`OnParry`) y se apaga con el primer éxito. Es el mismo truco que `used` en el Espejo agrietado.
 
 **Para practicar.** Haz que bloquear 3 ataques en un mismo parry dé 2 cargas. ¿Te sigue valiendo un `bool`?
+
+## 81. Una mejora sin tocar el ScriptableObject
+
+**Dónde:** `PlayerStats.ApplyKeyClue`, `PassiveUpgrades`, `ActiveUpgrades` y las 10 habilidades.
+
+**Problema.** La mejora 2 de Levee cambia 250 por 350. Lo primero que se ocurre es escribir `finisherPercent = 350` al elegirla. Pero ese campo es del asset, que comparten todas las runs: en el editor, el 350 se quedaría guardado para siempre.
+
+**Solución.** La habilidad tiene los dos números, y el jugador, cuántas mejoras lleva. Se decide justo al usarlo:
+
+```csharp
+float percent = stats.PassiveUpgrades >= 2 ? upgradedFinisherPercent : finisherPercent;
+```
+
+Al empezar otra run, `LoadClass` pone el contador a 0 y todo vuelve a ser como antes. No hay nada que deshacer.
+
+**Por qué basta con un número.** Las mejoras van en orden: tener la 3 implica tener la 1 y la 2. Con mejoras sueltas harían falta 4 `bool` o una lista.
+
+**La excepción.** El focus máximo de Blade es una estadística, y nadie la "usa" en un momento concreto. Para eso está `OnUpgraded`, que se llama una vez al elegir y pone un modificador con `SetFlat`.
+
+**Un coste que cambia.** El HUD leía `focusCost` directamente, y habría seguido pidiendo 200 a Caela. Ahora todos preguntan `GetFocusCost(stats)`. Es `virtual`: por defecto devuelve `focusCost`, y solo Xeno, Caela y Zhex lo cambian.
+
+**Para practicar.** Cambia la mejora 1 de Zhex del 30 al 35 % en el Inspector y mira el panel: el texto cambia solo. ¿Por qué? Busca `GetUpgrades`.
+
+## 82. Un panel entre la sala y la puerta
+
+**Dónde:** `RunManager.OnRoomCleared`, `ChooseKeyClue`, `GameMenu.OpenKeyClue` y `KeyClueScreen`.
+
+**Una cadena de funciones.** Al completar la sala pasan tres cosas, y cada una espera a la anterior: pistas de nivel, pista clave y puertas. Cada pantalla recibe como parámetro lo que debe pasar después:
+
+```csharp
+GameMenu.Instance.OpenClues(stats, ChooseKeyClue);
+GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
+```
+
+`GameMenu` no sabe qué es una puerta, ni `RunManager` cómo se dibuja un panel. Es la misma idea que el `onClick` de un botón.
+
+**Cuándo toca.** Los pisos impares ya acababan en una sala marcada como `EndOfOddFloor`. `HasKeyClue` solo pregunta eso, así que no hay ninguna lista de salas nueva. `keyClueFloor` recuerda el último piso que ya la ha dado.
+
+**Solo la siguiente.** `KeyClueScreen.Fill` compara el índice de cada fila con las que tienes: menor, conseguida; igual, disponible; mayor, bloqueada. Tres casos con un solo número.
+
+**Para practicar.** Haz que el panel salga también en los pisos pares. Es una línea. Pista: ¿qué placement tienen?
+
+## 83. Repartir daño sin entrar en bucle
+
+**Dónde:** `LeveeActive.OnDamageDealt`.
+
+**Problema.** Un marcado recibe daño y los demás reciben una parte. Con uno solo no había peligro. Con dos, A daña a B, B está marcado y daña a A, A daña a B... El juego se congelaría.
+
+**Solución.** Un `bool`, `sharing`, encendido mientras se reparte. Lo que llega con él encendido es un reparto, no un golpe, y no se vuelve a repartir. Funciona porque todo ocurre en la misma llamada: al salir del `foreach` ya ha terminado, y se apaga.
+
+**Los tres más cercanos.** `OrderBy(GetDistance).Take(count)` ordena por distancia y se queda con los primeros. Sustituye al bucle que buscaba el mínimo, que solo servía para uno. `GetDistance` es una función local: vive dentro del método y puede usar `cursor` sin recibirlo.
+
+**Guardar un valor antes de que cambie.** La mejora 4 suma tu probabilidad de crítico al daño crítico. Pero disparar vacía la barra, baja tu velocidad y, con ella, el crítico. Por eso `OnShot` lo apunta en `critChance` **antes** de llamar a `Empty`.
+
+**Para practicar.** Quita `sharing` sobre el papel, no en Unity, y sigue el recorrido con dos marcados y un 15 %. ¿Terminaría alguna vez?
+
+## 84. ¿Quién ha matado a este enemigo?
+
+**Dónde:** `BladePassive.OnEchoHit`, `BladeEcho`, `MeleeSlashEco` y `Projectile`.
+
+**Problema.** `OnEnemyKilled` dice qué jugador ha matado, no si ha sido su eco. Para el juego, el daño del eco es de Blade.
+
+**Solución.** No hace falta otro evento. El daño se aplica al momento, así que cada golpe del eco puede mirar justo después si el enemigo ha muerto. Los tres ataques del eco llaman al mismo método, y él decide si hay premio.
+
+**Por qué es `static`.** Una bala del eco puede llegar cuando el eco ya ha desaparecido. Si el método fuera de `BladeEcho`, lo llamaría un objeto destruido. Así solo necesita al jugador, que sigue ahí.
+
+**Cada eco lleva sus números.** `CreateEcho` cambia el daño y la cadencia en la copia que acaba de crear, no en `echoPrefab`. Cambiar el prefab tendría el mismo problema que cambiar un ScriptableObject.
+
+**Para practicar.** Haz que matar con el eco dé también 10 de focus. ¿`GainFocus` o `RestoreFocus`? Mira en qué se diferencian.
+
+## 85. Primero gastar y después dañar
+
+**Dónde:** `ZhexPassive.Bite` y `EnemyStats.RemoveSlowAfter`.
+
+**Problema.** Con la mejora 4, el Mordisco deja media herida. Si mata a un enemigo, esa mitad pasa a otro por la plaga. Con un solo bucle, el siguiente de la lista ya la tendría sumada y se la devoraría en el mismo golpe. El daño dependería del orden de la lista.
+
+**Solución.** Dos bucles. El primero gasta y apunta todas las heridas; el segundo hace el daño. Cuando alguien muere, las cantidades ya están decididas.
+
+**Un método, dos usos.** El Mordisco del ritual es el mismo `Bite`. Por eso no toca el Hambre: lo hace quien lo llama, y el ritual no la gasta. Recibe un `IEnumerable`, lo más general que se puede recorrer: le valen la lista del golpe y el `HashSet` de la zona.
+
+**Quitar algo más tarde.** Es el ejercicio del apartado 78. `EnemyStats` guarda la hora a la que quitar cada ralentización. No lo hace la zona porque se destruye al acabar, y el efecto debe durar 3 s más. Volver a entrar llama a `SetSlow`, que borra esa hora.
+
+**Para practicar.** Es la duda que te dejo: haz que los 2 enemigos de la plaga se repartan la herida. Es dividir en un sitio de `OnEnemyKilled`, pero cuidado: si solo hay uno cerca, ¿debe llevarse la mitad o toda?

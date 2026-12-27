@@ -50,6 +50,14 @@ public class LeveePassive : SOClassPassive
     [Tooltip("Parte de ese daño que reciben los demás si es crítico.")]
     public float roomDamagePart = 0.25f;
 
+    [Header("Pistas clave, en orden")]
+    [Tooltip("1: parte de la munición máxima que da lanzar el disparo definitivo.")]
+    public float finisherAmmoPart = 0.05f;
+    [Tooltip("2: sustituye a finisherPercent.")]
+    public float upgradedFinisherPercent = 350f;
+    [Tooltip("3: sustituye a roomDamagePart.")]
+    public float upgradedRoomPart = 0.4f;
+
     private class State
     {
         public int stacks;
@@ -78,6 +86,14 @@ public class LeveePassive : SOClassPassive
                $"Con {maxStacks} dejan de perderse y {finisherDelay:0.#} s después, tu siguiente disparo es un disparo deductor. Este hace un {finisherPercent:0.#} % de su daño y pierdes todas las cargas. Si es crítico, los demás enemigos en la sala reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
                $"Si no usas el disparo deductor, Deducción se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.";
     }
+
+    public override string[] GetUpgrades() => new[]
+    {
+        $"Al lanzar el disparo deductor recuperas un {finisherAmmoPart * 100f:0.#} % de tu munición máxima.",
+        $"El disparo deductor hace un {upgradedFinisherPercent:0.#} % de su daño, en vez de un {finisherPercent:0.#} %.",
+        $"Los demás enemigos de la sala reciben un {upgradedRoomPart * 100f:0.#} % del daño del disparo deductor, en vez de un {roomDamagePart * 100f:0.#} %.",
+        "El disparo deductor siempre es crítico. Solo en ese disparo, toda tu probabilidad de crítico se suma a tu daño crítico."
+    };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
     {
@@ -227,8 +243,14 @@ public class LeveePassive : SOClassPassive
         if (!states.TryGetValue(stats, out State state) || !state.full || Time.time < state.fullSince + finisherDelay)
             return;
 
+        // Se guarda ahora: al vaciar la barra se pierde velocidad y, con ella, crítico
+        float critChance = stats.critChance.Current;
         shot.color = FullColor;
-        shot.firstImpact = enemy => Finish(stats, state, shot, enemy);
+        shot.firstImpact = enemy => Finish(stats, state, shot, enemy, critChance);
+
+        if (stats.PassiveUpgrades >= 1)
+            stats.GainAmmo(Mathf.RoundToInt(stats.weaponRanged.maxAmmo * finisherAmmoPart));
+
         Empty(stats, state);
     }
 
@@ -236,12 +258,17 @@ public class LeveePassive : SOClassPassive
      * Sustituye al primer impacto del disparo: el mismo golpe, con más daño. Así crece con
      * cualquier arma y con lo que le haya cambiado su evolución.
      */
-    private void Finish(PlayerStats stats, State state, Shot shot, EnemyCombat enemy)
+    private void Finish(PlayerStats stats, State state, Shot shot, EnemyCombat enemy, float critChance)
     {
+        float percent = stats.PassiveUpgrades >= 2 ? upgradedFinisherPercent : finisherPercent;
+        float roomPart = stats.PassiveUpgrades >= 3 ? upgradedRoomPart : roomDamagePart;
+        bool alwaysCrit = stats.PassiveUpgrades >= 4;
+
         // OnHit guarda el golpe ya resuelto: hace falta saber si es crítico y cuánto ha hecho
         state.finisherHit = null;
         state.finishing = true;
-        PlayerAttack.HitWithWeapon(stats, enemy, AttackType.Ranged, finisherPercent / 100f, shot.damage, shot.damagePercent, shot.forceCrit, shot.extraCritDamage);
+        PlayerAttack.HitWithWeapon(stats, enemy, AttackType.Ranged, percent / 100f, shot.damage, shot.damagePercent,
+            shot.forceCrit || alwaysCrit, shot.extraCritDamage + (alwaysCrit ? critChance : 0f));
         state.finishing = false;
 
         if (state.finisherHit == null || !state.finisherHit.isCrit)
@@ -250,6 +277,6 @@ public class LeveePassive : SOClassPassive
         // Copia: los que mueren salen de Alive. isFinal: ese daño ya llevaba los aumentos
         foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
             if (other != enemy)
-                PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * roomDamagePart, true);
+                PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * roomPart, true);
     }
 }

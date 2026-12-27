@@ -41,6 +41,9 @@ public class EnemyStats : MonoBehaviour
 
     // Parte de la velocidad que quita cada origen, de 0 a 1. moveSpeed no cambia
     private readonly Dictionary<object, float> slows = new();
+
+    // Las que se quitan solas, con su hora
+    private readonly Dictionary<object, float> slowEnds = new();
     public float SpeedMultiplier { get; private set; } = 1f;
     public float CurrentSpeed => moveSpeed * SpeedMultiplier;
 
@@ -73,12 +76,35 @@ public class EnemyStats : MonoBehaviour
     public void SetSlow(object source, float part)
     {
         slows[source] = part;
+        slowEnds.Remove(source);
         UpdateSpeed();
+    }
+
+    /*
+     * La quita dentro de unos segundos. Si antes se vuelve a llamar a SetSlow con el mismo
+     * origen, ya no se quita sola.
+     */
+    public void RemoveSlowAfter(object source, float seconds)
+    {
+        if (slows.ContainsKey(source))
+            slowEnds[source] = Time.time + seconds;
+    }
+
+    private void Update()
+    {
+        if (slowEnds.Count == 0)
+            return;
+
+        // Copia: RemoveSlow cambia el diccionario
+        foreach (KeyValuePair<object, float> slow in new List<KeyValuePair<object, float>>(slowEnds))
+            if (Time.time >= slow.Value)
+                RemoveSlow(slow.Key);
     }
 
     public void RemoveSlow(object source)
     {
         slows.Remove(source);
+        slowEnds.Remove(source);
         UpdateSpeed();
     }
 

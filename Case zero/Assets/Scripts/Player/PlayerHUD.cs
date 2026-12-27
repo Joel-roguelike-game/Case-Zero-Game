@@ -279,7 +279,7 @@ public class PlayerHUD : MonoBehaviour
     private void UpdateFocus()
     {
         float max = stats.maxFocus.Current;
-        float cost = stats.classActive != null ? Mathf.Min(stats.classActive.focusCost, max) : max;
+        float cost = stats.classActive != null ? Mathf.Min(stats.classActive.GetFocusCost(stats), max) : max;
         float extra = stats.currentFocus - cost;
 
         focusFill.fillAmount = Ratio(stats.currentFocus, cost);

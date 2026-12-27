@@ -26,11 +26,11 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateZhexTests() => new()
     {
         new MenuTest { name = CaseZhexWound, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexWound),
-            help = "Automática (6 s): un disparo, dos números negros y la herida se pausa. Otro disparo la reactiva." },
+            help = "Automática (8 s): un disparo, cinco números negros y la herida se pausa. Otro disparo la reactiva." },
         new MenuTest { name = CaseZhexTick, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexTick),
             help = "Automática (2 s): una herida enorme hace 27 y una muy pequeña sale de golpe." },
         new MenuTest { name = CaseZhexSpread, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexSpread),
-            help = "Automática (4 s): un golpe a tres enemigos. Mira cómo aparece el punto rojo en los demás." },
+            help = "Automática (7 s): un golpe a tres enemigos. Mira cómo aparece el punto rojo en los demás." },
         new MenuTest { name = CaseZhexPlague, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexPlague),
             help = "Automática (3 s): un enemigo muere herido y su herida pasa al más cercano." },
         new MenuTest { name = CaseZhexHunger, prepare = () => PrepareWeapon("Class_Zhex", null, TestZhexHunger),
@@ -71,8 +71,8 @@ public static partial class CombatDebug
     }
 
     /*
-     * Un disparo deja 18,375. En dos segundos hace 4,59 y 3,45, y se pausa con 10,34. Otro
-     * disparo la sube a 28,71 y vuelve a hacer daño.
+     * Un disparo deja 18,375. En cinco segundos hace el 25 % de lo que queda en cada uno, y se
+     * pausa con 4,36. Otro disparo la sube a 22,74 y vuelve a hacer daño.
      */
     private static IEnumerator TestZhexWound()
     {
@@ -80,15 +80,23 @@ public static partial class CombatDebug
         yield return new WaitForSeconds(0.2f);
 
         yield return FireShots(1, new List<float>());
-        float left = ZhexWound * 0.75f * 0.75f;
-        yield return new WaitForSeconds(3.2f);
+        float left = ZhexWound;
+        float[] ticks = new float[5];
+
+        for (int i = 0; i < ticks.Length; i++)
+        {
+            ticks[i] = left * 0.25f;
+            left -= ticks[i];
+        }
+
+        yield return new WaitForSeconds(6.2f);
         string error =
             CheckHits("el enemigo", targets[0], ZhexShot) ??
-            CheckWoundHits("con un disparo", targets[0], ZhexWound * 0.25f, ZhexWound * 0.75f * 0.25f) ??
+            CheckWoundHits("con un disparo", targets[0], ticks) ??
             CheckWounds("en pausa,", targets, left);
 
         if (!IsWoundPaused(targets[0]))
-            error ??= "la herida no se pausa a los 2 s sin disparos";
+            error ??= "la herida no se pausa a los 5 s sin disparos";
 
         weaponHits.Clear();
         yield return FireShots(1, new List<float>());
@@ -121,8 +129,8 @@ public static partial class CombatDebug
     }
 
     /*
-     * El primero llega con 56,25 y en pausa; el segundo, sin herida, y el tercero, con 56.
-     * El tercero solo puede subir hasta 56,25.
+     * El primero llega con 23,73 y en pausa; el segundo, sin herida, y el tercero, con 23,5.
+     * El tercero solo puede subir hasta 23,73.
      */
     private static IEnumerator TestZhexSpread()
     {
@@ -130,9 +138,9 @@ public static partial class CombatDebug
         yield return new WaitForSeconds(0.2f);
 
         Zhex.AddWound(player, targets[0], 100f);
-        yield return new WaitForSeconds(2.3f);
+        yield return new WaitForSeconds(5.3f);
         bool paused = IsWoundPaused(targets[0]);
-        Zhex.AddWound(player, targets[2], 56f);
+        Zhex.AddWound(player, targets[2], 23.5f);
         MeleeWithFullStamina(Vector2.right);
         yield return new WaitForSeconds(0.4f);
 
@@ -141,7 +149,7 @@ public static partial class CombatDebug
             CheckHits("el primero", targets[0], melee) ??
             CheckHits("el segundo", targets[1], melee) ??
             CheckHits("el tercero", targets[2], melee) ??
-            CheckWounds("tras el golpe", targets, 56.25f, 11.25f, 56.25f);
+            CheckWounds("tras el golpe", targets, 23.73f, 4.75f, 23.73f);
 
         if (!paused)
             error ??= "la herida no estaba en pausa antes del golpe";
@@ -186,7 +194,7 @@ public static partial class CombatDebug
     }
 
     /*
-     * Un enemigo: 6 por segundo. Dos: 8. Seis: 14, que es el máximo. Una quemadura cuenta
+     * Un enemigo: 6 por segundo. Dos: 9. Seis: 14, que es el máximo. Una quemadura cuenta
      * como una herida.
      */
     private static IEnumerator TestZhexHunger()
@@ -218,14 +226,14 @@ public static partial class CombatDebug
 
         string error = null;
 
-        if (Mathf.Abs(gains[0] - 6f) > 0.3f || Mathf.Abs(gains[1] - 8f) > 0.3f || Mathf.Abs(gains[2] - 14f) > 0.3f)
-            error = $"sube [{ToText(gains)}] por segundo con 1, 2 y 6 enemigos, y debería ser [6 / 8 / 14]";
+        if (Mathf.Abs(gains[0] - 6f) > 0.3f || Mathf.Abs(gains[1] - 9f) > 0.3f || Mathf.Abs(gains[2] - 14f) > 0.3f)
+            error = $"sube [{ToText(gains)}] por segundo con 1, 2 y 6 enemigos, y debería ser [6 / 9 / 14]";
         else if (!Same(top, kept))
             error = $"baja de {top:F1} a {kept:F1} antes de los 8 s";
         else if (Mathf.Abs(lost - 10f) > 1f)
             error = $"en 1 s pierde {lost:F1} y debería perder 10";
 
-        Report(CaseZhexHunger, error, "6, 8 y 14 por segundo, y baja 10 por segundo a los 8 s");
+        Report(CaseZhexHunger, error, "6, 9 y 14 por segundo, y baja 10 por segundo a los 8 s");
     }
 
     // Todo ocurre antes del primer segundo: ninguna herida llega a hacer daño por su cuenta

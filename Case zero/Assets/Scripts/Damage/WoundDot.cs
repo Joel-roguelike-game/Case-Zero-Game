@@ -37,6 +37,12 @@ public class WoundDot : BaseDotInstance
         KeepActive(rules.pauseTime);
     }
 
+    // De 0 a 1. Con 1 no queda nada
+    public void Remove(float part)
+    {
+        Amount *= 1f - part;
+    }
+
     // Nunca acorta el tiempo que ya le quedaba
     public void KeepActive(float seconds)
     {

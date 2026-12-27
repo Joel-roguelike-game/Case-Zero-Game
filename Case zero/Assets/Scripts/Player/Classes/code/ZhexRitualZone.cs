@@ -53,6 +53,9 @@ public class ZhexRitualZone : MonoBehaviour
     {
         if (Time.time >= endTime)
         {
+            if (owner.ActiveUpgrades >= 4)
+                passive.Bite(owner, touched);
+
             Destroy(gameObject);
             return;
         }
@@ -82,14 +85,14 @@ public class ZhexRitualZone : MonoBehaviour
     // Una vez por enemigo, aunque salga y vuelva a entrar
     private void Touch(EnemyCombat enemy)
     {
-        passive.AddWound(owner, enemy, (owner.caCDmg.Current + owner.distDmg.Current) * rules.woundPercent / 100f);
+        passive.AddWound(owner, enemy, (owner.caCDmg.Current + owner.distDmg.Current) * (owner.ActiveUpgrades >= 2 ? rules.upgradedWound : rules.woundPercent) / 100f);
 
         float hunger = Mathf.Min(rules.hungerPerEnemy, rules.maxHunger - hungerGiven);
         hungerGiven += hunger;
         passive.GainHunger(owner, hunger);
     }
 
-    // Al terminar o quitarla, los que siguen dentro recuperan su velocidad
+    // Al terminar o quitarla, es como si salieran los que siguen dentro
     private void OnDisable()
     {
         foreach (EnemyCombat enemy in inside)
@@ -98,7 +101,14 @@ public class ZhexRitualZone : MonoBehaviour
 
     private void RemoveSlow(EnemyCombat enemy)
     {
-        if (enemy != null)
-            enemy.GetComponent<EnemyStats>().RemoveSlow(this);
+        if (enemy == null)
+            return;
+
+        EnemyStats stats = enemy.GetComponent<EnemyStats>();
+
+        if (owner != null && owner.ActiveUpgrades >= 3)
+            stats.RemoveSlowAfter(this, rules.slowAfterLeaving);
+        else
+            stats.RemoveSlow(this);
     }
 }

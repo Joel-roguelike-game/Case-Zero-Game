@@ -18,6 +18,9 @@ public class Projectile : MonoBehaviour
     public PlayerStats owner;
     public bool isEchoProjectile = false;
 
+    // Solo en las balas de los ecos
+    [NonSerialized] public float echoDamageMultiplier = 1f;
+
     // Lo comparten los perdigones de un mismo disparo. Los ecos no lo tienen: copian el
     // disparo normal del arma, sin la pasiva de su evolución
     public Shot shot;
@@ -91,7 +94,11 @@ public class Projectile : MonoBehaviour
     {
         if (shot == null)
         {
-            PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, isEchoProjectile ? 1.25f : 1f);
+            PlayerAttack.HitWithWeapon(owner, enemy, AttackType.Ranged, echoDamageMultiplier);
+
+            if (isEchoProjectile)
+                BladePassive.OnEchoHit(owner, enemy);
+
             return;
         }
 
