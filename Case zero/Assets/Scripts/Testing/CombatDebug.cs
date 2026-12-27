@@ -580,8 +580,7 @@ public static partial class CombatDebug
         tested.Clear();
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
 
-        RestoreTested();
-        AskToRepeat();
+        MarkAllTested();
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -1850,41 +1849,22 @@ public static partial class CombatDebug
     }
 
     /*
-     * Una sola vez: Joel las tenía todas hechas y las reseteó sin querer (27-12-2026). Se quedan sin
-     * marcar las que han cambiado ese mismo día y aún no ha probado.
+     * Una sola vez: Joel las da todas por hechas (28-12-2026), después de resetearlas sin querer. Para
+     * repetirlo otro día basta con cambiar la clave.
      */
-    private static void RestoreTested()
+    private static void MarkAllTested()
     {
-        const string restoredKey = SaveKey + ".Restored20261227";
+        const string markedKey = SaveKey + ".AllTested20261228";
 
-        if (UnityEditor.EditorPrefs.GetBool(restoredKey))
+        if (UnityEditor.EditorPrefs.GetBool(markedKey))
             return;
 
-        string[] changed = { CaseSeparation, CaseWhusBeam, CaseBossBreak };
+        tested.UnionWith(allCases);
 
         foreach (MenuTest test in menuTests)
-            if (Array.IndexOf(changed, test.name) < 0)
-                tested.Add(test.name);
+            tested.Add(test.name);
 
-        UnityEditor.EditorPrefs.SetBool(restoredKey, true);
-        SaveTested();
-    }
-
-    /*
-     * Una sola vez: pide repetir las de la Katana y los Chakrams, que han cambiado de daño, y la de
-     * las pistas, que fallaba por error suyo (28-12-2026).
-     */
-    private static void AskToRepeat()
-    {
-        const string repeatKey = SaveKey + ".Repeat20261228";
-
-        if (UnityEditor.EditorPrefs.GetBool(repeatKey))
-            return;
-
-        foreach (string name in new[] { CaseKatana, CaseChakram, CaseClueEffects })
-            tested.Remove(name);
-
-        UnityEditor.EditorPrefs.SetBool(repeatKey, true);
+        UnityEditor.EditorPrefs.SetBool(markedKey, true);
         SaveTested();
     }
 

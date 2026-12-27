@@ -860,6 +860,20 @@ Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todo
 - Acecho: velocidad 50, y sigue 4,5 más allá del jugador.
 - Esbirros de los umbrales y recompensa, los mismos que Nhoi.
 
+### Soberano: Rhak (Joel, 28-12-2026)
+
+**Sin programar.** Tercer jefe. En nivel 1 tiene 1500 de vida, 20 de daño y 250 de firmeza. Después de cada ataque espera de 1,5 a 3 s, menos tras las Cadenas: 1 s después lanza una de sus dos embestidas (Láseres o Explosión).
+
+| Ataque | Qué hace |
+|---|---|
+| Cadenas | 4 cadenas al azar cruzan la sala de arriba abajo y otras 4 de izquierda a derecha. Duran 8 s y tocarlas hace daño. No las repite en 1 minuto |
+| Láseres | Avanza rápido hacia el jugador y, 0,5 s después, salen de él 8 láseres que duran 1 s |
+| Explosión | Avanza rápido hacia el jugador y, 0,5 s después, explota con 5 de radio |
+| Agujas | 3 agujas salen hacia el jugador tras 0,25 s. Lo atraviesan y siguen hasta el borde. Donde llega la central salen otras 5, en arco hacia dentro de la sala |
+| Espiral | Desde el 60 % de vida. 6 orbes a su alrededor disparan otros cada 0,1 s, en espiral hacia fuera, y giran cada vez más rápido, hasta 45 grados por segundo. Dura 8 s. Una vez cada 30 s como mucho |
+
+Los nombres de los ataques son provisionales, de Claude. Faltan los valores que Joel no ha dado, propuestos por Claude el 28-12-2026 y sin aprobar.
+
 ---
 
 ## 7. Diferencias entre el diseño y el código
