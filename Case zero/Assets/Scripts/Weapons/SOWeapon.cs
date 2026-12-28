@@ -24,6 +24,9 @@ public class SOWeapon : ScriptableObject
     [Tooltip("Proyectiles por disparo (armas a distancia).")]
     public int pellets = 1;
 
+    // Estabilidad que quita en un segundo si acierta todo, sin los aumentos del jugador
+    public float StabilityPerSecond => stabilityBreak * pellets * attackSpeed;
+
     [Header("Golpe (armas melee)")]
     public MeleeShape meleeShape = MeleeShape.Cone;
     [Tooltip("Ángulo en grados. Solo para el cono.")]

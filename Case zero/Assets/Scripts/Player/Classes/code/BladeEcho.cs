@@ -23,8 +23,8 @@ public class BladeEcho : MonoBehaviour
     public float explosionRadius = 3f;
     [Tooltip("Parte del daño cuerpo a cuerpo y del daño a distancia que hace: 2 es un 200 % de cada uno.")]
     public float explosionDamage = 2f;
-    [Tooltip("Multiplica la rotura de estabilidad de las dos armas juntas.")]
-    public float explosionStability = 2f;
+    [Tooltip("Segundos de rotura de estabilidad de las dos armas que quita de golpe. Con su cadencia base: atacar más rápido no la sube.")]
+    public float explosionStability = 1f;
 
     [Header("Prefabs")]
     public GameObject meleeEchoPrefab;   // Prefab con MeleeSlashEco
@@ -155,6 +155,11 @@ public class BladeEcho : MonoBehaviour
         p.echoDamageMultiplier = echoDamageMultiplier;
     }
 
+    public float GetExplosionStability(SOWeapon melee, SOWeapon ranged)
+    {
+        return (melee.StabilityPerSecond + ranged.StabilityPerSecond) * explosionStability;
+    }
+
     // Devuelve si ha roto la estabilidad de algún enemigo
     public bool Explode()
     {
@@ -176,7 +181,7 @@ public class BladeEcho : MonoBehaviour
                 owner.weaponMelee.flatDamage + owner.weaponRanged.flatDamage,
                 owner.weaponMelee.damagePercent + owner.weaponRanged.damagePercent,
                 (owner.caCDmg.Current + owner.distDmg.Current) * explosionDamage,
-                (owner.weaponMelee.stabilityBreak + owner.weaponRanged.stabilityBreak) * explosionStability,
+                GetExplosionStability(owner.weaponMelee, owner.weaponRanged),
                 echoDamageMultiplier
             );
 

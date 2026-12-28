@@ -1726,7 +1726,7 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 
 **Leer en vez de guardar.** La cámara y el jugador guardaban los límites de la sala al empezar. Era correcto mientras todas medían lo mismo. Ahora los leen cada vez. Guardar un dato que puede cambiar es una causa muy común de fallos.
 
-**Para practicar.** Duplica `Layout_Phel`, cambia sus rectángulos y pon el nuevo en el campo `layout` de `Room_Basic`. ¿Qué camino eligen los enemigos? ¿Qué pasa si haces un pasillo de 1 de ancho y lo cruzas con una Abomination detrás? Al terminar, deja el campo vacío.
+**Para practicar.** Duplica `Layout_Phel`, cambia sus rectángulos y deja solo el nuevo en la lista `layouts` de `Room_Basic` (con `largeChance` a 0). ¿Qué camino eligen los enemigos? ¿Qué pasa si haces un pasillo de 1 de ancho y lo cruzas con una Abomination detrás? Al terminar, devuelve la lista a como estaba.
 
 ## 101. Phel: un jefe que juega con su sala
 
@@ -1755,3 +1755,37 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Reutilizar.** Los árboles son un enemigo normal con otra IA, así que ya tenían vida, barra, daño y muerte. Que mueran con Phel es el mismo `AddSummon` del Necromancer.
 
 **Para practicar.** Cambia `waveShortGap` a (0,6, 0,8) en el prefab de Phel: ¿sigue bastando un dash para las dos? Después quita el `Mathf.Sqrt` de `GetRootPosition` y mira dónde se amontonan los círculos.
+
+## 102. Salas dibujadas, grupos y enemigos dormidos
+
+**Dónde:** `SORoomLayout`, `SORoom` (`PickLayout`), `SOEnemyGroups`, `SORoomWaves`, `SORoomSurvival`, `SORoomCrimeScene`, `EnemySleep`, `RoomCombat` (`GetCasePosition` y `TryFindBlockPosition`) y `RunManager` (`EnterDoor`, `FindDoorSide` y `PlaceCases`).
+
+**Los dibujos son datos.** Las 10 formas no tienen código propio: cada una es un asset con su tamaño, sus muros, los sitios de las cajas y, en la escena del crimen, las zonas. `RoomMap` ya sabía rodear cualquier rectángulo, así que una sala nueva sale gratis. Es la recompensa de haber separado los datos del código al hacer la de Phel.
+
+**Comprobar un mapa sin jugarlo.** Un dibujo puede tener un hueco por el que no cabe la Abomination. Para saberlo se usa un *relleno*, como el cubo de pintura de un programa de dibujo: se parte de la entrada y se pinta cada casilla vecina en la que quepa un cuerpo de su tamaño. Si queda una caja sin pintar cerca, no se puede llegar.
+
+**De enemigos sueltos a grupos.** Antes cada enemigo se sorteaba por su cuenta, y salían mezclas sin sentido. Ahora la sala pide "un grupo de 4" y `SOEnemyGroups` contesta con una combinación escrita a mano. La sala decide cuántos y la lista decide cuáles: se puede cambiar una sin tocar la otra.
+
+**Contar por peso.** Una Abomination vale por 2. En vez de poner excepciones por todas partes, cada enemigo lleva su `roomCost` y todo suma costes en lugar de contar cabezas. Es la misma idea que un presupuesto.
+
+**Raro, pero no imposible.** Primero se sortea si el grupo es pesado (1 de cada 6) y después cuál. Si se sorteara entre todos a la vez, añadir tres grupos con Necromancer los haría más frecuentes sin querer.
+
+**Repartir sin que sobre.** 17 enemigos en 5 oleadas son 3 a cada una y sobran 2. `17 / 5` da 3, porque la división entre enteros tira los decimales, y `17 % 5` da justo lo que sobra. Esos 2 van a las últimas, y queda 3, 3, 3, 4, 4: la sala va a más.
+
+**Esconder información.** Si todas las salas grandes tuvieran maletín, bastaría con entrar para saberlo. Por eso una parte de las normales también son grandes. No hace falta igualar las dos cosas: basta con que la pista deje de ser segura.
+
+**Dormir es apagar.** `EnemySleep` no toca ninguna IA. Todas llevan la marca `IEnemyBehaviour`, así que las busca y las apaga, como ya hacía la parálisis. Al despertar enciende solo las que apagó él. Un tipo de enemigo nuevo sabrá dormir sin escribir nada.
+
+**Una lista compartida.** Los de un grupo guardan la *misma* lista, no una copia cada uno. En C# una lista es una referencia: todos apuntan al mismo sitio. Cuando uno ve al jugador, la recorre y despierta a los demás.
+
+**Despertar aunque muera.** Si matas a uno de un golpe, su script se apaga y ya no mira nada. Pero al apagarse Unity llama a `OnDisable`, y ahí avisa al grupo. Solo si está muerto: `OnDisable` también se ejecuta al cambiar de sala.
+
+**El orden importa.** La forma de la sala depende de si hay maletín, y la entrada depende de la forma. Por eso `ChangeRoom` decide primero el maletín, después la sala y al final coloca al jugador.
+
+**Límites que se reparten antes.** Para que la supervivencia salga 2 veces por piso como mucho, se podría contar cuántas han salido y dejar de ofrecerlas. Pero entonces saldrían siempre al principio del piso. `PlaceSurvivals` hace lo contrario: al llegar al piso ya sortea en qué salas estarán. Es lo mismo que hacen los maletines.
+
+**Aparecer sin que te vean.** `IsOnCamera` compara un punto con el rectángulo de la cámara: `orthographicSize` es media altura, y por `aspect`, media anchura. Se prueban 100 sitios y vale el primero que quede fuera. En una sala pequeña puede no haber ninguno. Por eso se guarda también el más lejano: pedir algo "si se puede" obliga a decidir qué pasa cuando no.
+
+**Comparar armas por segundo.** El eco de Blade sumaba lo que quita *un golpe* de cada arma, y las rápidas pegan flojo muchas veces: el Subfusil contaba 2 y el Rifle, 20. Por segundo son 14 y 20. `StabilityPerSecond` multiplica golpe, perdigones y cadencia. Usa la del arma y no la del jugador, para que los objetos de velocidad de ataque no la suban.
+
+**Para practicar.** Abre `Resources/EnemyGroups` y añade un grupo de 3 Trappers. ¿Qué tamaño tiene? ¿En qué salas puede salir? Después cambia `WakeDistance` a 6 y juega una escena del crimen: ¿puedes pasar entre dos grupos sin despertarlos?

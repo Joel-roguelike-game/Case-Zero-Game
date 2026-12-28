@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 749825e898d15cacfde9f8fbfe3e4758, type: 3}
+  m_Name: Layout_Crime1
+  m_EditorClassIdentifier: Assembly-CSharp::SORoomLayout
+  size: {x: 80, y: 60}
+  obstacles:
+  - serializedVersion: 2
+    x: -18.25
+    y: 24.75
+    width: 0.5
+    height: 5.5
+  - serializedVersion: 2
+    x: -18.25
+    y: 24.75
+    width: 8.2
+    height: 0.5
+  - serializedVersion: 2
+    x: -32.75
+    y: 17.75
+    width: 27
+    height: 0.5
+  - serializedVersion: 2
+    x: -32.75
+    y: 9.55
+    width: 0.5
+    height: 8.7
+  - serializedVersion: 2
+    x: -40.25
+    y: 9.55
+    width: 8
+    height: 0.5
+  - serializedVersion: 2
+    x: -40.25
+    y: -2.45
+    width: 8
+    height: 0.5
+  - serializedVersion: 2
+    x: -32.75
+    y: -12.25
+    width: 0.5
+    height: 10.3
+  - serializedVersion: 2
+    x: -32.75
+    y: -12.25
+    width: 8.5
+    height: 0.5
+  - serializedVersion: 2
+    x: -19.25
+    y: -12.25
+    width: 13.5
+    height: 0.5
+  - serializedVersion: 2
+    x: -6.25
+    y: -12.25
+    width: 0.5
+    height: 30.5
+  - serializedVersion: 2
+    x: -33.25
+    y: -20.95
+    width: 27.5
+    height: 0.5
+  - serializedVersion: 2
+    x: -6.25
+    y: -30.25
+    width: 0.5
+    height: 9.8
+  - serializedVersion: 2
+    x: 17.75
+    y: 24.75
+    width: 0.5
+    height: 5.5
+  - serializedVersion: 2
+    x: 10.05
+    y: 24.75
+    width: 8.2
+    height: 0.5
+  - serializedVersion: 2
+    x: 5.75
+    y: 17.75
+    width: 27
+    height: 0.5
+  - serializedVersion: 2
+    x: 32.25
+    y: 9.55
+    width: 0.5
+    height: 8.7
+  - serializedVersion: 2
+    x: 32.25
+    y: 9.55
+    width: 8
+    height: 0.5
+  - serializedVersion: 2
+    x: 32.25
+    y: -2.45
+    width: 8
+    height: 0.5
+  - serializedVersion: 2
+    x: 32.25
+    y: -12.25
+    width: 0.5
+    height: 10.3
+  - serializedVersion: 2
+    x: 24.25
+    y: -12.25
+    width: 8.5
+    height: 0.5
+  - serializedVersion: 2
+    x: 5.75
+    y: -12.25
+    width: 13.5
+    height: 0.5
+  - serializedVersion: 2
+    x: 5.75
+    y: -12.25
+    width: 0.5
+    height: 30.5
+  - serializedVersion: 2
+    x: 5.75
+    y: -20.95
+    width: 27.5
+    height: 0.5
+  - serializedVersion: 2
+    x: 5.75
+    y: -30.25
+    width: 0.5
+    height: 9.8
+  boxes:
+  - {x: -29.8, y: 15.2}
+  - {x: -8.7, y: 15.2}
+  - {x: -29.8, y: -9.2}
+  - {x: -8.7, y: -9.2}
+  - {x: -37, y: 0.6}
+  - {x: -8.7, y: -27}
+  - {x: 29.8, y: 15.2}
+  - {x: 8.7, y: 15.2}
+  - {x: 29.8, y: -9.2}
+  - {x: 8.7, y: -9.2}
+  - {x: 37, y: 0.6}
+  - {x: 8.7, y: -27}
+  - {x: 35.2, y: -5.2}
+  zones:
+  - center: {x: -36.2, y: 20.5}
+    extents: {x: 2.6, y: 6.5}
+    enemies: 3
+  - center: {x: -36, y: 3.8}
+    extents: {x: 2.5, y: 3}
+    enemies: 2
+  - center: {x: -19, y: 3}
+    extents: {x: 7, y: 8}
+    enemies: 5
+  - center: {x: 36.2, y: 20.5}
+    extents: {x: 2.6, y: 6.5}
+    enemies: 3
+  - center: {x: 36, y: 3.8}
+    extents: {x: 2.5, y: 3}
+    enemies: 2
+  - center: {x: 19, y: 3}
+    extents: {x: 7, y: 8}
+    enemies: 5
+  - center: {x: -20, y: -25.5}
+    extents: {x: 7, y: 2}
+    enemies: 3
+  - center: {x: 20, y: -25.5}
+    extents: {x: 7, y: 2}
+    enemies: 2

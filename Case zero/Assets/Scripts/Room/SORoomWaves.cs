@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,35 +5,30 @@ using UnityEngine;
 /*
  * SORoomWaves
  *
- * Sala de combate: varias oleadas. Cada una empieza al eliminar la anterior. Si le ha tocado
- * un maletín, tiene más: el jugador no lo sabe, y por eso el texto no dice cuántas hay.
+ * Sala de combate: varias oleadas. Cada una empieza al eliminar la anterior. Al entrar se
+ * sortea cuántos enemigos hay en total y en cuántas oleadas, y cada oleada es un grupo de
+ * SOEnemyGroups. Si le ha tocado un maletín hay más enemigos, en las mismas oleadas.
  */
 [CreateAssetMenu(fileName = "RoomWaves", menuName = "Rooms/Combat")]
 public class SORoomWaves : SORoom
 {
-    [Serializable]
-    public class EnemyGroup
-    {
-        public GameObject prefab;
-        public int count = 1;
-    }
-
-    [Serializable]
-    public class Wave
-    {
-        public List<EnemyGroup> groups = new();
-    }
-
     [Header("Oleadas")]
-    public List<Wave> waves = new();
+    [Tooltip("Enemigos de toda la sala, como mínimo (X) y como máximo (Y).")]
+    public Vector2Int enemyCount = new Vector2Int(12, 15);
+    [Tooltip("Los mismos, cuando la sala da un maletín.")]
+    public Vector2Int upgradedCount = new Vector2Int(22, 30);
+    [Tooltip("Oleadas, como mínimo (X) y como máximo (Y).")]
+    public Vector2Int waveCount = new Vector2Int(5, 7);
     [Tooltip("Descanso entre limpiar una oleada y avisar de la siguiente.")]
     public float timeBetweenWaves = 2f;
-    [Tooltip("Oleadas cuando la sala da un maletín.")]
-    public int wavesWithCase = 5;
+
+    // Es la única de combate: sin esto, después de una no se podría elegir otra
+    public override bool CanRepeat => true;
 
     public override IEnumerator Run(RoomCombat room)
     {
-        int total = room.HasExtraCase ? wavesWithCase : waves.Count;
+        List<int> sizes = SOEnemyGroups.Split(Roll(room.HasExtraCase ? upgradedCount : enemyCount), Roll(waveCount));
+        int total = sizes.Count;
         ShowWave(room, 1);
         yield return new WaitForSeconds(startDelay);
 
@@ -43,10 +37,10 @@ public class SORoomWaves : SORoom
             if (i > 0)
                 yield return new WaitForSeconds(timeBetweenWaves);
 
-            List<GameObject> enemies = GetEnemies(GetWave(i));
+            List<GameObject> enemies = SOEnemyGroups.Current.Pick(sizes[i]);
             CombatDebug.WaveStarted(i + 1);
             yield return room.SpawnGroup(enemies);
-            CombatDebug.WaveSpawned(i + 1, total, enemies.Count);
+            CombatDebug.WaveSpawned(i + 1, sizes[i], enemies);
 
             // También cuentan los enemigos que invoca el Necromancer
             while (EnemyCombat.Alive.Count > 0)
@@ -61,29 +55,8 @@ public class SORoomWaves : SORoom
         CombatDebug.WavesCleared(total);
     }
 
-    /*
-     * Las de más repiten las de la sala, desde la última hacia atrás: con 3 oleadas son
-     * 1, 2, 3, 3 y 2.
-     */
-    private Wave GetWave(int index)
-    {
-        int extra = index - waves.Count;
-        return waves[extra < 0 ? index : waves.Count - 1 - (extra % waves.Count)];
-    }
-
     private static void ShowWave(RoomCombat room, int number)
     {
         room.SetStatus("Elimina a los enemigos", $"Oleada {number}   Enemigos: {EnemyCombat.Alive.Count}");
-    }
-
-    private static List<GameObject> GetEnemies(Wave wave)
-    {
-        List<GameObject> enemies = new();
-
-        foreach (EnemyGroup group in wave.groups)
-            for (int i = 0; i < group.count; i++)
-                enemies.Add(group.prefab);
-
-        return enemies;
     }
 }

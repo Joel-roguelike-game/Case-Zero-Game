@@ -405,7 +405,7 @@ public static partial class CombatDebug
     private static void PrepareSurvivalSkip()
     {
         PrepareRoom();
-        StartRoom("Room_Survival");
+        StartRoom("Room_Survival", true);
         runner.StartCoroutine(TestSurvivalSkip());
     }
 

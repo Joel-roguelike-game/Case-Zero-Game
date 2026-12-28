@@ -135,10 +135,10 @@ public static partial class CombatDebug
     }
 
     [Conditional("UNITY_EDITOR")]
-    public static void WaveSpawned(int wave, int total, int count)
+    public static void WaveSpawned(int wave, int size, List<GameObject> prefabs)
     {
 #if UNITY_EDITOR
-        CheckWaveSpawned(wave, total, count);
+        CheckWaveSpawned(wave, size, prefabs);
 #endif
     }
 
@@ -147,6 +147,15 @@ public static partial class CombatDebug
     {
 #if UNITY_EDITOR
         CheckWavesCleared(total);
+#endif
+    }
+
+    // SORoomCrimeScene avisa al colocar a sus enemigos
+    [Conditional("UNITY_EDITOR")]
+    public static void CrimeSceneStarted(RoomCombat room, List<List<EnemyCombat>> groups)
+    {
+#if UNITY_EDITOR
+        CheckCrimeScene(room, groups);
 #endif
     }
 
@@ -439,6 +448,9 @@ public static partial class CombatDebug
     private static Vector3 lastPlayerPosition;
     private static float groupMarkedAt;
     private static int lastWave;
+
+    // Por cuántos cuentan los enemigos de todas las oleadas de la sala
+    private static int wavesSize;
     private static float survivalStart;
     private static float lastGroupTime;
     private static int survivalGroups;
@@ -695,25 +707,43 @@ public static partial class CombatDebug
             Fail($"Aparición: solo avisa {warning:F2} s");
     }
 
-    private static void CheckWaveSpawned(int wave, int total, int count)
+    private static void CheckWaveSpawned(int wave, int size, List<GameObject> prefabs)
     {
-        if (EnemyCombat.Alive.Count != count)
-            Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {count}");
+        wavesSize = wave == 1 ? size : wavesSize + size;
+
+        if (EnemyCombat.Alive.Count != prefabs.Count)
+            Fail($"Oleada {wave}: hay {EnemyCombat.Alive.Count} enemigos vivos y deberían ser {prefabs.Count}");
+        else if (GetSize(prefabs) != size)
+            Fail($"Oleada {wave}: cuenta como {GetSize(prefabs)} y debería contar como {size}");
         else
-            Info($"Oleada {wave}/{total}: {count} enemigos");
+            Info($"Oleada {wave}: {string.Join(", ", prefabs.ConvertAll(prefab => prefab.name))}");
+    }
+
+    // Abomination y Necromancer cuentan como 2
+    private static int GetSize(List<GameObject> prefabs)
+    {
+        int size = 0;
+
+        foreach (GameObject prefab in prefabs)
+            size += prefab.name is "Abomination" or "Necromancer" ? 2 : 1;
+
+        return size;
     }
 
     private static void CheckWavesCleared(int total)
     {
         RoomCombat combat = RunManager.Instance.Combat;
-        int expected = combat.HasExtraCase ? 5 : ((SORoomWaves)combat.room).waves.Count;
+        int min = combat.HasExtraCase ? 22 : 12;
+        int max = combat.HasExtraCase ? 30 : 15;
 
-        if (total != expected)
-            Fail($"La sala tiene {total} oleadas y deberían ser {expected}");
+        if (total is < 5 or > 7)
+            Fail($"La sala tiene {total} oleadas y deberían ser de 5 a 7");
+        else if (wavesSize < min || wavesSize > max)
+            Fail($"La sala tiene {wavesSize} enemigos y deberían ser de {min} a {max}");
         else if (lastWave != total || EnemyCombat.Alive.Count > 0)
             Fail($"Sala completada en la oleada {lastWave}/{total} con {EnemyCombat.Alive.Count} enemigos vivos");
         else
-            PassCase(CaseWavesDone, $"{total} oleadas y ningún enemigo vivo");
+            PassCase(CaseWavesDone, $"{total} oleadas, {wavesSize} enemigos y ninguno vivo");
     }
 
     /*
@@ -812,8 +842,14 @@ public static partial class CombatDebug
     // Un 25 % por cada enemigo después del primero, hasta 9. El muerto ya no está en la lista
     private static float ExpectedFocusDivider(bool killed)
     {
-        int others = EnemyCombat.Alive.Count - (killed ? 0 : 1);
-        return 1f + (0.25f * Mathf.Min(others, 8));
+        int others = killed ? 0 : -1;
+
+        // Los dormidos no cuentan
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+            if (!enemy.IsAsleep)
+                others++;
+
+        return 1f + (0.25f * Mathf.Clamp(others, 0, 8));
     }
 
     private static void CheckBossFocus(EnemyStats stats, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
@@ -854,11 +890,16 @@ public static partial class CombatDebug
         Bounds bounds = room.area.bounds;
         string error = null;
 
-        if (positions.Count < 1 || positions.Count > 6)
+        // Las salas con sitios marcados solo usan esos, que pueden estar más cerca de las paredes
+        List<Vector2> marked = room.GetMarkedBlocks();
+        bool isMarked = marked.Count > 0;
+        float gap = isMarked ? RoomCombat.MarkedBlockSpacing : RoomCombat.BlockSpacing;
+
+        if (positions.Count < 1 || positions.Count > (isMarked ? 8 : 6))
             error = $"hay {positions.Count}";
 
         // Todo lo que hay en el suelo, con las cajas incluidas
-        List<Rect> others = new(RoomMap.Current.Obstacles) { Briefcase.GetArea(bounds.center) };
+        List<Rect> others = new(RoomMap.Current.Obstacles) { Briefcase.GetArea(room.GetCasePosition()) };
 
         foreach (Pickup pickup in Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None))
             others.Add(pickup.Area);
@@ -871,15 +912,17 @@ public static partial class CombatDebug
             float gapX = bounds.extents.x - Mathf.Abs(position.x - bounds.center.x);
             float gapY = bounds.extents.y - Mathf.Abs(position.y - bounds.center.y);
 
-            if (gapX < 2.99f || gapY < 2.99f)
+            if (isMarked && !marked.Contains(position))
+                error = $"uno no está en un sitio marcado, en {position}";
+            else if (!isMarked && (gapX < 2.99f || gapY < 2.99f))
                 error = $"uno está a menos de 3 de una pared, en {position}";
 
             // El margen es por los decimales
             Rect area = BreakableBlock.GetArea(position);
-            Rect wide = new Rect(area.min - (Vector2.one * 0.99f), area.size + (Vector2.one * 1.98f));
+            Rect wide = new Rect(area.min - (Vector2.one * (gap - 0.01f)), area.size + (Vector2.one * ((gap - 0.01f) * 2f)));
 
             if (others.Exists(other => other.Overlaps(wide)))
-                error = $"uno está a menos de 1 de otra cosa, en {position}";
+                error = $"uno está a menos de {gap:F1} de otra cosa, en {position}";
 
             others.Add(area);
         }
@@ -1005,15 +1048,16 @@ public static partial class CombatDebug
         {
             Vector3 position = door.transform.position;
 
-            // Por el nombre: dos salas de combate distintas también cuentan como repetidas
             if (!options.Add(door.Room.roomName))
                 error = $"{door.Room.roomName} está repetida";
-            else if (door.Room == run.Combat.room)
+            else if (door.Room == run.Combat.room && door.Room is not SORoomWaves)
                 error = $"{door.Room.roomName} es la sala actual";
-            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Despacho"))
+            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Despacho" or "Escena del crimen"))
                 error = $"{door.Room.roomName} no puede salir tras la sala {run.RoomNumber}";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
                 error = $"{door.Room.roomName} no está en la pared superior";
+            else if (doors.Exists(other => other != door && Mathf.Abs(other.transform.position.x - position.x) < 4.4f))
+                error = $"{door.Room.roomName} está pegada a otra puerta";
         }
 
         doorsFailed = error != null;
@@ -1043,7 +1087,7 @@ public static partial class CombatDebug
             error = $"pasa de la sala {roomLeft} a la {run.RoomNumber}";
         else if (run.Combat.room != chosenRoom)
             error = $"entra en {run.Combat.room.roomName} y la puerta era {chosenRoom.roomName}";
-        else if (EnemyCombat.Alive.Count > 0)
+        else if (EnemyCombat.Alive.Count > 0 && run.Combat.room is not SORoomCrimeScene)
             error = $"quedan {EnemyCombat.Alive.Count} enemigos";
         else if (player.transform.position.y > entrance + 3f)
             error = "el jugador no está en la entrada";

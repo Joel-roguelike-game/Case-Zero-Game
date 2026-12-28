@@ -35,7 +35,7 @@ public static partial class CombatDebug
         new MenuTest { name = CasePhelFight, prepare = () => PrepareBossFight(8, 24, "Room_Phel", 6, 32, 2, 3),
             help = "Como al final del piso 8: jefe de nivel 19, y tú de nivel 24 con 32 pistas al azar y 6 objetos: 2 legendarios, 3 únicos y 1 al azar." },
         new MenuTest { name = CasePhelJudgment, prepare = () => PreparePhel(new Vector2(6f, 5f), Vector2.zero, TestPhelJudgment),
-            help = "Automática (8 s): avisa 4 s y ataca 3. Detrás del muro no te daña, y al salir sí." },
+            help = "Automática (7 s): avisa 3 s y ataca 3. Detrás del muro no te daña, y al salir sí." },
         new MenuTest { name = CasePhelRoots, prepare = () => PreparePhel(new Vector2(-6f, -5f), new Vector2(3f, 3f), TestPhelRoots),
             help = "Automática (12 s): 3 tandas de 8 a 12 círculos. Tu vida se rellena." },
         new MenuTest { name = CasePhelAntlers, prepare = () => PreparePhel(new Vector2(-5f, -5f), Vector2.zero, TestPhelAntlers),
@@ -83,7 +83,7 @@ public static partial class CombatDebug
     {
         float start = Time.time;
         boss.UseAttack(PhelAI.Judgment);
-        yield return new WaitForSeconds(3.7f);
+        yield return new WaitForSeconds(2.7f);
         string error = LostHealth > 0f ? "daña durante el aviso" : null;
 
         // Detrás de la barra del muro de la derecha
@@ -107,10 +107,10 @@ public static partial class CombatDebug
 
         float seconds = Time.time - start;
 
-        if (Mathf.Abs(seconds - 7f) > 0.2f)
-            error ??= $"dura {seconds:F1} s y deberían ser 7";
+        if (Mathf.Abs(seconds - 6f) > 0.2f)
+            error ??= $"dura {seconds:F1} s y deberían ser 6";
 
-        FinishBossTest(boss, CasePhelJudgment, error, $"4 s de aviso, 3 de ataque y {PhelDamage} por golpe");
+        FinishBossTest(boss, CasePhelJudgment, error, $"3 s de aviso, 3 de ataque y {PhelDamage} por golpe");
     }
 
     private static IEnumerator TestPhelRoots(Boss boss)
@@ -215,10 +215,15 @@ public static partial class CombatDebug
         FinishBossTest(boss, CasePhelAntlers, error, $"4 agujas de {PhelDamage}, rebotan 6 s y el parry las rompe");
     }
 
-    // Pone al jugador en la primera. Un golpe anterior puede dejarlo invulnerable: por eso insiste
+    /*
+     * Pone al jugador en la primera. Un golpe anterior puede dejarlo invulnerable: por eso insiste.
+     * Para al romperse una: si siguiera, el mismo parry las rompería todas, una por frame.
+     */
     private static IEnumerator TouchAntler(BossAntlers antlers, float seconds, bool untilHurt)
     {
-        for (float t = 0f; t < seconds && !(untilHurt && LostHealth > 0f) && antlers != null && antlers.Count > 0; t += Time.deltaTime)
+        int count = antlers != null ? antlers.Count : 0;
+
+        for (float t = 0f; t < seconds && !(untilHurt && LostHealth > 0f) && antlers != null && antlers.Count > 0 && antlers.Count == count; t += Time.deltaTime)
         {
             Vector2 point = FromCenter(antlers.GetPosition(0));
             MovePlayer(point.x, point.y);

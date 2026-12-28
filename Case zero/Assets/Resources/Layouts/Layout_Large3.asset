@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 749825e898d15cacfde9f8fbfe3e4758, type: 3}
+  m_Name: Layout_Large3
+  m_EditorClassIdentifier: Assembly-CSharp::SORoomLayout
+  size: {x: 40, y: 40}
+  obstacles:
+  - serializedVersion: 2
+    x: -15.45
+    y: 16.45
+    width: 0.5
+    height: 3.8
+  - serializedVersion: 2
+    x: -15.75
+    y: -0.25
+    width: 5.7
+    height: 0.5
+  - serializedVersion: 2
+    x: -6.25
+    y: -20.25
+    width: 0.5
+    height: 5
+  - serializedVersion: 2
+    x: 14.95
+    y: 16.45
+    width: 0.5
+    height: 3.8
+  - serializedVersion: 2
+    x: 10.05
+    y: -0.25
+    width: 5.7
+    height: 0.5
+  - serializedVersion: 2
+    x: 5.75
+    y: -20.25
+    width: 0.5
+    height: 5
+  - serializedVersion: 2
+    x: -0.25
+    y: 10.75
+    width: 0.5
+    height: 3.5
+  - serializedVersion: 2
+    x: -5
+    y: -5
+    width: 10
+    height: 10
+  boxes:
+  - {x: -17.5, y: 17}
+  - {x: -7.3, y: 0}
+  - {x: -8, y: -17}
+  - {x: -17, y: -17}
+  - {x: 17.5, y: 17}
+  - {x: 7.3, y: 0}
+  - {x: 8, y: -17}
+  - {x: 17, y: -17}
+  - {x: 0, y: 8}
+  zones: []

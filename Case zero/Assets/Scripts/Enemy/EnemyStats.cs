@@ -22,6 +22,11 @@ public class EnemyStats : MonoBehaviour
     public float baseStability = 50f;
     public float moveSpeed = 2f;
 
+    [Tooltip("Por cuántos enemigos cuenta al repartir los de una sala.")]
+    public int roomCost = 1;
+    [Tooltip("Si hay sitio, aparece fuera de lo que ve la cámara. Para los que atacan de lejos.")]
+    public bool spawnsHidden;
+
     [Header("Reward")]
     [Tooltip("Focus que recibe el jugador al matarlo.")]
     public float focusOnKill = 10f;
@@ -50,7 +55,13 @@ public class EnemyStats : MonoBehaviour
     [Header("Stability State")]
     public bool stabilityBroken;
 
-    public float XpReward => xpBase + (xpPerLevel * level);
+    // Los jefes dan todo lo suyo. Los demás, una parte: hay muchos más
+    private bool IsBoss => GetComponent<Boss>() != null;
+
+    public float XpReward => (xpBase + (xpPerLevel * level)) * (IsBoss ? 1f : SOProgression.Current.normalEnemyXp);
+
+    // Con enteros, Random.Range no incluye el máximo
+    public int RollGold() => Mathf.RoundToInt(Random.Range(minGold, maxGold + 1) * (IsBoss ? 1f : SOProgression.Current.normalEnemyGold));
 
     // Las del prefab. Se escala siempre desde ellas: cambiar de nivel dos veces no acumula
     private float firstHealth;

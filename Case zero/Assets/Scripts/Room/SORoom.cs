@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 // En qué parte de un piso puede salir una sala
@@ -9,8 +10,8 @@ public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, StartAndMid
  *
  * Datos comunes a todos los tipos de sala. Cada tipo hereda de esta clase y escribe en
  * Run cómo se juega: SORoomWaves (combate), SORoomSurvival (supervivencia), SORoomBoss
- * (jefe) y SORoomSafe
- * (sin enemigos: inicial, lobby, descanso y despacho).
+ * (jefe), SORoomCrimeScene (enemigos dormidos) y SORoomSafe (sin enemigos: inicial, lobby,
+ * descanso y despacho).
  *
  * Un ScriptableObject no guarda nada de la partida: lo que cambia (enemigos, texto,
  * marcas) está en RoomCombat, que ejecuta la sala.
@@ -25,8 +26,12 @@ public abstract class SORoom : ScriptableObject
     public RoomPlacement placement = RoomPlacement.Anywhere;
 
     [Header("Forma")]
-    [Tooltip("Tamaño y muros. Vacío, la sala común.")]
-    public SORoomLayout layout;
+    [Tooltip("Tamaño y muros: una al azar cada vez. Vacío, la sala común.")]
+    public List<SORoomLayout> layouts = new();
+    [Tooltip("Las grandes, para cuando da un maletín. Vacío, las mismas.")]
+    public List<SORoomLayout> largeLayouts = new();
+    [Tooltip("Sin maletín, probabilidad de que también sea grande: así el tamaño no lo delata.")]
+    [Range(0f, 1f)] public float largeChance = 0.3f;
 
     [Header("Aparición de enemigos")]
     [Tooltip("Espera desde que se entra en la sala hasta los primeros enemigos.")]
@@ -39,6 +44,8 @@ public abstract class SORoom : ScriptableObject
     [Header("Bloques con munición")]
     [Tooltip("Si puede tener bloques. Cuántos salen lo sortea RoomCombat.")]
     public bool hasBlocks = true;
+    [Tooltip("Cuántos, como mínimo (X) y como máximo (Y). Con 0, las probabilidades de siempre.")]
+    public Vector2Int blockRange;
 
     [Header("Maletín")]
     [Tooltip("Da uno siempre al completarla. En las demás lo decide RunManager.")]
@@ -48,6 +55,26 @@ public abstract class SORoom : ScriptableObject
 
     // Lo que se lee arriba a la derecha con las puertas abiertas
     public virtual string ClearedText => "Elige una puerta";
+
+    // Si puede salir en las puertas de una sala igual
+    public virtual bool CanRepeat => false;
+
+    /*
+     * La forma que toca. No repite la de la sala anterior si tiene otra.
+     */
+    public SORoomLayout PickLayout(bool hasCase, SORoomLayout previous)
+    {
+        bool isLarge = largeLayouts.Count > 0 && (hasCase || alwaysHasCase || Random.value < largeChance);
+        List<SORoomLayout> options = new(isLarge ? largeLayouts : layouts);
+
+        if (options.Count > 1)
+            options.Remove(previous);
+
+        return options.Count > 0 ? options[Random.Range(0, options.Count)] : null;
+    }
+
+    // Con enteros, Random.Range no incluye el máximo
+    protected static int Roll(Vector2Int range) => Random.Range(range.x, range.y + 1);
 
     /*
      * La sala de principio a fin. Al terminar esta rutina se abren las puertas.

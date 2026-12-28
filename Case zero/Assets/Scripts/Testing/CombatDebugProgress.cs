@@ -188,10 +188,10 @@ public static partial class CombatDebug
 
     private static IEnumerator TestEnemyXp()
     {
-        // A nivel 5
+        // A nivel 5, con el 70 % de los que no son jefes
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f
+            ["Squishy"] = 18.9f, ["Bruiser"] = 25.2f, ["Shooter"] = 25.2f, ["Trapper"] = 37.8f, ["Necromancer"] = 47.6f, ["Abomination"] = 80.5f
         };
         string error = null;
 
@@ -200,7 +200,7 @@ public static partial class CombatDebug
             float gained = KillForXp(enemyName, true);
 
             if (!Same(gained, expected[enemyName]))
-                error ??= $"{enemyName} da {gained:F0} y debería dar {expected[enemyName]:F0}";
+                error ??= $"{enemyName} da {gained:F1} y debería dar {expected[enemyName]:F1}";
 
             yield return new WaitForSeconds(0.5f);
         }

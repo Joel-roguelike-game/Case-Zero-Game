@@ -216,6 +216,7 @@ MonoBehaviour:
   focusOnKill: 25
   xpBase: 14
   xpPerLevel: 8
+  roomCost: 1
   currentHealth: 0
   currentStability: 0
   stabilityBroken: 0

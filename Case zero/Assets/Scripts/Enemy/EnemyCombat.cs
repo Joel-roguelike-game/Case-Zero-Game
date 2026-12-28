@@ -92,7 +92,10 @@ public class EnemyCombat : MonoBehaviour
     // Sus scripts de moverse y atacar
     private IEnemyBehaviour[] behaviours;
 
-    // false si está aturdido
+    // Todavía no ha visto al jugador. Lo cambia EnemySleep
+    public bool IsAsleep { get; set; }
+
+    // false si está aturdido o dormido
     public bool IsActing => Array.Exists(behaviours, behaviour => ((MonoBehaviour)behaviour).enabled);
 
     // El Necromancer lo desactiva en los enemigos que invoca
@@ -115,6 +118,21 @@ public class EnemyCombat : MonoBehaviour
     private void OnDisable()
     {
         Alive.Remove(this);
+    }
+
+    // Los vivos, sin contar a los dormidos
+    public static int AwakeCount
+    {
+        get
+        {
+            int count = 0;
+
+            foreach (EnemyCombat enemy in Alive)
+                if (!enemy.IsAsleep)
+                    count++;
+
+            return count;
+        }
     }
 
     /*
@@ -292,7 +310,8 @@ public class EnemyCombat : MonoBehaviour
     /*
      * Un golpe fuerte puede quitar varias partes de una vez, y las da todas. La última
      * se da al morir, junto al focus propio de cada enemigo.
-     * Se reparte entre los enemigos de la sala: con 5 vivos es la mitad, y con 9, un tercio.
+     * Se reparte entre los enemigos de la sala que ya están despiertos: con 5 vivos es la mitad, y
+     * con 9, un tercio.
      */
     private void GiveFocus(PlayerStats player, bool killed, float healthBefore)
     {
@@ -314,7 +333,7 @@ public class EnemyCombat : MonoBehaviour
             amount = 0f;
 
         // El que acaba de morir ya no está en la lista, pero también cuenta
-        amount /= GetFocusDivider(Alive.Count + (killed ? 1 : 0));
+        amount /= GetFocusDivider(AwakeCount + (killed ? 1 : 0));
 
         float focusBefore = player.currentFocus;
         player.GainFocus(amount);

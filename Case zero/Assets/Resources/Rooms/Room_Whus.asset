@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SORoomBoss
   roomName: Jefe
   doorColor: {r: 0.45, g: 0.1, b: 0.5, a: 1}
+  layouts:
+  - {fileID: 11400000, guid: c09d0ca60556f234a55fbdfcc3c65f2c, type: 2}
   placement: 2
   startDelay: 1.5
   warningTime: 1.3

@@ -21,8 +21,8 @@ public class BreakableBlock : MonoBehaviour
     private const float MaxAmmo = 0.05f;
 
     // Provisional
-    public const int MinGold = 20;
-    public const int MaxGold = 50;
+    public const int MinGold = 12;
+    public const int MaxGold = 30;
 
     private const float Size = 1.6f;
 

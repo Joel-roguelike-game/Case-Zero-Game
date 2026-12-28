@@ -22,6 +22,12 @@ public class RoomDoor : Interactable
         return door;
     }
 
+    // Dice por qué no se puede pasar
+    public void Refuse(string reason)
+    {
+        ShowMessage(reason);
+    }
+
     protected override void Interact()
     {
         onEnter(this);

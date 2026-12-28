@@ -29,7 +29,7 @@ public static partial class CombatDebug
     private const string CaseItemReplace = "cambiar un objeto con los huecos llenos";
     private const string CaseEffects = "ventajas y desventajas con reloj";
     private const string CaseOffice = "despacho";
-    private const string CaseFiveWaves = "combate de 5 oleadas con maletín";
+    private const string CaseFiveWaves = "combate con maletín";
     private const string CaseSurvivalCase = "supervivencia mejorada con maletín";
 
     // Mínimo y máximo de maletines de cada piso, sin contar los fijos
@@ -73,7 +73,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseOffice, prepare = PrepareOffice,
             help = "Un despacho: sin enemigos, de 3 a 6 cajas, un maletín y las puertas abiertas." },
         new MenuTest { name = CaseFiveWaves, prepare = () => PrepareCaseRoom("Room_Basic"),
-            help = "Supera 5 oleadas. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
+            help = "Supera de 5 a 7 oleadas, con más enemigos. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
         new MenuTest { name = CaseSurvivalCase, prepare = () => PrepareCaseRoom("Room_Survival"),
             help = "Aguanta 45, 60 o 90 s. Se llama Supervivencia, sin más, y al final sale un maletín." }
     };
@@ -717,7 +717,7 @@ public static partial class CombatDebug
     {
         PrepareRoom();
         RunManager.Instance.Combat.HasExtraCase = true;
-        StartRoom(roomName);
+        StartRoom(roomName, true);
         runner.StartCoroutine(WatchCaseRoom(roomName));
     }
 
@@ -736,11 +736,15 @@ public static partial class CombatDebug
         string error = null;
         bool isSurvival = roomName == "Room_Survival";
 
-        if (Object.FindFirstObjectByType<Briefcase>() == null)
+        Briefcase briefcase = Object.FindFirstObjectByType<Briefcase>();
+
+        if (briefcase == null)
             error = "no deja ningún maletín";
+        else if (Vector2.Distance(briefcase.transform.position, room.GetCasePosition()) > 0.01f)
+            error = "el maletín no está delante de las puertas";
         else if (isSurvival && Time.time - survivalStart < 44f)
             error = $"dura {Time.time - survivalStart:F0} s";
-        else if (!isSurvival && lastWave != 5)
+        else if (!isSurvival && lastWave is < 5 or > 7)
             error = $"termina en la oleada {lastWave}";
         else if (shown.Contains("/5") || shown.Contains("ejorada"))
             error = $"el texto delata la sala: {shown}";

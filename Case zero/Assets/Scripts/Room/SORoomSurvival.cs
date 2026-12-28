@@ -8,8 +8,9 @@ using Random = UnityEngine.Random;
  * SORoomSurvival
  *
  * Sala de supervivencia: hay que aguantar hasta que el contador llegue a 0.
- * - Al entrar se elige una duración al azar. Las cortas traen más enemigos.
- * - Llega un grupo pequeño cada pocos segundos, queden o no enemigos del anterior.
+ * - Al entrar se elige una duración y un número de enemigos al azar. Los enemigos se reparten
+ *   entre los grupos que caben en ese tiempo: las cortas los traen más juntos.
+ * - Llega un grupo de SOEnemyGroups cada pocos segundos, queden o no enemigos del anterior.
  * - Al matar al último, el contador salta hasta el siguiente grupo.
  * - Al acabar el tiempo mueren todos de golpe, sin dar focus ni contar como bajas.
  * - Si le ha tocado un maletín se juega con los números de upgraded, sin avisar al jugador.
@@ -24,14 +25,13 @@ public class SORoomSurvival : SORoom
         public float duration = 45f;
         [Tooltip("Segundos entre un grupo de enemigos y el siguiente.")]
         public float interval = 8f;
-        public int enemiesPerGroup = 3;
     }
 
     [Header("Supervivencia")]
     [Tooltip("Se elige una al azar al entrar en la sala.")]
     public List<Option> options = new();
-    [Tooltip("Cada enemigo de un grupo se elige al azar de esta lista.")]
-    public List<GameObject> enemies = new();
+    [Tooltip("Enemigos de toda la sala, como mínimo (X) y como máximo (Y).")]
+    public Vector2Int enemyCount = new Vector2Int(12, 20);
     [Tooltip("La sala más dura que sustituye a esta cuando da un maletín.")]
     public SORoomSurvival upgraded;
 
@@ -45,6 +45,8 @@ public class SORoomSurvival : SORoom
         }
 
         Option option = options[Random.Range(0, options.Count)];
+        List<int> sizes = SOEnemyGroups.Split(Roll(enemyCount), GetGroupCount(option));
+        int groupsCalled = 0;
         ShowTimeLeft(room, option.duration);
         yield return new WaitForSeconds(startDelay);
 
@@ -54,20 +56,20 @@ public class SORoomSurvival : SORoom
 
         while (elapsed < option.duration)
         {
-            // Un grupo que no llegaría a aparecer antes del final no se marca
-            if (elapsed >= nextGroup && elapsed + warningTime < option.duration)
+            if (elapsed >= nextGroup && groupsCalled < sizes.Count)
             {
                 nextGroup += option.interval;
                 CombatDebug.SurvivalGroup();
 
                 // En su propia corrutina: el contador no espera a que aparezcan
-                room.StartCoroutine(room.SpawnGroup(PickEnemies(option.enemiesPerGroup)));
+                room.StartCoroutine(room.SpawnGroup(SOEnemyGroups.Current.Pick(sizes[groupsCalled])));
+                groupsCalled++;
             }
 
             if (EnemyCombat.Alive.Count == 0 && !room.IsSpawning)
             {
                 // Sin más grupos por llegar, la sala termina ya
-                float next = nextGroup + warningTime < option.duration ? nextGroup : option.duration;
+                float next = groupsCalled < sizes.Count ? nextGroup : option.duration;
                 CombatDebug.SurvivalSkipped(next - elapsed);
                 elapsed = next;
                 continue;
@@ -82,14 +84,10 @@ public class SORoomSurvival : SORoom
         CombatDebug.SurvivalEnded(option.duration);
     }
 
-    private List<GameObject> PickEnemies(int count)
+    // Los que llegan a aparecer antes del final. El primero sale nada más empezar
+    public int GetGroupCount(Option option)
     {
-        List<GameObject> picked = new();
-
-        for (int i = 0; i < count; i++)
-            picked.Add(enemies[Random.Range(0, enemies.Count)]);
-
-        return picked;
+        return Mathf.CeilToInt((option.duration - warningTime) / option.interval);
     }
 
     private static void ShowTimeLeft(RoomCombat room, float seconds)

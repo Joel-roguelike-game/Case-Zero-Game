@@ -93,10 +93,11 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Cuarto jefe, Primordial Ascendido: Phel, con siete ataques propios y su sala. Sale en el piso 8. Sin arte.
 
 **Sistemas generales**
-- Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
+- Salas de combate (de 5 a 7 oleadas) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
+- Escena del crimen: 25 enemigos dormidos que despiertan por grupos, en 2 salas de 80 x 60, una vez por piso desde el 2.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
 - Sala de descanso al principio y a mitad de cada piso, con un doctor, un maletín y un vendedor de munición y pistas.
-- Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Una puerta puede llevar a un despacho, sin enemigos.
+- Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Salen delante de las puertas, que no dejan pasar hasta abrirlos. Una puerta puede llevar a un despacho, sin enemigos.
 - 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
 - Herrero en las salas de descanso, solo cuando se puede evolucionar un arma: una desde el piso 3 y el nivel 10, y otra desde el piso 6 y el nivel 20.

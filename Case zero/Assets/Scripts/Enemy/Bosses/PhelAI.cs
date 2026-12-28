@@ -37,7 +37,7 @@ public class PhelAI : Boss
 
     [Header("Juicio")]
     [Tooltip("Segundos de aviso. Se acorta al 40 % de vida.")]
-    public float judgmentCharge = 4f;
+    public float judgmentCharge = 3f;
     public float judgmentTime = 3f;
 
     [Header("Raíces")]

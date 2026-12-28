@@ -1,0 +1,432 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+
+/*
+ * CombatDebugRooms (TEMPORAL)
+ *
+ * Pruebas de las formas de las salas, los grupos de enemigos, el maletín delante de las puertas y
+ * la escena del crimen.
+ */
+public static partial class CombatDebug
+{
+    private const string CaseRoomShapes = "Salas: formas y sitios libres";
+    private const string CaseGroups = "Salas: grupos y cantidades";
+    private const string CaseCaseFirst = "Salas: el maletín antes que las puertas";
+    private const string CaseCrimeSleep = "Escena del crimen: dormidos y despertar";
+    private const string CaseCrime = "Escena del crimen ";
+    private const string CaseShapeFight = "Combate en la sala ";
+
+    // Con => y no con =: el menú las usa al crearse, y las variables estáticas de este archivo podrían
+    // no tener valor todavía
+    private static string[] normalShapes => new[] { "Base", "Normal2", "Normal3", "Normal4", "Normal5" };
+    private static string[] largeShapes => new[] { "Large1", "Large2", "Large3" };
+    private static string[] crimeShapes => new[] { "Crime1", "Crime2" };
+
+    // Los de la última escena del crimen, por grupos
+    private static List<List<EnemyCombat>> crimeGroups;
+    private static string crimeError;
+
+    private static List<MenuTest> CreateShapeTests()
+    {
+        List<MenuTest> tests = new()
+        {
+            new MenuTest { name = CaseRoomShapes, prepare = () => PrepareShapeTest(TestRoomShapes),
+                help = "Automática (10 s): en las 10 formas se llega a todas las cajas, nada sale encima de un muro, y en las grandes el Necromancer sale fuera de la cámara." },
+            new MenuTest { name = CaseGroups, prepare = () => PrepareShapeTest(TestGroups),
+                help = "Automática: reparte enemigos en oleadas y sortea 10000 grupos. Uno de cada 6 lleva Abomination o Necromancer." },
+            new MenuTest { name = CaseCaseFirst, prepare = () => PrepareShapeTest(TestCaseFirst),
+                help = "Automática (3 s): con el maletín cerrado la puerta no deja pasar. Al abrirlo, sí." },
+            new MenuTest { name = CaseCrimeSleep, prepare = () => PrepareShapeTest(TestCrimeSleep),
+                help = "Automática (8 s): 25 dormidos. Despierta un grupo por daño, otro por una muerte y otro por verte. Los muros tapan." }
+        };
+
+        for (int i = 0; i < crimeShapes.Length; i++)
+        {
+            string shape = crimeShapes[i];
+            string test = CaseCrime + (i + 1);
+            tests.Add(new MenuTest { name = test, prepare = () => PrepareShapeFight("Room_CrimeScene", shape, test),
+                help = "Mátalos a todos, grupo a grupo. Al final sale el maletín delante de las puertas." });
+        }
+
+        foreach (string shape in normalShapes.Skip(1).Concat(largeShapes))
+        {
+            bool isLarge = largeShapes.Contains(shape);
+            string test = CaseShapeFight + shape;
+            tests.Add(new MenuTest { name = test, prepare = () => PrepareShapeFight("Room_Basic", shape, test, isLarge),
+                help = $"Un combate entero en esta sala{(isLarge ? ", con maletín" : "")}. Mira que los enemigos no se queden atascados. F1 permite rellenar la vida." });
+        }
+
+        return tests;
+    }
+
+    // =========================
+    // AYUDAS
+    // =========================
+
+    private static SORoomLayout LoadShape(string shape) => Resources.Load<SORoomLayout>("Layouts/Layout_" + shape);
+
+    private static void PrepareShapeTest(System.Func<IEnumerator> test)
+    {
+        PrepareRoom();
+        runner.StartCoroutine(test());
+    }
+
+    // Empieza una sala con una forma concreta, en lugar de una al azar
+    private static void StartShape(string roomName, string shape)
+    {
+        RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/" + roomName));
+        Map.Apply(LoadShape(shape));
+        RunManager.Instance.PlacePlayerAtEntrance();
+        Physics2D.SyncTransforms();
+        RestartRoom();
+    }
+
+    private static void PrepareShapeFight(string roomName, string shape, string test, bool hasCase = false)
+    {
+        PrepareRoom();
+        RunManager.Instance.Combat.HasExtraCase = hasCase;
+        StartShape(roomName, shape);
+        runner.StartCoroutine(WatchShapeFight(test));
+    }
+
+    // Hasta que se complete jugándola: ningún enemigo puede pisar un muro
+    private static IEnumerator WatchShapeFight(string test)
+    {
+        RoomCombat room = RunManager.Instance.Combat;
+        bool failed = false;
+
+        while (!room.IsCleared)
+        {
+            foreach (EnemyCombat enemy in EnemyCombat.Alive)
+                if (!failed && IsInWall(enemy.transform))
+                {
+                    failed = true;
+                    Fail($"{test}: {enemy.name} pisa un muro");
+                }
+
+            yield return null;
+        }
+
+        if (!failed)
+            PassCase(test, "completada, y ninguno ha pisado un muro");
+    }
+
+    // Al terminar una prueba automática vuelve la sala común
+    private static void LeaveShape()
+    {
+        PrepareRoomAgain();
+        Map.Apply(null);
+        MovePlayer(0f, 0f);
+    }
+
+    // Va de esquina en esquina, como un enemigo de ese tamaño. false si no llega
+    private static bool CanWalk(Vector2 from, Vector2 to, float half)
+    {
+        Vector2 end = Map.PushOut(to, half);
+
+        for (int i = 0; i < 40; i++)
+        {
+            if (Vector2.Distance(from, end) < 0.05f)
+                return true;
+
+            Vector2 next = Map.GetNextPoint(from, end, half);
+
+            // Sin camino, devuelve el final aunque haya un muro en medio
+            if (Map.GetFreeDistance(from, (next - from).normalized, Vector2.Distance(from, next), half - 0.05f) < Vector2.Distance(from, next) - 0.05f)
+                return false;
+
+            from = next;
+        }
+
+        return false;
+    }
+
+    // =========================
+    // PRUEBAS
+    // =========================
+
+    private static IEnumerator TestRoomShapes()
+    {
+        const float abominationHalf = 1.25f;
+        GameObject necromancer = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(EnemyFolder + "Necromancer.prefab");
+        RoomCombat room = RunManager.Instance.Combat;
+        string error = null;
+        yield return null;
+
+        // Con las puertas del piso 2, que son las de una sala normal
+        SetRoomNumber(10, false);
+
+        foreach (string shape in normalShapes.Concat(largeShapes).Concat(crimeShapes))
+        {
+            SORoomLayout layout = LoadShape(shape);
+
+            if (layout == null)
+            {
+                error ??= $"no se encuentra {shape}";
+                continue;
+            }
+
+            Map.Apply(layout);
+            RunManager.Instance.PlacePlayerAtEntrance();
+            Physics2D.SyncTransforms();
+            Vector2 entrance = player.transform.position;
+
+            if (Vector2.Distance(room.area.bounds.size, layout.size) > 0.05f)
+                error ??= $"{shape} mide {room.area.bounds.size.x:F1} x {room.area.bounds.size.y:F1}";
+
+            if (Map.Overlaps(entrance, 0.6f))
+                error ??= $"{shape}: hay un muro en la entrada";
+
+            Vector2 start = Map.PushOut(room.ClampInside(entrance, abominationHalf), abominationHalf);
+
+            foreach (Vector2 box in room.GetMarkedBlocks())
+                if (!CanWalk(start, box, abominationHalf))
+                    error ??= $"{shape}: no se llega a la caja de {box}";
+
+            Vector2 place = room.GetCasePosition();
+            float drop = room.area.bounds.max.y - place.y;
+
+            if (drop < 3f || drop > 9.1f || Map.Obstacles.Any(wall => wall.Overlaps(Briefcase.GetArea(place))))
+                error ??= $"{shape}: el maletín saldría en {place}";
+
+            for (int i = 0; i < 100; i++)
+                if (Map.Overlaps(room.FindPosition(new List<Vector2>()), 1.7f))
+                    error ??= $"{shape}: un enemigo aparecería encima de un muro";
+
+            for (int i = 0; i < 5; i++)
+            {
+                RoomCombat.ClearBlocks();
+                room.SpawnBlocks(layout.boxes.Count > 8 ? 8 : layout.boxes.Count);
+
+                if (blocksFailed)
+                    error ??= $"{shape}: hay cajas mal colocadas";
+
+                yield return null;
+            }
+
+            // En las grandes siempre hay sitio fuera de la cámara
+            if (largeShapes.Contains(shape))
+                for (int i = 0; i < 50; i++)
+                    if (RoomCombat.IsOnCamera(room.FindPosition(necromancer, new List<Vector2>()), 0.6f))
+                        error ??= $"{shape}: un Necromancer aparecería a la vista";
+
+            RoomCombat.ClearBlocks();
+            CompleteRoom();
+
+            if (doorsFailed)
+                error ??= $"{shape}: las puertas están mal";
+
+            // Las de la forma anterior no desaparecen hasta el final del frame
+            yield return null;
+
+            foreach (Interactable item in Interactable.All)
+                if (item is RoomDoor door && Map.Overlaps(new Vector2(door.transform.position.x, room.area.bounds.max.y - 1f), 0.9f))
+                    error ??= $"{shape}: hay un muro delante de una puerta";
+        }
+
+        LeaveShape();
+        Report(CaseRoomShapes, error, "10 formas, con todo a mano y nada encima de un muro");
+    }
+
+    private static IEnumerator TestGroups()
+    {
+        const int rolls = 2000;
+        string error = null;
+
+        for (int total = 12; total <= 30; total++)
+            for (int parts = 4; parts <= 9; parts++)
+            {
+                List<int> sizes = SOEnemyGroups.Split(total, parts);
+
+                if (sizes.Sum() != total || sizes.Min() < 2 || sizes.Max() - sizes.Min() > 1 || sizes.Count != Mathf.Min(parts, total / 2))
+                    error ??= $"{total} entre {parts} queda en {string.Join(", ", sizes)}";
+            }
+
+        // Con más de 6 se juntan varios grupos
+        for (int size = 2; size <= 8; size++)
+        {
+            int heavy = 0;
+
+            for (int i = 0; i < rolls; i++)
+            {
+                List<GameObject> group = SOEnemyGroups.Current.Pick(size);
+
+                if (GetSize(group) != size)
+                    error ??= $"un grupo de {size} cuenta como {GetSize(group)}: {string.Join(", ", group.Select(prefab => prefab.name))}";
+
+                if (size <= 6 && group.Count(prefab => prefab.name == "Squishy") > 3)
+                    error ??= $"un grupo de {size} lleva más de 3 Squishies";
+
+                if (group.Count < size)
+                    heavy++;
+            }
+
+            float percent = heavy * 100f / rolls;
+
+            // 16,7 %, con margen por el azar
+            if (size <= 6 && Mathf.Abs(percent - 16.7f) > 4f)
+                error ??= $"el {percent:F1} % de los grupos de {size} son pesados y debería ser el 16,7";
+        }
+
+        foreach (string roomName in new[] { "Room_Survival", "Room_SurvivalPlus" })
+        {
+            SORoomSurvival room = Resources.Load<SORoomSurvival>("Rooms/" + roomName);
+            Vector2Int expected = roomName == "Room_Survival" ? new Vector2Int(12, 20) : new Vector2Int(22, 30);
+
+            if (room.enemyCount != expected)
+                error ??= $"{roomName} tiene de {room.enemyCount.x} a {room.enemyCount.y} enemigos";
+
+            foreach (SORoomSurvival.Option option in room.options)
+                if (room.GetGroupCount(option) < 4)
+                    error ??= $"{roomName}: en {option.duration:F0} s solo caben {room.GetGroupCount(option)} grupos";
+        }
+
+        Report(CaseGroups, error, "todos cuentan lo que deben, y uno de cada 6 es pesado");
+        yield break;
+    }
+
+    // La puerta se usa como la usa la tecla. Al final se cambia de sala de verdad
+    private static IEnumerator TestCaseFirst()
+    {
+        RoomCombat room = RunManager.Instance.Combat;
+        yield return null;
+        SetRoomNumber(2, false);
+        room.HasExtraCase = true;
+        Map.Apply(LoadShape("Large2"));
+        RunManager.Instance.PlacePlayerAtEntrance();
+        CompleteRoom();
+        yield return null;
+
+        MethodInfo use = typeof(RoomDoor).GetMethod("Interact", BindingFlags.NonPublic | BindingFlags.Instance);
+        RoomDoor door = Object.FindFirstObjectByType<RoomDoor>();
+        Briefcase briefcase = Object.FindFirstObjectByType<Briefcase>();
+        string error = door == null ? "no hay puertas" : briefcase == null ? "no hay maletín" : null;
+
+        if (error == null)
+        {
+            use.Invoke(door, null);
+
+            if (RunManager.Instance.IsChangingRoom)
+                error = "la puerta deja pasar con el maletín cerrado";
+            else
+            {
+                yield return new WaitForSeconds(1f);
+                briefcase.Open();
+                use.Invoke(door, null);
+
+                if (!RunManager.Instance.IsChangingRoom)
+                    error = "la puerta no deja pasar con el maletín abierto";
+            }
+        }
+
+        while (RunManager.Instance.IsChangingRoom)
+            yield return null;
+
+        LeaveShape();
+        Report(CaseCaseFirst, error, "cerrado no deja pasar, y abierto sí");
+    }
+
+    // =========================
+    // ESCENA DEL CRIMEN
+    // =========================
+
+    private static void CheckCrimeScene(RoomCombat room, List<List<EnemyCombat>> groups)
+    {
+        crimeGroups = groups;
+        crimeError = null;
+        KnowAllEnemies();
+        int size = 0;
+
+        foreach (EnemyCombat enemy in groups.SelectMany(group => group))
+        {
+            size += enemy.name is "Abomination" or "Necromancer" ? 2 : 1;
+
+            if (!enemy.IsAsleep || enemy.IsActing)
+                crimeError ??= $"{enemy.name} empieza despierto";
+
+            if (!Map.IsFree(enemy.transform.position, RoomMap.GetHalf(enemy.transform)))
+                crimeError ??= $"{enemy.name} está encima de un muro, en {(Vector2)enemy.transform.position}";
+
+            if (room.GetMarkedBlocks().Exists(box => Vector2.Distance(box, enemy.transform.position) < 1f))
+                crimeError ??= $"{enemy.name} está encima del sitio de una caja";
+        }
+
+        if (size != 25)
+            crimeError ??= $"hay {size} enemigos y deberían ser 25";
+
+        if (crimeError != null)
+            Fail($"Escena del crimen: {crimeError}");
+        else
+            Info($"Escena del crimen: {groups.Count} grupos, {EnemyCombat.Alive.Count} enemigos que cuentan como 25");
+    }
+
+    // Cuántos hay vivos y despiertos en ese grupo
+    private static int CountAwake(int group) => crimeGroups[group].Count(enemy => EnemyCombat.Alive.Contains(enemy) && !enemy.IsAsleep);
+    private static int CountAlive(int group) => crimeGroups[group].Count(enemy => EnemyCombat.Alive.Contains(enemy));
+
+    private static IEnumerator TestCrimeSleep()
+    {
+        string error = null;
+        yield return null;
+
+        // La segunda solo se mira al entrar
+        foreach (string shape in crimeShapes.Reverse())
+        {
+            RemoveEnemies();
+            yield return null;
+            StartShape("Room_CrimeScene", shape);
+            error ??= crimeError;
+            List<Vector3> places = EnemyCombat.Alive.Select(enemy => enemy.transform.position).ToList();
+            yield return new WaitForSeconds(1f);
+
+            if (EnemyCombat.AwakeCount > 0)
+                error ??= $"{shape}: despiertan {EnemyCombat.AwakeCount} al entrar";
+
+            if (EnemyCombat.Alive.Any(enemy => places.Min(place => Vector2.Distance(place, enemy.transform.position)) > 0.01f))
+                error ??= $"{shape}: uno se mueve dormido";
+        }
+
+        // En la primera: 0 a 2, a la izquierda; 3 a 5, a la derecha; 6 y 7, abajo. Primero, por daño
+        crimeGroups[0][0].GetComponent<EnemyStats>().currentHealth -= 1f;
+        yield return new WaitForSeconds(0.3f);
+
+        if (CountAwake(0) != crimeGroups[0].Count || EnemyCombat.AwakeCount != CountAwake(0))
+            error ??= $"al herir a uno despiertan {CountAwake(0)} de su grupo y {EnemyCombat.AwakeCount} en total";
+        else if (crimeGroups[0].Exists(enemy => !enemy.IsActing))
+            error ??= "uno despierta y no se mueve";
+
+        // Morir de un golpe avisa a los demás. Un grupo puede ser solo un Abomination
+        crimeGroups[5][0].health.Kill();
+        yield return null;
+
+        if (CountAwake(5) != CountAlive(5) || CountAlive(5) != crimeGroups[5].Count - 1)
+            error ??= $"al morir uno despiertan {CountAwake(5)} de los {CountAlive(5)} que quedan";
+
+        foreach (EnemyCombat enemy in crimeGroups[0].Concat(crimeGroups[5]))
+            if (enemy != null)
+                enemy.gameObject.SetActive(false);
+
+        // Al otro lado del muro, a menos de 12. Después, a la vista
+        MovePlayer(-4.5f, 3f);
+        yield return new WaitForSeconds(0.3f);
+
+        if (EnemyCombat.AwakeCount > 0)
+            error ??= "despiertan a través de un muro";
+
+        MovePlayer(-19f, 3f);
+        yield return new WaitForSeconds(0.3f);
+
+        if (CountAwake(2) != crimeGroups[2].Count)
+            error ??= $"a la vista despiertan {CountAwake(2)} de {crimeGroups[2].Count}";
+        else if (CountAwake(1) + CountAwake(4) + CountAwake(6) + CountAwake(7) > 0)
+            error ??= "despierta también un grupo que no te ve";
+
+        LeaveShape();
+        Report(CaseCrimeSleep, error, "despiertan por grupos, y los muros tapan");
+    }
+}
+#endif

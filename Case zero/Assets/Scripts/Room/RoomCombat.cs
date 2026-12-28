@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using static UIBuilder;
@@ -24,7 +25,7 @@ public class RoomCombat : MonoBehaviour
 {
     // Por encima del HUD y por debajo de los menús
     private const int SortingOrder = 50;
-    private const int PositionAttempts = 30;
+    private const int PositionAttempts = 100;
 
     // Separación con las paredes y entre enemigos que aparecen a la vez
     private const float WallMargin = 2f;
@@ -35,6 +36,18 @@ public class RoomCombat : MonoBehaviour
     // Hueco entre el borde de un bloque y el de cualquier otra cosa del suelo
     public const float BlockSpacing = 1f;
     private const int BlockAttempts = 200;
+
+    // En los sitios marcados basta con no tocar nada: algunos están pegados a un muro a propósito
+    public const float MarkedBlockSpacing = 0.4f;
+
+    // El maletín sale delante de las puertas: lo que baja desde la pared, y dónde se busca otro
+    // sitio si ahí hay un muro
+    private const float CaseDrop = 4.5f;
+    private const float MinCaseDrop = 3.2f;
+    private const float MaxCaseDrop = 9f;
+    private const float MaxCaseSide = 12f;
+    private const float CaseMargin = 0.3f;
+    private const float CaseStep = 0.5f;
 
     // Los jefes solo dan munición por debajo de esta parte de la máxima
     private const float LowAmmoPart = 0.25f;
@@ -123,11 +136,11 @@ public class RoomCombat : MonoBehaviour
     // SALA
     // =========================
 
-    // La sala que toca y su forma. Después hay que empezarla con StartRoom
+    // La sala que toca y su forma, que depende de HasExtraCase. Después hay que empezarla con StartRoom
     public void SetRoom(SORoom next)
     {
         room = next;
-        Map.Apply(next.layout);
+        Map.Apply(next.PickLayout(HasExtraCase, Map.Layout));
     }
 
     /*
@@ -140,7 +153,7 @@ public class RoomCombat : MonoBehaviour
         ClearBlocks();
         ClearInteractables();
 
-        int blocks = room.hasBlocks ? RollBlockCount() : 0;
+        int blocks = room.hasBlocks ? RollBlockCount(room.blockRange) : 0;
 
         if (blocks > 0)
             SpawnBlocks(blocks);
@@ -151,10 +164,13 @@ public class RoomCombat : MonoBehaviour
 
     /*
      * Probabilidades de Joel: nada, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %.
-     * Dentro de cada pareja, las dos cantidades salen igual.
+     * Dentro de cada pareja, las dos cantidades salen igual. Con range, entre esos dos números.
      */
-    public static int RollBlockCount()
+    public static int RollBlockCount(Vector2Int range = default)
     {
+        if (range.y > 0)
+            return Random.Range(range.x, range.y + 1);
+
         float roll = Random.Range(0f, 100f);
 
         if (roll < 30f)
@@ -170,14 +186,15 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Cada bloque va a un sitio libre al azar. Si no queda ninguno, ese no sale. Sin content,
+     * Cada bloque va a un sitio libre al azar: si la forma de la sala tiene sitios marcados, solo a
+     * esos. Si no queda ninguno, ese no sale. Sin content,
      * cada uno lleva algo al azar.
      */
     public void SpawnBlocks(int count, BlockContent? content = null)
     {
         List<Vector2> positions = new();
 
-        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position); i++)
+        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position, false); i++)
         {
             positions.Add(position);
             BreakableBlock.Create(position, content ?? BreakableBlock.RollContent());
@@ -200,7 +217,7 @@ public class RoomCombat : MonoBehaviour
      */
     public void AddAmmoBlocks(int count, float totalPart = 0f)
     {
-        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position); i++)
+        for (int i = 0; i < count && TryFindBlockPosition(out Vector2 position, true); i++)
             BreakableBlock.Create(position, BlockContent.Ammo, totalPart / count);
     }
 
@@ -215,23 +232,30 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Prueba puntos al azar hasta que la caja, con BlockSpacing de hueco por cada lado, no toque
-     * nada. Se comparan rectángulos, no centros: a 1 entre centros, dos cajas se pisarían.
+     * Uno de los sitios marcados que esté libre. Si no hay o no queda ninguno (con anywhere), prueba
+     * puntos al azar hasta que la caja, con BlockSpacing de hueco por cada lado, no toque nada.
      */
-    private bool TryFindBlockPosition(out Vector2 position)
+    private bool TryFindBlockPosition(out Vector2 position, bool anywhere)
     {
+        List<Rect> taken = GetFloorAreas();
+
+        if (Map.Layout != null && Map.Layout.boxes.Count > 0)
+        {
+            List<Vector2> free = GetMarkedBlocks().FindAll(point => IsBlockFree(point, MarkedBlockSpacing, taken));
+            position = free.Count > 0 ? free[Random.Range(0, free.Count)] : Vector2.zero;
+
+            if (free.Count > 0 || !anywhere)
+                return free.Count > 0;
+        }
+
         Vector2 min = ClampInside(Vector2.negativeInfinity, BlockMargin);
         Vector2 max = ClampInside(Vector2.positiveInfinity, BlockMargin);
-        List<Rect> taken = GetFloorAreas();
 
         for (int i = 0; i < BlockAttempts; i++)
         {
             position = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
-            Rect area = BreakableBlock.GetArea(position);
-            area.min -= Vector2.one * BlockSpacing;
-            area.max += Vector2.one * BlockSpacing;
 
-            if (!taken.Exists(other => other.Overlaps(area)))
+            if (IsBlockFree(position, BlockSpacing, taken))
                 return true;
         }
 
@@ -239,14 +263,63 @@ public class RoomCombat : MonoBehaviour
         return false;
     }
 
+    // Se comparan rectángulos, no centros: a 1 entre centros, dos cajas se pisarían
+    private static bool IsBlockFree(Vector2 position, float spacing, List<Rect> taken)
+    {
+        Rect block = Grow(BreakableBlock.GetArea(position), spacing);
+        return !taken.Exists(other => other.Overlaps(block));
+    }
+
+    private static Rect Grow(Rect rect, float amount)
+    {
+        return new Rect(rect.position - (Vector2.one * amount), rect.size + (Vector2.one * (amount * 2f)));
+    }
+
+    // Los sitios de las cajas de esta forma, en el mundo
+    public List<Vector2> GetMarkedBlocks()
+    {
+        return Map.Layout == null ? new List<Vector2>() : Map.Layout.boxes.ConvertAll(box => box + (Vector2)area.bounds.center);
+    }
+
+    /*
+     * Dónde sale el maletín: en el centro, delante de las puertas. Si ahí hay un muro, en el sitio
+     * libre más cercano.
+     */
+    public Vector2 GetCasePosition()
+    {
+        Bounds bounds = area.bounds;
+        Vector2 wanted = new Vector2(bounds.center.x, bounds.max.y - CaseDrop);
+        Vector2 best = wanted;
+        float bestDistance = float.PositiveInfinity;
+
+        for (float drop = MinCaseDrop; drop <= MaxCaseDrop; drop += CaseStep)
+            for (float side = -MaxCaseSide; side <= MaxCaseSide; side += CaseStep)
+                Consider(new Vector2(bounds.center.x + side, bounds.max.y - drop));
+
+        Consider(wanted);
+        return best;
+
+        void Consider(Vector2 point)
+        {
+            Rect place = Grow(Briefcase.GetArea(point), CaseMargin);
+            float distance = Vector2.Distance(point, wanted);
+
+            if (distance >= bestDistance || Map.Obstacles.Any(wall => wall.Overlaps(place)))
+                return;
+
+            best = point;
+            bestDistance = distance;
+        }
+    }
+
     /*
      * Lo que ya ocupa el suelo: muros, cajas, munición, oro, objetos y maletines, y el jugador. También
-     * el centro, aunque esté vacío: ahí saldrá el maletín al completar la sala.
+     * el sitio del maletín, aunque esté vacío: ahí saldrá al completar la sala.
      */
     private List<Rect> GetFloorAreas()
     {
         Bounds body = player.GetComponent<Collider2D>().bounds;
-        List<Rect> areas = new(Map.Obstacles) { Briefcase.GetArea(area.bounds.center), new Rect(body.min, body.size) };
+        List<Rect> areas = new(Map.Obstacles) { Briefcase.GetArea(GetCasePosition()), new Rect(body.min, body.size) };
 
         foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
             areas.Add(BreakableBlock.GetArea(block.transform.position));
@@ -316,7 +389,7 @@ public class RoomCombat : MonoBehaviour
         IsCleared = true;
 
         if (HasExtraCase || room.alwaysHasCase)
-            Briefcase.Create(area.bounds.center, room.caseGold);
+            Briefcase.Create(GetCasePosition(), room.caseGold);
 
         Cleared?.Invoke();
     }
@@ -342,7 +415,7 @@ public class RoomCombat : MonoBehaviour
         List<Vector2> positions = new();
 
         for (int i = 0; i < prefabs.Count; i++)
-            positions.Add(FindPosition(positions));
+            positions.Add(FindPosition(prefabs[i], positions));
 
         groupsSpawning++;
         CombatDebug.GroupMarked(this, positions);
@@ -366,15 +439,21 @@ public class RoomCombat : MonoBehaviour
                 continue;
             }
 
-            GameObject enemy = Instantiate(prefabs[i], positions[i], Quaternion.identity);
-            enemy.name = prefabs[i].name;
-            bool isBoss = enemy.GetComponent<Boss>() != null;
-            int level = RunManager.Instance.GetEnemyLevel(isBoss);
-            enemy.GetComponent<EnemyStats>().InitializeFromLevel(isBoss ? level : SOProgression.Current.RollEnemyLevel(level));
+            CreateEnemy(prefabs[i], positions[i]);
         }
 
         groupsSpawning = Mathf.Max(0, groupsSpawning - 1);
         CombatDebug.GroupSpawned();
+    }
+
+    // Crea al momento un enemigo de la sala, con un nivel cercano al suyo. Los jefes, justo ese
+    public EnemyCombat CreateEnemy(GameObject prefab, Vector2 position)
+    {
+        EnemyCombat enemy = Instantiate(prefab, position, Quaternion.identity).GetComponent<EnemyCombat>();
+        enemy.name = prefab.name;
+        int level = RunManager.Instance.GetEnemyLevel(enemy.IsBoss);
+        enemy.GetComponent<EnemyStats>().InitializeFromLevel(enemy.IsBoss ? level : SOProgression.Current.RollEnemyLevel(level));
+        return enemy;
     }
 
     // Crea al momento un invocado de un jefe: con ese nivel y sin recompensas
@@ -397,6 +476,49 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
+     * Los que atacan de lejos (EnemyStats.spawnsHidden), fuera de lo que ve la cámara. En una sala
+     * que cabe casi entera en la pantalla puede no haber sitio: entonces, lo más lejos posible.
+     */
+    public Vector2 FindPosition(GameObject prefab, List<Vector2> used)
+    {
+        if (!prefab.GetComponent<EnemyStats>().spawnsHidden)
+            return FindPosition(used);
+
+        Vector2 min = ClampInside(Vector2.negativeInfinity, WallMargin);
+        Vector2 max = ClampInside(Vector2.positiveInfinity, WallMargin);
+        Vector2 best = Vector2.zero;
+        float bestDistance = 0f;
+
+        for (int i = 0; i < PositionAttempts; i++)
+        {
+            Vector2 point = new Vector2(Random.Range(min.x, max.x), Random.Range(min.y, max.y));
+            float distance = Vector2.Distance(point, player.position);
+
+            if (distance < room.minPlayerDistance || Map.Overlaps(point, ObstacleMargin) || used.Exists(other => Vector2.Distance(other, point) < EnemySpacing))
+                continue;
+
+            if (!IsOnCamera(point, RoomMap.GetHalf(prefab.transform)))
+                return point;
+
+            if (distance > bestDistance)
+            {
+                bestDistance = distance;
+                best = point;
+            }
+        }
+
+        return bestDistance > 0f ? best : FindPosition(used);
+    }
+
+    // Si se ve alguna parte de un cuerpo en ese punto
+    public static bool IsOnCamera(Vector2 point, float half)
+    {
+        Camera cam = Camera.main;
+        Vector2 offset = point - (Vector2)cam.transform.position;
+        return Mathf.Abs(offset.x) < (cam.orthographicSize * cam.aspect) + half && Mathf.Abs(offset.y) < cam.orthographicSize + half;
+    }
+
+    /*
      * Prueba puntos al azar alrededor del jugador hasta dar con uno dentro de la sala
      * y separado de los demás y de los muros. Si no lo encuentra, usa el más alejado del jugador.
      */
@@ -406,7 +528,7 @@ public class RoomCombat : MonoBehaviour
         Vector2 min = (Vector2)bounds.min + Vector2.one * WallMargin;
         Vector2 max = (Vector2)bounds.max - Vector2.one * WallMargin;
         Vector2 center = player.position;
-        Vector2 best = bounds.center;
+        Vector2 best = Map.PushOut(bounds.center, ObstacleMargin);
 
         for (int i = 0; i < PositionAttempts; i++)
         {

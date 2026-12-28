@@ -16,7 +16,7 @@ public static partial class CombatDebug
 
     private static MenuTest CreateEchoAttackTest() => new MenuTest { name = CaseEchoAttacks,
         prepare = () => PrepareWeapon("Class_Blade", null, TestEchoAttacks),
-        help = "Automática (3 s): el eco golpea en círculo, dispara 11 veces por cada 8 y su explosión quita el doble de estabilidad." };
+        help = "Automática (3 s): el eco golpea en círculo, dispara 11 veces por cada 8 y su explosión quita la estabilidad que quitan las dos armas en 1 s." };
 
     private static MenuTest CreateBindingTest() => new MenuTest { name = CaseBindings, prepare = PrepareBindings,
         help = "Automática: intercambia dos teclas y las deja como estaban. Pruébalo también en Configuración, Controles." };
@@ -73,8 +73,17 @@ public static partial class CombatDebug
         // Explosión
         EnemyStats stats = targets[0].GetComponent<EnemyStats>();
         float before = stats.currentStability;
-        float stability = (player.weaponMelee.stabilityBreak + player.weaponRanged.stabilityBreak) * 2f;
+        SOWeapon melee = player.weaponMelee;
+        SOWeapon ranged = player.weaponRanged;
+        float stability = (melee.stabilityBreak * melee.attackSpeed) + (ranged.stabilityBreak * ranged.pellets * ranged.attackSpeed);
+
+        // Con el doble de velocidad de ataque debe quitar lo mismo
+        object source = new object();
+        player.atkSpeedCaC.SetFlat(source, player.atkSpeedCaC.Base);
+        player.atkSpeedDist.SetFlat(source, player.atkSpeedDist.Base);
         echo.Explode();
+        player.atkSpeedCaC.RemoveModifiers(source);
+        player.atkSpeedDist.RemoveModifiers(source);
         float lost = before - stats.currentStability;
 
         if (!Same(lost, stability))

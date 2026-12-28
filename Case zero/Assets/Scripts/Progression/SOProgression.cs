@@ -60,6 +60,10 @@ public class SOProgression : ScriptableObject
     public int bossExtraLevels = 2;
     [Tooltip("Cada enemigo puede tener hasta estos niveles más o menos que los de su sala.")]
     public int levelSpread = 1;
+    [Tooltip("Parte de su experiencia que dan los enemigos que no son jefes.")]
+    [Range(0f, 1f)] public float normalEnemyXp = 0.7f;
+    [Tooltip("La misma, de su oro.")]
+    [Range(0f, 1f)] public float normalEnemyGold = 0.6f;
 
     [Header("Vida enemiga: cada nivel multiplica la del anterior")]
     public float firstHealthStep = 1.375f;

@@ -168,7 +168,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 **Blade: ecos y movilidad**
 - Pasiva: cada dash deja un eco de 5 s que imita los ataques con 25 % más de daño. Solo puede dejar uno cada 5 s (Joel, 25-12-2026). El máximo sigue siendo 2, pero con esos tiempos nunca hay más de uno.
 - El eco golpea cuerpo a cuerpo en 360 grados, con el alcance del arma, y dispara un 37,5 % más rápido que Blade (Joel, 27-12-2026; antes, 75 %): 11 disparos por cada 8.
-- Activa: cuesta 150 de focus (Joel, 27-12-2026; antes, 100), así que con 200 de máximo guarda un uso. Se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita el doble de la estabilidad que rompen las dos armas juntas: 14 con las iniciales (Joel, 25-12-2026). Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
+- Activa: cuesta 150 de focus (Joel, 27-12-2026; antes, 100), así que con 200 de máximo guarda un uso. Se teletransporta al eco más próximo a caducar. Este explota por 200 % del daño melee más 200 % del daño a distancia y quita la estabilidad que quitarían las dos armas juntas en 1 segundo, acertando todo y con su cadencia base: la velocidad de ataque del jugador no la sube (Joel, 28-12-2026). Con casi todas las armas son unos 40. Después, +30 % de velocidad durante 1 s. Al llegar es invulnerable 0,5 s, sin contar como dash ni como parry.
 
 **Caela: parry y contraataque** (rework V2 de Joel, 27-12-2026, con ajustes de Claude aprobados; ese día la rebaja: daño base de 15 a 12, y el doble de cargas con menos efecto cada una)
 - Pasiva, Espíritu luchador: el parry cuesta un 25 % de la energía normal. Un parry con éxito deja la espera en 0,7 s; fallarlo, en el segundo de siempre (Joel, 27-12-2026, al bajar la de todos; antes, 1 y 1,5).
@@ -365,7 +365,7 @@ Pasar del nivel 1 al 2 cuesta 200. Cada nivel siguiente cuesta lo del anterior +
 |---|---|---|---|---|---|---|---|---|---|
 | Cuesta | 200 | 254 | 320 | 488 | 1118 | 2048 | 3278 | 4808 | 6248 |
 
-Lo que da cada enemigo, siendo n su nivel. Los invocados y los que mueren al acabarse el tiempo no dan nada.
+Lo que da cada enemigo, siendo n su nivel. Los que no son jefes dan el **70 %** de esta tabla, y el 60 % de su oro (Joel, 28-12-2026): hay muchos más que cuando se hizo. Los invocados y los que mueren al acabarse el tiempo no dan nada.
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination | Jefe |
 |---|---|---|---|---|---|---|
@@ -570,16 +570,21 @@ Un maletín abierto da oro y deja un objeto.
 | En salas normales | 0-2 | 0-3 | 1-3 | 1-4 | 1-5 | 2-5 | 2-6 | 3-6 |
 
 Una sala normal con maletín cambia, sin avisar al jugador:
-- **Combate:** 5 oleadas.
-- **Supervivencia:** tiene los números de la mejorada.
-- **Despacho:** sala sin enemigos, con cajas y un maletín. Es la única que se reconoce por la puerta.
+- **Combate y supervivencia:** de 22 a 30 enemigos, en una sala de 40 x 40 (sección 6). La supervivencia, además, dura lo de la mejorada.
+- **Despacho:** sala sin enemigos, con cajas y un maletín. Se reconoce por la puerta.
+
+Reglas de Joel (28-12-2026):
+- El tamaño de la sala no debe delatar el maletín antes de terminarla.
+- Sale delante de las puertas, y ninguna deja pasar hasta abrirlo. Vale para todas las salas que lo dan, también el descanso y los jefes.
+- La escena del crimen (sección 6) da siempre uno.
 
 Reglas de Claude, por confirmar:
 - La supervivencia mejorada del final de los pisos impares también da uno, aparte de la tabla.
 - Si la siguiente sala tiene maletín, hay un 35 % de probabilidad de que una de las puertas sea un despacho, y nunca dos seguidos. Si se elige otra puerta, el maletín pasa a otra sala del piso: así el despacho no delata a las demás.
 - El despacho tiene de 3 a 6 cajas.
-- Las dos oleadas de más repiten la tercera y la segunda. El texto ya no dice cuántas oleadas hay: lo delataría.
-- El maletín sale en el centro de la sala.
+- El texto no dice cuántas oleadas hay.
+- El 30 % de los combates y supervivencias sin maletín también usan una sala de 40 x 40: ver una grande no asegura nada. Ver una pequeña sí dice que no hay.
+- Si delante de las puertas hay un muro, el maletín sale en el sitio libre más cercano.
 
 **Problema general, sin decidir.** Salen unos 45 maletines por run (22 al azar, 15 de descanso, 4 de jefe y 4 de supervivencia mejorada) para 6 huecos. Se llenarían en el piso 2, y casi todo lo que venga después sobrará. Propuesta de Claude: poder desmontar un objeto por oro, según su rareza, desde el suelo o desde un hueco.
 
@@ -606,9 +611,9 @@ El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variabl
 |---|---|---|
 | Caja vacía | 25 % | Nada |
 | Caja con munición | 30 % | 1,25-5 % del máximo del arma |
-| Caja con oro | 30 % | 20-50 |
+| Caja con oro | 30 % | 12-30 (Joel, 28-12-2026; antes, 20-50) |
 | Caja con las dos cosas | 15 % | Las dos anteriores |
-| Enemigo al morir | 30 %, igual en todos los tipos | 5-15 |
+| Enemigo al morir | 30 %, igual en todos los tipos | 3-9 (el 60 % de 5-15) |
 | Maletín (Joel, 25-12-2026) | Siempre | 30-100. El del jefe, 100-300 |
 | Enemigo al morir, munición (Joel, 25-12-2026) | 10 % | 1,25-5 % del máximo del arma, como las cajas |
 
@@ -698,26 +703,56 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 - Reglas de Claude, por confirmar: la sala inicial cuenta como la primera del piso 1; la supervivencia normal sigue saliendo al azar en cualquier piso; tras el último jefe aparece una puerta que termina la run. Mientras no haya más jefes, todos son Nhoi.
 - Entre el 70 % y el 80 % de las salas son de combate.
-- Tipos: inicial, combate, supervivencia, despacho, pacto, descanso y jefe. La puerta muestra el tipo.
+- Tipos: inicial, combate, supervivencia, escena del crimen, despacho, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
 - **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Sale solo al principio y a mitad de cada piso (Joel, 25-12-2026), con una sola puerta que lleva a ella. El piso 1 empieza en la sala inicial, así que solo tiene la de la mitad. Salas de cada piso (Claude, por confirmar): la 1 y la 5 en los de 8, la 1 y la 6 en los de 10, la 1 y la 7 en los de 12, y la 1 y la 8 en el de 15.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
-- **Combate:** varias oleadas; hay que eliminarlas todas. Con maletín son 5 (sección 5, Maletines).
+- **Combate:** de 5 a 7 oleadas, con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
 - **Despacho:** sin enemigos, con cajas y un maletín (sección 5, Maletines).
-- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. Al matar al último enemigo, el contador salta hasta el siguiente grupo, que llega ya; si no quedan grupos, la sala termina (Joel, 26-12-2026). Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
+- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. De 12 a 20 enemigos en total (Joel, 28-12-2026), repartidos entre los grupos que caben en ese tiempo. Al matar al último enemigo, el contador salta hasta el siguiente grupo, que llega ya; si no quedan grupos, la sala termina (Joel, 26-12-2026). Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
 
-| Duración | Un grupo cada | Enemigos por grupo |
-|---|---|---|
-| 30 s | 8 s | 4 |
-| 45 s | 8 s | 3 |
-| 60 s | 10 s | 2 |
+| Duración | Un grupo cada | Grupos | Enemigos por grupo |
+|---|---|---|---|
+| 30 s | 8 s | 4 | 3-5 |
+| 45 s | 8 s | 6 | 2-4 |
+| 60 s | 10 s | 6 | 2-4 |
 
-- **Supervivencia mejorada:** la misma sala con más enemigos, y puede salir la Abomination. Valores propuestos por Claude: 45 s con 5 enemigos cada 8 s, 60 s con 4 cada 8 s, o 90 s con 3 cada 10 s. Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
-- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia y despacho. Tras una supervivencia no sale otra (Claude, por confirmar): queda solo combate y, a veces, despacho.
+- **Supervivencia mejorada:** la misma sala con 22 a 30 enemigos. Tiempos propuestos por Claude: 45 s o 60 s con un grupo cada 8 s, o 90 s con uno cada 10 s. Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
+- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia, despacho y escena del crimen. Tras una supervivencia no sale otra (Claude, por confirmar): queda combate y, a veces, despacho o escena del crimen. Una supervivencia al azar se ofrece como mucho 2 veces por piso, y 3 desde el piso 4 (Joel, 28-12-2026). En las demás salas suele quedar una sola puerta, a combate.
 - El oro, la munición y los objetos nunca caen fuera de la sala ni pegados a la pared.
-- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Salen en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el centro libre para el maletín, y si no hay hueco esa caja no sale.
+- **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. En las salas con sitios marcados (las estrellas de los dibujos de Joel) solo salen en ellos, unas veces en unos y otras en otros. En las demás, en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el sitio del maletín libre, y si no hay hueco esa caja no sale.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
-- La sala común mide 39,2 x 21,2 unidades. Cada jefe tendrá siempre la misma sala, y habrá versiones de las salas normales (Joel, 28-12-2026). De momento solo existe la de Phel.
+- La sala común mide 39,2 x 21,2 unidades. Cada jefe tiene siempre la misma sala: Nhoi, Whus y Rhak, la común, y Phel, la suya.
+
+### Formas de las salas y grupos de enemigos (Joel, 28-12-2026)
+
+| Salas | Formas | Medida |
+|---|---|---|
+| Combate y supervivencia | 5: la común, vacía, y 4 con muros | 39,2 x 21,2 |
+| Las mismas con maletín, y la supervivencia mejorada | 3 | 40 x 40 |
+| Escena del crimen | 2 | 80 x 60 |
+| Despacho y los 3 primeros jefes | La común, con sus 6 sitios de cajas | 39,2 x 21,2 |
+
+Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a 3 o 4 para que quepan todos los enemigos. El bloque central de la tercera sala de 40 x 40 es macizo.
+
+**Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination y Necromancer cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
+- 31 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 6 grupos lleva Abomination o Necromancer.
+- Los enemigos de la sala se reparten por igual entre las oleadas, y los que sobran van a las últimas.
+
+**Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
+
+### Escena del crimen (Joel, 28-12-2026)
+
+Los 25 enemigos ya están en la sala, por grupos y dormidos. Hay que matarlos a todos, y al final sale un maletín.
+- Un grupo despierta si el jugador está a 12 o menos de uno de ellos o si daña a uno. Los muros tapan la detección.
+- Al despertar uno, despierta todo su grupo, y solo el suyo.
+- Se ofrece desde el piso 2, una vez por piso como mucho.
+- En la segunda, el grupo del centro rodea la caja.
+
+Reglas de Claude, por confirmar:
+- Se ofrece justo una vez en cada piso, como una puerta más de una sala al azar. Si se deja pasar, no vuelve.
+- Mientras duermen están oscurecidos, no cuentan para repartir el focus, y las pasivas no pierden cargas si no hay ninguno despierto.
+- De 3 a 8 cajas.
 
 ### Muros y sala de Phel (Joel, 28-12-2026)
 
@@ -802,7 +837,7 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 
 ### Cambio de facción (Joel, 27-12-2026)
 
-**Idea muy avanzada: no hacerla hasta tener al menos dos facciones.**
+**Idea a futuro: se hará al meter la segunda facción (Joel, 28-12-2026).** Seguir contra la misma facción acumula desventajas y sube la bonificación de experiencia. Cambiar quita las dos cosas.
 
 - Cada run empieza contra una facción al azar.
 - Al terminar los pisos 1, 3, 5 y 7 hay tres puertas: una para seguir contra la misma facción y dos para cambiar a otras. Elegir en el piso 1 no tiene coste ni bonificación.
@@ -929,7 +964,7 @@ En cada umbral destruye uno de los 4 muros de su sala, al azar. Al 20 % no queda
 
 | Ataque | Qué hace |
 |---|---|
-| Juicio | Avisa 4 s en toda la sala y después la ataca 3 s. Solo se salva quien esté detrás de un muro. Hace daño cada 0,5 s, sin límite de golpes: hay que cubrirse |
+| Juicio | Avisa 3 s (antes, 4) en toda la sala y después la ataca 3 s. Solo se salva quien esté detrás de un muro. Hace daño cada 0,5 s, sin límite de golpes: hay que cubrirse |
 | Raíces | 3 tandas de 8 a 12 círculos de 2 de radio, uno cada 0,2 s, en los 90 grados hacia el jugador. Dañan 1 s después de verse, durante 0,5 s. Uno de cada 4 sale donde está el jugador. Phel lo sigue mientras tanto |
 | Astas | 4 agujas rebotan 6 s en paredes y muros, a velocidad 25. Un parry rompe la que bloquee |
 | Árboles | Salen 4 árboles con 30 de vida base que disparan cada segundo, a velocidad 25 (antes, 30), si ningún muro tapa al jugador. No lo repite hasta 1 minuto después de que muera el último. Mueren con él y no dan recompensa |
@@ -937,7 +972,7 @@ En cada umbral destruye uno de los 4 muros de su sala, al azar. Al 20 % no queda
 | Barrido | Con el jugador cerca, el mismo golpe de 180 grados y 8 de alcance, sin embestir |
 | Ondas | Desde el 60 % de vida. Va al centro, espera 2 s y lanza de 9 a 12 ondas a velocidad 8, que atraviesan los muros. Solo se evitan con el dash o un parry. Las esperas alternan una corta (de 0,25 a 0,4 s) y una larga (de 0,9 a 1 s) |
 
-Desde el 40 %, el aviso del Juicio también se acorta, a 3,2 s (Joel: que se juegue alrededor de los muros o se llegue con el dash).
+Desde el 40 %, el aviso del Juicio también se acorta, a 2,4 s (Joel: que se juegue alrededor de los muros o se llegue con el dash).
 
 **Reglas que puso Claude al programarlo, por confirmar:**
 - Los nombres de los ataques.
@@ -975,7 +1010,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Clases | Las 4 actuales y Zhex | Las otras 7 |
 | Pisos | 8, de 8 a 15 salas (Joel, 25-12-2026; se aprobaron 3) | - |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
-| Salas | Combate, supervivencia (añadida el 23-12-2026), despacho, descanso y jefe | Pacto |
+| Salas | Combate, supervivencia (añadida el 23-12-2026), escena del crimen (28-12-2026), despacho, descanso y jefe | Pacto |
 | Facciones | 1 | 5 más |
 | Jefes | 1, Nhoi. Se aprobó con 2 fases y Joel lo ha pedido con 4 umbrales | Resto |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |

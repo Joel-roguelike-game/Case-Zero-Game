@@ -86,6 +86,7 @@ public static partial class CombatDebug
         new TestGroup("Phel", CreatePhelTests()),
         new TestGroup("Enemigos en grupo y avisos", CreateGroupTests()),
         new TestGroup("Salas y puertas", CreateRoomTests().Append(CreateSurvivalSkipTest()).Append(CreateDropsTest())),
+        new TestGroup("Salas nuevas", CreateShapeTests()),
         new TestGroup("Sala de Phel y muros", CreateMapTests()),
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
@@ -280,7 +281,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateRoomTests() => new()
     {
         new MenuTest { name = CaseFloors, prepare = PrepareFloors,
-            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una." },
+            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 2, y 3 desde el 4." },
         new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(15),
             help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
         new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
@@ -288,7 +289,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(87),
             help = "Hay una sola puerta, Terminar run. Acércate y pulsa Espacio. La run se guarda." },
         new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
-            help = "Supera las 3 oleadas. F1 permite quitar enemigos o rellenar la vida." },
+            help = "Supera de 5 a 7 oleadas. F1 permite quitar enemigos o rellenar la vida." },
         new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
             help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
         new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
@@ -451,14 +452,14 @@ public static partial class CombatDebug
     private static void PrepareSurvival()
     {
         PrepareRoom();
-        StartRoom("Room_Survival");
+        StartRoom("Room_Survival", true);
     }
 
     private static void PrepareSurvivalPlus()
     {
         PrepareRoom();
         SetRoomNumber(8);
-        StartRoom("Room_SurvivalPlus");
+        StartRoom("Room_SurvivalPlus", true);
     }
 
     // Abre las puertas como si se acabara de completar esa sala de la run
@@ -485,6 +486,8 @@ public static partial class CombatDebug
     private static IEnumerator TestFloors()
     {
         string error = null;
+        int[] crimes = new int[floorEnds.Length];
+        int[] survivals = new int[floorEnds.Length];
 
         for (int number = 1; number <= floorEnds[^1]; number++)
         {
@@ -497,8 +500,22 @@ public static partial class CombatDebug
             else if (!RunManager.Instance.GetSummary().Contains(GetExpectedPlace(number)))
                 error ??= $"la sala {number} no se lee como {GetExpectedPlace(number).Replace("\n", " ")}";
 
+            // Las puertas anteriores no desaparecen hasta el final del frame
             yield return null;
+            int next = number + 1;
+
+            foreach (Interactable item in Interactable.All)
+                if (item is RoomDoor door && door.Room is SORoomCrimeScene)
+                    crimes[System.Array.FindIndex(floorEnds, end => next <= end)]++;
+                else if (item is RoomDoor { Room: SORoomSurvival { placement: RoomPlacement.Anywhere } })
+                    survivals[System.Array.FindIndex(floorEnds, end => next <= end)]++;
         }
+
+        for (int floor = 1; floor <= crimes.Length; floor++)
+            if (crimes[floor - 1] != (floor == 1 ? 0 : 1))
+                error ??= $"en el piso {floor} se ofrecen {crimes[floor - 1]} escenas del crimen";
+            else if (survivals[floor - 1] != (floor < 4 ? 2 : 3))
+                error ??= $"en el piso {floor} se ofrecen {survivals[floor - 1]} supervivencias";
 
         SetRoomNumber(1);
         CompleteRoom();
@@ -514,7 +531,7 @@ public static partial class CombatDebug
     private static void PrepareWaves()
     {
         PrepareRoom();
-        StartRoom("Room_Basic");
+        StartRoom("Room_Basic", true);
     }
 
     /*
@@ -544,9 +561,14 @@ public static partial class CombatDebug
         RunManager.Instance.Combat.Complete();
     }
 
-    private static void StartRoom(string roomName)
+    // En las que tienen muros hay que empezar en la entrada: el centro puede estar ocupado
+    private static void StartRoom(string roomName, bool atEntrance = false)
     {
         RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/" + roomName));
+
+        if (atEntrance)
+            RunManager.Instance.PlacePlayerAtEntrance();
+
         RestartRoom();
     }
 
@@ -580,6 +602,9 @@ public static partial class CombatDebug
         SetRoomNumber(1);
         RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/Room_Basic"));
         RunManager.Instance.Combat.HasExtraCase = false;
+
+        // La común: con una forma al azar, los muros se meterían en medio de las demás pruebas
+        Map.Apply(null);
         countingCases = false;
         StopRoom();
         RoomCombat.ClearInteractables();
@@ -769,8 +794,8 @@ public static partial class CombatDebug
         yield return KillForGold(true, 0f, never);
         yield return KillForGold(false, 1f, summoned);
 
-        if (always.Count != 1 || always[0] < 5 || always[0] > 15)
-            Fail($"Oro: debería haber un montón de 5 a 15 y hay {always.Count}: {string.Join(", ", always)}");
+        if (always.Count != 1 || always[0] < 3 || always[0] > 9)
+            Fail($"Oro: debería haber un montón de 3 a 9 y hay {always.Count}: {string.Join(", ", always)}");
         else if (never.Count > 0 || summoned.Count > 0)
             Fail($"Oro: lo sueltan un enemigo sin oro ({never.Count}) o un invocado ({summoned.Count})");
         else if (player.gold != start)

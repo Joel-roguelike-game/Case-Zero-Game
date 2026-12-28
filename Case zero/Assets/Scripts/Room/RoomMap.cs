@@ -52,6 +52,9 @@ public class RoomMap : MonoBehaviour
         public float[,] distances;
     }
 
+    // La forma actual. null, la común
+    public SORoomLayout Layout { get; private set; }
+
     // En coordenadas del mundo
     public IReadOnlyList<Rect> Obstacles => obstacles;
     private readonly List<Rect> obstacles = new();
@@ -88,6 +91,7 @@ public class RoomMap : MonoBehaviour
      */
     public void Apply(SORoomLayout layout)
     {
+        Layout = layout;
         Vector2 size = layout != null ? layout.size : commonSize;
         scenery.localScale = new Vector3(commonScale.x * size.x / commonSize.x, commonScale.y * size.y / commonSize.y, commonScale.z);
 
@@ -477,6 +481,9 @@ public class RoomMap : MonoBehaviour
         return PushOut(center, half);
     }
 
+    // Si un cuerpo cabe en ese punto: dentro de la sala y sin pisar un muro
+    public bool IsFree(Vector2 point, float half) => IsInside(point, half) && !Overlaps(point, half);
+
     private bool IsInside(Vector2 point, float half)
     {
         Bounds bounds = area.bounds;
@@ -570,6 +577,13 @@ public class RoomMap : MonoBehaviour
     private float GetDistance(Vector2 from, Vector2 to, float half)
     {
         return IsClear(from, to, half) ? Vector2.Distance(from, to) : float.PositiveInfinity;
+    }
+
+    // Calcula ya los caminos de ese tamaño. En una sala con muchos muros se notaría a mitad de combate
+    public void Prepare(float half)
+    {
+        if (obstacles.Count > 0)
+            GetGraph(half);
     }
 
     // Las esquinas de los muros para ese tamaño. Se calcula una vez por sala: los muros no se mueven

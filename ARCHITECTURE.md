@@ -426,7 +426,7 @@ Versión de MeleeSlash usada por los ecos de Blade: el golpe del arma, desde el 
 
 ### BladeEcho
 
-Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,375) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab. BladePassive.CreateEcho() cambia en cada eco los que mejoran las pistas clave, y Explode() devuelve si ha roto la estabilidad de alguien. Sus golpes, balas y explosión llaman a BladePassive.OnEchoHit(), que premia las muertes.
+Eco de Blade. El golpe lo copia al momento. Los disparos los hace en LateUpdate con su propio ritmo: cada disparo del jugador suma 1 + fireRateBonus (1,375) a pendingShots, y cada uno suyo resta 1. Los perdigones que avisan en un mismo frame cuentan como un disparo. El radio, el daño y la estabilidad de Explode() son campos del prefab. La estabilidad es SOWeapon.StabilityPerSecond de las dos armas por explosionStability (1). BladePassive.CreateEcho() cambia en cada eco los que mejoran las pistas clave, y Explode() devuelve si ha roto la estabilidad de alguien. Sus golpes, balas y explosión llaman a BladePassive.OnEchoHit(), que premia las muertes.
 
 ### Projectile
 
@@ -541,7 +541,9 @@ Contiene:
 - baseStability
 - moveSpeed
 - focusOnKill
-- xpBase y xpPerLevel (XpReward es la suma según su nivel)
+- roomCost: por cuántos enemigos cuenta en una sala
+- xpBase y xpPerLevel (XpReward es la suma según su nivel; si no es un jefe, por SOProgression.normalEnemyXp, 0,7). RollGold() hace lo mismo con el oro y normalEnemyGold, 0,6
+- spawnsHidden: RoomCombat.FindPosition() le busca un sitio que no vea la cámara. Solo el Necromancer
 - currentHealth
 - currentStability
 - stabilityBroken
@@ -743,8 +745,9 @@ Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORo
 ### Salas: SORoom y RoomCombat
 
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
-- **SORoomWaves (combate):** marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Con HasExtraCase son wavesWithCase (5): GetWave() repite las de la sala.
-- **SORoomSurvival (supervivencia):** elige al azar una Option (duración, intervalo y enemigos por grupo), lanza un grupo en cada intervalo y, al acabar el tiempo, llama a KillAll(). Sin enemigos vivos ni grupos por aparecer (RoomCombat.IsSpawning), el contador salta al siguiente grupo o al final. Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
+- **SORoomWaves (combate):** sortea cuántos enemigos (enemyCount, o upgradedCount con HasExtraCase) y cuántas oleadas (waveCount), y los reparte con SOEnemyGroups.Split(). Marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Es la única sala con CanRepeat: puede salir después de sí misma.
+- **SORoomSurvival (supervivencia):** elige al azar una Option (duración e intervalo), reparte enemyCount entre los grupos que caben en ese tiempo (GetGroupCount), lanza uno en cada intervalo y, al acabar el tiempo, llama a KillAll(). Sin enemigos vivos ni grupos por aparecer (RoomCombat.IsSpawning), el contador salta al siguiente grupo o al final. Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
+- **SORoomCrimeScene (escena del crimen):** crea un grupo en cada zona (Zone) de su forma con RoomCombat.CreateEnemy() y lo duerme con EnemySleep.Sleep(). Si en el centro de la zona hay un sitio de caja, se colocan en corro. Termina cuando EnemyCombat.Alive queda vacío.
 - **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
@@ -755,9 +758,10 @@ ClearedText es el texto que se lee con las puertas abiertas.
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
-- SetRoom(): cambia de sala y le da su forma. Siempre antes de colocar al jugador y de StartRoom().
+- SetRoom(): cambia de sala y elige su forma con SORoom.PickLayout(): una de largeLayouts si da maletín, o a veces sin él (largeChance), y si no, una de layouts. Por eso HasExtraCase se pone antes. Siempre antes de colocar al jugador y de StartRoom().
+- GetCasePosition(): el sitio del maletín, a 4,5 de la pared de las puertas o, con un muro ahí, el libre más cercano.
 - ClampInside(punto, margen): el punto de la sala más cercano. Lo usan los enemigos, EnemySeparation y lo que cae al suelo.
-- SpawnBlocks() y AddAmmoBlocks(): colocan bloques en sitios libres al azar. TryFindBlockPosition() compara el rectángulo de la caja, con 1 de hueco, con los de GetFloorAreas(): muros, cajas, Pickup.Area, Interactable.Area, el jugador y el centro, que se reserva para el maletín. Algo nuevo que ocupe suelo debe añadirse ahí. Los bloques paran las balas del jugador. Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
+- SpawnBlocks() y AddAmmoBlocks(): colocan bloques. Si la forma tiene sitios marcados (SORoomLayout.boxes), en uno libre de esos; si no, en sitios libres al azar. TryFindBlockPosition() compara el rectángulo de la caja, con 1 de hueco, con los de GetFloorAreas(): muros, cajas, Pickup.Area, Interactable.Area, el jugador y el sitio del maletín. Algo nuevo que ocupe suelo debe añadirse ahí. Los bloques paran las balas del jugador. Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite, o usa SORoom.blockRange.
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() crea el maletín, si toca, y lanza el evento Cleared. Toca si la sala lo tiene siempre (SORoom.alwaysHasCase) o si RunManager puso HasExtraCase antes de empezarla. El oro es SORoom.caseGold.
 - StartRoom() lanza OnRoomStarted.
@@ -771,9 +775,14 @@ RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas
 
 Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
+### Grupos de enemigos: SOEnemyGroups y EnemySleep
+
+- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination y Necromancer. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
+- **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (12, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, es lo que divide el focus.
+
 ### Forma de la sala: SORoomLayout y RoomMap
 
-SORoomLayout (carpeta Resources/Layouts) guarda el tamaño de una sala y sus muros, como rectángulos medidos desde el centro. SORoom.layout dice cuál usa; vacío, la común. Para una forma nueva basta con otro asset.
+SORoomLayout (carpeta Resources/Layouts) guarda el tamaño de una sala, sus muros, como rectángulos medidos desde el centro, los sitios de sus cajas (boxes) y, en las escenas del crimen, las zonas de enemigos (zones). SORoom.layouts y largeLayouts dicen cuáles puede usar; vacío, la común. Para una forma nueva basta con otro asset y añadirlo a esas listas. RoomMap.Layout es la actual.
 
 RoomMap aplica la forma y responde a todo lo que tiene que ver con los muros. Lo crea RunManager, y RoomMap.Current da el de la escena.
 - Apply(): escala el objeto Room, con su suelo, sus límites y su dibujo, y crea los muros. Quien use el tamaño de la sala debe leer los bounds en el momento, y no guardarlos.
@@ -816,15 +825,18 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero y, al final de un piso impar, una pista clave (sección 3). Tras el último jefe no se eligen.
-- Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual (salvo combate, SORoom.CanRepeat) y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
-- Maletines: PlaceCases() sortea, al llegar a un piso, en qué salas normales están (FloorCases). TakeCase() decide al entrar si esa sala lo tiene.
+- Maletines: PlaceCases() sortea, al llegar a un piso, en qué salas normales están (FloorCases). TakeCase() decide al entrar si esa sala lo tiene. Con uno sin abrir (HasClosedCase), EnterDoor() no deja pasar.
+- Escena del crimen: PlaceCases() elige también la sala del piso en la que se ofrece (crimeNumber), desde crimeSceneFirstFloor. Es una de las puertas, como el despacho.
+- Supervivencia: PlaceSurvivals() elige en qué salas del piso se ofrece (survivalsPerFloor, o lateSurvivalsPerFloor desde survivalLateFloor).
+- Las puertas se reparten en los 39,2 centrales, y FindDoorSide() las aparta de los muros y de otras puertas.
 - Despacho: si la siguiente sala tiene maletín, con officeChance (35 %) una de las puertas lleva a officeRoom. Si el jugador elige otra, el maletín pasa a otra sala del piso (AddCaseAfter).
 - GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.
 - Experiencia: OnEnemyKilled da XpReward al jugador, salvo si es un invocado.
-- Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance, minGold y maxGold de su EnemyStats. Los invocados no (EnemyCombat.givesRewards). Con ammoDropChance suelta además un AmmoPickup, con la cantidad de BreakableBlock.RollAmmo().
+- Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance y RollGold() de su EnemyStats. Los invocados no (EnemyCombat.givesRewards). Con ammoDropChance suelta además un AmmoPickup, con la cantidad de BreakableBlock.RollAmmo().
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
 - DamageDealt suma todo el daño del jugador con OnDamageDealt. Es el daño de los números en pantalla: cuenta también lo que sobra al matar.
 - EndRun() guarda la run en SaveSystem, una sola vez. La llama GameMenu al morir el jugador y al terminarla desde la pausa, y RunManager al cerrar el juego.
