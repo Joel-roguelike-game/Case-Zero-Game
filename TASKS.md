@@ -17,7 +17,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. Tercer jefe: Rhak. Probado por Joel el 28-12-2026: todo `BIEN`, pero demasiado fácil, porque lo ganó a la primera. Falta endurecer las embestidas, las agujas y la espiral.
+1. Tercer jefe: Rhak. Hecho y probado por Joel el 28-12-2026, también más difícil.
 2. Estabilidad que quitan los ecos de Blade (**pronto**, Joel, 27-12-2026): la explosión suma la rotura de las dos armas, y con armas rápidas, como la daga y el subfusil, no quita casi nada. Idea de Joel: multiplicarla por la cadencia del arma, o algo parecido.
 
 ## 3. Siguiente
@@ -97,8 +97,8 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 ### 2026-12-28
 - **Hecho:** tercer jefe, Rhak, con sus 5 ataques y 9 pruebas. Antes, Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.
 - **Probado:** Joel ejecuta las 7 pruebas de pistas, Blade, cajas y munición de los jefes: 6 `BIEN` y ese `MAL`. Después da todas las pruebas por hechas, también las de la Katana, los Chakrams, los enemigos que se atraviesan y la rotura de los jefes. Rhak y sus pruebas, también `BIEN`.
-- **Commits:** "feature: más daño a la Katana y menos a los Chakrams" y "feature: pruebas marcadas como hechas y diseño de Rhak", sin subir. "feature: tercer jefe Rhak", sin subir.
-- **Siguiente paso:** endurecer a Rhak. Después, los ecos de Blade.
+- **Commits:** "feature: más daño a la Katana y menos a los Chakrams" y "feature: pruebas marcadas como hechas y diseño de Rhak", sin subir. "feature: tercer jefe Rhak" y "feature: Rhak más difícil", sin subir.
+- **Siguiente paso:** dash tras un parry. Después, los ecos de Blade.
 
 ### 2026-12-27
 - **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números. Tras verlo Joel: límite del 40 % en la plaga a 2, salvo si solo llega a uno, activa de Caela reordenada con la cuarta, y cooldown de Blade de 3 a 5 s. Por último, más vida y daño enemigos, menos velocidad en los objetos y panel de pistas clave sin selección inicial. La vida, con una curva pensada para que Nhoi tenga 5000 en el piso 2 y Whus, unos 13000 en el 4. Segundo jefe, Whus, con 10 pruebas, e invulnerabilidad tras un golpe de 0,5 s. Dash y parry, de 1,5 a 1 s, con la espera de Caela ajustada. Caela, rebajada, y cargas en pausa entre combates. Los enemigos pueden atravesarse, y romper la estabilidad de un jefe lo aturde. Pistas, eco y activa de Blade, rebajados; cajas en sitios al azar y munición de los jefes solo si hace falta.

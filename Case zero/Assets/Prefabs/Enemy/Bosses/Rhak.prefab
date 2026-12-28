@@ -225,6 +225,13 @@ MonoBehaviour:
   - {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
   invulnerableColor: {r: 0.6, g: 0.95, b: 1, a: 1}
   autoAttack: 1
+  chargeSpeed: 40
+  laserWaves: 3
+  laserWarning: 0.25
+  needleSpeed: 42
+  burstRadius: 6.5
+  arcCounts: 0500000007000000
+  spiralTurnSpeed: 70
 --- !u!114 &2888702597263571748
 MonoBehaviour:
   m_ObjectHideFlags: 0

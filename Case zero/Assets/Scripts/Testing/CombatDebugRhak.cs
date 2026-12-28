@@ -13,7 +13,7 @@ public static partial class CombatDebug
 {
     private const string CaseRhakFight = "Rhak: pelea completa";
     private const string CaseRhakChains = "Rhak: cadenas";
-    private const string CaseRhakLasers = "Rhak: embestida y 8 láseres";
+    private const string CaseRhakLasers = "Rhak: embestida y láseres";
     private const string CaseRhakBurst = "Rhak: embestida y explosión";
     private const string CaseRhakNeedles = "Rhak: agujas y arco";
     private const string CaseRhakParry = "Rhak: parry a la aguja central";
@@ -32,11 +32,11 @@ public static partial class CombatDebug
         new MenuTest { name = CaseRhakChains, prepare = () => PrepareBoss(7f, TestRhakChains, RhakPath),
             help = "Automática (10 s): 4 cadenas en vertical y 4 en horizontal. Avisan 1 s y duran 8. Te pone encima de una." },
         new MenuTest { name = CaseRhakLasers, prepare = () => PrepareBoss(8f, TestRhakLasers, RhakPath),
-            help = "Automática (3 s): te aparta de la embestida y te deja delante de un láser." },
+            help = "Automática (5 s): te aparta de la embestida y te deja delante de un láser de cada una de las 3 tandas. Cada una sale por los huecos de la anterior." },
         new MenuTest { name = CaseRhakBurst, prepare = () => PrepareBoss(8f, TestRhakBurst, RhakPath),
             help = "Automática (5 s): te aparta de la embestida. La primera explosión te alcanza y la segunda, no." },
         new MenuTest { name = CaseRhakNeedles, prepare = () => PrepareBoss(8f, TestRhakNeedles, RhakPath),
-            help = "Automática (3 s): 3 agujas te atraviesan y salen otras 5 del borde de la izquierda." },
+            help = "Automática (5 s): 3 agujas te atraviesan, salen 5 del borde de la izquierda y, donde llega la del centro, otras 7." },
         new MenuTest { name = CaseRhakParry, prepare = () => PrepareBoss(8f, TestRhakParry, RhakPath),
             help = "Automática (3 s): el parry devuelve la aguja central, que pasa por Rhak sin dañarlo. Las otras 5 salen del borde que tiene detrás." },
         new MenuTest { name = CaseRhakSpiral, prepare = () => PrepareBoss(8f, TestRhakSpiral, RhakPath),
@@ -149,11 +149,26 @@ public static partial class CombatDebug
         yield return DodgeCharge(boss, RhakAI.Lasers, Vector2.up * 6f);
         float dashed = LostHealth;
         float distance = Vector2.Distance(boss.transform.position, aimed);
-        yield return new WaitForSeconds(0.35f);
+        yield return new WaitForSeconds(0.12f);
         float early = LostHealth;
-        yield return new WaitForSeconds(0.4f);
+        yield return new WaitForSeconds(0.3f);
         float hit = LostHealth;
-        yield return new WaitForSeconds(1.1f);
+        yield return new WaitForSeconds(0.9f);
+
+        // En medio de dos de los primeros, donde sale uno de los segundos
+        Vector2 gap = Quaternion.Euler(0f, 0f, 22.5f) * Vector2.up * 6f;
+        player.transform.position = boss.transform.position + (Vector3)gap;
+        yield return new WaitForSeconds(0.08f);
+        float between = LostHealth;
+        yield return new WaitForSeconds(0.35f);
+        float second = LostHealth;
+        yield return new WaitForSeconds(0.85f);
+
+        // Los terceros salen donde los primeros
+        player.transform.position = boss.transform.position + (Vector3.up * 6f);
+        yield return new WaitForSeconds(0.45f);
+        float third = LostHealth;
+        yield return new WaitForSeconds(1f);
         string error = null;
 
         if (distance > 0.3f)
@@ -162,35 +177,39 @@ public static partial class CombatDebug
             error = "la embestida te da aunque te apartes";
         else if (early > 0f)
             error = "los láseres dañan durante el aviso";
-        else if (!Same(hit, RhakDamage) || !Same(LostHealth, RhakDamage))
-            error = $"quitan {hit:F1} y al final {LostHealth:F1}, y deberían quitar {RhakDamage} una sola vez";
+        else if (!Same(hit, RhakDamage) || !Same(between, RhakDamage))
+            error = $"los primeros quitan {hit:F1}, y {between:F1} antes de los segundos. Deberían quitar {RhakDamage} una sola vez";
+        else if (!Same(second, RhakDamage * 2f))
+            error = $"entre dos tandas quitan {second:F1} y deberían quitar {RhakDamage * 2f}";
+        else if (!Same(third, RhakDamage * 3f) || !Same(LostHealth, RhakDamage * 3f))
+            error = $"entre las tres tandas quitan {third:F1} y al final {LostHealth:F1}, y deberían quitar {RhakDamage * 3f}";
         else if (boss.IsAttacking)
-            error = "duran más de 1 segundo";
+            error = "cada tanda dura más de 1 segundo";
 
-        FinishBossTest(boss, CaseRhakLasers, error, $"{RhakDamage} de daño tras 0,5 s de aviso");
+        FinishBossTest(boss, CaseRhakLasers, error, $"3 tandas de {RhakDamage} de daño, con 0,25 s de aviso cada una");
     }
 
     private static IEnumerator TestRhakBurst(Boss boss)
     {
-        yield return DodgeCharge(boss, RhakAI.Burst, Vector2.up * 4.5f);
+        yield return DodgeCharge(boss, RhakAI.Burst, Vector2.up * 6f);
         yield return new WaitForSeconds(0.35f);
         float early = LostHealth;
         yield return new WaitForSeconds(0.6f);
         float near = LostHealth;
 
-        // Hacia un lado, fuera de su camino. El borde del jugador queda a 5,5 y la explosión llega a 5
-        yield return DodgeCharge(boss, RhakAI.Burst, Vector2.right * 6f);
+        // Hacia un lado, fuera de su camino. El borde del jugador queda a 7,5 y la explosión llega a 6,5
+        yield return DodgeCharge(boss, RhakAI.Burst, Vector2.right * 8f);
         yield return new WaitForSeconds(0.9f);
         string error = null;
 
         if (early > 0f)
             error = "daña antes de los 0,5 s";
         else if (!Same(near, RhakDamage))
-            error = $"a 4,5 quita {near:F1} y debería quitar {RhakDamage}";
+            error = $"a 6 quita {near:F1} y debería quitar {RhakDamage}";
         else if (LostHealth > 0f)
-            error = $"a 6 quita {LostHealth:F1} y no debería llegar";
+            error = $"a 8 quita {LostHealth:F1} y no debería llegar";
 
-        FinishBossTest(boss, CaseRhakBurst, error, $"{RhakDamage} de daño a 5 o menos");
+        FinishBossTest(boss, CaseRhakBurst, error, $"{RhakDamage} de daño a 6,5 o menos");
     }
 
     private static IEnumerator TestRhakNeedles(Boss boss)
@@ -202,7 +221,7 @@ public static partial class CombatDebug
         bool early = needles.Launched || LostHealth > 0f;
         float limit = Time.time + 3f;
 
-        while (needles.ArcOrigin == null && Time.time < limit)
+        while (needles.arcOrigins.Count == 0 && Time.time < limit)
             yield return null;
 
         float lost = LostHealth;
@@ -211,8 +230,16 @@ public static partial class CombatDebug
         yield return new WaitForSeconds(0.1f);
         int arc = needles.transform.childCount;
         Bounds room = RunManager.Instance.Combat.area.bounds;
-        Vector2 origin = needles.ArcOrigin ?? Vector2.zero;
-        yield return new WaitForSeconds(2.2f);
+        Vector2 origin = needles.arcOrigins.Count > 0 ? needles.arcOrigins[0] : Vector2.zero;
+        limit = Time.time + 3f;
+
+        while (needles != null && needles.arcOrigins.Count < 2 && Time.time < limit)
+            yield return null;
+
+        bool hasSecond = needles != null && needles.arcOrigins.Count == 2;
+        yield return new WaitForSeconds(0.1f);
+        int secondArc = needles != null ? needles.transform.childCount : 0;
+        yield return new WaitForSeconds(2.3f);
         string error = null;
 
         if (count != 3)
@@ -227,10 +254,16 @@ public static partial class CombatDebug
         // Alguna de los lados puede seguir en camino
         else if (arc < 5 || arc > 7)
             error = $"hay {arc} agujas al salir el arco y deberían ser 5";
-        else if (needles != null)
-            error = "quedan agujas a los 2 s";
+        else if (!hasSecond)
+            error = "la del centro del arco no abre otro";
 
-        FinishBossTest(boss, CaseRhakNeedles, error, "3 agujas que atraviesan y 5 desde el borde");
+        // Alguna de las 5 puede seguir en camino
+        else if (secondArc < 7 || secondArc > 11)
+            error = $"hay {secondArc} agujas al salir el segundo arco y deberían ser 7";
+        else if (needles != null)
+            error = "quedan agujas a los 2 s, o abren más arcos";
+
+        FinishBossTest(boss, CaseRhakNeedles, error, "3 agujas que atraviesan, 5 desde el borde y otras 7");
     }
 
     private static IEnumerator TestRhakParry(Boss boss)
@@ -242,11 +275,11 @@ public static partial class CombatDebug
         BossNeedles needles = Object.FindFirstObjectByType<BossNeedles>();
         float limit = Time.time + 4f;
 
-        while (needles.ArcOrigin == null && Time.time < limit)
+        while (needles.arcOrigins.Count == 0 && Time.time < limit)
             yield return null;
 
         Bounds room = RunManager.Instance.Combat.area.bounds;
-        Vector2 origin = needles.ArcOrigin ?? Vector2.zero;
+        Vector2 origin = needles.arcOrigins.Count > 0 ? needles.arcOrigins[0] : Vector2.zero;
         float lost = LostHealth;
         string error = null;
 
@@ -306,8 +339,8 @@ public static partial class CombatDebug
             error = $"no está en el centro, sino a {distance:F1}";
         else if (Mathf.Abs(seconds - 8f) > 0.2f)
             error = $"dura {seconds:F1} s y deberían ser 8";
-        else if (turnAtStart > 5f || !Same(turn, 45f))
-            error = $"gira de {turnAtStart:F0} a {turn:F0} grados por segundo y debería ir de 0 a 45";
+        else if (turnAtStart > 5f || !Same(turn, 70f))
+            error = $"gira de {turnAtStart:F0} a {turn:F0} grados por segundo y debería ir de 0 a 70";
         else if (most < 60)
             error = $"como mucho hay {most} orbes a la vez";
         else if (!Same(firstLoss, RhakHalf))
@@ -315,8 +348,7 @@ public static partial class CombatDebug
         else if (!Same(rhak.spiralCooldown, 30f))
             error = $"la repite a los {rhak.spiralCooldown:F0} s";
 
-        BossOrbs.Clear();
-        FinishBossTest(boss, CaseRhakSpiral, error, $"8 s, hasta {most} orbes a la vez y 45 grados por segundo");
+        FinishBossTest(boss, CaseRhakSpiral, error, $"8 s, hasta {most} orbes a la vez y 70 grados por segundo");
     }
 
     private static IEnumerator TestRhakUnlock(Boss boss)
@@ -393,10 +425,9 @@ public static partial class CombatDebug
             yield return null;
         }
 
-        if (attacks < 8)
+        if (attacks < 6)
             error ??= $"solo ataca {attacks} veces en 45 s";
 
-        Boss.ClearLeftovers();
         FinishBossTest(boss, CaseRhakRhythm, error, $"{attacks} ataques en 45 s, de dos en dos");
     }
 }

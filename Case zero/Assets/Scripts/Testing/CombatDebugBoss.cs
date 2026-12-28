@@ -139,6 +139,8 @@ public static partial class CombatDebug
         if (boss != null)
             Object.Destroy(boss.gameObject);
 
+        Boss.ClearLeftovers();
+
         // Las que han soltado los umbrales
         RoomCombat.ClearBlocks();
         Report(scenario, error, detail);

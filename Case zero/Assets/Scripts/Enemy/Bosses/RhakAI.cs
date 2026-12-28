@@ -8,10 +8,10 @@ using UnityEngine;
  * Soberano: Rhak, tercer jefe de los Ángeles Caídos. Sus cinco ataques:
  * - Cadenas: cruzan la sala y se quedan puestas mientras sigue atacando (BossChains). Lo siguiente
  *   es siempre una de las dos embestidas.
- * - Láseres: embiste hacia el jugador y dispara 8 alrededor.
+ * - Láseres: embiste hacia el jugador y dispara 8 alrededor, tres veces, cada una por los huecos de la anterior.
  * - Explosión: embiste hacia el jugador y estalla.
- * - Agujas: tres hacia el jugador, y otras cinco desde el borde al que llega la central
- *   (BossNeedles).
+ * - Agujas: tres hacia el jugador, otras cinco desde el borde al que llega la central, y otras
+ *   siete desde el borde al que llega la central de esas cinco (BossNeedles).
  * - Espiral (desde el 60 % de vida): va al centro y seis orbes giran a su alrededor disparando
  *   sin parar (BossOrbs).
  *
@@ -53,17 +53,21 @@ public class RhakAI : Boss
     [Header("Embestidas (Láseres y Explosión)")]
     [Tooltip("Segundos de destello antes de salir. No se acorta al 40 % de vida.")]
     public float chargeWarning = 0.5f;
-    public float chargeSpeed = 32f;
-    [Tooltip("Segundos desde que llega hasta los láseres o la explosión. No se acorta al 40 % de vida.")]
+    public float chargeSpeed = 40f;
+    [Tooltip("Segundos desde que llega hasta la explosión. No se acorta al 40 % de vida.")]
     public float chargeDelay = 0.5f;
 
     [Header("Láseres")]
     public int laserCount = 8;
+    [Tooltip("Tandas seguidas. Cada una sale por los huecos de la anterior.")]
+    public int laserWaves = 3;
+    [Tooltip("Segundos de aviso antes de cada tanda. No se acorta al 40 % de vida.")]
+    public float laserWarning = 0.25f;
     public float laserWidth = 0.6f;
     public float laserTime = 1f;
 
     [Header("Explosión")]
-    public float burstRadius = 5f;
+    public float burstRadius = 6.5f;
 
     [Header("Agujas")]
     [Tooltip("Segundos quietas antes de salir. No se acorta al 40 % de vida.")]
@@ -71,10 +75,11 @@ public class RhakAI : Boss
     [Tooltip("Grados entre la central y las de los lados.")]
     public float needleAngle = 30f;
     public Vector2 needleSize = new Vector2(1.6f, 0.3f);
-    public float needleSpeed = 28f;
+    public float needleSpeed = 42f;
     [Tooltip("Del centro del jefe al centro de cada aguja.")]
     public float needleRadius = 2.8f;
-    public int arcCount = 5;
+    [Tooltip("Cuántas salen del borde en cada arco. La del centro de un arco abre el siguiente: mejor impares.")]
+    public int[] arcCounts = { 5, 7 };
     [Tooltip("Grados entre la primera y la última de las que salen del borde.")]
     public float arcSpread = 120f;
     public float arcDelay = 0.25f;
@@ -88,7 +93,7 @@ public class RhakAI : Boss
     public float spiralTime = 8f;
     public float spiralInterval = 0.1f;
     [Tooltip("Grados por segundo que alcanza.")]
-    public float spiralTurnSpeed = 45f;
+    public float spiralTurnSpeed = 70f;
     [Tooltip("Segundos que tarda en alcanzarlos.")]
     public float spiralTurnTime = 4f;
     public float orbSpeed = 8f;
@@ -213,8 +218,10 @@ public class RhakAI : Boss
     }
 
     /*
-     * Uno hacia donde está el jugador cuando llega, y los demás repartidos. Ya no giran: durante el
+     * Uno hacia donde está el jugador cuando llega, y los demás repartidos. No giran: durante el
      * aviso basta con apartarse hacia un lado. Salen de su centro, así que pegarse a él no sirve.
+     * Cada tanda gira medio hueco: el sitio seguro de una es el peligroso de la siguiente. Su
+     * aviso empieza al apagarse la anterior, para que se pueda cruzar.
      */
     private IEnumerator LasersRoutine()
     {
@@ -224,11 +231,19 @@ public class RhakAI : Boss
             lasers.Add(CreateMark(AttackVisuals.CreateBox(transform), markColor));
 
         float firstAngle = GetAngle(DirectionToPlayer);
-        flash.Play(chargeDelay);
 
-        for (float elapsed = 0f; elapsed < chargeDelay; elapsed += Time.deltaTime)
+        for (int wave = 0; wave < laserWaves; wave++)
+            yield return LaserWave(firstAngle + (180f * wave / laserCount));
+    }
+
+    // Cada tanda golpea una vez como mucho
+    private IEnumerator LaserWave(float firstAngle)
+    {
+        flash.Play(laserWarning);
+
+        for (float elapsed = 0f; elapsed < laserWarning; elapsed += Time.deltaTime)
         {
-            ShowLasers(firstAngle, laserWidth * 0.25f, Mathf.Lerp(0.2f, 0.6f, elapsed / chargeDelay));
+            ShowLasers(firstAngle, laserWidth * 0.25f, Mathf.Lerp(0.2f, 0.6f, elapsed / laserWarning));
             yield return null;
         }
 
@@ -289,7 +304,7 @@ public class RhakAI : Boss
     {
         flash.Play(needleCharge);
         needles = BossNeedles.Create(combat, Stats.baseDamage, needleSize, needleSpeed * Haste, needleCharge);
-        needles.SetArc(arcCount, arcSpread, arcDelay);
+        needles.SetArcs(arcCounts, arcSpread, arcDelay);
         float angle = GetAngle(DirectionToPlayer);
 
         for (int side = -1; side <= 1; side++)

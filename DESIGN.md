@@ -871,25 +871,29 @@ Tercer jefe. En nivel 1 tiene 1500 de vida, 20 de daño y 250 de firmeza. Encade
 | Ataque | Qué hace |
 |---|---|
 | Cadenas | 4 cadenas al azar cruzan la sala de arriba abajo y otras 4 de izquierda a derecha. Duran 8 s y tocarlas hace daño. No las repite en 1 minuto |
-| Láseres | Avanza rápido hacia el jugador y, 0,5 s después, salen de él 8 láseres que duran 1 s |
-| Explosión | Avanza rápido hacia el jugador y, 0,5 s después, explota con 5 de radio |
-| Agujas | 3 agujas salen hacia el jugador tras 0,25 s. Lo atraviesan y siguen hasta el borde. Donde llega la central salen otras 5, en arco hacia dentro de la sala. Un parry a la central la devuelve hacia Rhak: no le hace daño, sigue hasta el borde que tiene detrás y el arco sale de allí |
-| Espiral | Desde el 60 % de vida. 6 orbes a su alrededor disparan otros cada 0,1 s, en espiral hacia fuera, y giran cada vez más rápido, hasta 45 grados por segundo. Dura 8 s. Una vez cada 30 s como mucho |
+| Láseres | Avanza rápido hacia el jugador y, 0,25 s después (antes, 0,5), salen de él 8 láseres que duran 1 s. Lo hace 3 veces seguidas, con 0,25 s de aviso cada una, y cada tanda sale por los huecos de la anterior |
+| Explosión | Avanza rápido hacia el jugador y, 0,5 s después, explota con 6,5 de radio (antes, 5) |
+| Agujas | 3 agujas salen hacia el jugador tras 0,25 s. Lo atraviesan y siguen hasta el borde. Donde llega la central salen otras 5, en arco hacia dentro de la sala. Un parry a la central la devuelve hacia Rhak: no le hace daño, sigue hasta el borde que tiene detrás y el arco sale de allí. Donde llega la del centro de esas 5 salen otras 7, también en arco |
+| Espiral | Desde el 60 % de vida. 6 orbes a su alrededor disparan otros cada 0,1 s, en espiral hacia fuera, y giran cada vez más rápido, hasta 70 grados por segundo (antes, 45). Dura 8 s. Una vez cada 30 s como mucho |
 
 Los nombres de los ataques son provisionales, de Claude.
 
 **Valores que propuso Claude, aprobados por Joel al probarlo (28-12-2026):**
 - Cadenas: 0,4 de ancho, a 2,5 como mínimo de su paralela y a 2 de la pared. Avisan 1 s. Golpean como mucho una vez por segundo.
-- Embestidas: velocidad 32, hasta donde está el jugador al salir. Golpean una sola vez.
-- Láseres: 0,6 de ancho, hasta la pared. Uno va hacia el jugador y no giran. Golpean una sola vez.
-- Agujas: 30 grados entre ellas y velocidad 28. El arco ocupa 120 grados y sale a los 0,25 s.
-- Espiral: va al centro de la sala y carga 0,75 s. Tarda 4 s en llegar a los 45 grados por segundo. Los orbes van a 8 y miden 0,5. No sale con las cadenas puestas.
+- Embestidas: velocidad 40 (antes, 32), hasta donde está el jugador al salir. Golpean una sola vez.
+- Láseres: 0,6 de ancho, hasta la pared. Uno va hacia el jugador y no giran. Cada tanda golpea una sola vez.
+- Agujas: 30 grados entre ellas y velocidad 42 (antes, 28). El arco ocupa 120 grados y sale a los 0,25 s.
+- Espiral: va al centro de la sala y carga 0,75 s. Tarda 4 s en llegar a los 70 grados por segundo. Los orbes van a 8 y miden 0,5. No sale con las cadenas puestas.
+
+**Más difícil (Joel, 28-12-2026).** Lo ganó a la primera y no debería ser así: embestidas un 25 % más rápidas, explosión con 1,5 más de radio, tres tandas de láseres con la mitad de aviso, segundo arco de agujas, agujas un 50 % más rápidas y Espiral más rápida.
 
 **Reglas que puso Claude al programarlo, por confirmar:**
 - Cada embestida avisa 0,5 s con un destello y una línea.
 - Las cadenas solo salen como primer ataque de los dos: así la embestida que las sigue es el segundo.
 - Entre los dos ataques pasan 0,5 s como mínimo, y 1,5 s entre el comienzo de uno y el del otro.
-- El parry a las demás agujas las rompe.
+- El parry a las demás agujas las rompe, menos a la del centro del arco de 5: vuelve hacia Rhak como la primera.
+- El aviso de cada tanda de láseres empieza al apagarse la anterior. Entre las tres pueden quitar tres golpes.
+- La explosión mantiene sus 0,5 s: el aviso de 0,25 s es solo de los láseres.
 - Romper su estabilidad corta el ataque, pero lo que ya ha lanzado sigue: cadenas, agujas y orbes.
 - El minuto de las Cadenas y los 30 s de la Espiral cuentan desde que empiezan.
 - Esbirros de los umbrales y recompensa, los mismos que Nhoi.

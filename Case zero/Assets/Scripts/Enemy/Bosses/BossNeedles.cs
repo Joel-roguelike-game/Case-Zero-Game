@@ -5,9 +5,10 @@ using UnityEngine;
  * BossNeedles
  *
  * Agujas de un jefe. Salen tres hacia el jugador, lo atraviesan y llegan hasta el borde. Donde
- * llega la central aparecen otras, en arco hacia dentro de la sala.
+ * llega la central aparecen otras, en arco hacia dentro de la sala. La del centro de ese arco abre
+ * otro donde llega, y así hasta que no quedan arcos.
  * - No dañan hasta que salen, y cada una golpea una sola vez.
- * - Un parry rompe cualquiera menos la central, que vuelve hacia el jefe: no le hace daño, pasa
+ * - Un parry rompe cualquiera menos una central, que vuelve hacia el jefe: no le hace daño, pasa
  *   de largo y el arco sale del borde que tiene detrás.
  * - Todas cuentan como un solo ataque para el parry.
  */
@@ -23,7 +24,9 @@ public class BossNeedles : MonoBehaviour
         public Vector2 position;
         public Vector2 direction;
         public float launchAt;
-        public bool isCentral;
+
+        // Qué arco abre al llegar al borde. -1 si no abre ninguno
+        public int arc;
 
         // Ya ha golpeado, o la ha devuelto un parry
         public bool harmless;
@@ -31,8 +34,8 @@ public class BossNeedles : MonoBehaviour
 
     public bool Launched => Time.time >= firstLaunch;
 
-    // De dónde ha salido el arco. null mientras no sale
-    public Vector2? ArcOrigin { get; private set; }
+    // De dónde ha salido cada arco, en orden. Para las pruebas
+    public readonly List<Vector2> arcOrigins = new();
 
     private readonly List<Needle> needles = new();
     private EnemyCombat source;
@@ -40,7 +43,7 @@ public class BossNeedles : MonoBehaviour
     private float damage;
     private float speed;
     private float firstLaunch;
-    private int arcCount;
+    private int[] arcCounts = { };
     private float arcSpread;
     private float arcDelay;
 
@@ -62,24 +65,24 @@ public class BossNeedles : MonoBehaviour
             Destroy(group.gameObject);
     }
 
-    // Lo que sale cuando la central llega al borde
-    public void SetArc(int count, float spread, float delay)
+    // Cuántas salen en cada arco, en orden
+    public void SetArcs(int[] counts, float spread, float delay)
     {
-        arcCount = count;
+        arcCounts = counts;
         arcSpread = spread;
         arcDelay = delay;
     }
 
     public void Add(Vector2 position, Vector2 direction, bool isCentral)
     {
-        Add(RunManager.Instance.Combat.ClampInside(position, 0f), direction, firstLaunch, isCentral, NeedleColor);
+        Add(RunManager.Instance.Combat.ClampInside(position, 0f), direction, firstLaunch, isCentral ? 0 : -1, NeedleColor);
     }
 
-    private void Add(Vector2 position, Vector2 direction, float launchAt, bool isCentral, Color color)
+    private void Add(Vector2 position, Vector2 direction, float launchAt, int arc, Color color)
     {
         SpriteRenderer visual = AttackVisuals.CreateBox(transform);
         visual.color = color;
-        Needle needle = new Needle { visual = visual, position = position, direction = direction, launchAt = launchAt, isCentral = isCentral };
+        Needle needle = new Needle { visual = visual, position = position, direction = direction, launchAt = launchAt, arc = arc < arcCounts.Length ? arc : -1 };
         needles.Add(needle);
         Draw(needle);
     }
@@ -100,7 +103,7 @@ public class BossNeedles : MonoBehaviour
             Draw(needle);
             bool parried = !needle.harmless && HitPlayer(needle);
 
-            if (parried && needle.isCentral)
+            if (parried && needle.arc >= 0)
             {
                 SendBack(needle);
                 continue;
@@ -109,8 +112,8 @@ public class BossNeedles : MonoBehaviour
             if (!parried && inside == next)
                 continue;
 
-            if (needle.isCentral)
-                CreateArc(inside, inside - next);
+            if (needle.arc >= 0)
+                CreateArc(needle.arc, inside, inside - next);
 
             Destroy(needle.visual.gameObject);
             needles.RemoveAt(i);
@@ -150,19 +153,20 @@ public class BossNeedles : MonoBehaviour
      * push es lo que la pared ha empujado a la aguja hacia dentro: dice qué pared es. El arco mira
      * al centro de la sala, sin girar tanto que las de los extremos salgan contra esa pared.
      */
-    private void CreateArc(Vector2 point, Vector2 push)
+    private void CreateArc(int arc, Vector2 point, Vector2 push)
     {
-        ArcOrigin = point;
+        arcOrigins.Add(point);
+        int count = arcCounts[arc];
         Vector2 normal = Mathf.Abs(push.x) > Mathf.Abs(push.y) ? new Vector2(Mathf.Sign(push.x), 0f) : new Vector2(0f, Mathf.Sign(push.y));
         Vector2 toCenter = (Vector2)RunManager.Instance.Combat.area.bounds.center - point;
         float maxTurn = Mathf.Max(0f, 85f - (arcSpread / 2f));
         float turn = Mathf.Clamp(Mathf.DeltaAngle(GetAngle(normal), GetAngle(toCenter)), -maxTurn, maxTurn);
         float firstAngle = GetAngle(normal) + turn - (arcSpread / 2f);
 
-        for (int i = 0; i < arcCount; i++)
+        for (int i = 0; i < count; i++)
         {
-            float angle = (firstAngle + (arcSpread * i / (arcCount - 1))) * Mathf.Deg2Rad;
-            Add(point, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), Time.time + arcDelay, false, ArcColor);
+            float angle = (firstAngle + (arcSpread * i / (count - 1))) * Mathf.Deg2Rad;
+            Add(point, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)), Time.time + arcDelay, i == count / 2 ? arc + 1 : -1, ArcColor);
         }
     }
 

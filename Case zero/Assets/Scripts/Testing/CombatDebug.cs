@@ -1869,18 +1869,15 @@ public static partial class CombatDebug
         SaveTested();
     }
 
-    // Una sola vez: las de Rhak son nuevas, y la del orden de los jefes ha cambiado
+    // Una sola vez: las de los ataques de Rhak que han cambiado
     private static void AskForRhak()
     {
-        const string askedKey = SaveKey + ".Rhak20261228";
+        const string askedKey = SaveKey + ".Rhak3";
 
         if (UnityEditor.EditorPrefs.GetBool(askedKey))
             return;
 
-        tested.Remove(CaseBossOrder);
-
-        foreach (MenuTest test in CreateRhakTests())
-            tested.Remove(test.name);
+        tested.ExceptWith(new[] { CaseRhakFight, CaseRhakLasers, CaseRhakBurst, CaseRhakNeedles, CaseRhakParry, CaseRhakSpiral, CaseRhakRhythm });
 
         UnityEditor.EditorPrefs.SetBool(askedKey, true);
         SaveTested();

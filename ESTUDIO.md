@@ -1663,3 +1663,23 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Subir lo repetido a la clase base.** `WhusAI` tenía ayudas para dibujar avisos y medir hasta la pared, y Rhak necesitaba las mismas. En vez de copiarlas, ahora están en `Boss` como `protected`: las usan los jefes y nadie más.
 
 **Para practicar.** En el prefab de Rhak, pon `spiralTurnSpeed` a 90 y después a 0. ¿Qué forma tienen los brazos en cada caso? ¿Cuál se esquiva peor?
+
+## 98. Hacer más difícil un ataque sin hacerlo injusto
+
+**Dónde:** `RhakAI.LasersRoutine` y `LaserWave`, `BossNeedles.CreateArc` y el prefab de Rhak.
+
+**Quitar el sitio seguro.** Con una tanda de láseres bastaba con ponerse en un hueco y esperar. La segunda gira medio hueco: entre 8 láseres hay 45 grados, así que gira 22,5 (`180 / laserCount`). Donde estabas a salvo sale ahora un láser, y tienes que moverte dos veces.
+
+**Dejar tiempo para responder.** El aviso de cada tanda empieza cuando se apaga la anterior. Si se solaparan, verías el aviso con los láseres a los lados y no podrías cruzar sin dash ni parry. Es difícil porque exige reaccionar, no porque no haya salida.
+
+**De una rutina a varias tandas.** El aviso y los láseres estaban escritos dentro del ataque. Ahora son `LaserWave(ángulo)`, y el ataque la llama en un bucle. Por eso pasar de dos tandas a tres fue cambiar `laserWaves`. La tercera gira 45 grados y vuelve a salir donde la primera.
+
+**Separar un valor compartido.** Láseres y explosión esperaban lo mismo (`chargeDelay`). Al bajar solo el de los láseres a 0,25 s, hizo falta darles el suyo (`laserWarning`): si no, la explosión habría cambiado también.
+
+**De un sí o no a un número.** Una aguja guardaba `isCentral`. Con un segundo arco no basta: hay que saber cuál abre. Ahora guarda `arc`, la posición en la lista `arcCounts` (`{ 5, 7 }`). La central es 0 y abre el de 5; la del centro de ese arco es 1 y abre el de 7. La siguiente sería 2, que no existe en la lista, así que pasa a -1 y ahí termina. Ese límite evita una cadena sin fin.
+
+**El parry, gratis.** Las agujas que abren un arco son las que el parry devuelve. Como la regla mira `arc >= 0`, la del centro de las 5 también vuelve hacia Rhak sin haber escrito nada para ella.
+
+**Por qué están en el prefab.** Con el editor abierto, Unity puede conservar en memoria el valor antiguo de un campo aunque cambies el que tiene en el código. Al escribirlo en el prefab, manda el nuevo.
+
+**Para practicar.** En el prefab de Rhak, añade un tercer número a `arcCounts`. ¿Cuántas agujas salen en total? ¿Qué pasa si uno de los números es par?
