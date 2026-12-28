@@ -1683,3 +1683,21 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Por qué están en el prefab.** Con el editor abierto, Unity puede conservar en memoria el valor antiguo de un campo aunque cambies el que tiene en el código. Al escribirlo en el prefab, manda el nuevo.
 
 **Para practicar.** En el prefab de Rhak, añade un tercer número a `arcCounts`. ¿Cuántas agujas salen en total? ¿Qué pasa si uno de los números es par?
+
+## 99. Una excepción a una regla: el dash libre
+
+**Dónde:** `PlayerMovement.TryDash`, `DashRoutine` y `EndParryStance`, `PlayerHealth.TryCountParry` y `SlowMotionController.IsActive`.
+
+**El permiso.** Cuando un parry bloquea un ataque, `PlayerHealth` llama a `GrantFreeDash()`, que pone `freeDash` a `true`. Bloquear varios ataques antes de usarlo solo vuelve a poner `true`: no se acumulan.
+
+**Uno por parry.** Si el parry siguiera activo durante el dash, podría bloquear otro ataque y dar un segundo permiso. El dash libre termina con el parry y con la cámara lenta, así que no hace falta contar nada. El jugador no queda expuesto: el propio dash ya protege 0,5 s.
+
+**Cuándo caduca.** Podría llevar su propio reloj de 1 s, pero serían dos tiempos que mantener iguales. Se pregunta directamente a la cámara lenta si sigue activa. Si un día dura más, el dash libre también.
+
+**Ignorar y no gastar son dos cosas.** `defenseReady` es la espera que comparten dash y parry. Para **ignorarla**, `TryDash` no la mira si el dash es libre. Para **no gastarla**, `DashRoutine` no la cambia ni al empezar ni al acabar. Si al terminar la pusiera a `true`, el dash borraría la espera del parry, que debe seguir su curso.
+
+**Comprobar antes de gastar.** El permiso se quita después de mirar la energía. Al revés, pulsar sin energía lo perdería, aunque la recuperases a tiempo.
+
+**El dash lento.** Durante la postura del parry vas un 80 % más despacio, y el dash multiplica tu velocidad de ese momento. Sin más, habría salido cinco veces más corto. `EndParryStance` quita antes esa lentitud. `ParryRoutine` la vuelve a llamar después, y no pasa nada: quitar lo que ya no está no cambia nada.
+
+**Para practicar.** En `SlowMotionController`, sube `duration` a 2 en el Inspector. ¿Qué le pasa al dash libre sin tocar su código? ¿Y si quitas la línea de `EndParryInvulnerability` y bloqueas dos ataques seguidos?

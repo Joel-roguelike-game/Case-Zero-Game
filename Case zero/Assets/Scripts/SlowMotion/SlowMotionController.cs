@@ -21,6 +21,8 @@ public class SlowMotionController : MonoBehaviour
     
     private Coroutine slowRoutine;
 
+    public bool IsActive => slowRoutine != null;
+
     /*
      * Inicializa el Singleton.
      * Asegura que solo exista una instancia y persista entre escenas.

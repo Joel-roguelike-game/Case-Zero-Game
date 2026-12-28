@@ -184,6 +184,7 @@ public class PlayerHealth : MonoBehaviour
         source.SetParryAffected();
         CombatEvents.OnParrySuccess?.Invoke(stats, source);
         SlowMotionController.Instance.TriggerParrySlow();
+        GetComponent<PlayerMovement>().GrantFreeDash();
     }
 
     /*

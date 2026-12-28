@@ -109,7 +109,8 @@ public class TutorialScreen : MonoBehaviour
             Title("Parry") +
             $"- {Key(GameControl.Parry)} justo antes de que te golpeen: bloquea los ataques durante {movement.parryInvulnerability:0.##} s.\n" +
             $"- Cuesta {movement.parryStaminaCost:0.#} de energía.\n" +
-            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño y quita x{PlayerAttack.ParryStabilityMultiplier:0.##} de estabilidad, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n\n" +
+            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño y quita x{PlayerAttack.ParryStabilityMultiplier:0.##} de estabilidad, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n" +
+            "- Mientras dura la cámara lenta de un parry con éxito puedes esquivar una vez sin espera. Gasta energía, como siempre, y termina con la cámara lenta.\n\n" +
             Title("Ten en cuenta") +
             $"- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante unos {movement.dashCooldown:0.##} s.\n" +
             "- Tocar a un enemigo hace daño.\n" +

@@ -245,6 +245,7 @@ public static partial class CombatDebug
 
     private static List<MenuTest> CreateSkillTests() => new()
     {
+        CreateParryDashTest(),
         new MenuTest { name = CaseDefense, prepare = PrepareDefense,
             help = "Automática: dash y parry, al revés, y cuánto protege cada uno. Espera 13 segundos sin tocar nada." },
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,

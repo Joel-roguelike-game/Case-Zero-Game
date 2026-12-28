@@ -8,6 +8,7 @@ using System.Collections;
  * - Movimiento básico
  * - Dash
  * - Parry, que comparte cooldown con el dash
+ * - Dash libre: uno sin cooldown durante la cámara lenta de un parry con éxito. Termina con los dos
  * - Restricción a los límites de la sala
  * - Integración con el sistema de input y estadísticas
  */
@@ -49,6 +50,10 @@ public class PlayerMovement : MonoBehaviour
     // La espera del último parry. Empieza siendo parryCooldown y un éxito puede acortarla
     private float currentParryCooldown;
     public bool isDashing = false;
+
+    // Lo da un parry con éxito, y se pierde al terminar su cámara lenta
+    private bool freeDash;
+    private bool HasFreeDash => freeDash && SlowMotionController.Instance.IsActive;
 
     // Dash de la Katana
     public bool IsLunging { get; private set; }
@@ -136,28 +141,51 @@ public class PlayerMovement : MonoBehaviour
 
     /*
      * Inicia el dash si se cumplen las condiciones. Devuelve si ha empezado.
+     * El libre ignora el cooldown, termina con el parry y su cámara lenta, y cuesta la misma energía.
      */
     public bool TryDash(Vector2 direction)
     {
-        if (!defenseReady || isDashing || isParrying || direction == Vector2.zero)
+        bool isFree = HasFreeDash;
+
+        if (isDashing || direction == Vector2.zero || (!isFree && (!defenseReady || isParrying)))
             return false;
         //intenta consumir stamina
         if (!stats.ConsumeStamina(20f))
             return false;
 
+        if (isFree)
+        {
+            freeDash = false;
+
+            // Sin esto saldría con la lentitud del parry
+            EndParryStance();
+
+            // El parry ya no bloquea nada más: por eso solo puede dar un dash
+            GetComponent<PlayerHealth>().EndParryInvulnerability();
+            SlowMotionController.Instance.Cancel();
+        }
+
         //Debug.Log("DODGED!");
         CombatEvents.OnDash?.Invoke(stats);
         dashDirection = direction.normalized;
-        StartCoroutine(DashRoutine());
+        StartCoroutine(DashRoutine(isFree));
         return true;
     }
 
-    /*
-     * Rutina completa del dash.
-     */
-    private IEnumerator DashRoutine()
+    // PlayerHealth la llama cuando un parry bloquea un ataque
+    public void GrantFreeDash()
     {
-        defenseReady = false;
+        freeDash = true;
+    }
+
+    /*
+     * Rutina completa del dash. El libre no toca defenseReady: la espera del parry sigue su curso.
+     */
+    private IEnumerator DashRoutine(bool isFree)
+    {
+        if (!isFree)
+            defenseReady = false;
+
         isDashing = true;
         
         GetComponent<PlayerHealth>().StartDashInvulnerability(dashInvulnerability);
@@ -173,6 +201,9 @@ public class PlayerMovement : MonoBehaviour
 
         isDashing = false;
         rb.linearVelocity = Vector2.zero;
+
+        if (isFree)
+            yield break;
 
         float effectiveCooldown = dashCooldown / stats.dodgeSpeed.Current;
         yield return new WaitForSeconds(effectiveCooldown);
@@ -239,9 +270,7 @@ public class PlayerMovement : MonoBehaviour
 
         yield return new WaitForSeconds(ParryDuration);
 
-        // === QUITAMOS SOLO EL SLOW DEL PARRY ===
-        stats.moveSpeed.RemoveModifiers(this);
-        isParrying = false;
+        EndParryStance();
 
         float start = Time.time;
 
@@ -250,6 +279,13 @@ public class PlayerMovement : MonoBehaviour
             yield return null;
 
         defenseReady = true;
+    }
+
+    // Quita solo la lentitud del parry
+    private void EndParryStance()
+    {
+        stats.moveSpeed.RemoveModifiers(this);
+        isParrying = false;
     }
 
     // Acorta la espera del parry en marcha. Nunca la alarga

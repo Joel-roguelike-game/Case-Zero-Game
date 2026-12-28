@@ -581,7 +581,6 @@ public static partial class CombatDebug
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
 
         MarkAllTested();
-        AskForRhak();
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -1866,20 +1865,6 @@ public static partial class CombatDebug
             tested.Add(test.name);
 
         UnityEditor.EditorPrefs.SetBool(markedKey, true);
-        SaveTested();
-    }
-
-    // Una sola vez: las de los ataques de Rhak que han cambiado
-    private static void AskForRhak()
-    {
-        const string askedKey = SaveKey + ".Rhak3";
-
-        if (UnityEditor.EditorPrefs.GetBool(askedKey))
-            return;
-
-        tested.ExceptWith(new[] { CaseRhakFight, CaseRhakLasers, CaseRhakBurst, CaseRhakNeedles, CaseRhakParry, CaseRhakSpiral, CaseRhakRhythm });
-
-        UnityEditor.EditorPrefs.SetBool(askedKey, true);
         SaveTested();
     }
 

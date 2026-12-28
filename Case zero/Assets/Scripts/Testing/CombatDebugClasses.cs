@@ -21,6 +21,7 @@ public static partial class CombatDebug
     private const string CaseRelentless = "Xeno: Implacable";
     private const string CaseMeter = "barra de la pasiva";
     private const string CaseParryStability = "doble estabilidad tras un parry";
+    private const string CaseParryDash = "dash libre tras un parry";
 
     private static List<MenuTest> CreateClassTests() => new()
     {
@@ -37,6 +38,10 @@ public static partial class CombatDebug
         new MenuTest { name = CaseMeter, prepare = () => PrepareWeapon("Class_Levee", null, TestMeter),
             help = "Automática (5 s): pasa por los 5 personajes. Mira que la barra se lea bien, sobre todo la negra de Blade." }
     };
+
+    private static MenuTest CreateParryDashTest() => new MenuTest { name = CaseParryDash,
+        prepare = () => PrepareWeapon("Class_Levee", null, TestParryDash),
+        help = "Automática (7 s), sin tocar nada: tras un parry con éxito sale un dash durante la cámara lenta, sin espera y sin gastarla. Sin éxito, sin energía o fuera de la cámara lenta, no." };
 
     private static MenuTest CreateParryStabilityTest() => new MenuTest { name = CaseParryStability,
         prepare = () => PrepareWeapon("Class_Levee", null, TestParryStability),
@@ -358,6 +363,102 @@ public static partial class CombatDebug
 
         RemoveEnemies();
         Report(CaseParryStability, error, $"{first:F1} tras el parry y {second:F1} después");
+    }
+
+    /*
+     * Tres parrys: el dash sale durante la postura, sale después sin tocar la espera del parry, y
+     * no sale cuando ya ha terminado la cámara lenta.
+     */
+    private static IEnumerator TestParryDash()
+    {
+        EnemyCombat target = SpawnMeleeTargets(Vector2.right * 4f)[0];
+        yield return null;
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        string error = null;
+
+        // Que no quede cooldown de antes
+        yield return new WaitForSeconds(1.5f);
+        player.currentStamina = player.maxStamina.Current;
+        float distance = movement.dashMultiplier * player.moveSpeed.Current * movement.dashDuration;
+        movement.TryParry();
+
+        if (movement.TryDash(Vector2.left))
+            error ??= "sale sin haber bloqueado nada";
+
+        health.TakeDamage(10f, target);
+        player.currentStamina = 10f;
+
+        if (movement.TryDash(Vector2.left))
+            error ??= "sale sin energía";
+
+        player.currentStamina = 50f;
+        Vector2 start = player.transform.position;
+
+        if (!movement.TryDash(Vector2.left))
+            error ??= "no sale durante la postura del parry";
+        else if (!Same(player.currentStamina, 30f))
+            error ??= $"gasta {50f - player.currentStamina:F0} de energía y debería gastar 20";
+
+        if (SlowMotionController.Instance.IsActive || health.IsParrying)
+            error ??= "no termina con la cámara lenta y el parry";
+
+        while (movement.isDashing)
+            yield return null;
+
+        float moved = Vector2.Distance(start, player.transform.position);
+
+        if (Mathf.Abs(moved - distance) > distance * 0.2f)
+            error ??= $"recorre {moved:F1} y debería recorrer {distance:F1}";
+
+        // Con la postura terminada y dos ataques bloqueados. Si gastara la espera del dash, el siguiente parry tardaría más
+        yield return new WaitForSeconds(1.5f);
+        player.currentStamina = player.maxStamina.Current;
+        float parriedAt = Time.time;
+        movement.TryParry();
+        yield return new WaitForSeconds(0.2f);
+        health.TakeDamage(10f, target);
+        health.TakeDamage(10f, target, movement);
+        player.currentStamina = player.maxStamina.Current;
+
+        if (!movement.TryDash(Vector2.right))
+            error ??= "no sale con la espera del parry en marcha";
+
+        // Un golpe durante el dash ya no cuenta como parry
+        health.TakeDamage(10f, target, health);
+
+        while (movement.isDashing)
+            yield return null;
+
+        if (movement.TryDash(Vector2.left))
+            error ??= "salen dos seguidos con un solo parry";
+
+        bool ready = false;
+
+        while (!ready && Time.time < parriedAt + 3f)
+        {
+            yield return null;
+            player.currentStamina = player.maxStamina.Current;
+            ready = movement.TryParry();
+        }
+
+        float waited = Time.time - parriedAt;
+        float expected = PlayerMovement.ParryDuration + movement.parryCooldown;
+
+        if (Mathf.Abs(waited - expected) > 0.1f)
+            error ??= $"el siguiente parry tarda {waited:F2} s y debería tardar {expected:F2}, como sin el dash";
+
+        // Con el parry que acaba de salir
+        health.TakeDamage(10f, target);
+
+        while (SlowMotionController.Instance.IsActive)
+            yield return null;
+
+        if (movement.TryDash(Vector2.left))
+            error ??= "sale después de la cámara lenta";
+
+        RemoveEnemies();
+        Report(CaseParryDash, error, "uno por parry, con su energía y sin tocar la espera");
     }
 }
 #endif

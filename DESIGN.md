@@ -81,6 +81,7 @@ En el código, la energía se llama `stamina`.
 - Tras recibir daño: 0,5 s de invulnerabilidad (Joel, 27-12-2026; antes, 1).
 - Esquiva: 0,5 s de invulnerabilidad (Joel, 26-12-2026; antes, 0,4).
 - Parry y esquiva comparten un cooldown de 1 s: usar uno bloquea también el otro (Joel, 24-12-2026; probó 1,5 s y el 27-12-2026 vuelve a 1). La energía ya limita su uso, y son difíciles de usar.
+- **Dash libre (Joel, 28-12-2026).** Tras un parry con éxito, mientras dura la cámara lenta (1 s real), se puede hacer un dash sin esperar el cooldown y sin gastarlo. Cuesta sus 20 de energía. Solo uno por parry, aunque bloquee varios ataques. Al hacerlo terminan la cámara lenta y el parry. Reglas de Claude, por confirmar: la espera del parry sigue corriendo como si no se hubiera usado, y vale también con la Represalia de Caela.
 - Los ataques enemigos se anuncian con una señal visual, como un destello o un círculo que se cierra.
 - Los objetos y pistas de nivel no modifican el cooldown del parry. Las clases sí pueden: a Caela, un parry con éxito se la deja en 0,7 s.
 - Un parry deja al enemigo 1 s sin moverse ni atacar (Joel, 26-12-2026).

@@ -267,6 +267,8 @@ Flujo:
 6. Se recupera la velocidad.
 7. Se aplica el cooldown común: parryCooldown (1 s). ShortenParryCooldown() la acorta con la espera ya en marcha: lo usa Caela tras un parry con éxito.
 
+Dash libre: al contar un parry, PlayerHealth llama a GrantFreeDash(). Mientras SlowMotionController.IsActive, TryDash() no mira defenseReady ni isParrying, y DashRoutine() no toca defenseReady. Antes de salir termina con el parry (EndParryStance() y EndParryInvulnerability()) y con la cámara lenta (Cancel()). Como el parry ya no bloquea nada, no puede dar otro.
+
 Dash y parry comparten defenseReady: mientras dura el cooldown de uno, tampoco se puede usar el otro. Cuenta desde que termina la acción. TryDash() y TryParry() devuelven si la acción ha empezado.
 
 ### PlayerPotions
