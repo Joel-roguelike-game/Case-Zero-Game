@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
  *
  * Pruebas de la sala de Phel y de sus muros, solo en el editor. Las posiciones están medidas desde
  * el centro de la sala y son las del muro en T de la derecha, salvo que se diga otra cosa: su barra
- * va de x 9,25 a 9,75 y de y -2 a 2, y su palo, de x 5,5 a 9,25.
+ * va de x 12,25 a 12,75 y de y -2 a 2, y su palo, de x 8,5 a 12,25.
  */
 public static partial class CombatDebug
 {
@@ -33,7 +33,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseMapFight, prepare = () => PrepareMap(TestMapFight),
             help = "Un Shooter, un Bruiser, una Abomination y un Necromancer. Escóndete detrás de los muros y mira qué hacen. Acaba al matar a los 4." },
         new MenuTest { name = CaseMapShape, prepare = () => PrepareMap(TestMapShape),
-            help = "Automática: mide 30 x 30, y ni enemigos, ni invocados, ni cajas salen encima de un muro. Después vuelve la sala común." },
+            help = "Automática: mide 42 x 42, y ni enemigos, ni invocados, ni cajas salen encima de un muro. Después vuelve la sala común." },
         new MenuTest { name = CaseWallBullets, prepare = () => PrepareMap(TestWallBullets),
             help = "Automática (4 s): una bala enemiga y una tuya chocan con el muro. Sin él, las dos aciertan." },
         new MenuTest { name = CaseWallMelee, prepare = () => PrepareMap(TestWallMelee),
@@ -108,11 +108,11 @@ public static partial class CombatDebug
 
     private static IEnumerator TestMapFight()
     {
-        MovePlayer(0f, -13.5f);
+        MovePlayer(0f, -18f);
         List<GameObject> enemies = new()
         {
-            SpawnAt("Shooter", 0f, 12.5f), SpawnAt("Bruiser", -12.5f, 3f),
-            SpawnAt("Abomination", 12.5f, 3f), SpawnAt("Necromancer", 0f, 3f)
+            SpawnAt("Shooter", 0f, 15.5f), SpawnAt("Bruiser", -15.5f, 3f),
+            SpawnAt("Abomination", 15.5f, 3f), SpawnAt("Necromancer", 0f, 3f)
         };
         bool failed = false;
 
@@ -139,13 +139,13 @@ public static partial class CombatDebug
         Vector2 size = room.area.bounds.size;
         string error = null;
 
-        if (Vector2.Distance(size, Vector2.one * 30f) > 0.05f)
+        if (Vector2.Distance(size, Vector2.one * 42f) > 0.05f)
             error = $"mide {size.x:F1} x {size.y:F1}";
         else if (Map.Obstacles.Count != 8)
             error = $"tiene {Map.Obstacles.Count} muros y deberían ser 8";
 
         // El jugador, en la entrada, en el centro y pegado a un muro
-        foreach (Vector2 place in new[] { new Vector2(0f, -13.5f), Vector2.zero, new Vector2(8f, 1.5f) })
+        foreach (Vector2 place in new[] { new Vector2(0f, -18f), Vector2.zero, new Vector2(11f, 1.5f) })
         {
             MovePlayer(place.x, place.y);
 
@@ -154,7 +154,7 @@ public static partial class CombatDebug
                     error ??= "un enemigo aparecería a menos de 0,5 de un muro";
         }
 
-        Vector2 beside = InRoom(10.5f, 0f);
+        Vector2 beside = InRoom(13.5f, 0f);
 
         for (int i = 0; i < 300; i++)
         {
@@ -182,14 +182,14 @@ public static partial class CombatDebug
         if (Vector2.Distance(room.area.bounds.size, commonRoomSize) > 0.05f || Map.Obstacles.Count > 0)
             error ??= "la sala común no vuelve a su forma";
 
-        Report(CaseMapShape, error, "30 x 30, 8 muros y nada encima");
+        Report(CaseMapShape, error, "42 x 42, 8 muros y nada encima");
     }
 
     private static IEnumerator TestWallBullets()
     {
         ResetPlayerForWall();
-        MovePlayer(8f, 1.2f);
-        GameObject shooter = SpawnAt("Shooter", 12f, 1.2f, true);
+        MovePlayer(11f, 1.2f);
+        GameObject shooter = SpawnAt("Shooter", 15f, 1.2f, true);
         EnemyProjectile bullet = ShootAtPlayer(shooter);
         float farthest = float.PositiveInfinity;
         float limit = Time.time + 1.5f;
@@ -201,7 +201,7 @@ public static partial class CombatDebug
         }
 
         string error = bullet != null ? "la bala enemiga no se destruye"
-            : farthest < 9.75f ? "la bala enemiga entra en el muro"
+            : farthest < 12.75f ? "la bala enemiga entra en el muro"
             : LostHealth > 0f ? "la bala enemiga te daña a través del muro" : null;
 
         weaponHits.Clear();
@@ -238,8 +238,8 @@ public static partial class CombatDebug
     {
         ResetPlayerForWall();
         Equip("Weapons_Spear");
-        MovePlayer(8.7f, 1f);
-        GameObject bruiser = SpawnAt("Bruiser", 10.45f, 1f);
+        MovePlayer(11.7f, 1f);
+        GameObject bruiser = SpawnAt("Bruiser", 13.45f, 1f);
         EnemyMeleeAttack melee = bruiser.GetComponent<EnemyMeleeAttack>();
 
         // Tu segundo golpe no debe matarlo ni aturdirlo: después tiene que golpear él
@@ -288,9 +288,9 @@ public static partial class CombatDebug
         foreach (string enemyName in new[] { "Bruiser", "Trapper", "Squishy" })
         {
             RemoveEnemies();
-            MovePlayer(8f, 1.2f);
+            MovePlayer(11f, 1.2f);
             RefillPlayer();
-            GameObject enemy = SpawnAt(enemyName, 11.5f, 0f);
+            GameObject enemy = SpawnAt(enemyName, 14.5f, 0f);
             float limit = Time.time + 10f;
 
             while (LostHealth <= 0f && Time.time < limit)
@@ -316,11 +316,11 @@ public static partial class CombatDebug
 
     private static IEnumerator TestWallShooter()
     {
-        MovePlayer(1f, 7.5f);
+        MovePlayer(1f, 10.5f);
         RefillPlayer();
 
         // Al otro lado de la T de arriba
-        GameObject shooter = SpawnAt("Shooter", 1f, 12f);
+        GameObject shooter = SpawnAt("Shooter", 1f, 15f);
         Vector2 center = player.transform.position;
         string error = null;
         bool moved = false;
@@ -361,11 +361,11 @@ public static partial class CombatDebug
         {
             RemoveEnemies();
             RefillPlayer();
-            MovePlayer(12.5f, 5.5f);
-            GameObject enemy = SpawnAt("Abomination", 12.5f, 0.5f);
+            MovePlayer(15.5f, 5.5f);
+            GameObject enemy = SpawnAt("Abomination", 15.5f, 0.5f);
             float charge = enemy.GetComponent<EnemyAbominationAI>().chargeTime;
             yield return new WaitForSeconds(0.2f);
-            MovePlayer(8f, 0.9f);
+            MovePlayer(11f, 0.9f);
             Vector3 start = enemy.transform.position;
             yield return new WaitForSeconds(charge + 0.6f);
 
@@ -374,11 +374,11 @@ public static partial class CombatDebug
             dashed |= moved;
             exploded |= !moved;
 
-            // La barra acaba en 9,75, y la mitad de la Abomination mide 1,25
+            // La barra acaba en 12,75, y la mitad de la Abomination mide 1,25
             if (LostHealth > 0f)
                 error = moved ? "la embestida te daña a través del muro" : "el área te daña a través del muro";
-            else if (moved && Mathf.Abs(x - 11f) > 0.1f)
-                error = $"la embestida para en x {x:F2} y debería ser 11";
+            else if (moved && Mathf.Abs(x - 14f) > 0.1f)
+                error = $"la embestida para en x {x:F2} y debería ser 14";
         }
 
         if (!dashed || !exploded)
@@ -391,7 +391,7 @@ public static partial class CombatDebug
     private static IEnumerator TestWallNecromancer()
     {
         MovePlayer(-12f, -12f);
-        GameObject enemy = SpawnAt("Necromancer", 10.45f, 0f);
+        GameObject enemy = SpawnAt("Necromancer", 13.45f, 0f);
         enemy.GetComponent<EnemyNecromancerAI>().summonTime = 0.15f;
         HashSet<EnemyCombat> seen = new() { enemy.GetComponent<EnemyCombat>() };
         string error = null;

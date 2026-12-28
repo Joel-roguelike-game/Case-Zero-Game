@@ -721,9 +721,9 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 ### Muros y sala de Phel (Joel, 28-12-2026)
 
-**Sala de Phel:** 30 x 30, con 4 muros en forma de T, uno por lado, con la barra hacia la pared y el palo hacia el centro. Es la última sala del piso 8 contra los Ángeles Caídos. Medidas de Claude a partir del dibujo, por confirmar: barra y palo de 4 de largo y 0,5 de grosor, con 5,25 libres entre la barra y la pared. De momento son negros.
+**Sala de Phel:** 42 x 42 (Joel; antes, 30 x 30: había poco espacio), con 4 muros en forma de T, uno por lado, con la barra hacia la pared y el palo hacia el centro. Es la última sala del piso 8 contra los Ángeles Caídos. Medidas de Claude a partir del dibujo, por confirmar: barra y palo de 4 de largo y 0,5 de grosor, con 8,25 libres entre la barra y la pared. Al ampliar la sala, cada muro se ha alejado 3 del centro y 3 de la pared. De momento son negros.
 
-Los muros son indestructibles, y nadie los atraviesa: ni el jugador, ni los enemigos, ni sus proyectiles y golpes cuerpo a cuerpo.
+El jugador no puede destruir los muros: solo Phel rompe los suyos, uno en cada umbral. Nadie los atraviesa: ni el jugador, ni los enemigos, ni sus proyectiles y golpes cuerpo a cuerpo.
 - **Balas:** se destruyen al chocar.
 - **Shooter:** antes de disparar busca un sitio desde el que tener a tiro al jugador.
 - **Melee:** rodean los muros y persiguen al jugador hasta poder golpearlo.
@@ -788,7 +788,7 @@ Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los d
 - 40 %: 25 % más de velocidad de movimiento, de proyectiles y de carga de los ataques.
 - 20 %: un 50 % más de daño y esbirros.
 
-Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3 (Rhak, de 2), descansa de 3 a 5 s.
+Al llegar a cada umbral, el jefe queda 2,5 s quieto y sin recibir daño, y pierde el ataque que preparaba. Lanza un ataque cada 1,5 s y, después de 3 (Rhak y Phel, de 2), descansa de 3 a 5 s.
 
 **Munición (Joel, 27-12-2026).** Los jefes solo dejan cajas si al jugador le queda menos del 25 % de la munición máxima. En cada umbral, cajas que suman entre un 20 y un 40 % de la máxima. Además, una caja con del 10 al 25 %, con un minuto como mínimo entre una y otra. Si al cumplirse el minuto le sobra munición, la caja espera y sale en cuanto baja del 25 % (regla de Claude, por confirmar). Todas llevan solo munición. Regla de Claude, por confirmar: son 2 cajas por umbral, a medias.
 
@@ -799,8 +799,6 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 | Nhoi | Whus | Rhak | Phel |
 |---|---|---|---|
 | 900 | 1100 | 1500 | 2000 |
-
-Mientras falten jefes, los pisos siguientes repiten el último que haya: ahora, Rhak en el 6 y el 8 (Claude, por confirmar).
 
 ### Cambio de facción (Joel, 27-12-2026)
 
@@ -917,6 +915,42 @@ Los nombres de los ataques son provisionales, de Claude.
 - La explosión mantiene sus 0,5 s: el aviso de 0,25 s es solo de los láseres.
 - Romper su estabilidad corta el ataque, pero lo que ya ha lanzado sigue: cadenas, agujas y orbes.
 - El minuto de las Cadenas y los 30 s de la Espiral cuentan desde que empiezan.
+- Esbirros de los umbrales y recompensa, los mismos que Nhoi.
+
+### Primordial Ascendido: Phel (Joel, 28-12-2026)
+
+Cuarto y último jefe. En nivel 1 tiene 2000 de vida, 22,5 de daño y 300 de firmeza. Sigue al jugador a 6 unidades por segundo, también entre un ataque y otro. Encadena 2 ataques y descansa quieto de 3 a 5 s. En el piso 8 es de nivel 19:
+
+| Nivel | Vida | Firmeza | Golpes | Círculos y árboles | Golpes con el 20 % de vida o menos |
+|---|---|---|---|---|---|
+| 19 | 54000 | 462 | 71 | 35,5 | 107 |
+
+En cada umbral destruye uno de los 4 muros de su sala, al azar. Al 20 % no queda ninguno y pierde el Juicio.
+
+| Ataque | Qué hace |
+|---|---|
+| Juicio | Avisa 4 s en toda la sala y después la ataca 3 s. Solo se salva quien esté detrás de un muro. Hace daño cada 0,5 s, sin límite de golpes: hay que cubrirse |
+| Raíces | 3 tandas de 8 a 12 círculos de 2 de radio, uno cada 0,2 s, en los 90 grados hacia el jugador. Dañan 1 s después de verse, durante 0,5 s. Uno de cada 4 sale donde está el jugador. Phel lo sigue mientras tanto |
+| Astas | 4 agujas rebotan 6 s en paredes y muros, a velocidad 25. Un parry rompe la que bloquee |
+| Árboles | Salen 4 árboles con 30 de vida base que disparan cada segundo, a velocidad 25 (antes, 30), si ningún muro tapa al jugador. No lo repite hasta 1 minuto después de que muera el último. Mueren con él y no dan recompensa |
+| Embestida | Va hasta donde estaba el jugador y da un golpe de 180 grados y 8 de alcance. Si choca con un muro, lanza las Astas hacia atrás y queda aturdido 3 s |
+| Barrido | Con el jugador cerca, el mismo golpe de 180 grados y 8 de alcance, sin embestir |
+| Ondas | Desde el 60 % de vida. Va al centro, espera 2 s y lanza de 9 a 12 ondas a velocidad 8, que atraviesan los muros. Solo se evitan con el dash o un parry. Las esperas alternan una corta (de 0,25 a 0,4 s) y una larga (de 0,9 a 1 s) |
+
+Desde el 40 %, el aviso del Juicio también se acorta, a 3,2 s (Joel: que se juegue alrededor de los muros o se llegue con el dash).
+
+**Reglas que puso Claude al programarlo, por confirmar:**
+- Los nombres de los ataques.
+- Phel mide 3 de lado. Los demás jefes, 2,5.
+- La Embestida avisa 0,5 s, va a 40 y golpea una vez. El arco avisa otros 0,5 s y no gira.
+- Contra el borde de la sala, solo si el jugador está pegado a él, lanza las Astas hacia atrás, sin arco y sin aturdirse.
+- No usa las Astas si quedan otras rebotando, salvo al chocar. Sus agujas pueden golpear más de una vez.
+- Entre los dos ataques anda de 1 a 1,5 s.
+- "Cerca" es a 4,5 o menos entre centros, sin un muro en medio. Entonces el Barrido pasa delante de los demás, pero no sale dos veces seguidas. Cuenta como uno de los dos ataques, y no lo usa mientras descansa.
+- No ataca hasta que la última onda sale de la sala.
+- Romper su estabilidad lo aturde 2 s y corta el ataque, pero siguen las agujas, los círculos y las ondas que ya han salido.
+- Los círculos salen también detrás de los muros.
+- Los árboles no dañan al tocarlos, y sus balas no se aceleran al 40 %.
 - Esbirros de los umbrales y recompensa, los mismos que Nhoi.
 
 ---

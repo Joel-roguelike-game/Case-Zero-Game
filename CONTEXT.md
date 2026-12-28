@@ -89,7 +89,8 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Abomination: embestida y ataque AOE.
 - Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
 - Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale en el piso 4. Sin arte.
-- Tercer jefe, Soberano: Rhak, con cinco ataques propios. Sale desde el piso 6. Sin arte.
+- Tercer jefe, Soberano: Rhak, con cinco ataques propios. Sale en el piso 6. Sin arte.
+- Cuarto jefe, Primordial Ascendido: Phel, con siete ataques propios y su sala. Sale en el piso 8. Sin arte.
 
 **Sistemas generales**
 - Salas de combate (oleadas, con 5 variantes de prueba) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo.
@@ -127,7 +128,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Panel de estadísticas del jugador en tiempo real, con TAB.
 - Huecos de los objetos, panel con sus datos al poner el ratón encima, y ventajas y desventajas con su tiempo.
 - Objetivo actual de cada sala.
-- Salas con su propio tamaño y muros indestructibles, que los enemigos rodean. Hecha la forma de la sala de Phel: solo se ve en las pruebas hasta que exista el jefe.
+- Salas con su propio tamaño y muros que los enemigos rodean y el jugador no puede romper. De momento, solo la de Phel.
 - Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.

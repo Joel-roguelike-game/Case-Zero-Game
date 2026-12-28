@@ -56,6 +56,9 @@ public static partial class CombatDebug
     // Las de apartados y pruebas son más grandes: solo se ve un apartado a la vez
     private const float TestRowHeight = 46f;
     private const float ButtonHeight = 34f;
+
+    // Los apartados son muchos: más juntos, para que quepan con los dos botones de debajo
+    private const float GroupRowHeight = 40f;
     private const float FirstRow = 310f;
     private const float ColumnWidth = 445f;
     private const float ColumnSpacing = 460f;
@@ -80,6 +83,7 @@ public static partial class CombatDebug
         new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateParryStabilityTest()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
         new TestGroup("Whus", CreateWhusTests()),
         new TestGroup("Rhak", CreateRhakTests()),
+        new TestGroup("Phel", CreatePhelTests()),
         new TestGroup("Enemigos en grupo y avisos", CreateGroupTests()),
         new TestGroup("Salas y puertas", CreateRoomTests().Append(CreateSurvivalSkipTest()).Append(CreateDropsTest())),
         new TestGroup("Sala de Phel y muros", CreateMapTests()),
@@ -949,12 +953,12 @@ public static partial class CombatDebug
         foreach (TestGroup group in testGroups)
         {
             BuildTestGroup(screen, group, row);
-            row -= TestRowHeight;
+            row -= GroupRowHeight;
         }
 
         row -= 20f;
         AddMenuButton(screen, "Siguiente prueba pendiente (F2)", GetColumn(0), row, StartNextTest);
-        AddMenuButton(screen, "Repetir todas", GetColumn(0), row - TestRowHeight, ResetTests);
+        AddMenuButton(screen, "Repetir todas", GetColumn(0), row - GroupRowHeight, ResetTests);
 
         float y = FirstRow;
 

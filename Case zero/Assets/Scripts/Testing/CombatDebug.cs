@@ -768,8 +768,8 @@ public static partial class CombatDebug
         int quarters = CountParts(stats.currentHealth, stats.baseHealth, 4) - CountParts(healthBefore, stats.baseHealth, 4);
         float expected = quarters * 5f;
 
-        // RoomCombat quita "(Clone)" del nombre a los suyos: si lo tiene, es un invocado
-        bool summoned = enemy.name.EndsWith("(Clone)");
+        // Los de un Necromancer o un jefe
+        bool summoned = !enemy.givesRewards;
 
         if (killed && !enemy.TryGetComponent(out Boss _))
         {
@@ -1932,15 +1932,15 @@ public static partial class CombatDebug
     }
 
     /*
-     * Un muerto no puede golpear, pero sus balas y charcos siguen en la sala. Shooter y
-     * Trapper son los únicos que los dejan.
+     * Un muerto no puede golpear, pero sus balas y charcos siguen en la sala. Solo los
+     * dejan el Shooter, el Trapper y los árboles de Phel.
      */
     private static void CheckDamageSource(EnemyCombat enemy)
     {
         if (!enemy.health.isDead)
             return;
 
-        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null)
+        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null || enemy.GetComponent<EnemyTurretAI>() != null)
             Info($"Te ha dado una bala o un charco de {enemy.name}, que ya había muerto");
         else
             Fail($"{enemy.name} hace daño al jugador después de morir");
@@ -1951,19 +1951,19 @@ public static partial class CombatDebug
         if (watches.Count > 0)
         {
             EnemyCombat[] enemies = Object.FindObjectsByType<EnemyCombat>(FindObjectsSortMode.None);
-            bool livingNecromancer = false;
+            bool livingSummoner = false;
 
             foreach (EnemyCombat e in enemies)
-                livingNecromancer |= !e.health.isDead && e.GetComponent<EnemyNecromancerAI>() != null;
+                livingSummoner |= !e.health.isDead && (e.GetComponent<EnemyNecromancerAI>() != null || e.GetComponent<PhelAI>() != null);
 
             foreach (DeathWatch w in watches)
-                CheckDeath(w, enemies, livingNecromancer);
+                CheckDeath(w, enemies, livingSummoner);
 
             watches.RemoveAll(w => w.enemy == null || w.failed);
         }
     }
 
-    private static void CheckDeath(DeathWatch w, EnemyCombat[] enemies, bool livingNecromancer)
+    private static void CheckDeath(DeathWatch w, EnemyCombat[] enemies, bool livingSummoner)
     {
         if (w.enemy == null)
         {
@@ -1986,7 +1986,7 @@ public static partial class CombatDebug
         else if (w.positionSaved && Vector3.Distance(w.position, w.enemy.transform.position) > 0.05f)
             error = "se mueve";
 
-        if (!livingNecromancer)
+        if (!livingSummoner)
             foreach (EnemyCombat e in enemies)
                 if (!w.known.Contains(e))
                     error = $"ha aparecido {e.name}";

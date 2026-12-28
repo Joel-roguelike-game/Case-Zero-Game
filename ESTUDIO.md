@@ -1727,3 +1727,31 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Leer en vez de guardar.** La cámara y el jugador guardaban los límites de la sala al empezar. Era correcto mientras todas medían lo mismo. Ahora los leen cada vez. Guardar un dato que puede cambiar es una causa muy común de fallos.
 
 **Para practicar.** Duplica `Layout_Phel`, cambia sus rectángulos y pon el nuevo en el campo `layout` de `Room_Basic`. ¿Qué camino eligen los enemigos? ¿Qué pasa si haces un pasillo de 1 de ancho y lo cruzas con una Abomination detrás? Al terminar, deja el campo vacío.
+
+## 101. Phel: un jefe que juega con su sala
+
+**Dónde:** `PhelAI`, `BossAntlers`, `BossBlasts`, `BossWaves`, `EnemyTurretAI`, `RoomMap` (`GetVisibleArea`, `Bounce` y `BreakRandomGroup`) y `Boss` (`IsResting` y `OnGatePassed`).
+
+**Ampliar sin romper.** `Boss` ya tenía umbrales, ritmo, esbirros y barra. Phel necesitaba dos cosas distintas: romper un muro en cada umbral y andar entre sus dos ataques. En vez de escribir `if (es Phel)` dentro de `Boss`, hay dos métodos `virtual`. `Boss` los llama sin saber quién contesta, y `PhelAI` los cambia con `override`. Los otros tres jefes siguen igual.
+
+**Pintar la zona segura (Juicio).** El dibujo cubre solo lo que Phel ve, así que lo que queda sin pintar es donde estás a salvo. ¿Cómo se calcula? Imagina una linterna que gira en su centro. El borde de la luz solo salta en las esquinas de los muros, y entre dos esquinas es una línea recta. Basta con lanzar una línea a cada esquina y otra un poco a cada lado: una choca con el muro y la otra pasa rozando. `GetVisibleArea` ordena esos puntos por ángulo, y al unirlos sale la forma.
+
+**El dibujo no decide el daño.** El daño pregunta a `CanReach`, que usa los mismos muros. Si alguna parte de tu cuerpo asoma, te alcanza.
+
+**Rebotar (Astas).** Una aguja a 25 por segundo avanza casi medio metro por frame. Si primero se moviera y luego se mirara, podría acabar dentro de un muro o saltárselo. `Bounce` calcula antes en qué punto del camino toca algo. Llega hasta ahí, da la vuelta en ese eje y gasta en la nueva dirección lo que le quedaba. En una pared vertical cambia la X y conserva la Y: por eso el rebote sale con el mismo ángulo.
+
+**Repartir al azar de verdad (Raíces).** Si la distancia fuera `Random.value * máximo`, la mitad de los círculos caería en la mitad cercana, que es mucho más pequeña, y se amontonarían junto a Phel. Con `Mathf.Sqrt(Random.value)` cada trozo de suelo tiene las mismas opciones.
+
+**Azar con reglas (Ondas).** Con esperas al azar del todo, tarde o temprano saldrían tres ondas seguidas y no habría dash que las salvara. Se alternan una corta y una larga. Las dos ondas de la corta pasan con un solo dash, y la corta más la larga suman 1,15 s como mínimo, lo que tarda en volver. Nunca es igual y siempre se puede esquivar.
+
+**Un ataque, tres finales (Embestida).** Se decide mientras se mueve, no antes. Si `GetFreeDistance` da menos de lo que iba a avanzar, ha chocado: astas y aturdido. Si llega al destino, golpe en arco. Y si el destino se recortó porque estabas pegado al borde, solo las astas. Ojo con `Stun`: apaga `Boss` y detiene la corrutina que lo ha llamado, así que nada de lo que se escriba detrás llega a pasar.
+
+**Un ataque que pasa delante (Barrido).** Los jefes eligen al azar entre los ataques que pueden usar. `PreferredAttack` da el nombre de uno que se elige siempre que su `canUse` lo permita. Phel solo lo permite de cerca, sin muros y si no fue el anterior: sin esto último, pegarte a él lo dejaría repitiendo el mismo golpe.
+
+**Contar desde que algo termina (Árboles).** Los demás tiempos de espera empiezan al usar el ataque. Este empieza cuando muere el último árbol, y eso puede pasar en cualquier momento. `treesPending` recuerda que hay árboles por matar, y `LateUpdate` pone el minuto al ver que no queda ninguno.
+
+**Romper una T.** Cada T son dos rectángulos, y `RoomMap` no sabe qué es una T. `BreakRandomGroup` elige uno y añade los que lo tocan, y los que tocan a esos. Después borra las esquinas guardadas para los caminos: rodeaban un muro que ya no está.
+
+**Reutilizar.** Los árboles son un enemigo normal con otra IA, así que ya tenían vida, barra, daño y muerte. Que mueran con Phel es el mismo `AddSummon` del Necromancer.
+
+**Para practicar.** Cambia `waveShortGap` a (0,6, 0,8) en el prefab de Phel: ¿sigue bastando un dash para las dos? Después quita el `Mathf.Sqrt` de `GetRootPosition` y mira dónde se amontonan los círculos.

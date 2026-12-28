@@ -558,7 +558,7 @@ public static partial class CombatDebug
 
     private static void PrepareBossOrder()
     {
-        string[] expected = { "Room_Nhoi", "Room_Whus", "Room_Rhak", "Room_Rhak" };
+        string[] expected = { "Room_Nhoi", "Room_Whus", "Room_Rhak", "Room_Phel" };
         string error = null;
 
         for (int i = 0; i < expected.Length; i++)
@@ -570,7 +570,7 @@ public static partial class CombatDebug
                 error ??= $"en el piso {floor} sale {(room != null ? room.name : "nada")} y debería salir {expected[i]}";
         }
 
-        Report(CaseBossOrder, error, "Nhoi en el 2, Whus en el 4 y Rhak desde el 6");
+        Report(CaseBossOrder, error, "Nhoi en el 2, Whus en el 4, Rhak en el 6 y Phel en el 8");
     }
 
     private static void PrepareDamageInvul()

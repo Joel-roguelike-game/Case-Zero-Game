@@ -79,7 +79,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     protected string CurrentAttack => attacking ? lastAttack : null;
 
     // Por debajo de los enemigos (80)
-    private const int MarkOrder = 79;
+    protected const int MarkOrder = 79;
 
     protected enum StrikeResult { None, Damaged, Parried }
 
@@ -137,7 +137,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             ClearLeftovers();
     }
 
-    // Cuchillas, fuego, cadenas, agujas y orbes. También al empezar otra sala
+    // Cuchillas, fuego, cadenas, agujas, orbes, astas, círculos y ondas. También al empezar otra sala
     public static void ClearLeftovers()
     {
         BossVolley.Clear();
@@ -145,6 +145,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         BossChains.Clear();
         BossNeedles.Clear();
         BossOrbs.Clear();
+        BossAntlers.Clear();
+        BossBlasts.Clear();
+        BossWaves.Clear();
     }
 
     private void Update()
@@ -161,15 +164,21 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
             return;
         }
 
-        float remaining = DistanceToPlayer - stopDistance;
+        if (autoAttack && !IsResting)
+            FollowPlayer();
+    }
 
-        bool isResting = pauseAfterAttack.y > 0f && wait > 0f;
+    // Quieto mientras espera. Sin pausa entre ataques sigue andando
+    protected virtual bool IsResting => pauseAfterAttack.y > 0f && wait > 0f;
 
-        if (autoAttack && remaining > 0f && !isResting)
-        {
-            float step = Mathf.Min(Stats.CurrentSpeed * Haste * Time.deltaTime, remaining);
-            transform.position += (Vector3)(DirectionToPlayer * step);
-        }
+    // Hasta stopDistance, rodeando los muros. Con uno en medio sigue andando aunque esté cerca
+    protected void FollowPlayer()
+    {
+        bool blocked = RoomMap.Current.Blocks(transform.position, player.position);
+        float remaining = blocked ? float.PositiveInfinity : DistanceToPlayer - stopDistance;
+
+        if (remaining > 0f)
+            RoomMap.Current.Walk(transform, player.position, Mathf.Min(Stats.CurrentSpeed * Haste * Time.deltaTime, remaining));
     }
 
     // =========================
@@ -182,7 +191,8 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     }
 
     /*
-     * Uno al azar entre los que se pueden usar. Solo repite el anterior si no hay otro.
+     * Uno al azar entre los que se pueden usar. Solo repite el anterior si no hay otro. El
+     * preferido del jefe, si se puede usar, pasa delante.
      */
     private bool TryChooseAttack(out Attack chosen)
     {
@@ -191,9 +201,16 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         if (options.Count > 1)
             options.RemoveAll(attack => attack.name == lastAttack);
 
-        chosen = options.Count > 0 ? options[Random.Range(0, options.Count)] : null;
+        chosen = options.Find(attack => attack.name == PreferredAttack);
+
+        if (chosen == null && options.Count > 0)
+            chosen = options[Random.Range(0, options.Count)];
+
         return chosen != null;
     }
+
+    // El que elige siempre que puede. null si no tiene ninguno
+    protected virtual string PreferredAttack => null;
 
     // Para las pruebas
     public void UseAttack(string attackName)
@@ -264,6 +281,14 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         float halves = (transform.localScale.x / 2f) + playerCollider.bounds.extents.x;
         return (halves / Mathf.Max(Mathf.Abs(direction.x), Mathf.Abs(direction.y))) + gap;
     }
+
+    protected Bounds PlayerBody => playerCollider.bounds;
+
+    // Si desde ahí se ve alguna parte del jugador
+    protected bool CanReachPlayer(Vector2 from) => playerCollider.enabled && RoomMap.Current.CanReach(from, PlayerBody);
+
+    // Para los ataques que ya han comprobado por su cuenta que lo alcanzan
+    protected StrikeResult StrikePlayer(float damage) => Strike(new[] { playerCollider }, damage);
 
     // Golpea al jugador si está entre los colliders que toca un ataque
     protected StrikeResult Strike(Collider2D[] hits, float damage)
@@ -397,5 +422,10 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         {
             room.StartCoroutine(room.SpawnGroup(minions, Stats.level));
         }
+
+        OnGatePassed();
     }
+
+    // Lo que hace un jefe concreto en cada umbral, además de lo común
+    protected virtual void OnGatePassed() { }
 }

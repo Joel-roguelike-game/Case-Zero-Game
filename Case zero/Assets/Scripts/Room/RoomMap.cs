@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ using UnityEngine;
  * - Cuánto se puede avanzar sin chocar (GetFreeDistance).
  * - Por dónde ir para rodear los muros (Walk).
  * - Qué sitios están libres (Overlaps, PushOut, FindFreePoint).
+ * - Hacia dónde rebota algo (Bounce) y qué parte de la sala se ve desde un punto (GetVisibleArea).
+ * También rompe los muros (BreakRandomGroup).
  *
  * Los muros son rectángulos rectos y todo se calcula con ellos, sin la física: los enemigos son
  * triggers y se mueven cambiando su posición, así que un collider no los pararía. El collider de
@@ -35,6 +38,10 @@ public class RoomMap : MonoBehaviour
     private const float CornerGap = 0.05f;
     private const int FreePointAttempts = 40;
 
+    // Más rebotes en un solo frame no llegan a verse
+    private const int MaxBounces = 4;
+    private const float BreakTime = 0.6f;
+
     public static RoomMap Current { get; private set; }
 
     private class Graph
@@ -48,6 +55,9 @@ public class RoomMap : MonoBehaviour
     // En coordenadas del mundo
     public IReadOnlyList<Rect> Obstacles => obstacles;
     private readonly List<Rect> obstacles = new();
+
+    // Sus objetos, en el mismo orden
+    private readonly List<GameObject> wallObjects = new();
 
     // Uno por tamaño de enemigo: donde cabe uno pequeño puede no caber uno grande
     private readonly Dictionary<float, Graph> graphs = new();
@@ -91,6 +101,7 @@ public class RoomMap : MonoBehaviour
         }
 
         obstacles.Clear();
+        wallObjects.Clear();
         graphs.Clear();
         walls = new GameObject("Walls").transform;
         walls.position = area.bounds.center;
@@ -116,6 +127,59 @@ public class RoomMap : MonoBehaviour
         // El borde, por debajo de todos los muros: así no se ve entre dos que se tocan
         AddVisual(wall.transform, rect.center, rect.size + (Vector2.one * (BorderWidth * 2f)), BorderColor, WallOrder - 1);
         AddVisual(wall.transform, rect.center, rect.size, WallColor, WallOrder);
+        wallObjects.Add(wall);
+    }
+
+    /*
+     * Rompe un muro al azar con todos los que toca, como la barra y el palo de una T. Deja de
+     * tapar y de parar al momento, aunque se vea desaparecer poco a poco.
+     */
+    public void BreakRandomGroup()
+    {
+        if (obstacles.Count == 0)
+            return;
+
+        List<int> group = new() { Random.Range(0, obstacles.Count) };
+
+        // La lista crece mientras se recorre: así llega también a los que tocan a otros del grupo
+        for (int i = 0; i < group.Count; i++)
+            for (int other = 0; other < obstacles.Count; other++)
+                if (!group.Contains(other) && Grow(obstacles[group[i]], CornerGap).Overlaps(obstacles[other]))
+                    group.Add(other);
+
+        // Del último al primero: quitar uno mueve a los siguientes
+        group.Sort();
+
+        for (int i = group.Count - 1; i >= 0; i--)
+        {
+            GameObject wall = wallObjects[group[i]];
+            wall.GetComponent<Collider2D>().enabled = false;
+            StartCoroutine(FadeWall(wall));
+            wallObjects.RemoveAt(group[i]);
+            obstacles.RemoveAt(group[i]);
+        }
+
+        // Los caminos rodeaban los que ya no están
+        graphs.Clear();
+    }
+
+    private static IEnumerator FadeWall(GameObject wall)
+    {
+        SpriteRenderer[] visuals = wall.GetComponentsInChildren<SpriteRenderer>();
+
+        // Al cambiar de sala se destruye antes de acabar
+        for (float elapsed = 0f; elapsed < BreakTime && wall != null; elapsed += Time.deltaTime)
+        {
+            float progress = elapsed / BreakTime;
+
+            foreach (SpriteRenderer visual in visuals)
+                visual.color = Color.Lerp(Color.white, new Color(1f, 0.3f, 0.2f, 0f), progress);
+
+            yield return null;
+        }
+
+        if (wall != null)
+            Destroy(wall);
     }
 
     private static void AddVisual(Transform parent, Vector2 center, Vector2 size, Color color, int order)
@@ -198,8 +262,12 @@ public class RoomMap : MonoBehaviour
      * abajo y el de arriba. Se calcula cuándo empieza y termina cada cosa: se entra al empezar la
      * última, si para entonces no ha terminado la otra.
      */
-    private static float GetEntry(Vector2 from, Vector2 path, Rect rect)
+    private static float GetEntry(Vector2 from, Vector2 path, Rect rect) => GetEntry(from, path, rect, out _);
+
+    // side es el eje por el que entra: 0, por un lado; 1, por arriba o por abajo; -1, ya estaba dentro
+    private static float GetEntry(Vector2 from, Vector2 path, Rect rect, out int side)
     {
+        side = -1;
         float enter = 0f;
         float exit = 1f;
 
@@ -218,11 +286,130 @@ public class RoomMap : MonoBehaviour
 
             float first = (rect.min[axis] - start) / move;
             float second = (rect.max[axis] - start) / move;
-            enter = Mathf.Max(enter, Mathf.Min(first, second));
+            float begin = Mathf.Min(first, second);
+
+            if (begin >= enter)
+            {
+                enter = begin;
+                side = axis;
+            }
+
             exit = Mathf.Min(exit, Mathf.Max(first, second));
         }
 
         return enter < exit ? enter : 1f;
+    }
+
+    /*
+     * Mueve algo que rebota en los muros y en los bordes de la sala. Al chocar con un lado cambia
+     * de sentido en ese eje y conserva el otro, y sigue con lo que le quedaba por recorrer.
+     */
+    public void Bounce(ref Vector2 position, ref Vector2 direction, float distance, float half)
+    {
+        Bounds bounds = area.bounds;
+
+        for (int i = 0; i < MaxBounces && distance > 0f; i++)
+        {
+            Vector2 path = direction * distance;
+            float nearest = 1f;
+            int hitSide = -1;
+
+            foreach (Rect wall in obstacles)
+            {
+                float entry = GetEntry(position, path, Grow(wall, half), out int side);
+
+                // Uno en el que ya estaba no cuenta: sale por su propio pie
+                if (side >= 0 && entry < nearest)
+                {
+                    nearest = entry;
+                    hitSide = side;
+                }
+            }
+
+            for (int axis = 0; axis < 2; axis++)
+            {
+                if (Mathf.Abs(path[axis]) < 0.00001f)
+                    continue;
+
+                float edge = path[axis] > 0f ? bounds.max[axis] - half : bounds.min[axis] + half;
+                float entry = Mathf.Max(0f, (edge - position[axis]) / path[axis]);
+
+                if (entry < nearest)
+                {
+                    nearest = entry;
+                    hitSide = axis;
+                }
+            }
+
+            position += path * nearest;
+
+            if (hitSide < 0)
+                return;
+
+            distance *= 1f - nearest;
+            direction[hitSide] = -direction[hitSide];
+
+            // Un poco separado: justo en el borde, los decimales podrían dejarlo dentro
+            position[hitSide] += Mathf.Sign(direction[hitSide]) * 0.001f;
+        }
+    }
+
+    /*
+     * El borde de lo que se ve desde un punto, en orden alrededor de él. El primero es el propio
+     * punto. Lo que queda fuera es lo que tapan los muros.
+     *
+     * La vista solo cambia en las esquinas. Basta con lanzar una línea a cada una y otra a cada
+     * lado, muy cerca: una choca con el muro y la otra pasa de largo.
+     */
+    public List<Vector2> GetVisibleArea(Vector2 from)
+    {
+        const float SideAngle = 0.0005f;
+        List<float> angles = new();
+        Bounds bounds = area.bounds;
+        AddCorners(new Rect(bounds.min, bounds.size), corner => angles.Add(GetRadians(corner - from)));
+
+        foreach (Rect wall in obstacles)
+            AddCorners(Grow(wall, -Skin), corner =>
+            {
+                float angle = GetRadians(corner - from);
+                angles.Add(angle - SideAngle);
+                angles.Add(angle);
+                angles.Add(angle + SideAngle);
+            });
+
+        angles.Sort();
+        List<Vector2> points = new() { from };
+
+        foreach (float angle in angles)
+        {
+            Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            points.Add(from + (direction * GetFreeDistance(from, direction, GetEdgeDistance(from, direction), 0f)));
+        }
+
+        return points;
+    }
+
+    private static void AddCorners(Rect rect, System.Action<Vector2> add)
+    {
+        add(rect.min);
+        add(rect.max);
+        add(new Vector2(rect.xMin, rect.yMax));
+        add(new Vector2(rect.xMax, rect.yMin));
+    }
+
+    private static float GetRadians(Vector2 direction) => Mathf.Atan2(direction.y, direction.x);
+
+    // Hasta el borde de la sala
+    private float GetEdgeDistance(Vector2 from, Vector2 direction)
+    {
+        Bounds bounds = area.bounds;
+        float distance = float.PositiveInfinity;
+
+        for (int axis = 0; axis < 2; axis++)
+            if (Mathf.Abs(direction[axis]) > 0.00001f)
+                distance = Mathf.Min(distance, ((direction[axis] > 0f ? bounds.max[axis] : bounds.min[axis]) - from[axis]) / direction[axis]);
+
+        return Mathf.Max(0f, distance);
     }
 
     private static Rect Grow(Rect rect, float amount)

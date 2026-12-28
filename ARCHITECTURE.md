@@ -714,7 +714,7 @@ Dos ataques:
 
 Solo empieza a atacar si RoomMap.CanDash() dice que su cuerpo llega al jugador. Alterna aleatoriamente ambos ataques y utiliza attackCooldown. También guarda nextAttackTime, por si un parry corta la corrutina.
 
-### Jefes: Boss, NhoiAI, WhusAI y RhakAI
+### Jefes: Boss, NhoiAI, WhusAI, RhakAI y PhelAI
 
 Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada uno hereda de ella y añade sus ataques. Diseño y valores en DESIGN.md, sección 6.
 - **Ataques:** AddAttack(nombre, canUse, run) registra uno. canUse recibe la distancia al jugador y el nombre del ataque anterior; run es su corrutina. Se elige al azar entre los posibles, sin repetir el anterior si hay otro.
@@ -728,13 +728,17 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 - NhoiAI (Ángel Caído: Nhoi) escribe sus cinco ataques. Todos sus valores están en el prefab Bosses/Nhoi.
 - WhusAI (Ángel Fantasmal: Whus) escribe los suyos. En el prefab solo están los que cambian; el resto usa los del código. En el Acecho apaga EnemyCombat.dealsContactDamage, y cada parry llama a EnemyCombat.LoseStability() y alarga la espera hasta la siguiente embestida (huntParriedInterval). nextHunt impide repetirlo antes de tiempo. Warn() es el destello previo de los demás.
 - RhakAI (Soberano: Rhak) escribe los suyos. En el prefab están los valores comunes y los que Joel ha cambiado al probarlo; el resto usa los del código. mustCharge obliga a embestir después de las Cadenas. Charge() es la embestida de Láseres y de Explosión: apaga el daño por contacto y golpea en todo el tramo de cada frame.
+- PhelAI (Primordial Ascendido: Phel) escribe los suyos. En el prefab están los valores comunes; el resto usa los del código. Cambia IsResting para seguir andando entre sus dos ataques, OnGatePassed() para romper un muro y PreferredAttack para elegir el Barrido siempre que puede. ChargeRoutine() pregunta a RoomMap.GetFreeDistance() en cada frame para saber si choca.
+- **Movimiento y muros:** FollowPlayer() acerca a cualquier jefe rodeando los muros. CanReachPlayer() dice si se ve al jugador desde un punto, y StrikePlayer() lo golpea cuando el ataque ya sabe que lo alcanza. Los ataques de Nhoi, Whus y Rhak no miran los muros: sus salas no tienen. Si algún día los tienen, hay que añadirlo.
 - BossFireRing es el anillo de fuego que deja el Estallido de Whus.
 - BossChains, BossNeedles y BossOrbs son lo que lanza Rhak: cadenas, agujas y orbes. Se mueven y golpean solos, así que siguen aunque se interrumpa el ataque. BossOrbs mueve todos los orbes con un solo script, mide distancias sin usar la física y reutiliza los dibujos.
+- BossAntlers, BossBlasts y BossWaves son lo que lanza Phel: agujas que rebotan, círculos y ondas. Se mueven y golpean solos. BossBlasts y BossWaves desaparecen con el último cuando se llama a Finish().
+- EnemyTurretAI es un enemigo quieto que dispara: los árboles de Phel (prefab Bosses/PhelTree). Los crea RoomCombat.Summon() y mueren con él por EnemyHealth.AddSummon().
 - Boss.ClearLeftovers() quita todo lo anterior y las cuchillas al morir el jefe o cambiar de sala. Lo que lance un jefe nuevo hay que añadirlo ahí.
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 
-Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso. Los jefes todavía no tienen en cuenta los muros: solo las paredes de la sala.
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso.
 
 ### Salas: SORoom y RoomCombat
 
@@ -777,6 +781,8 @@ RoomMap aplica la forma y responde a todo lo que tiene que ver con los muros. Lo
 - half es la mitad del tamaño del cuerpo por el que se pregunta. GetHalf() da la de un enemigo.
 - **Ver y chocar:** Blocks() (línea entre dos puntos), CanReach() (si se ve alguna parte de un cuerpo), CanDash() (si un cuerpo llega en línea recta a otro) y GetFreeDistance() (cuánto se puede avanzar).
 - **Sitios:** Overlaps(), PushOut() y FindFreePoint().
+- **Romper:** BreakRandomGroup() quita un muro al azar con todos los que lo tocan. Deja de parar y de tapar al momento.
+- Bounce() mueve algo que rebota en muros y paredes. GetVisibleArea() da el borde de lo que se ve desde un punto, y AttackVisuals.CreateShape() lo dibuja.
 - **Caminos:** Walk() mueve a un enemigo hacia un punto por el camino más corto. GetNextPoint() lo busca de esquina en esquina, con Dijkstra. Las esquinas se guardan por tamaño de enemigo.
 
 Un enemigo nuevo debe moverse con Walk(), y un ataque que no deba atravesar muros, preguntar a CanReach() o a GetFreeDistance().

@@ -12,45 +12,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 749825e898d15cacfde9f8fbfe3e4758, type: 3}
   m_Name: Layout_Phel
   m_EditorClassIdentifier: Assembly-CSharp::SORoomLayout
-  size: {x: 30, y: 30}
+  size: {x: 42, y: 42}
   obstacles:
   - serializedVersion: 2
     x: -2
-    y: 9.25
+    y: 12.25
     width: 4
     height: 0.5
   - serializedVersion: 2
     x: -0.25
-    y: 5.5
+    y: 8.5
     width: 0.5
     height: 3.75
   - serializedVersion: 2
     x: -2
-    y: -9.75
+    y: -12.75
     width: 4
     height: 0.5
   - serializedVersion: 2
     x: -0.25
-    y: -9.25
+    y: -12.25
     width: 0.5
     height: 3.75
   - serializedVersion: 2
-    x: -9.75
+    x: -12.75
     y: -2
     width: 0.5
     height: 4
   - serializedVersion: 2
-    x: -9.25
+    x: -12.25
     y: -0.25
     width: 3.75
     height: 0.5
   - serializedVersion: 2
-    x: 9.25
+    x: 12.25
     y: -2
     width: 0.5
     height: 4
   - serializedVersion: 2
-    x: 5.5
+    x: 8.5
     y: -0.25
     width: 3.75
     height: 0.5

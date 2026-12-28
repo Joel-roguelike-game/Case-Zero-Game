@@ -40,7 +40,7 @@ public class RoomCombat : MonoBehaviour
     private const float LowAmmoPart = 0.25f;
     private const float EnemySpacing = 2.5f;
 
-    // Del centro de un enemigo que aparece al borde de un muro: el más grande mide 1,25 hasta el suyo
+    // Del centro de un enemigo que aparece al borde de un muro: el más grande, Phel, mide 1,5 hasta el suyo
     public const float ObstacleMargin = 1.75f;
 
     public SORoom room;

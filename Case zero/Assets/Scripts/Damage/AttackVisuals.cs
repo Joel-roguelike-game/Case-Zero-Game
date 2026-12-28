@@ -7,6 +7,7 @@ using UnityEngine;
  * Dibujos sencillos creados por código para los ataques cuerpo a cuerpo:
  * - Rectángulo: marcas de aparición, puertas y objetos provisionales.
  * - Sector: el cono que cubre un golpe, del jugador o de un enemigo.
+ * - Forma: un área irregular, como la que tapan los muros.
  * - Estrella: el destello que avisa de un golpe enemigo.
  */
 public static class AttackVisuals
@@ -54,6 +55,39 @@ public static class AttackVisuals
         }
 
         return Create("Hitbox", parent, sprite, BoxOrder);
+    }
+
+    /*
+     * Forma irregular dentro de un área. El primer punto es el centro, y los demás, el borde en
+     * orden: se rellena con un triángulo entre el centro y cada dos seguidos. Cada llamada crea un
+     * sprite nuevo, que hay que destruir al quitar el dibujo.
+     */
+    public static SpriteRenderer CreateShape(Transform parent, List<Vector2> points, Bounds area)
+    {
+        Texture2D texture = Texture2D.whiteTexture;
+        Vector2 pixels = new Vector2(texture.width, texture.height);
+        Sprite sprite = Sprite.Create(texture, new Rect(Vector2.zero, pixels), Center, texture.width);
+        Vector2[] vertices = new Vector2[points.Count];
+        ushort[] triangles = new ushort[(points.Count - 1) * 3];
+
+        for (int i = 0; i < points.Count; i++)
+        {
+            // Un sprite mide sus puntos en píxeles, desde su esquina
+            Vector2 part = (points[i] - (Vector2)area.min) / (Vector2)area.size;
+            vertices[i] = Vector2.Max(Vector2.zero, Vector2.Min(Vector2.one, part)) * pixels;
+        }
+
+        for (int i = 1; i < points.Count; i++)
+        {
+            int triangle = (i - 1) * 3;
+            triangles[triangle + 1] = (ushort)i;
+            triangles[triangle + 2] = (ushort)(i == points.Count - 1 ? 1 : i + 1);
+        }
+
+        sprite.OverrideGeometry(vertices, triangles);
+        SpriteRenderer visual = Create("Shape", parent, sprite, BoxOrder);
+        Place(visual, area.center, area.size, 0f);
+        return visual;
     }
 
     public static SpriteRenderer CreateStar(Transform parent)

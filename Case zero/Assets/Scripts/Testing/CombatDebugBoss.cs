@@ -422,7 +422,7 @@ public static partial class CombatDebug
     private static void CheckBossKilled(EnemyCombat enemy)
     {
         if (enemy.GetComponent<Boss>() != null && RunManager.Instance.Combat.room is SORoomBoss)
-            PassCase(enemy.GetComponent<RhakAI>() != null ? CaseRhakFight : enemy.GetComponent<WhusAI>() != null ? CaseWhusFight : CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
+            PassCase(enemy.GetComponent<PhelAI>() != null ? CasePhelFight : enemy.GetComponent<RhakAI>() != null ? CaseRhakFight : enemy.GetComponent<WhusAI>() != null ? CaseWhusFight : CaseBossFight, $"derrotado con {player.currentHp:F0} de vida");
     }
 }
 #endif
