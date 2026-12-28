@@ -17,12 +17,16 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. **Pendiente de probar:** aviso del Juicio de Phel de 3 s en vez de 4. Desde el 40 % de vida son 2,4 s: mirar si da tiempo a cubrirse. Prueba "ataque a toda la sala".
-2. **Pendiente de probar:** "astas que rebotan", con la prueba corregida, y "2 ataques y descanso", que no se ha ejecutado.
-3. **Pendiente de probar:** objetos del vendedor. Pruebas "objetos del vendedor" y "comprar un objeto al vendedor", en "Pociones y descanso".
+1. **Enemigos nuevos, lo primordial** (Joel, 28-12-2026). Esperando sus diseños. De uno en uno, con las ideas de DESIGN.md, sección 6.
 
 ## 3. Siguiente
 
+Ideas de Joel del 28-12-2026. Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
+1. **Oleadas con más enemigos y menos repetidas.** Las unidades y los loadouts ya existen (`EnemyGroups`), pero cada oleada es de 2 o 3.
+2. **Bajar el focus.** Después de las oleadas, porque cuantos más enemigos hay a la vez, menos da cada uno.
+3. **Movimiento de Squishy, Shooter y Bruiser.** Mantener la distancia y quedarse quietos al fallar.
+
+Otras:
 - Vigilar cuánto dura el jefe del piso 8 con las pistas rebajadas. Si se hace largo, Claude propone bajarle la vida.
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
 
@@ -51,7 +55,6 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 - Desafíos, que dan conocimiento y desbloquean personajes y objetos (DESIGN.md, sección 5).
 - Fijar el nombre de la compañía en Unity antes de repartir el juego: ahora es `DefaultCompany` y forma parte de la ruta de los guardados. Cambiarlo después dejaría de encontrarlos.
 - Borrar un archivo de guardado desde el menú.
-- Pulir el aspecto de los menús: Joel los ve algo toscos, pero de momento se quedan así.
 - Las balas que quedan en la sala siguen haciendo daño después de morir todos los enemigos. Propuesta de Claude: quitarlas al completar la sala.
 - Señal visual en las invocaciones del Necromancer.
 - Explosión de Blade: daño fijo. Joel cambió la rotura instantánea por el doble de estabilidad.
@@ -99,8 +102,8 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 - **Probado:** Joel ejecuta las 7 pruebas de pistas, Blade, cajas y munición de los jefes: 6 `BIEN` y ese `MAL`. Después da todas las pruebas por hechas, también las de la Katana, los Chakrams, los enemigos que se atraviesan y la rotura de los jefes. Rhak y sus pruebas, también `BIEN`, antes y después de hacerlo más difícil. El dash libre, uno por parry, también `BIEN`. La sala de Phel y sus muros, `BIEN`, también con el Squishy y la Abomination corregidos. Phel, a medio probar: Joel empieza la pelea y salen dos `MAL` falsos con los árboles, corregidos. Después da el resto por bien. Con la sala de 42 x 42 y las balas de los árboles a 25, la pelea completa, bien: en 3 intentos llega a dejarlo por debajo del 40 % de vida y le parece equilibrado. Sin ejecutar sus 10 pruebas automáticas.
 - **Commits:** "feature: más daño a la Katana y menos a los Chakrams" y "feature: pruebas marcadas como hechas y diseño de Rhak", sin subir. "feature: tercer jefe Rhak" y "feature: Rhak más difícil" y "feature: dash libre tras un parry" y "feature: sala de Phel con muros", sin subir. "feature: cuarto jefe Phel". Todo junto en `develop`. Después, "feature: salas nuevas y escena del crimen", sin subir.
 - **Último commit:** 10 formas de sala, grupos de enemigos, más enemigos con el 60 % de experiencia y oro, maletín ante las puertas y escena del crimen, con 13 pruebas nuevas. Tras jugarlo Joel: menos enemigos en combate, menos supervivencias, menos oro en las cajas, experiencia al 70 %, Necromancer fuera de la cámara y estabilidad del eco de Blade. Joel da todo por bueno. Aviso del Juicio de Phel a 3 s y prueba de las astas corregida (el `MAL` era de la prueba): compilan, sin probar.
-- **Sin commit:** el vendedor vende 3 objetos, con 2 pruebas. Compila, sin probar en Unity.
-- **Siguiente paso:** probar el vendedor y los dos cambios de Phel, y decidir qué se empieza de la fase 6.
+- **Después:** "feature: el vendedor vende objetos", con sus 2 pruebas en `BIEN`, sin subir. "feature: menús nuevos, dormidos y bala del Shooter", sin subir: aspecto nuevo de los menús y de la tienda, daño repartido que respeta a los dormidos y bala fina del Shooter. Joel lo da todo por bueno, también los cambios de Phel, y las peleas largas, por probadas en runs normales: quedan marcadas en el menú de pruebas.
+- **Siguiente paso:** empezar los enemigos nuevos con los diseños de Joel.
 
 ### 2026-12-27
 - **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números. Tras verlo Joel: límite del 40 % en la plaga a 2, salvo si solo llega a uno, activa de Caela reordenada con la cuarta, y cooldown de Blade de 3 a 5 s. Por último, más vida y daño enemigos, menos velocidad en los objetos y panel de pistas clave sin selección inicial. La vida, con una curva pensada para que Nhoi tenga 5000 en el piso 2 y Whus, unos 13000 en el 4. Segundo jefe, Whus, con 10 pruebas, e invulnerabilidad tras un golpe de 0,5 s. Dash y parry, de 1,5 a 1 s, con la espera de Caela ajustada. Caela, rebajada, y cargas en pausa entre combates. Los enemigos pueden atravesarse, y romper la estabilidad de un jefe lo aturde. Pistas, eco y activa de Blade, rebajados; cajas en sitios al azar y munición de los jefes solo si hace falta.

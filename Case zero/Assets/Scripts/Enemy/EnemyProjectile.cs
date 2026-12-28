@@ -29,13 +29,14 @@ public class EnemyProjectile : MonoBehaviour
     }
 
     /*
-     * Inicializa la dirección y el daño del proyectil.
+     * Inicializa la dirección y el daño del proyectil. Es alargado: lo gira para que vuele de punta.
      */
     public void Init(Vector2 dir, float dmg, EnemyCombat enemySource)
     {
         direction = dir.normalized;
         damage = dmg;
         source = enemySource;
+        transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
     }
 
     /*
@@ -79,7 +80,7 @@ public class EnemyProjectile : MonoBehaviour
     }
 
     /*
-     * Daña al jugador y se destruye. Es más ancho que un muro: puede tocar al jugador a través de
+     * Daña al jugador y se destruye. Es más largo que el grosor de un muro: puede tocar al jugador a través de
      * uno, y entonces no cuenta. Stay, porque después puede dejar de estar tapado.
      */
     private void OnTriggerEnter2D(Collider2D other) => TryHit(other);

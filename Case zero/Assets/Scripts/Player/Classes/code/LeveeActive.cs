@@ -131,7 +131,7 @@ public class LeveeActive : SOClassActive
 
     /*
      * Lo que reciben los demás también lanza OnDamageDealt, y entre ellos puede haber otro
-     * marcado. sharing evita que se lo devuelvan sin fin. isFinal: ese daño ya llevaba los
+     * marcado. sharing evita que se lo devuelvan sin fin. A los dormidos no les llega. isFinal: ese daño ya llevaba los
      * aumentos del jugador.
      */
     private void OnDamageDealt(PlayerStats stats, DamageContext ctx)
@@ -143,7 +143,7 @@ public class LeveeActive : SOClassActive
         sharing = true;
 
         foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
-            if (other != ctx.target)
+            if (other != ctx.target && !other.IsAsleep)
                 PlayerAttack.HitDirect(stats, other, ctx.damage * part, true);
 
         sharing = false;

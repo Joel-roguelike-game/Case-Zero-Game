@@ -127,8 +127,8 @@ public static class PlayerAttack
     }
 
     /*
-     * Daña a los enemigos cuyo cuerpo toca el círculo, menos a ignored. Recorre una copia:
-     * al morir salen de Alive.
+     * Daña a los enemigos cuyo cuerpo toca el círculo, menos a ignored y a los dormidos. Recorre
+     * una copia: al morir salen de Alive.
      */
     public static void Explode(PlayerStats owner, Vector2 center, float radius, float damage, Color color, EnemyCombat ignored = null)
     {
@@ -136,7 +136,7 @@ public static class PlayerAttack
 
         foreach (EnemyCombat enemy in new List<EnemyCombat>(EnemyCombat.Alive))
         {
-            if (enemy == ignored)
+            if (enemy == ignored || enemy.IsAsleep)
                 continue;
 
             Bounds body = enemy.GetComponent<Collider2D>().bounds;

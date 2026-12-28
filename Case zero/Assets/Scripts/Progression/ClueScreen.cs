@@ -32,7 +32,7 @@ public class ClueScreen : MonoBehaviour
     private const float ReadyDelay = 0.5f;
     private const string IconFolder = "StatIcons/";
     private const float CardSpacing = 400f;
-    private static readonly Vector2 CardSize = new Vector2(370f, 400f);
+    private static readonly Vector2 CardSize = new Vector2(370f, 420f);
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 TopCenter = new Vector2(0.5f, 1f);
 
@@ -120,11 +120,11 @@ public class ClueScreen : MonoBehaviour
             cards.Add(BuildCard(screen, i, CardSpacing * (i - ((count - 1) / 2f)), cardColor));
 
         RectTransform infoRect = CreateRect("Info", screen);
-        Place(infoRect, Center, new Vector2(0f, -330f), new Vector2(1200f, 60f));
+        Place(infoRect, Center, new Vector2(0f, -235f), new Vector2(1200f, 60f));
         info = AddText(infoRect, 32f, TextAlignmentOptions.Center);
 
         RectTransform rerollRect = CreateRect("Reroll", screen);
-        Place(rerollRect, Center, new Vector2(0f, -410f), new Vector2(620f, 64f));
+        Place(rerollRect, Center, new Vector2(0f, -320f), new Vector2(700f, 70f));
         rerollButton = AddButton(rerollRect, "", 28f, cardColor, onReroll);
         rerollText = rerollButton.GetComponentInChildren<TextMeshProUGUI>();
     }
@@ -132,12 +132,12 @@ public class ClueScreen : MonoBehaviour
     private Card BuildCard(RectTransform screen, int index, float x, Color cardColor)
     {
         RectTransform rect = CreateRect("Card" + (index + 1), screen);
-        Place(rect, Center, new Vector2(x, -70f), CardSize);
+        Place(rect, Center, new Vector2(x, 60f), CardSize);
 
         Card card = new Card { button = AddButton(rect, "", 27f, cardColor, () => onChosen(clues[index])) };
 
         RectTransform stripe = CreateRect("Stripe", rect);
-        Place(stripe, TopCenter, Vector2.zero, new Vector2(CardSize.x, 10f));
+        Place(stripe, TopCenter, new Vector2(0f, -6f), new Vector2(CardSize.x - 32f, 8f));
         card.stripe = AddImage(stripe, Color.white);
 
         RectTransform icon = CreateRect("Icon", rect);

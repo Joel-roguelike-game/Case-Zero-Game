@@ -16,7 +16,7 @@ public class ControlsScreen : MonoBehaviour
 {
     private const int Rows = 6;
     private const float RowSpacing = 85f;
-    private const float FirstRowY = 260f;
+    private const float FirstRowY = 265f;
     private const float ColumnX = 410f;
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 LabelSize = new Vector2(370f, 65f);
@@ -118,8 +118,6 @@ public class ControlsScreen : MonoBehaviour
 
     private void Build(RectTransform screen, Color buttonColor, UnityAction onBack)
     {
-        ((RectTransform)screen.Find("Title")).anchoredPosition = new Vector2(0f, 420f);
-
         for (int i = 0; i < keyTexts.Length; i++)
         {
             GameControl rowControl = (GameControl)i;
@@ -137,17 +135,12 @@ public class ControlsScreen : MonoBehaviour
         }
 
         RectTransform help = CreateRect("Help", screen);
-        Place(help, Center, new Vector2(0f, -265f), new Vector2(1500f, 90f));
+        Place(help, Center, new Vector2(0f, -285f), new Vector2(1500f, 90f));
         AddText(help, 26f, TextAlignmentOptions.Center).text =
             "Pulsa una tecla de la lista para cambiarla. Si la nueva ya se usa en otra acción, se intercambian.\nEscape siempre abre y cierra el menú.";
 
-        RectTransform back = CreateRect("Back", screen);
-        Place(back, Center, new Vector2(-260f, -410f), new Vector2(460f, 75f));
-        AddButton(back, "Volver", 32f, buttonColor, onBack);
-
-        RectTransform reset = CreateRect("Reset", screen);
-        Place(reset, Center, new Vector2(260f, -410f), new Vector2(460f, 75f));
-        AddButton(reset, "Restablecer", 32f, buttonColor, () =>
+        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
+        MenuLayout.AddBottomButton(screen, "Reset", "Restablecer", true, buttonColor, () =>
         {
             ControlBindings.Reset();
             Refresh();

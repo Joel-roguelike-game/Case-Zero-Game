@@ -20,11 +20,15 @@ public static class UIBuilder
 
     // Radio de las esquinas redondeadas y tamaño de los dibujos hechos por código
     private const int CornerRadius = 14;
+    private const float OutlineWidth = 2f;
     private const int ArrowPixels = 32;
     private const int EdgePixels = 64;
 
+    private static readonly Color BorderColor = new Color(0.36f, 0.36f, 0.44f);
+
     private static Sprite squareSprite;
     private static Sprite roundedSprite;
+    private static Sprite outlineSprite;
     private static Sprite arrowSprite;
     private static Sprite edgeSprite;
 
@@ -90,6 +94,25 @@ public static class UIBuilder
         image.type = Image.Type.Sliced;
     }
 
+    // Solo la línea de fuera, con las esquinas redondeadas
+    public static void SetOutline(Image image)
+    {
+        if (outlineSprite == null)
+            outlineSprite = CreateRoundedSprite(OutlineWidth);
+
+        image.sprite = outlineSprite;
+        image.type = Image.Type.Sliced;
+    }
+
+    public static Image AddBorder(RectTransform parent)
+    {
+        RectTransform rect = CreateRect("Border", parent);
+        Stretch(rect);
+        Image border = AddImage(rect, BorderColor);
+        SetOutline(border);
+        return border;
+    }
+
     /*
      * Deja solo el borde de la imagen, que se desvanece hacia dentro. thickness es lo que
      * ocupa: es el mismo en los cuatro lados, tenga la imagen la forma que tenga.
@@ -129,9 +152,9 @@ public static class UIBuilder
     /*
      * Un cuadrado con las 4 esquinas redondas. border le dice a Unity qué parte son esquinas:
      * al estirarlo solo crece el centro. Un punto está dentro si dista menos del radio del
-     * centro de la esquina más cercana.
+     * centro de la esquina más cercana. Con thickness, solo se pinta esa franja del borde.
      */
-    private static Sprite CreateRoundedSprite()
+    private static Sprite CreateRoundedSprite(float thickness = 0f)
     {
         const int size = (CornerRadius * 2) + 4;
 
@@ -139,7 +162,9 @@ public static class UIBuilder
         {
             float dx = x - Mathf.Clamp(x, CornerRadius, size - CornerRadius);
             float dy = y - Mathf.Clamp(y, CornerRadius, size - CornerRadius);
-            return Mathf.Clamp01(CornerRadius - new Vector2(dx, dy).magnitude + 0.5f);
+            float depth = CornerRadius - new Vector2(dx, dy).magnitude;
+            float alpha = Mathf.Clamp01(depth + 0.5f);
+            return thickness > 0f ? alpha * Mathf.Clamp01(thickness - depth + 0.5f) : alpha;
         });
     }
 
@@ -219,6 +244,8 @@ public static class UIBuilder
         // El color de la imagen se multiplica por el del estado del botón
         Image image = AddImage(rect, Color.white);
         image.raycastTarget = true;
+        SetRounded(image);
+        AddBorder(rect);
 
         Button button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
@@ -237,6 +264,46 @@ public static class UIBuilder
         AddText(label, fontSize, TextAlignmentOptions.Center).text = text;
 
         return button;
+    }
+
+    /*
+     * Fila de textos e iconos, uno detrás de otro. Unity los coloca según lo que ocupa cada
+     * uno: si cambia un número, los demás se corren solos.
+     */
+    public static RectTransform AddRow(Transform parent, string rowName, TextAnchor alignment)
+    {
+        RectTransform rect = CreateRect(rowName, parent);
+        HorizontalLayoutGroup row = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.childAlignment = alignment;
+        row.spacing = 8f;
+        row.childControlWidth = true;
+        row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = false;
+        return rect;
+    }
+
+    public static TextMeshProUGUI AddRowText(Transform row, string textName, float fontSize)
+    {
+        TextMeshProUGUI text = AddText(CreateRect(textName, row), fontSize, TextAlignmentOptions.Center);
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        return text;
+    }
+
+    // Con el ancho que le toca según la forma del dibujo
+    public static Image AddRowIcon(Transform row, Sprite sprite, float height)
+    {
+        Image icon = AddImage(CreateRect("Icon", row), Color.white);
+        icon.sprite = sprite;
+        LayoutElement size = icon.gameObject.AddComponent<LayoutElement>();
+        size.preferredHeight = height;
+        size.preferredWidth = height * sprite.rect.width / sprite.rect.height;
+        return icon;
+    }
+
+    public static void AddRowSpace(Transform row, float width)
+    {
+        CreateRect("Space", row).gameObject.AddComponent<LayoutElement>().preferredWidth = width;
     }
 
     // Para textos que pueden cambiar de largo, como el nombre de una tecla: encoge la letra

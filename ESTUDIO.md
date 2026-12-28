@@ -1809,3 +1809,39 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Leer un botón apagado.** Los botones sin oro suficiente no reaccionan al ratón. Pero ahí es justo cuando quieres saber si te compensa ahorrar. Por eso `GetHovered` mira si el ratón está dentro del rectángulo, sin preguntar al botón.
 
 **Para practicar.** Haz que cada objeto comprado encarezca los demás un 10 %. ¿Dónde guardarías cuántos se han vendido? Pista: `offers` ya lo sabe.
+
+## 104. Un mismo aspecto para todos los menús
+
+**Dónde:** `MenuLayout` (nuevo), `UIBuilder` (`SetOutline`, `AddBorder` y `AddRow`), `ShopScreen`, `AmmoVisuals` (`Crop`) y `GameMenu.Build`.
+
+**El problema de copiar.** Antes cada pantalla movía su título y sus botones con números propios: uno a 420, otro a 440, "Volver" a la derecha o en el centro. Cambiar el estilo era tocar nueve archivos y olvidarse de alguno. Ahora `MenuLayout.CreateScreen` pone fondo, marco, título, descripción y línea, y nadie más los toca. Cambia `AccentColor` ahí y cambian todas.
+
+**Constantes con nombre en vez de números sueltos.** El contenido va de `-HalfWidth` a `HalfWidth` y empieza en `Top`. Las tarjetas de la tienda se calculan con eso: 3 de 520 con 20 de hueco son 1600, justo lo mismo que los dos botones de arriba. Por eso los bordes quedan alineados.
+
+**Un borde que sirve para cualquier tamaño.** `SetOutline` usa un dibujo muy pequeño partido en 9 trozos (*9-slice*): las esquinas no se estiran, los lados se estiran en una dirección y el centro, en las dos. El mismo dibujo sirve para un botón y para el marco de toda la pantalla. Para que sea solo una línea, cada píxel mira a qué distancia está del borde y se pinta si es menos de 2.
+
+**Filas que se colocan solas.** "150 (moneda) ( -> 200 (moneda) )" cambia de ancho con cada precio. Con posiciones fijas, un 1000 pisaría la moneda. `HorizontalLayoutGroup` pregunta a cada hijo cuánto ocupa y los pone en fila. Los textos ya lo saben; a los dibujos se lo dice un `LayoutElement`.
+
+**Recortar un dibujo.** La moneda del suelo tiene espacio vacío alrededor, y en un menú ese hueco la separaría del número. `Crop` crea otro `Sprite` que usa la misma textura, pero solo una parte: no se duplica ningún píxel.
+
+**Ordenar una lista.** `offers.Sort((a, b) => a.item.rarity.CompareTo(b.item.rarity))`. `CompareTo` contesta negativo, cero o positivo: quién va antes. Si intercambias `a` y `b`, sale de mayor a menor.
+
+**Un precio que se calcula en un solo sitio.** La tienda enseña el siguiente precio y `BuyAmmo` lo aplica. Los dos usan `NextAmmoPrice`. Si cada uno hiciera su cuenta, un día cambiarías una y la tienda mentiría.
+
+**Para practicar.** Crea una pantalla de prueba con `MenuLayout.CreateScreen`, dos `AddColumnButton` y un `AddPanelText`. ¿Cuántos números has tenido que inventarte?
+
+## 105. Daño que respeta a los dormidos, y una bala que vuela de punta
+
+**Dónde:** `EnemyCombat.FindNearest`, `PlayerAttack.Explode`, `LeveePassive`, `LeveeActive`, `ItemStrongestTarget`, y `EnemyProjectile` con su prefab.
+
+**Por qué despertaban.** `EnemyCombat.Alive` tiene a todos los vivos, también a los dormidos. Levee la recorre para repartir su daño, y a un dormido lo despierta perder vida. Un solo disparo despertaba los 25 de la sala.
+
+**Dónde poner la condición.** Lo cómodo sería en `ReceiveHit`: "si duerme, no recibe daño". Pero ahí ya no se sabe si el golpe era directo o repartido, y no podrías despertarlos disparándoles. La condición va donde se *eligen* los objetivos: quien reparte se salta a los dormidos, y quien apunta no.
+
+**Arreglar uno y ganar tres.** La plaga de Zhex, el objeto que salta a otro enemigo y el rebote de los Chakrams preguntan lo mismo: "¿cuál es el más cercano?". Los tres usan `FindNearest`, así que un `enemy.IsAsleep` ahí los cambia a la vez. Es la ventaja de no copiar una búsqueda en cada sitio.
+
+**Girar hacia donde vuela.** Un cuadrado se ve igual en cualquier dirección, pero una bala no. `Mathf.Atan2(y, x)` da el ángulo de una dirección en radianes, `Rad2Deg` lo pasa a grados, y `Quaternion.Euler(0, 0, ángulo)` lo convierte en un giro. Al girar el objeto gira también su collider: lo que ves es lo que golpea.
+
+**Una prueba que pueda fallar.** Comprobar solo que el dormido no recibe daño saldría bien aunque Levee dejara de repartir. Por eso hay siempre otro despierto al lado que *sí* debe recibirlo. Y al final se golpea al dormido, para saber que podía despertar.
+
+**Para practicar.** Cambia la escala del prefab `EnemyProjectile` a 6 x 6 y dispara en diagonal: ¿qué ves ahora que antes no se notaba? Después busca quién más recorre `EnemyCombat.Alive` y decide si debería saltarse a los dormidos.

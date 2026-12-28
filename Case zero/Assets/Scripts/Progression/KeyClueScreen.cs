@@ -30,11 +30,11 @@ public class KeyClueScreen : MonoBehaviour
     // Elecciones de una run: al terminar los pisos 1, 3, 5 y 7
     private const int ChoicesPerRun = 4;
 
-    // A 1920 x 1080. En 4:3 se ven unos 830 a cada lado del centro
-    private const float ColumnX = 410f;
-    private const float FirstRowY = 235f;
-    private const float RowSpacing = 158f;
-    private static readonly Vector2 RowSize = new Vector2(790f, 145f);
+    private const float ColumnX = 405f;
+    private const float HeaderY = 305f;
+    private const float FirstRowY = 200f;
+    private const float RowSpacing = 156f;
+    private static readonly Vector2 RowSize = new Vector2(785f, 145f);
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
     private const string PassiveColor = "#FFD27F";
@@ -166,12 +166,10 @@ public class KeyClueScreen : MonoBehaviour
         lockedBackground.a = 1f;
 
         title = screen.Find("Title").GetComponent<TextMeshProUGUI>();
-        Place(title.rectTransform, Center, new Vector2(0f, 440f), new Vector2(1600f, 100f));
-        title.fontSize = 68f;
 
-        passiveHeader = AddLine(screen, "PassiveHeader", new Vector2(-ColumnX, 340f), RowSize.x, 34f);
-        activeHeader = AddLine(screen, "ActiveHeader", new Vector2(ColumnX, 340f), RowSize.x, 34f);
-        info = AddLine(screen, "Info", new Vector2(0f, -390f), 1600f, 32f);
+        passiveHeader = AddLine(screen, "PassiveHeader", new Vector2(-ColumnX, HeaderY), RowSize.x, 34f);
+        activeHeader = AddLine(screen, "ActiveHeader", new Vector2(ColumnX, HeaderY), RowSize.x, 34f);
+        info = AddLine(screen, "Info", new Vector2(0f, MenuLayout.BottomButtonY), 1600f, 32f);
 
         for (int i = 0; i < PlayerStats.KeyCluesPerAbility; i++)
         {

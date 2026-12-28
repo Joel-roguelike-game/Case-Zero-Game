@@ -22,7 +22,7 @@ public class ReplaceScreen : MonoBehaviour
 {
     private const float ReadyDelay = 0.5f;
     private const float ButtonSpacing = 255f;
-    private const float PanelX = 360f;
+    private const float PanelX = 460f;
     private static readonly Vector2 ButtonSize = new Vector2(240f, 120f);
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
@@ -123,32 +123,25 @@ public class ReplaceScreen : MonoBehaviour
 
     private void Build(RectTransform screen, Color buttonColor)
     {
-        RectTransform title = (RectTransform)screen.Find("Title");
-        title.anchoredPosition = new Vector2(0f, 440f);
-        title.sizeDelta = new Vector2(1600f, 90f);
-        title.GetComponent<TextMeshProUGUI>().fontSize = 60f;
-
         newPanel = CreatePanel(screen, "Nuevo", -PanelX);
         oldPanel = CreatePanel(screen, "Lo dejas en el suelo", PanelX);
 
         for (int i = 0; i < PlayerItems.MaxItems; i++)
             BuildButton(screen, i, buttonColor);
 
-        RectTransform leave = CreateRect("Leave", screen);
-        Place(leave, Center, new Vector2(0f, -330f), new Vector2(560f, 70f));
-        leaveButton = AddButton(leave, "No cambiar ninguno", 30f, buttonColor, Close);
+        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", "No cambiar ninguno", false, buttonColor, Close);
     }
 
     private static ItemPanel CreatePanel(RectTransform screen, string caption, float x)
     {
         RectTransform label = CreateRect("Caption", screen);
-        Place(label, Center, new Vector2(x, 340f), new Vector2(ItemPanel.Width, 44f));
+        Place(label, Center, new Vector2(x, 300f), new Vector2(ItemPanel.Width, 44f));
         AddText(label, 28f, TextAlignmentOptions.Center).text = caption;
 
         // Por arriba: los que no tienen pasiva son más bajos
         ItemPanel panel = ItemPanel.Create(screen);
         RectTransform rect = (RectTransform)panel.transform;
-        Place(rect, Center, new Vector2(x, 310f), rect.sizeDelta);
+        Place(rect, Center, new Vector2(x, 270f), rect.sizeDelta);
         rect.pivot = new Vector2(0.5f, 1f);
         return panel;
     }
@@ -156,7 +149,7 @@ public class ReplaceScreen : MonoBehaviour
     private void BuildButton(RectTransform screen, int slot, Color buttonColor)
     {
         RectTransform rect = CreateRect("Slot" + (slot + 1), screen);
-        Place(rect, Center, new Vector2(ButtonSpacing * (slot - ((PlayerItems.MaxItems - 1) / 2f)), -160f), ButtonSize);
+        Place(rect, Center, new Vector2(ButtonSpacing * (slot - ((PlayerItems.MaxItems - 1) / 2f)), -170f), ButtonSize);
         Button button = AddButton(rect, "", 22f, buttonColor, () => Choose(slot));
         buttons.Add(button);
 

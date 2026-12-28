@@ -29,7 +29,8 @@ using static UIBuilder;
  * - Final de la run, por muerte, desde la pausa o por completarla: estadísticas, volver al lobby o al
  *   menú principal. Las dos usan la misma pantalla con otro título.
  *
- * Se muestran sobre la escena de juego, en pausa. El menú se crea solo al abrir el
+ * Se muestran sobre la escena de juego, en pausa, y la tapan entera. MenuLayout les da el
+ * mismo aspecto a todas. El menú se crea solo al abrir el
  * juego y se conserva al recargar la escena, que es como se reinicia la run.
  */
 public class GameMenu : MonoBehaviour
@@ -55,19 +56,18 @@ public class GameMenu : MonoBehaviour
 
     [Header("Colors")]
     public Color menuBackground = new Color(0.05f, 0.05f, 0.07f, 1f);
-    public Color pauseBackground = new Color(0.05f, 0.05f, 0.07f, 0.8f);
-    public Color deathBackground = new Color(0.08f, 0f, 0f, 0.85f);
+    public Color deathBackground = new Color(0.1f, 0.02f, 0.03f, 1f);
     public Color buttonColor = new Color(0.2f, 0.2f, 0.26f);
 
     private const int SortingOrder = 100;
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
-    private static readonly Vector2 ButtonSize = new Vector2(480f, 70f);
-    private static readonly Vector2 CardSize = new Vector2(360f, 400f);
-    private const float CardSpacing = 380f;
+    private static readonly Vector2 SaveCardSize = new Vector2(520f, 320f);
+    private const float SaveCardSpacing = 540f;
 
-    // Más estrechas: así caben 5 personajes también en ventanas de 4:3
-    private static readonly Vector2 ClassCardSize = new Vector2(310f, 400f);
-    private const float ClassCardSpacing = 325f;
+    // Caben 5 personajes, también en ventanas de 4:3
+    private static readonly Vector2 ClassCardSize = new Vector2(308f, 460f);
+    private const float ClassCardSpacing = 322f;
+    private const float CardY = 60f;
 
     // Carpeta dentro de Resources
     private const string ClassFolder = "Classes";
@@ -101,6 +101,7 @@ public class GameMenu : MonoBehaviour
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
     private TextMeshProUGUI deathTitle;
+    private TextMeshProUGUI deathSubtitle;
     private TextMeshProUGUI deathInfo;
     private readonly Button[] saveButtons = new Button[SaveSystem.SlotCount];
     private CanvasGroup deathGroup;
@@ -596,8 +597,8 @@ public class GameMenu : MonoBehaviour
         if (screen == MenuScreen.Main)
         {
             saveInfo.text = SaveSystem.HasSlot
-                ? $"Archivo {SaveSystem.CurrentSlot}   {GetSaveText(SaveSystem.Current, "   ")}"
-                : "";
+                ? $"{Highlight("Archivo " + SaveSystem.CurrentSlot)}\n{GetSaveText(SaveSystem.Current, "\n")}"
+                : $"{Highlight("Sin archivo")}\nAl jugar eliges en cuál se guarda tu progreso.";
             SelectFirstButton(mainScreen);
         }
         else if (screen == MenuScreen.SaveSelect)
@@ -607,7 +608,7 @@ public class GameMenu : MonoBehaviour
         }
         else if (screen is MenuScreen.Death or MenuScreen.RunEnd)
         {
-            deathTitle.text = GetEndTitle(screen);
+            (deathTitle.text, deathSubtitle.text) = GetEndTitle(screen);
             deathInfo.text = RunManager.Instance != null ? RunManager.Instance.GetStatistics() : "";
         }
         else if (screen == MenuScreen.ClassSelect)
@@ -641,13 +642,18 @@ public class GameMenu : MonoBehaviour
         }
     }
 
-    private static string GetEndTitle(MenuScreen screen)
+    private static (string title, string subtitle) GetEndTitle(MenuScreen screen)
     {
         if (screen == MenuScreen.Death)
-            return "Has muerto";
+            return ("Has muerto", "Tu investigación termina aquí");
 
         bool complete = RunManager.Instance != null && RunManager.Instance.IsRunComplete;
-        return complete ? "Run completada" : "Fin de la run";
+        return complete ? ("Run completada", "Has llegado al final de las ruinas") : ("Fin de la run", "Has dejado la investigación a medias");
+    }
+
+    private static string Highlight(string text)
+    {
+        return $"<size=130%><color=#{ColorUtility.ToHtmlStringRGB(MenuLayout.AccentColor)}>{text}</color></size>";
     }
 
     // Permite usar los menús también con el teclado
@@ -715,104 +721,106 @@ public class GameMenu : MonoBehaviour
         AddCanvas(gameObject, SortingOrder);
         gameObject.AddComponent<GraphicRaycaster>();
 
-        mainScreen = CreateScreen("Main", "Case Zero", menuBackground);
-        CreateButton(mainScreen, "Start", "Jugar", 20f, Play);
-        CreateButton(mainScreen, "Saves", "Archivos de guardado", -70f, () => Show(MenuScreen.SaveSelect));
-        CreateButton(mainScreen, "Tutorial", "Cómo jugar", -160f, () => Show(MenuScreen.Tutorial));
-        CreateButton(mainScreen, "Settings", "Configuración", -250f, () => Show(MenuScreen.Settings));
-        CreateButton(mainScreen, "Quit", "Salir del juego", -340f, QuitGame);
-        saveInfo = CreateInfo(mainScreen);
+        mainScreen = CreateScreen("Main", "Case Zero", "Desciende por las ruinas de Ephidra");
+        CreateButton(mainScreen, "Start", "Jugar", 0, Play);
+        CreateButton(mainScreen, "Saves", "Archivos de guardado", 1, () => Show(MenuScreen.SaveSelect));
+        CreateButton(mainScreen, "Tutorial", "Cómo jugar", 2, () => Show(MenuScreen.Tutorial));
+        CreateButton(mainScreen, "Settings", "Configuración", 3, () => Show(MenuScreen.Settings));
+        CreateBottomButton(mainScreen, "Quit", "Salir del juego", QuitGame);
+        saveInfo = CreateSideText(mainScreen, 38f);
 
         BuildSaveScreen();
         BuildClassScreen();
+        BuildSettingsScreen();
 
-        settingsScreen = CreateScreen("SettingsScreen", "Configuración", menuBackground);
-        fullscreenButton = CreateButton(settingsScreen, "Fullscreen", "", 80f, () =>
+        pauseScreen = CreateScreen("Pause", "Pausa", "La partida te espera");
+        CreateButton(pauseScreen, "Resume", "Continuar", 0, Resume);
+        CreateButton(pauseScreen, "Tutorial", "Cómo jugar", 1, () => Show(MenuScreen.Tutorial));
+        CreateButton(pauseScreen, "Settings", "Configuración", 2, () => Show(MenuScreen.Settings));
+        finishButton = CreateBottomButton(pauseScreen, "Finish", "Terminar run", FinishRun);
+        runInfo = CreateSideText(pauseScreen, 38f);
+
+        // Deja sitio debajo para los objetos
+        runInfo.rectTransform.offsetMin = new Vector2(36f, 220f);
+        pauseItems = PauseItems.Create(pauseScreen);
+
+        deathScreen = MenuLayout.CreateScreen(transform, "Death", "", "", deathBackground);
+        deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
+        deathTitle = deathScreen.Find("Title").GetComponent<TextMeshProUGUI>();
+        deathSubtitle = deathScreen.Find("Subtitle").GetComponent<TextMeshProUGUI>();
+        CreateButton(deathScreen, "Lobby", "Volver al lobby (R)", 0, ReturnToLobby);
+        CreateButton(deathScreen, "MainMenu", "Menú principal", 1, ReturnToMainMenu);
+        deathInfo = CreateSideText(deathScreen, 42f);
+
+        clueScreen = CreateScreen("ClueSelect", "Elige una pista", "Mejora una estadística hasta el final de la run");
+        clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
+
+        detailsScreen = CreateScreen("ClassDetails", "", "Ficha del personaje");
+        classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect));
+
+        shopScreen = CreateScreen("Shop", "Vendedor", "Gasta oro para comprar objetos, munición o pistas");
+        shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
+
+        controlsScreen = CreateScreen("Controls", "Controles", "Elige qué tecla usa cada acción");
+        controls = ControlsScreen.Create(controlsScreen, buttonColor, () => Show(MenuScreen.Settings));
+
+        tutorialScreen = CreateScreen("Tutorial", "Cómo jugar", "Elige un apartado para leerlo");
+        tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
+
+        replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", "Tienes los huecos llenos");
+        replace = ReplaceScreen.Create(replaceScreen, buttonColor);
+
+        smithScreen = CreateScreen("Smith", "Elige una evolución", "El arma cambia hasta el final de la run");
+        smith = SmithScreen.Create(smithScreen, buttonColor, Resume);
+
+        keyClueScreen = CreateScreen("KeyClue", "", "Cambian cómo funcionan tus habilidades");
+        keyClues = KeyClueScreen.Create(keyClueScreen, buttonColor, ChooseKeyClue);
+    }
+
+    private void BuildSettingsScreen()
+    {
+        settingsScreen = CreateScreen("SettingsScreen", "Configuración", "Se guarda para todas las partidas");
+        fullscreenButton = CreateButton(settingsScreen, "Fullscreen", "", 0, () =>
         {
             GameSettings.ToggleFullscreen();
             RefreshSettings();
         });
-        vSyncButton = CreateButton(settingsScreen, "VSync", "", -10f, () =>
+        vSyncButton = CreateButton(settingsScreen, "VSync", "", 1, () =>
         {
             GameSettings.ToggleVSync();
             RefreshSettings();
         });
-        frameLimitButton = CreateButton(settingsScreen, "FrameLimit", "", -100f, () =>
+        frameLimitButton = CreateButton(settingsScreen, "FrameLimit", "", 2, () =>
         {
             GameSettings.NextFrameLimit();
             RefreshSettings();
         });
-        CreateButton(settingsScreen, "Controls", "Controles", -190f, () => Show(MenuScreen.Controls));
-        CreateButton(settingsScreen, "Back", "Volver", -310f, () => Show(homeScreen));
+        CreateButton(settingsScreen, "Controls", "Controles", 3, () => Show(MenuScreen.Controls));
+        CreateBottomButton(settingsScreen, "Back", "Volver", () => Show(homeScreen));
 
-        pauseScreen = CreateScreen("Pause", "Pausa", pauseBackground);
-        CreateButton(pauseScreen, "Resume", "Continuar", 20f, Resume);
-        CreateButton(pauseScreen, "Tutorial", "Cómo jugar", -70f, () => Show(MenuScreen.Tutorial));
-        CreateButton(pauseScreen, "Settings", "Configuración", -160f, () => Show(MenuScreen.Settings));
-        finishButton = CreateButton(pauseScreen, "Finish", "Terminar run", -250f, FinishRun);
-
-        RectTransform info = CreateRect("RunInfo", pauseScreen);
-        Place(info, Center, new Vector2(510f, -25f), new Vector2(460f, 240f));
-        runInfo = AddText(info, 38f, TextAlignmentOptions.Left);
-        pauseItems = PauseItems.Create(pauseScreen);
-
-        deathScreen = CreateScreen("Death", "Has muerto", deathBackground);
-        deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
-        deathTitle = deathScreen.Find("Title").GetComponent<TextMeshProUGUI>();
-        deathInfo = CreateInfo(deathScreen);
-        Place(deathInfo.rectTransform, Center, new Vector2(0f, 50f), new Vector2(1000f, 200f));
-        CreateButton(deathScreen, "Lobby", "Volver al lobby (R)", -110f, ReturnToLobby);
-        CreateButton(deathScreen, "MainMenu", "Menú principal", -200f, ReturnToMainMenu);
-
-        clueScreen = CreateScreen("ClueSelect", "Elige una pista", pauseBackground);
-        clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
-
-        detailsScreen = CreateScreen("ClassDetails", "", menuBackground);
-        classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect));
-
-        shopScreen = CreateScreen("Shop", "Vendedor", pauseBackground);
-        shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
-
-        controlsScreen = CreateScreen("Controls", "Controles", menuBackground);
-        controls = ControlsScreen.Create(controlsScreen, buttonColor, () => Show(MenuScreen.Settings));
-
-        tutorialScreen = CreateScreen("Tutorial", "Cómo jugar", menuBackground);
-        tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
-
-        replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", pauseBackground);
-        replace = ReplaceScreen.Create(replaceScreen, buttonColor);
-
-        smithScreen = CreateScreen("Smith", "Elige una evolución", pauseBackground);
-        smith = SmithScreen.Create(smithScreen, buttonColor, Resume);
-
-        keyClueScreen = CreateScreen("KeyClue", "", menuBackground);
-        keyClues = KeyClueScreen.Create(keyClueScreen, buttonColor, ChooseKeyClue);
+        CreateSideText(settingsScreen, 30f).text =
+            $"{Highlight("Pantalla completa")}\nEl juego ocupa todo el monitor.\n\n" +
+            $"{Highlight("VSync")}\nEvita que la imagen se parta al moverte. El monitor decide los FPS.\n\n" +
+            $"{Highlight("Límite de FPS")}\nReduce el calor y el ruido del ordenador. Solo se puede cambiar sin VSync.\n\n" +
+            $"{Highlight("Controles")}\nCambia las teclas de cada acción.";
     }
 
     private void BuildSaveScreen()
     {
-        saveScreen = CreateScreen("SaveSelect", "Elige archivo", menuBackground);
+        saveScreen = CreateScreen("SaveSelect", "Elige archivo", "Cada uno guarda su propio progreso");
 
         for (int i = 0; i < saveButtons.Length; i++)
         {
             int slot = i + 1;
-            float x = CardSpacing * (i - ((saveButtons.Length - 1) / 2f));
+            float x = SaveCardSpacing * (i - ((saveButtons.Length - 1) / 2f));
             RectTransform card = CreateRect("Save" + slot, saveScreen);
-            Place(card, Center, new Vector2(x, -30f), new Vector2(CardSize.x, 280f));
+            Place(card, Center, new Vector2(x, CardY), SaveCardSize);
 
             // El texto lo pone RefreshSaves cada vez que se abre la pantalla
-            saveButtons[i] = AddButton(card, "", 27f, buttonColor, () => ChooseSave(slot));
+            saveButtons[i] = AddButton(card, "", 30f, buttonColor, () => ChooseSave(slot));
         }
 
-        CreateButton(saveScreen, "Back", "Volver", -260f, () => Show(MenuScreen.Main));
-    }
-
-    // Línea de datos entre el título y los botones
-    private static TextMeshProUGUI CreateInfo(RectTransform screen)
-    {
-        RectTransform rect = CreateRect("Info", screen);
-        Place(rect, Center, new Vector2(0f, 110f), new Vector2(1000f, 50f));
-        return AddText(rect, 32f, TextAlignmentOptions.Center);
+        CreateBottomButton(saveScreen, "Back", "Volver", () => Show(MenuScreen.Main));
     }
 
     /*
@@ -821,7 +829,7 @@ public class GameMenu : MonoBehaviour
      */
     private void BuildClassScreen()
     {
-        classScreen = CreateScreen("ClassSelect", "Elige personaje", menuBackground);
+        classScreen = CreateScreen("ClassSelect", "Elige personaje", "Pulsa uno para ver su ficha");
         Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
         Classes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
 
@@ -832,11 +840,11 @@ public class GameMenu : MonoBehaviour
         {
             SOPlayerClass playerClass = Classes[i];
             RectTransform card = CreateRect(playerClass.name, classScreen);
-            Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), -60f), ClassCardSize);
+            Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), CardY), ClassCardSize);
             AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ViewClass(playerClass));
         }
 
-        CreateButton(classScreen, "Back", "Volver", -340f, CloseClassScreen);
+        CreateBottomButton(classScreen, "Back", "Volver", CloseClassScreen);
     }
 
     // Los datos salen del asset: si cambian, la tarjeta también
@@ -851,28 +859,25 @@ public class GameMenu : MonoBehaviour
                $"Focus: {c.active.focusCost} / {c.maxFocus}";
     }
 
-    /*
-     * Pantalla con fondo y título. El fondo recibe los clics para que no lleguen a lo de detrás.
-     */
-    private RectTransform CreateScreen(string screenName, string title, Color background)
+    private RectTransform CreateScreen(string screenName, string title, string subtitle)
     {
-        RectTransform screen = CreateRect(screenName, transform);
-        Stretch(screen);
-        AddImage(screen, background).raycastTarget = true;
-
-        RectTransform label = CreateRect("Title", screen);
-        Place(label, Center, new Vector2(0f, 230f), new Vector2(1000f, 130f));
-        AddText(label, 96f, TextAlignmentOptions.Center).text = title;
-
-        return screen;
+        return MenuLayout.CreateScreen(transform, screenName, title, subtitle, menuBackground);
     }
 
-    private Button CreateButton(RectTransform screen, string buttonName, string text, float y, UnityAction onClick)
+    private Button CreateButton(RectTransform screen, string buttonName, string text, int index, UnityAction onClick)
     {
-        RectTransform rect = CreateRect(buttonName, screen);
-        Place(rect, Center, new Vector2(0f, y), ButtonSize);
+        return MenuLayout.AddColumnButton(screen, buttonName, text, index, buttonColor, onClick);
+    }
 
-        return AddButton(rect, text, 32f, buttonColor, onClick);
+    private Button CreateBottomButton(RectTransform screen, string buttonName, string text, UnityAction onClick)
+    {
+        return MenuLayout.AddBottomButton(screen, buttonName, text, false, buttonColor, onClick);
+    }
+
+    // Texto del panel que hay a la derecha de los botones
+    private static TextMeshProUGUI CreateSideText(RectTransform screen, float fontSize)
+    {
+        return MenuLayout.AddPanelText(MenuLayout.AddPanel(screen, MenuLayout.SidePanel), fontSize);
     }
 
     private static void SetButtonText(Button button, string text)

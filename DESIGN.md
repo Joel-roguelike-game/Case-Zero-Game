@@ -624,7 +624,7 @@ Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redon
 **Vendedor (Joel).** Los precios vuelven al inicial al salir de la sala.
 - **Munición (25-12-2026):** un 20 % de la máxima por 100 de oro. El precio se duplica con cada compra (200, 400...). Con la munición llena no vende.
 - **Pistas (26-12-2026):** 150 de oro la primera, y cada compra encarece la siguiente en 50 (200, 250...).
-- **Objetos (28-12-2026):** ofrece 3, y se pueden comprar todos. Salen con las mismas probabilidades por piso que en los maletines. Al poner el ratón encima se ve qué hace cada uno. Precios:
+- **Objetos (28-12-2026):** ofrece 3, ordenados de menor a mayor rareza, y se pueden comprar todos. Salen con las mismas probabilidades por piso que en los maletines. Al poner el ratón encima se ve qué hace cada uno. Precios:
 
 | Común | Raro | Único | Legendario | Reliquia |
 |---|---|---|---|---|
@@ -633,6 +633,15 @@ Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redon
 Reglas de Claude para los objetos comprados, por confirmar: los 3 son distintos y ninguno es de los que ya lleva el jugador. Con los 6 huecos llenos se elige cuál se cambia: se paga al elegir, cancelar no cuesta nada y el que se quita queda en el suelo, junto al vendedor. Cada vendedor trae otros, y el precio no cambia al comprar.
 
 Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cartas, como al subir de nivel, con las rarezas del nivel actual. Las cartas se pueden cambiar por oro. No se puede cancelar una vez pagada, y al elegir se vuelve a la tienda.
+
+### Aspecto de los menús (Joel, 28-12-2026)
+
+Vale para todas las pantallas que no son de la partida en marcha:
+- Tapan el juego por completo.
+- Título arriba a la izquierda, una frase que las explica a la derecha y una línea debajo.
+- La tienda: pista y munición arriba, con su precio y el siguiente, y los 3 objetos debajo. Los precios llevan el dibujo de la moneda.
+
+Reglas de Claude, por confirmar: marco y botones con borde, el botón de salir siempre abajo a la izquierda, un panel de datos a la derecha en los menús de botones, y el borde de cada objeto de la tienda con el color de su rareza.
 
 ### Progresión entre runs y guardado
 
@@ -748,11 +757,41 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 **Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
 
+### Oleadas y enemigos menos repetitivos (Joel, 28-12-2026)
+
+**Ideas de Joel, sin hacer.** Los números y matices marcados como de Claude están por aprobar.
+
+**Oleadas.** Cada enemigo vale unas unidades y cada sala tiene una capacidad máxima. La reparte en oleadas, o la saca entera, con loadouts al azar, como "3 Squishies, 2 Shooters y 2 Bruisers".
+- Ya existe casi todo: las unidades son `roomCost` y los loadouts, `EnemyGroups`. Lo repetitivo viene del reparto: de 12 a 15 unidades en 5 a 7 oleadas son 2 o 3 enemigos cada vez, y de tamaño 2 solo hay 6 combinaciones.
+- Propuesta de Claude: las mismas unidades en 2 a 4 oleadas de tamaño desigual, con loadouts de 4 a 8 unidades. Al entrar se sortea la forma de la sala: una sola oleada grande, oleadas que crecen, o una pequeña y otra grande.
+
+**Focus.** Joel ve que todavía se gana demasiado. Cálculo aproximado de Claude, sin objetos ni pistas: una sala normal da unos 380.
+
+| | Levee | Xeno | Blade | Caela | Zhex |
+|---|---|---|---|---|---|
+| Activas que paga una sala normal | 1,3 | 0,6 | 2,5 | 1,9 | 1,5 |
+
+Propuesta de Claude: cambiar antes las oleadas y después poner un único multiplicador para todo el focus de los enemigos, como el del oro, empezando en 0,65. Objetivo: que Levee use la activa cada dos salas normales, más o menos. El coste de cada clase se ajusta después, si alguna se queda fuera.
+
+**Movimiento.** Hoy casi todos caminan en línea recta hacia el jugador.
+- **Squishy:** a menos de 5 del jugador se aleja, y embiste desde 5 o más. Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 10 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala.
+- **Shooter:** de cerca intenta un golpe cuerpo a cuerpo, con la mitad de daño. Matiz de Claude: después del golpe se aleja.
+- **Bruiser:** si falla un golpe, se queda quieto 1 o 2 s. Claude propone 1.
+- Propuesta de Claude para los que persiguen: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
+
+**Enemigos nuevos.** Son lo primordial para Joel (28-12-2026), antes que las oleadas, el focus y el movimiento. Está preparando los diseños. Primeras ideas, en el orden que propone Claude:
+1. **Ráfaga:** dispara varios proyectiles a la vez.
+2. **Kamikaze:** se aleja mientras se hincha y después corre hacia el jugador para explotar. Propuesta de Claude: que la explosión también dañe a los demás enemigos.
+3. **De pared:** se agarra a las paredes y ataca a distancia desde allí.
+4. **Sigiloso:** se vuelve casi transparente o se oculta a ratos para atacar por la espalda. Matiz de Claude: siempre con un aviso antes del golpe.
+5. **Deslizante:** carga y se desliza muy rápido hacia el jugador. Se parece a Squishy y a Abomination: falta darle algo propio.
+
 ### Escena del crimen (Joel, 28-12-2026)
 
 Los 25 enemigos ya están en la sala, por grupos y dormidos. Hay que matarlos a todos, y al final sale un maletín.
 - Un grupo despierta si el jugador está a 12 o menos de uno de ellos o si daña a uno. Los muros tapan la detección.
 - Al despertar uno, despierta todo su grupo, y solo el suyo.
+- El daño que se reparte o salta a otros no daña ni despierta a los dormidos (Joel, 28-12-2026): la pasiva y la activa de Levee, la plaga de Zhex y los objetos. Matices de Claude: tampoco las explosiones de los objetos y de Caela ni la elección del rebote de los Chakrams, y para el objeto que mejora el daño al enemigo con más vida no cuentan. Golpearlos directamente sí los despierta.
 - Se ofrece desde el piso 2, una vez por piso como mucho.
 - En la segunda, el grupo del centro rodea la caja.
 
@@ -766,7 +805,7 @@ Reglas de Claude, por confirmar:
 **Sala de Phel:** 42 x 42 (Joel; antes, 30 x 30: había poco espacio), con 4 muros en forma de T, uno por lado, con la barra hacia la pared y el palo hacia el centro. Es la última sala del piso 8 contra los Ángeles Caídos. Medidas de Claude a partir del dibujo, por confirmar: barra y palo de 4 de largo y 0,5 de grosor, con 8,25 libres entre la barra y la pared. Al ampliar la sala, cada muro se ha alejado 3 del centro y 3 de la pared. De momento son negros.
 
 El jugador no puede destruir los muros: solo Phel rompe los suyos, uno en cada umbral. Nadie los atraviesa: ni el jugador, ni los enemigos, ni sus proyectiles y golpes cuerpo a cuerpo.
-- **Balas:** se destruyen al chocar.
+- **Balas:** se destruyen al chocar. La de los enemigos es fina, de 1,2 x 0,3, y vuela de punta (Joel, 28-12-2026; antes, un cuadrado de 1,6). Color rojizo de Claude: el oscuro de antes se perdería siendo tan fina.
 - **Shooter:** antes de disparar busca un sitio desde el que tener a tiro al jugador.
 - **Melee:** rodean los muros y persiguen al jugador hasta poder golpearlo.
 - **Abomination:** un muro detiene su embestida, como el límite de la sala, y tapa su ataque en área.

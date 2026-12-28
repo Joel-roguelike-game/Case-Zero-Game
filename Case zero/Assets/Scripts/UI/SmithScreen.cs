@@ -19,10 +19,10 @@ public class SmithScreen : MonoBehaviour
     // Las dos evoluciones de cada una de las dos armas
     private const int MaxOptions = 4;
     private const float ReadyDelay = 0.5f;
-    private const float CardSpacing = 412f;
+    private const float CardSpacing = 405f;
     private const string TitleColor = "#FFD27F";
     private const string PassiveColor = "#9FD3FF";
-    private static readonly Vector2 CardSize = new Vector2(396f, 580f);
+    private static readonly Vector2 CardSize = new Vector2(385f, 620f);
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
     private readonly List<Button> cards = new();
@@ -63,7 +63,7 @@ public class SmithScreen : MonoBehaviour
 
             // Centradas, haya dos o cuatro
             float x = CardSpacing * (i - ((options.Count - 1) / 2f));
-            ((RectTransform)cards[i].transform).anchoredPosition = new Vector2(x, 10f);
+            ((RectTransform)cards[i].transform).anchoredPosition = new Vector2(x, -5f);
             texts[i].text = GetText(smith.Customer, options[i]);
         }
     }
@@ -128,17 +128,10 @@ public class SmithScreen : MonoBehaviour
 
     private void Build(RectTransform screen, Color buttonColor)
     {
-        RectTransform title = (RectTransform)screen.Find("Title");
-        title.anchoredPosition = new Vector2(0f, 410f);
-        title.sizeDelta = new Vector2(1600f, 90f);
-        title.GetComponent<TextMeshProUGUI>().fontSize = 60f;
-
         for (int i = 0; i < MaxOptions; i++)
             BuildCard(screen, i, buttonColor);
 
-        RectTransform leave = CreateRect("Leave", screen);
-        Place(leave, Center, new Vector2(0f, -360f), new Vector2(560f, 70f));
-        leaveButton = AddButton(leave, "Ahora no", 30f, buttonColor, onClose);
+        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", "Ahora no", false, buttonColor, onClose);
     }
 
     private void BuildCard(RectTransform screen, int index, Color buttonColor)

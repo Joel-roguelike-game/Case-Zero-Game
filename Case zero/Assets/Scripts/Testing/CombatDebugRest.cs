@@ -184,7 +184,7 @@ public static partial class CombatDebug
 
             yield return new WaitForSecondsRealtime(0.5f);
 
-            if (!buy.interactable || !buy.GetComponentInChildren<TextMeshProUGUI>().text.Contains($" {cost} "))
+            if (!buy.interactable || buy.transform.Find("Price/Now").GetComponent<TextMeshProUGUI>().text != cost.ToString())
                 error ??= $"el botón debería pedir {cost} y poderse pulsar";
 
             buy.onClick.Invoke();
@@ -288,6 +288,9 @@ public static partial class CombatDebug
                 error ??= $"repite {offer.item.itemName}";
             else if (offer.Price != prices[(int)offer.item.rarity])
                 error ??= $"{offer.item.itemName} cuesta {offer.Price} y debería costar {prices[(int)offer.item.rarity]}";
+
+            if (total > offer.Price && offer.item.rarity < vendor.Offers[names.Count - 2].item.rarity)
+                error ??= "no van de menor a mayor rareza";
 
             player.gold = offer.Price - 1;
 

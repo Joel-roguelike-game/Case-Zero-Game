@@ -3,7 +3,7 @@ using UnityEngine;
 /*
  * ItemStrongestTarget (Cartel de se busca: Veyra)
  *
- * Más daño al enemigo con más vida de la sala. Se comprueba en cada golpe.
+ * Más daño al enemigo con más vida de la sala, sin contar a los dormidos. Se comprueba en cada golpe.
  */
 [CreateAssetMenu(fileName = "Item", menuName = "Items/Strongest target")]
 public class ItemStrongestTarget : SOItem
@@ -16,7 +16,7 @@ public class ItemStrongestTarget : SOItem
     public override float GetDamageBonus(EnemyCombat enemy, DamageContext ctx)
     {
         foreach (EnemyCombat other in EnemyCombat.Alive)
-            if (other.CurrentHealth > enemy.CurrentHealth)
+            if (!other.IsAsleep && other.CurrentHealth > enemy.CurrentHealth)
                 return 0f;
 
         return damage;

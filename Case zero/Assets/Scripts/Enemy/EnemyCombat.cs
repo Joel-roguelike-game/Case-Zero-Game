@@ -136,7 +136,8 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Enemigo vivo más cercano a un punto, o null si no hay ninguno dentro del alcance.
+     * Enemigo vivo más cercano a un punto, o null si no hay ninguno dentro del alcance. Lo usa el
+     * daño que salta de un enemigo a otro, que no alcanza a los dormidos.
      */
     public static EnemyCombat FindNearest(Vector2 position, float range, HashSet<EnemyCombat> ignored = null)
     {
@@ -147,7 +148,7 @@ public class EnemyCombat : MonoBehaviour
         {
             float distance = Vector2.Distance(position, enemy.transform.position);
 
-            if (distance > nearestDistance || (ignored != null && ignored.Contains(enemy)))
+            if (enemy.IsAsleep || distance > nearestDistance || (ignored != null && ignored.Contains(enemy)))
                 continue;
 
             nearest = enemy;

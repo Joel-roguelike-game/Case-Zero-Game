@@ -276,9 +276,9 @@ public class LeveePassive : SOClassPassive
         if (state.finisherHit == null || !state.finisherHit.isCrit)
             return;
 
-        // Copia: los que mueren salen de Alive. isFinal: ese daño ya llevaba los aumentos
+        // Copia: los que mueren salen de Alive. A los dormidos no les llega. isFinal: ese daño ya llevaba los aumentos
         foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
-            if (other != enemy)
+            if (other != enemy && !other.IsAsleep)
                 PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * roomPart, true);
     }
 }

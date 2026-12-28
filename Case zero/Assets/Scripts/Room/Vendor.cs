@@ -47,6 +47,10 @@ public class Vendor : Interactable
     public int AmmoPrice { get; private set; } = FirstAmmoPrice;
     public int CluePrice { get; private set; } = FirstCluePrice;
 
+    // Lo que costará la siguiente si se compra una
+    public int NextAmmoPrice => AmmoPrice * AmmoPriceGrowth;
+    public int NextCluePrice => CluePrice + CluePriceGrowth;
+
     // Lo que daría comprar ahora: con la munición casi llena, menos. 0 si está llena
     public int AmmoAmount
     {
@@ -65,7 +69,7 @@ public class Vendor : Interactable
         Create<Vendor>(position, Size, BodyColor, "Vendedor").RollOffers();
     }
 
-    // Con las rarezas del piso, como los maletines, y sin repetir ninguno
+    // Con las rarezas del piso, como los maletines, y sin repetir ninguno. De menor a mayor rareza
     private void RollOffers()
     {
         List<SOItem> rolled = new();
@@ -75,11 +79,13 @@ public class Vendor : Interactable
             SOItem item = SOItem.Roll(player.Items, RunManager.Instance.Floor, rolled);
 
             if (item == null)
-                return;
+                break;
 
             rolled.Add(item);
             offers.Add(new Offer { item = item });
         }
+
+        offers.Sort((a, b) => a.item.rarity.CompareTo(b.item.rarity));
     }
 
     protected override void Interact()
@@ -102,7 +108,7 @@ public class Vendor : Interactable
 
         player.SpendGold(price);
         player.GainAmmo(amount);
-        AmmoPrice *= AmmoPriceGrowth;
+        AmmoPrice = NextAmmoPrice;
         CombatDebug.AmmoBought(player, goldBefore, price, ammoBefore, amount);
         return true;
     }
@@ -116,7 +122,7 @@ public class Vendor : Interactable
         if (!player.SpendGold(CluePrice))
             return false;
 
-        CluePrice += CluePriceGrowth;
+        CluePrice = NextCluePrice;
         GameMenu.Instance.OpenBoughtClue(this);
         return true;
     }

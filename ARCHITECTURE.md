@@ -662,7 +662,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemyProjectile
 
-- Movimiento lineal.
+- Movimiento lineal. Es alargado: Init lo gira hacia donde vuela, y halfSize es la mitad de su largo (escala x).
 - Daño al jugador.
 - Destrucción al impactar o alcanzar lifetime.
 - Se destruye al llegar a una pared. La busca con LinecastAll (tag MapBoundary y no trigger), porque sin Rigidbody2D Unity no avisa del contacto. Los muros se los pregunta a RoomMap. Mide más que el grosor de un muro: antes de dañar comprueba que ninguno tape al jugador.
@@ -778,7 +778,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 ### Grupos de enemigos: SOEnemyGroups y EnemySleep
 
 - **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination y Necromancer. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
-- **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (12, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, es lo que divide el focus.
+- **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (12, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, es lo que divide el focus. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
 
 ### Forma de la sala: SORoomLayout y RoomMap
 
@@ -907,6 +907,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - OpenBoughtClue(), que llama Vendor.BuyClue() tras cobrar, muestra una sola elección en la misma pantalla, sin tocar PendingClues, y vuelve a la tienda. clueVendor distingue los dos casos.
 - ItemReplace sirve para el suelo (OpenReplace) y para el vendedor (OpenBoughtItem). ReplaceScreen.Open() recibe qué hacer con el hueco elegido y adónde volver, así que no sabe quién la abre.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
+- **MenuLayout** da a todas el fondo opaco, el marco, el título, la descripción y la línea (CreateScreen), y coloca los botones de la columna izquierda, los de abajo y el panel de datos. El contenido va de -HalfWidth a HalfWidth y de Top hacia abajo. Una pantalla nueva debe usarlo en lugar de colocar su propio título.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.
 - ControlsScreen cambia las teclas con ControlBindings. Mientras espera una (IsListening), GameMenu no hace caso a Escape.
@@ -916,7 +917,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
-GameSettings guarda en PlayerPrefs pantalla completa, VSync y límite de FPS. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD.
+GameSettings guarda en PlayerPrefs pantalla completa, VSync y límite de FPS. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD. Todos los botones de AddButton() llevan las esquinas redondas y un hijo "Border". AddRow(), AddRowText() y AddRowIcon() hacen filas de textos e iconos que Unity coloca solas.
 
 ### DamageTextSpawner
 

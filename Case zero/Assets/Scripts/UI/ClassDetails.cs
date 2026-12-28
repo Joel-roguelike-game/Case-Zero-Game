@@ -18,12 +18,11 @@ public class ClassDetails : MonoBehaviour
     private const string ActiveColor = "#9FD3FF";
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
 
-    // A 1920 x 1080. En 4:3 se ven unos 830 a cada lado del centro
-    private static readonly Rect ShortStatsArea = new Rect(-500f, 10f, 500f, 620f);
-    private static readonly Rect ShortTextArea = new Rect(265f, 10f, 930f, 620f);
-    private static readonly Rect StatsArea = new Rect(-640f, 10f, 370f, 620f);
-    private static readonly Rect WeaponsArea = new Rect(-230f, 10f, 370f, 620f);
-    private static readonly Rect TextArea = new Rect(395f, 10f, 810f, 620f);
+    private static readonly Rect ShortStatsArea = new Rect(-550f, -20f, 500f, 650f);
+    private static readonly Rect ShortTextArea = new Rect(335f, -20f, 930f, 650f);
+    private static readonly Rect StatsArea = new Rect(-615f, -20f, 370f, 650f);
+    private static readonly Rect WeaponsArea = new Rect(-215f, -20f, 370f, 650f);
+    private static readonly Rect TextArea = new Rect(410f, -20f, 780f, 650f);
     private const float ShortFontSize = 30f;
     private const float StatsFontSize = 23f;
 
@@ -202,7 +201,6 @@ public class ClassDetails : MonoBehaviour
     private void Build(RectTransform screen, Color buttonColor, UnityAction onConfirm, UnityAction onBack)
     {
         title = screen.Find("Title").GetComponent<TextMeshProUGUI>();
-        title.rectTransform.anchoredPosition = new Vector2(0f, 420f);
 
         // Refresh coloca las estadísticas y las habilidades según la versión
         statNames = AddArea(screen, "StatNames", TextAlignmentOptions.TopLeft);
@@ -219,8 +217,8 @@ public class ClassDetails : MonoBehaviour
         abilities.fontSizeMax = 28f;
 
         // Confirmar, el primero: es el que queda seleccionado para el teclado
-        CreateButton(screen, "Confirm", "Confirmar", 260f, buttonColor, onConfirm);
-        CreateButton(screen, "Back", "Volver", -260f, buttonColor, onBack);
+        MenuLayout.AddBottomButton(screen, "Confirm", "Confirmar", true, buttonColor, onConfirm);
+        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
         CreateCheckbox(screen, buttonColor);
     }
 
@@ -228,7 +226,7 @@ public class ClassDetails : MonoBehaviour
     private void CreateCheckbox(RectTransform screen, Color buttonColor)
     {
         RectTransform rect = CreateRect("Summary", screen);
-        Place(rect, Center, new Vector2(0f, -338f), new Vector2(360f, 48f));
+        Place(rect, Center, new Vector2(0f, MenuLayout.BottomButtonY), new Vector2(360f, 52f));
         AddButton(rect, "Versión resumida", 26f, buttonColor, ToggleSummary);
 
         // El texto, a la derecha del cuadro
@@ -245,7 +243,7 @@ public class ClassDetails : MonoBehaviour
 
         RectTransform mark = CreateRect("Mark", box);
         Place(mark, Center, Vector2.zero, new Vector2(16f, 16f));
-        AddImage(mark, new Color(1f, 0.82f, 0.5f));
+        AddImage(mark, MenuLayout.AccentColor);
         checkMark = mark.gameObject;
     }
 
@@ -258,12 +256,5 @@ public class ClassDetails : MonoBehaviour
     {
         Place(text.rectTransform, Center, area.position, area.size);
         text.fontSize = fontSize;
-    }
-
-    private static void CreateButton(RectTransform screen, string buttonName, string text, float x, Color color, UnityAction onClick)
-    {
-        RectTransform rect = CreateRect(buttonName, screen);
-        Place(rect, Center, new Vector2(x, -410f), new Vector2(460f, 75f));
-        AddButton(rect, text, 32f, color, onClick);
     }
 }

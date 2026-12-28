@@ -17,6 +17,7 @@ public static partial class CombatDebug
     private const string CaseGroups = "Salas: grupos y cantidades";
     private const string CaseCaseFirst = "Salas: el maletín antes que las puertas";
     private const string CaseCrimeSleep = "Escena del crimen: dormidos y despertar";
+    private const string CaseSleepShared = "Escena del crimen: el daño repartido no despierta";
     private const string CaseCrime = "Escena del crimen ";
     private const string CaseShapeFight = "Combate en la sala ";
 
@@ -41,7 +42,9 @@ public static partial class CombatDebug
             new MenuTest { name = CaseCaseFirst, prepare = () => PrepareShapeTest(TestCaseFirst),
                 help = "Automática (3 s): con el maletín cerrado la puerta no deja pasar. Al abrirlo, sí." },
             new MenuTest { name = CaseCrimeSleep, prepare = () => PrepareShapeTest(TestCrimeSleep),
-                help = "Automática (8 s): 25 dormidos. Despierta un grupo por daño, otro por una muerte y otro por verte. Los muros tapan." }
+                help = "Automática (8 s): 25 dormidos. Despierta un grupo por daño, otro por una muerte y otro por verte. Los muros tapan." },
+            new MenuTest { name = CaseSleepShared, prepare = () => PrepareWeapon("Class_Levee", null, TestSleepShared),
+                help = "Automática (3 s): ni la activa ni la pasiva de Levee, ni una explosión, ni un salto alcanzan a los dormidos. Un golpe directo sí los despierta." }
         };
 
         for (int i = 0; i < crimeShapes.Length; i++)
@@ -427,6 +430,79 @@ public static partial class CombatDebug
 
         LeaveShape();
         Report(CaseCrimeSleep, error, "despiertan por grupos, y los muros tapan");
+    }
+
+    private static int CountHits(EnemyCombat enemy) => weaponHits.Count(hit => hit.target == enemy);
+
+    /*
+     * Siempre hay otro despierto al lado, que sí debe recibirlo: si no, la prueba saldría bien aunque
+     * el daño no se repartiera.
+     */
+    private static IEnumerator TestSleepShared()
+    {
+        List<EnemyCombat> targets = SpawnMeleeTargets(Vector2.right * 4f, new Vector2(4f, -6f), new Vector2(4f, 6f));
+        yield return null;
+        player.TryActivate();
+        EnemyCombat marked = ((LeveeActive)player.classActive).GetTarget(player);
+
+        if (marked == null)
+        {
+            RemoveEnemies();
+            Report(CaseSleepShared, "la activa no marca a nadie", "");
+            yield break;
+        }
+
+        // Marca al más cercano al cursor, que puede ser cualquiera: se duerme a otro después. Sin
+        // EnemySleep, porque a esta distancia despertaría al verte
+        targets.Remove(marked);
+        EnemyCombat awake = targets[0];
+        EnemyCombat asleep = targets[1];
+        asleep.IsAsleep = true;
+
+        weaponHits.Clear();
+        HitRanged(marked);
+        string error = CountHits(awake) != 1 || CountHits(asleep) != 0
+            ? $"la activa de Levee daña {CountHits(awake)} veces al despierto y {CountHits(asleep)} al dormido" : null;
+
+        weaponHits.Clear();
+        PlayerAttack.Explode(player, marked.transform.position, 20f, 10f, Color.white, marked);
+
+        if (CountHits(awake) == 0 || CountHits(asleep) != 0)
+            error ??= $"una explosión daña {CountHits(awake)} veces al despierto y {CountHits(asleep)} al dormido";
+
+        if (EnemyCombat.FindNearest(marked.transform.position, 20f, new HashSet<EnemyCombat> { marked, awake }) != null)
+            error ??= "un salto elige al dormido";
+
+        RemoveEnemies();
+        yield return null;
+
+        // Dormidos de verdad, a más de 12 del jugador y fuera de la línea de tiro
+        MovePlayer(-10f, 0f);
+        targets = SpawnMeleeTargets(Vector2.right * 4f, new Vector2(4f, -6f), new Vector2(14f, 5f), new Vector2(14f, -5f));
+        EnemySleep.Sleep(targets.GetRange(2, 2));
+        SetCrit(100f);
+        ((LeveePassive)player.classPassive).Fill(player);
+        yield return new WaitForSeconds(1.2f);
+
+        weaponHits.Clear();
+        Handler.TryShoot(Vector2.right);
+        yield return new WaitForSeconds(0.3f);
+
+        if (CountHits(targets[1]) != 1 || CountHits(targets[2]) + CountHits(targets[3]) != 0)
+            error ??= $"el disparo definitivo daña {CountHits(targets[1])} veces al despierto y {CountHits(targets[2]) + CountHits(targets[3])} a los dormidos";
+        else if (!targets[2].IsAsleep || !targets[3].IsAsleep)
+            error ??= "el disparo definitivo despierta a los dormidos";
+
+        HitRanged(targets[2]);
+        yield return null;
+        yield return null;
+
+        if (targets[2].IsAsleep || targets[3].IsAsleep)
+            error ??= "un golpe directo no despierta al grupo";
+
+        RemoveEnemies();
+        MovePlayer(0f, 0f);
+        Report(CaseSleepShared, error, "activa, pasiva, explosiones y saltos los respetan, y un golpe directo despierta al grupo");
     }
 }
 #endif

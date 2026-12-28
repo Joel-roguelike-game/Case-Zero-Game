@@ -604,6 +604,7 @@ public static partial class CombatDebug
         tested.UnionWith(UnityEditor.EditorPrefs.GetString(SaveKey, "").Split('|', StringSplitOptions.RemoveEmptyEntries));
 
         MarkAllTested();
+        MarkPlayedTests();
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -1925,6 +1926,25 @@ public static partial class CombatDebug
 
         foreach (MenuTest test in menuTests)
             tested.Add(test.name);
+
+        UnityEditor.EditorPrefs.SetBool(markedKey, true);
+        SaveTested();
+    }
+
+    /*
+     * También una sola vez: las peleas largas, que Joel da por buenas tras jugarlas en runs normales
+     * (28-12-2026).
+     */
+    private static void MarkPlayedTests()
+    {
+        const string markedKey = SaveKey + ".Played20261228";
+
+        if (UnityEditor.EditorPrefs.GetBool(markedKey))
+            return;
+
+        foreach (MenuTest test in menuTests)
+            if (test.name is CaseCrime + "1" or CaseCrime + "2" or CaseMapFight or CasePhelFight || test.name.StartsWith(CaseShapeFight))
+                tested.Add(test.name);
 
         UnityEditor.EditorPrefs.SetBool(markedKey, true);
         SaveTested();

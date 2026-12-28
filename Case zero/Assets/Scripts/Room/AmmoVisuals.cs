@@ -8,6 +8,8 @@ using UnityEngine;
  * - Bloque: una caja con una bala dentro.
  * - Bala: la munición en el suelo.
  * - Moneda: el oro en el suelo.
+ *
+ * La bala y la moneda valen también para los menús, sin el espacio vacío de alrededor.
  */
 public static class AmmoVisuals
 {
@@ -24,6 +26,8 @@ public static class AmmoVisuals
     private static Sprite blockSprite;
     private static Sprite bulletSprite;
     private static Sprite coinSprite;
+    private static Sprite bulletIcon;
+    private static Sprite coinIcon;
 
     public static SpriteRenderer CreateBlock(Transform parent)
     {
@@ -35,18 +39,50 @@ public static class AmmoVisuals
 
     public static SpriteRenderer CreateBullet(Transform parent)
     {
-        if (bulletSprite == null)
-            bulletSprite = CreateSprite((x, y) => GetPixel(x, y, false));
-
-        return AttackVisuals.Create("Visual", parent, bulletSprite, Order);
+        return AttackVisuals.Create("Visual", parent, GetBulletSprite(), Order);
     }
 
     public static SpriteRenderer CreateCoin(Transform parent)
     {
+        return AttackVisuals.Create("Visual", parent, GetCoinSprite(), Order);
+    }
+
+    private static Sprite GetBulletSprite()
+    {
+        if (bulletSprite == null)
+            bulletSprite = CreateSprite((x, y) => GetPixel(x, y, false));
+
+        return bulletSprite;
+    }
+
+    private static Sprite GetCoinSprite()
+    {
         if (coinSprite == null)
             coinSprite = CreateSprite(GetCoinPixel);
 
-        return AttackVisuals.Create("Visual", parent, coinSprite, Order);
+        return coinSprite;
+    }
+
+    public static Sprite GetBulletIcon()
+    {
+        if (bulletIcon == null)
+            bulletIcon = Crop(GetBulletSprite(), new Rect(12f, 7f, 8f, 19f));
+
+        return bulletIcon;
+    }
+
+    public static Sprite GetCoinIcon()
+    {
+        if (coinIcon == null)
+            coinIcon = Crop(GetCoinSprite(), new Rect(5f, 5f, 22f, 22f));
+
+        return coinIcon;
+    }
+
+    // El mismo dibujo, solo con esa parte. pixels cuenta desde abajo a la izquierda
+    private static Sprite Crop(Sprite sprite, Rect pixels)
+    {
+        return Sprite.Create(sprite.texture, pixels, new Vector2(0.5f, 0.5f), Pixels);
     }
 
     /*

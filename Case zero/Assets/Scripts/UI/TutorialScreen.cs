@@ -19,13 +19,11 @@ public class TutorialScreen : MonoBehaviour
     private const string TitleColor = "#FFD27F";
     private const string KeyColor = "#9FD3FF";
     private const float ButtonSpacing = 80f;
-    private const float FirstButtonY = 280f;
+    private const float FirstButtonY = 272f;
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     private static readonly Vector2 ButtonSize = new Vector2(430f, 66f);
 
-    // A 1920 x 1080. En 4:3 se ven unos 830 a cada lado del centro
-    private static readonly Rect TextArea = new Rect(260f, 5f, 1120f, 620f);
-    private static readonly Color ChosenColor = new Color(1f, 0.82f, 0.5f);
+    private static readonly Rect TextArea = new Rect(230f, -20f, 1140f, 650f);
 
     private static readonly (string title, Func<string> getText)[] sections =
     {
@@ -61,7 +59,7 @@ public class TutorialScreen : MonoBehaviour
         text.text = sections[index].getText();
 
         for (int i = 0; i < buttonTexts.Length; i++)
-            buttonTexts[i].color = i == index ? ChosenColor : Color.white;
+            buttonTexts[i].color = i == index ? MenuLayout.AccentColor : Color.white;
     }
 
     // =========================
@@ -215,8 +213,6 @@ public class TutorialScreen : MonoBehaviour
 
     private void Build(RectTransform screen, Color buttonColor, UnityAction onBack)
     {
-        ((RectTransform)screen.Find("Title")).anchoredPosition = new Vector2(0f, 420f);
-
         for (int i = 0; i < sections.Length; i++)
         {
             int index = i;
@@ -226,16 +222,7 @@ public class TutorialScreen : MonoBehaviour
             buttonTexts[i] = button.GetComponentInChildren<TextMeshProUGUI>();
         }
 
-        // Si un texto es largo, la letra encoge hasta que cabe
-        RectTransform area = CreateRect("Section", screen);
-        Place(area, Center, TextArea.position, TextArea.size);
-        text = AddText(area, 28f, TextAlignmentOptions.TopLeft);
-        text.enableAutoSizing = true;
-        text.fontSizeMin = 18f;
-        text.fontSizeMax = 28f;
-
-        RectTransform back = CreateRect("Back", screen);
-        Place(back, Center, new Vector2(0f, -410f), new Vector2(460f, 75f));
-        AddButton(back, "Volver", 32f, buttonColor, onBack);
+        text = MenuLayout.AddPanelText(MenuLayout.AddPanel(screen, TextArea), 28f);
+        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
     }
 }
