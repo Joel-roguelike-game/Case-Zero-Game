@@ -427,6 +427,9 @@ public static partial class CombatDebug
         public float time;
         public Vector3 start;
         public bool marked;
+
+        // Si en el frame anterior no había un muro entre él y el jugador
+        public bool canReach;
         public Vector3 lastPosition;
         public bool failed;
     }
@@ -676,6 +679,8 @@ public static partial class CombatDebug
                 Fail($"Aparición: marca fuera de la sala, en {position}");
             else if (distance < ExpectedSpawnDistance - 0.01f)
                 Fail($"Aparición: marca a {distance:F1} del jugador");
+            else if (RoomMap.Current.Overlaps(position, RoomCombat.ObstacleMargin - 0.01f))
+                Fail($"Aparición: marca encima de un muro o casi, en {position}");
         }
     }
 
@@ -853,7 +858,7 @@ public static partial class CombatDebug
             error = $"hay {positions.Count}";
 
         // Todo lo que hay en el suelo, con las cajas incluidas
-        List<Rect> others = new() { Briefcase.GetArea(bounds.center) };
+        List<Rect> others = new(RoomMap.Current.Obstacles) { Briefcase.GetArea(bounds.center) };
 
         foreach (Pickup pickup in Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None))
             others.Add(pickup.Area);
@@ -1165,7 +1170,8 @@ public static partial class CombatDebug
     {
         Vector2 offset = player.transform.position - attack.transform.position;
         float angle = Vector2.Angle(attack.AttackDirection, offset);
-        bool clearlyInside = offset.magnitude < attack.Range && angle < ExpectedAngle / 2f;
+        bool blocked = RoomMap.Current.Blocks(attack.transform.position, player.transform.position);
+        bool clearlyInside = offset.magnitude < attack.Range && angle < ExpectedAngle / 2f && !blocked;
         bool clearlyOutside = offset.magnitude > attack.Range + 1f;
         error = null;
 
@@ -1181,7 +1187,8 @@ public static partial class CombatDebug
 
     /*
      * Con el jugador quieto, un enemigo que persigue no puede acercarse más de stopGap.
-     * El jugador sí puede echarse encima de él.
+     * El jugador sí puede echarse encima de él. Con un muro en medio tampoco cuenta: tiene que
+     * pasar junto a él para rodearlo.
      */
     private static void CheckEnemyGap()
     {
@@ -1207,7 +1214,10 @@ public static partial class CombatDebug
             float gap = attack.GetGap();
             w.lastPosition = attack.transform.position;
 
-            if (playerStill && moved && gap < attack.stopGap - 0.05f && !w.failed)
+            bool couldReach = w.canReach;
+            w.canReach = RoomMap.Current.CanReach(attack.transform.position, player.GetComponent<Collider2D>().bounds);
+
+            if (playerStill && moved && couldReach && w.canReach && gap < attack.stopGap - 0.05f && !w.failed)
             {
                 w.failed = true;
                 Fail($"{attack.name} se acerca a {gap:F2} y debería parar a {attack.stopGap:F2}");

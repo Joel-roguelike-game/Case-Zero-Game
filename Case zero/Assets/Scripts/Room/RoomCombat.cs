@@ -40,8 +40,12 @@ public class RoomCombat : MonoBehaviour
     private const float LowAmmoPart = 0.25f;
     private const float EnemySpacing = 2.5f;
 
+    // Del centro de un enemigo que aparece al borde de un muro: el más grande mide 1,25 hasta el suyo
+    public const float ObstacleMargin = 1.75f;
+
     public SORoom room;
     public BoxCollider2D area;
+    public RoomMap Map { get; set; }
     public Color markColor = new Color(0.6f, 0.1f, 0.8f);
 
     public bool IsCleared { get; private set; }
@@ -90,14 +94,15 @@ public class RoomCombat : MonoBehaviour
 
     /*
      * Una embestida que empieza pegada a la pared puede atravesarla. Un enemigo fuera
-     * de la sala no se podría matar, y una sala de combate no terminaría nunca.
+     * de la sala no se podría matar, y una sala de combate no terminaría nunca. También saca a
+     * quien haya quedado dentro de un muro.
      */
     private void FixedUpdate()
     {
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
         {
             Vector3 position = enemy.transform.position;
-            Vector2 inside = ClampInside(position, 0f);
+            Vector2 inside = Map.PushOut(ClampInside(position, 0f), RoomMap.GetHalf(enemy.transform));
 
             if (inside != (Vector2)position)
                 enemy.transform.position = new Vector3(inside.x, inside.y, position.z);
@@ -117,6 +122,13 @@ public class RoomCombat : MonoBehaviour
     // =========================
     // SALA
     // =========================
+
+    // La sala que toca y su forma. Después hay que empezarla con StartRoom
+    public void SetRoom(SORoom next)
+    {
+        room = next;
+        Map.Apply(next.layout);
+    }
 
     /*
      * Empieza la sala desde el principio.
@@ -228,13 +240,13 @@ public class RoomCombat : MonoBehaviour
     }
 
     /*
-     * Lo que ya ocupa el suelo: cajas, munición, oro, objetos y maletines, y el jugador. También
+     * Lo que ya ocupa el suelo: muros, cajas, munición, oro, objetos y maletines, y el jugador. También
      * el centro, aunque esté vacío: ahí saldrá el maletín al completar la sala.
      */
     private List<Rect> GetFloorAreas()
     {
         Bounds body = player.GetComponent<Collider2D>().bounds;
-        List<Rect> areas = new() { Briefcase.GetArea(area.bounds.center), new Rect(body.min, body.size) };
+        List<Rect> areas = new(Map.Obstacles) { Briefcase.GetArea(area.bounds.center), new Rect(body.min, body.size) };
 
         foreach (BreakableBlock block in FindObjectsByType<BreakableBlock>(FindObjectsSortMode.None))
             areas.Add(BreakableBlock.GetArea(block.transform.position));
@@ -386,9 +398,9 @@ public class RoomCombat : MonoBehaviour
 
     /*
      * Prueba puntos al azar alrededor del jugador hasta dar con uno dentro de la sala
-     * y separado de los demás. Si no lo encuentra, usa el más alejado del jugador.
+     * y separado de los demás y de los muros. Si no lo encuentra, usa el más alejado del jugador.
      */
-    private Vector2 FindPosition(List<Vector2> used)
+    public Vector2 FindPosition(List<Vector2> used)
     {
         Bounds bounds = area.bounds;
         Vector2 min = (Vector2)bounds.min + Vector2.one * WallMargin;
@@ -404,6 +416,9 @@ public class RoomCombat : MonoBehaviour
 
             // Un punto fuera de la sala se lleva a la pared, y puede quedar demasiado cerca
             point = Vector2.Max(min, Vector2.Min(max, point));
+
+            if (Map.Overlaps(point, ObstacleMargin))
+                continue;
 
             bool farFromPlayer = Vector2.Distance(point, center) >= room.minPlayerDistance;
             bool farFromOthers = !used.Exists(other => Vector2.Distance(other, point) < EnemySpacing);

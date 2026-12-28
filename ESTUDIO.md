@@ -1701,3 +1701,29 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **El dash lento.** Durante la postura del parry vas un 80 % más despacio, y el dash multiplica tu velocidad de ese momento. Sin más, habría salido cinco veces más corto. `EndParryStance` quita antes esa lentitud. `ParryRoutine` la vuelve a llamar después, y no pasa nada: quitar lo que ya no está no cambia nada.
 
 **Para practicar.** En `SlowMotionController`, sube `duration` a 2 en el Inspector. ¿Qué le pasa al dash libre sin tocar su código? ¿Y si quitas la línea de `EndParryInvulnerability` y bloqueas dos ataques seguidos?
+
+## 100. Muros: que todos sepan dónde se puede estar
+
+**Dónde:** `RoomMap`, `SORoomLayout`, `RoomCombat.SetRoom`, `EnemyMeleeAttack.Chase`, `EnemyShooterAI.Update`, `EnemyAbominationAI.FixedUpdate`, `EnemyProjectile` y `Projectile.HitPath`.
+
+**Un solo sitio para preguntar.** Los muros afectan a balas, golpes, embestidas, invocaciones, cajas y caminos. Si cada script buscase los muros a su manera, habría diez versiones de lo mismo. `RoomMap` es el único que los conoce, y los demás le preguntan: "¿veo al jugador?", "¿cuánto puedo avanzar?", "¿por dónde voy?".
+
+**Datos aparte del código.** El tamaño y los muros están en un asset, `Layout_Phel`. Para otra sala no hay que programar: se crea otro asset con otros rectángulos y se pone en el campo `layout` de la sala.
+
+**Por qué no basta con poner un collider.** El collider del muro sí para al jugador, que tiene uno sólido y se mueve con su Rigidbody. Los enemigos son *triggers*, que avisan del contacto pero no chocan, y se mueven cambiando `transform.position`, que es como teletransportarlos un poco en cada frame. Así que los muros se calculan con matemáticas.
+
+**Engordar el muro en vez del enemigo.** Saber si un cuadrado de 1,25 cabe por un sitio es más difícil que saberlo de un punto. El truco: si el muro crece medio enemigo por cada lado, el enemigo pasa a ser un punto. Lo hace `Grow`, y por eso casi todos los métodos piden `half`. Con `half` 0 es una línea: sirve para saber si algo se ve.
+
+**Cortar una línea con un rectángulo.** `GetEntry` mira cada eje por separado. ¿Entre qué momentos está la línea entre los lados izquierdo y derecho? ¿Y entre el de abajo y el de arriba? Si los dos ratos coinciden en algún momento, entra en el muro. De ahí sale también a qué distancia, que es donde se para la embestida.
+
+**Rodear.** El camino más corto entre muros siempre va de esquina en esquina, como una goma tensada. Con eso basta con probar las esquinas y no toda la sala. `GetNextPoint` usa el algoritmo de Dijkstra: sigue siempre por la esquina que tiene más cerca y apunta cuánto cuesta llegar a las que se ven desde ella. Solo devuelve el primer punto, porque en el siguiente frame el jugador ya se habrá movido y se vuelve a calcular.
+
+**No calcular de más.** Si se puede ir recto, no se busca nada: es lo normal. Las distancias entre esquinas se guardan la primera vez, porque los muros no se mueven. Hay un juego por cada tamaño: por donde cabe un Squishy puede no caber una Abomination.
+
+**Ver no es estar cerca.** Al otro lado de un muro, el jugador puede estar a medio metro. Antes, un Bruiser miraba solo la distancia: se habría parado a pegar al muro. Ahora `Chase` y `PlayerInRange` preguntan también a `CanReach`, que prueba el centro y las cuatro esquinas del jugador. Con que se vea una, vale.
+
+**Ver no es caber.** El Squishy se quedaba atascado en la esquina de un muro: su centro veía al jugador, embestía, y su cuerpo chocaba. Como seguía viéndolo, repetía sin fin. La pregunta correcta era otra: `CanDash` comprueba si su cuerpo toca al jugador antes que al muro. Si no, sigue rodeando. La Abomination usa la misma. Solo se pregunta al empezar el ataque: si te cubres mientras carga, embiste igual y choca. Una bala sí puede guiarse por la línea fina, porque choca con su centro.
+
+**Leer en vez de guardar.** La cámara y el jugador guardaban los límites de la sala al empezar. Era correcto mientras todas medían lo mismo. Ahora los leen cada vez. Guardar un dato que puede cambiar es una causa muy común de fallos.
+
+**Para practicar.** Duplica `Layout_Phel`, cambia sus rectángulos y pon el nuevo en el campo `layout` de `Room_Basic`. ¿Qué camino eligen los enemigos? ¿Qué pasa si haces un pasillo de 1 de ancho y lo cruzas con una Abomination detrás? Al terminar, deja el campo vacío.

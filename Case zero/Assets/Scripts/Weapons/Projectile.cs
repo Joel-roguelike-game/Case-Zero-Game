@@ -64,12 +64,18 @@ public class Projectile : MonoBehaviour
      * Golpea al primer enemigo vivo o bloque del tramo que va a recorrer la bala.
      * CircleCastAll arrastra un círculo por ese tramo y devuelve todo lo que toca, de
      * más cerca a más lejos. Una bala que atraviesa sigue hasta el final del tramo.
+     * Un muro la para: lo que haya detrás no cuenta.
      * Devuelve true si la bala debe desaparecer.
      */
     private bool HitPath(float distance)
     {
+        float free = RoomMap.Current.GetFreeDistance(transform.position, direction, distance, HitRadius);
+
         foreach (RaycastHit2D hit in Physics2D.CircleCastAll(transform.position, HitRadius, direction, distance))
         {
+            if (hit.distance > free)
+                break;
+
             if (hit.collider.TryGetComponent(out BreakableBlock block) && !block.IsBroken)
             {
                 block.Break(owner, AttackType.Ranged);
@@ -87,7 +93,7 @@ public class Projectile : MonoBehaviour
                 return true;
         }
 
-        return false;
+        return free < distance;
     }
 
     protected virtual void HitEnemy(EnemyCombat enemy)

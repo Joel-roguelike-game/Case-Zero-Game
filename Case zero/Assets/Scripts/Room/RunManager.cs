@@ -147,8 +147,10 @@ public class RunManager : MonoBehaviour
         run.lobbyRoom = lobby;
 
         run.Combat = run.gameObject.AddComponent<RoomCombat>();
-        run.Combat.room = lobby;
         run.Combat.area = run.room;
+        run.Combat.Map = run.gameObject.AddComponent<RoomMap>();
+        run.Combat.Map.Init(run.room);
+        run.Combat.SetRoom(lobby);
         run.Combat.Cleared += run.OnRoomCleared;
         run.gameObject.AddComponent<EnemySeparation>();
 
@@ -591,8 +593,9 @@ public class RunManager : MonoBehaviour
         else
             BeginRun();
 
+        // Antes de colocar al jugador: la entrada depende del tamaño
+        Combat.SetRoom(next);
         PlacePlayerAtEntrance();
-        Combat.room = next;
         Combat.HasExtraCase = TakeCase(next);
         Combat.StartRoom();
         input.SetInputActive(true);

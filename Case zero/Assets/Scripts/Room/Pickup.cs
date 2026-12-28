@@ -36,7 +36,7 @@ public abstract class Pickup : MonoBehaviour
     protected static T Create<T>(Vector2 position, PlayerStats player, int amount) where T : Pickup
     {
         T pickup = new GameObject(typeof(T).Name).AddComponent<T>();
-        pickup.transform.position = RunManager.Instance.Combat.ClampInside(position, WallMargin);
+        pickup.transform.position = RoomMap.Current.PushOut(RunManager.Instance.Combat.ClampInside(position, WallMargin), WallMargin);
         pickup.player = player;
         pickup.playerCollider = player.GetComponent<Collider2D>();
         pickup.Amount = amount;

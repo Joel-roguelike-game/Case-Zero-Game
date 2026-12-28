@@ -41,9 +41,6 @@ public class PlayerMovement : MonoBehaviour
     public float parryInvulnerability = 0.3f;
     
 
-    private Vector2 minBounds;
-    private Vector2 maxBounds;
-
     // Una sola para los dos: usar el dash también bloquea el parry, y al revés
     private bool defenseReady = true;
 
@@ -89,16 +86,10 @@ public class PlayerMovement : MonoBehaviour
         stats.RegenerateStamina(canRegenStamina);
     }
     /*
-     * Inicializa límites de la sala y callbacks de input.
+     * Inicializa los callbacks de input.
      */
     private void Start()
     {
-        if (roomCollider != null)
-        {
-            minBounds = roomCollider.bounds.min;
-            maxBounds = roomCollider.bounds.max;
-        }
-
         input.inputActions.Gameplay.Dodge.performed += ctx => TryDash(input.MoveInput);
         input.inputActions.Gameplay.Parry.performed += ctx => TryParry();
     }
@@ -124,12 +115,14 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /*
-     * Evita que el jugador salga de los límites de la sala.
+     * Evita que el jugador salga de los límites de la sala, que cambian de una a otra.
      */
     private void ClampToRoomBounds()
     {
         if (roomCollider == null) return;
 
+        Vector2 minBounds = roomCollider.bounds.min;
+        Vector2 maxBounds = roomCollider.bounds.max;
         float halfW = playerCollider.bounds.extents.x;
         float halfH = playerCollider.bounds.extents.y;
 

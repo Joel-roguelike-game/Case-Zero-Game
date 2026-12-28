@@ -82,6 +82,7 @@ public static partial class CombatDebug
         new TestGroup("Rhak", CreateRhakTests()),
         new TestGroup("Enemigos en grupo y avisos", CreateGroupTests()),
         new TestGroup("Salas y puertas", CreateRoomTests().Append(CreateSurvivalSkipTest()).Append(CreateDropsTest())),
+        new TestGroup("Sala de Phel y muros", CreateMapTests()),
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
         new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()))
@@ -541,7 +542,7 @@ public static partial class CombatDebug
 
     private static void StartRoom(string roomName)
     {
-        RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/" + roomName);
+        RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/" + roomName));
         RestartRoom();
     }
 
@@ -573,7 +574,7 @@ public static partial class CombatDebug
 
         // Otra prueba puede haberlo dejado en el último piso
         SetRoomNumber(1);
-        RunManager.Instance.Combat.room = Resources.Load<SORoom>("Rooms/Room_Basic");
+        RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/Room_Basic"));
         RunManager.Instance.Combat.HasExtraCase = false;
         countingCases = false;
         StopRoom();

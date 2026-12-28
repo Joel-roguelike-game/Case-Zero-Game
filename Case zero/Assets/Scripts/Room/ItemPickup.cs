@@ -27,7 +27,7 @@ public class ItemPickup : Interactable
 
     public static ItemPickup Create(SOItem item, Vector2 position)
     {
-        Vector2 inside = RunManager.Instance.Combat.ClampInside(position, WallMargin);
+        Vector2 inside = RoomMap.Current.PushOut(RunManager.Instance.Combat.ClampInside(position, WallMargin), WallMargin);
         ItemPickup pickup = Create<ItemPickup>(inside, Vector2.one * Side, RarityInfo.GetColor(item.rarity), RarityInfo.Paint(item.itemName, item.rarity));
         pickup.Item = item;
         pickup.BuildIcon();

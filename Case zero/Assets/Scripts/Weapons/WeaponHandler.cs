@@ -290,6 +290,10 @@ public class WeaponHandler : MonoBehaviour
     {
         Vector2 firePoint = GetDynamicFirePoint(direction);
 
+        // Pegado a un muro, la punta del arma quedaría al otro lado
+        if (RoomMap.Current.Blocks(transform.position, firePoint))
+            firePoint = transform.position;
+
         GameObject projObj = Instantiate(
             stats.weaponRanged.weaponPrefab,
             firePoint,

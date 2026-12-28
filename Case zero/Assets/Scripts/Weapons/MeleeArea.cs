@@ -8,7 +8,7 @@ using UnityEngine;
  * Zona de un golpe melee: un cono o una estocada en línea recta, desde el centro de quien
  * ataca hacia donde apunta. Las medidas vienen en MeleeHit.
  * La usan MeleeSlash (jugador) y MeleeSlashEco (ecos de Blade), que la llaman en cada
- * frame mientras dura el golpe. También dibuja la zona golpeada.
+ * frame mientras dura el golpe. También dibuja la zona golpeada. No alcanza lo que tape un muro.
  */
 public class MeleeArea
 {
@@ -81,6 +81,9 @@ public class MeleeArea
         foreach (Collider2D col in FindColliders())
         {
             if (hit.shape == MeleeShape.Cone && !IsInAngle(col.bounds))
+                continue;
+
+            if (!RoomMap.Current.CanReach(origin, col.bounds))
                 continue;
 
             if (col.TryGetComponent(out BreakableBlock block))

@@ -55,7 +55,8 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
     /*
      * Rutina de invocación:
      * - Espera un tiempo de canalización.
-     * - Invoca varios enemigos aliados alrededor del necromancer.
+     * - Invoca varios enemigos aliados alrededor del necromancer, nunca encima de un muro ni al
+     *   otro lado.
      * - Aplica el nivel del necromancer a los enemigos invocados.
      * - No dan focus: si lo dieran, convendría dejar vivo al necromancer.
      * - Mueren con él (EnemyHealth).
@@ -67,7 +68,8 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
 
         for (int i = 0; i < 2; i++)
         {
-            GameObject b = Instantiate(bruiserPrefab, transform.position + Random.insideUnitSphere, Quaternion.identity);
+            Vector2 position = RoomMap.Current.FindFreePoint(transform.position, 1f, RoomMap.GetHalf(bruiserPrefab.transform));
+            GameObject b = Instantiate(bruiserPrefab, position, Quaternion.identity);
 
             b.GetComponent<EnemyCombat>().givesRewards = false;
             health.AddSummon(b.GetComponent<EnemyHealth>());

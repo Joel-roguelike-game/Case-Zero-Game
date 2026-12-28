@@ -24,6 +24,10 @@ public abstract class SORoom : ScriptableObject
     [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. StartAndMiddle, solo al empezar y a mitad de piso.")]
     public RoomPlacement placement = RoomPlacement.Anywhere;
 
+    [Header("Forma")]
+    [Tooltip("Tamaño y muros. Vacío, la sala común.")]
+    public SORoomLayout layout;
+
     [Header("Aparición de enemigos")]
     [Tooltip("Espera desde que se entra en la sala hasta los primeros enemigos.")]
     public float startDelay = 1.5f;

@@ -5,7 +5,8 @@ using UnityEngine;
  * ChakramBounce
  *
  * Proyectil que va de un enemigo al más cercano que no haya tocado. Se destruye al
- * gastar los rebotes o si no queda ninguno a su alcance.
+ * gastar los rebotes, si no queda ninguno a su alcance o si choca con un muro. No elige a quien
+ * tape uno.
  */
 public class ChakramBounce : MonoBehaviour
 {
@@ -40,9 +41,10 @@ public class ChakramBounce : MonoBehaviour
     {
         // El objetivo puede morir con el chakram en camino: entonces busca otro
         if (target == null || target.health.isDead)
-            target = bouncesLeft > 0 ? EnemyCombat.FindNearest(transform.position, range, alreadyHit) : null;
+            target = bouncesLeft > 0 ? FindTarget() : null;
 
-        if (target == null || owner == null)
+        // El objetivo puede haberse metido detrás de un muro
+        if (target == null || owner == null || RoomMap.Current.Blocks(transform.position, target.transform.position))
         {
             Destroy(gameObject);
             return;
@@ -52,6 +54,18 @@ public class ChakramBounce : MonoBehaviour
 
         if (transform.position == (Vector3)(Vector2)target.transform.position)
             HitTarget();
+    }
+
+    // El más cercano que no haya tocado y que no tape un muro
+    private EnemyCombat FindTarget()
+    {
+        HashSet<EnemyCombat> ignored = new(alreadyHit);
+
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+            if (RoomMap.Current.Blocks(transform.position, enemy.transform.position))
+                ignored.Add(enemy);
+
+        return EnemyCombat.FindNearest(transform.position, range, ignored);
     }
 
     private void HitTarget()

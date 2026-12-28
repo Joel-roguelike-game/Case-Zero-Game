@@ -717,6 +717,26 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - El oro, la munición y los objetos nunca caen fuera de la sala ni pegados a la pared.
 - **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. Salen en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el centro libre para el maletín, y si no hay hueco esa caja no sale.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
+- La sala común mide 39,2 x 21,2 unidades. Cada jefe tendrá siempre la misma sala, y habrá versiones de las salas normales (Joel, 28-12-2026). De momento solo existe la de Phel.
+
+### Muros y sala de Phel (Joel, 28-12-2026)
+
+**Sala de Phel:** 30 x 30, con 4 muros en forma de T, uno por lado, con la barra hacia la pared y el palo hacia el centro. Es la última sala del piso 8 contra los Ángeles Caídos. Medidas de Claude a partir del dibujo, por confirmar: barra y palo de 4 de largo y 0,5 de grosor, con 5,25 libres entre la barra y la pared. De momento son negros.
+
+Los muros son indestructibles, y nadie los atraviesa: ni el jugador, ni los enemigos, ni sus proyectiles y golpes cuerpo a cuerpo.
+- **Balas:** se destruyen al chocar.
+- **Shooter:** antes de disparar busca un sitio desde el que tener a tiro al jugador.
+- **Melee:** rodean los muros y persiguen al jugador hasta poder golpearlo.
+- **Abomination:** un muro detiene su embestida, como el límite de la sala, y tapa su ataque en área.
+- **Abomination y Squishy:** solo empiezan a atacar si su cuerpo llega hasta el jugador sin chocar. Si no, siguen acercándose. Si el jugador se cubre después, la embestida choca con el muro.
+- **Necromancer:** no invoca encima de un muro.
+- Ni los enemigos ni las cajas aparecen encima de un muro ni pegados a él.
+
+Reglas de Claude, por confirmar:
+- El Necromancer tampoco invoca al otro lado de un muro.
+- Un enemigo aparece con el centro a 1,75 o más de un muro. Una caja, a 1 entre bordes.
+- El rebote de los Chakrams no elige a un enemigo tapado, y termina si toca un muro.
+- Las explosiones, los rituales y los charcos sí atraviesan los muros.
 
 ### Enemigos
 

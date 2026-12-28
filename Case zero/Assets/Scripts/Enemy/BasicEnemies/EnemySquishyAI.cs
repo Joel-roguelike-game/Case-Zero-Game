@@ -6,7 +6,7 @@ using System.Collections;
  * 
  * Enemigo frágil que persigue al jugador y ejecuta
  * un dash rectilíneo hacia la última posición conocida del jugador.
- * El dash termina al golpear al jugador o al chocar con el mapa.
+ * El dash termina al golpear al jugador o al chocar con el mapa o con un muro.
  */
 public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 {
@@ -18,6 +18,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     private Transform player;
     private EnemyStats stats;
     private EnemyCombat source;
+    private Collider2D playerCollider;
     private AttackFlash flash;
 
     private Rigidbody2D rb;
@@ -35,6 +36,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     private void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player")?.transform;
+        playerCollider = player != null ? player.GetComponent<Collider2D>() : null;
         stats = GetComponent<EnemyStats>();
         source = GetComponent<EnemyCombat>();
         rb = GetComponent<Rigidbody2D>();
@@ -43,7 +45,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 
     /*
      * Lógica general:
-     * - Persigue al jugador si está lejos
+     * - Persigue al jugador si está lejos o si la embestida chocaría antes con un muro
      * - Si entra en rango, inicia el ataque de dash
      */
     private void Update()
@@ -53,7 +55,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 
         float dist = Vector2.Distance(transform.position, player.position);
 
-        if (dist > engageDistance)
+        if (dist > engageDistance || !RoomMap.Current.CanDash(transform.position, playerCollider.bounds, RoomMap.GetHalf(transform)))
         {
             MoveTowardsPlayer();
         }
@@ -68,8 +70,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
      */
     private void MoveTowardsPlayer()
     {
-        Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.CurrentSpeed * Time.deltaTime);
+        RoomMap.Current.Walk(transform, player.position, stats.CurrentSpeed * Time.deltaTime);
     }
 
     /*
@@ -79,7 +80,16 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     {
         if (isDashing)
         {
-            rb.linearVelocity = dashDirection * stats.CurrentSpeed * dashSpeedMultiplier;
+            float speed = stats.CurrentSpeed * dashSpeedMultiplier;
+            rb.linearVelocity = dashDirection * speed;
+            float step = speed * Time.fixedDeltaTime;
+            float free = RoomMap.Current.GetFreeDistance(transform.position, dashDirection, step, RoomMap.GetHalf(transform));
+
+            if (free < step)
+            {
+                transform.position += (Vector3)(dashDirection * free);
+                EndDash();
+            }
         }
     }
 

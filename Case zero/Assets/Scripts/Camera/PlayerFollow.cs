@@ -26,8 +26,10 @@ public class CameraFollow : MonoBehaviour
     private float referenceSize;
     private float halfHeight;
     private float halfWidth;
-    private Vector2 minBounds;
-    private Vector2 maxBounds;
+
+    // Zona visible: la sala más el padding. Se mira cada vez, porque cada sala puede medir distinto
+    private Vector2 minBounds => (Vector2)roomCollider.bounds.min - camPadding;
+    private Vector2 maxBounds => (Vector2)roomCollider.bounds.max + camPadding;
 
     /*Inicializa la camara y asigna sus limites de movimiento */
     private void Awake()
@@ -35,16 +37,8 @@ public class CameraFollow : MonoBehaviour
         cam = GetComponent<Camera>();
         referenceSize = cam.orthographicSize;
 
-        if (roomCollider != null)
-        {
-            // Zona visible: la sala más el padding
-            minBounds = (Vector2)roomCollider.bounds.min - camPadding;
-            maxBounds = (Vector2)roomCollider.bounds.max + camPadding;
-        }
-        else
-        {
+        if (roomCollider == null)
             Debug.LogWarning("No hay collider de sala asignado a CameraFollow");
-        }
     }
 
     /*
@@ -75,7 +69,7 @@ public class CameraFollow : MonoBehaviour
     {
         FitToScreen();
 
-        if (target == null) return;
+        if (target == null || roomCollider == null) return;
 
         Vector3 desiredPosition = target.position + offset;
 

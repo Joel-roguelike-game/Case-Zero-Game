@@ -10,6 +10,7 @@ using UnityEngine;
  * - Golpe: al terminar la canalización daña al jugador si sigue dentro del ángulo.
  *
  * La hitbox sigue al jugador hasta el golpe: se evita alejándose, con dash o con parry.
+ * No atraviesa los muros: solo empieza si alcanza a ver al jugador, y daña lo que no tapen.
  * El daño por contacto es aparte y lo gestiona EnemyCombat.
  */
 public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
@@ -40,7 +41,8 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     public float strikeFlashTime = 0.1f;
 
     public bool IsAttacking { get; private set; }
-    public bool PlayerInRange => playerCollider.enabled && GetGap() <= startGap;
+    public bool PlayerInRange => playerCollider.enabled && GetGap() <= startGap && CanReachPlayer;
+    private bool CanReachPlayer => RoomMap.Current.CanReach(transform.position, playerCollider.bounds);
 
     // Alcance desde el centro del enemigo
     public float Range =>
@@ -85,7 +87,8 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     }
 
     /*
-     * Acerca al enemigo hasta stopGap. La llama la IA de cada enemigo que persigue.
+     * Acerca al enemigo hasta stopGap, rodeando los muros. Con uno en medio sigue andando aunque
+     * esté cerca. La llama la IA de cada enemigo que persigue.
      */
     public void Chase(float deltaTime)
     {
@@ -93,14 +96,14 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         if (!playerCollider.enabled)
             return;
 
-        float remaining = GetGap() - stopGap;
+        float remaining = CanReachPlayer ? GetGap() - stopGap : float.PositiveInfinity;
 
         if (remaining <= 0f)
             return;
 
         float speed = stats.CurrentSpeed * (IsAttacking ? windupSpeed : 1f);
         float step = Mathf.Min(speed * deltaTime, remaining);
-        transform.position += (Vector3)(GetPlayerDirection() * step);
+        RoomMap.Current.Walk(transform, player.position, step);
     }
 
     /*
@@ -193,8 +196,8 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     }
 
     /*
-     * Un punto está dentro si no supera el alcance y su dirección se separa de la del
-     * golpe como mucho medio ángulo.
+     * Un punto está dentro si no supera el alcance, su dirección se separa de la del golpe como
+     * mucho medio ángulo y no hay un muro en medio.
      */
     private bool IsInside(Vector2 point)
     {
@@ -203,7 +206,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         if (offset.magnitude > Range)
             return false;
 
-        return Vector2.Angle(attackDirection, offset) <= attackAngle / 2f;
+        return Vector2.Angle(attackDirection, offset) <= attackAngle / 2f && !RoomMap.Current.Blocks(transform.position, point);
     }
 
     private void ShowHitbox(float alpha)

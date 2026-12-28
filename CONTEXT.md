@@ -127,6 +127,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Panel de estadísticas del jugador en tiempo real, con TAB.
 - Huecos de los objetos, panel con sus datos al poner el ratón encima, y ventajas y desventajas con su tiempo.
 - Objetivo actual de cada sala.
+- Salas con su propio tamaño y muros indestructibles, que los enemigos rodean. Hecha la forma de la sala de Phel: solo se ve en las pruebas hasta que exista el jefe.
 - Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.

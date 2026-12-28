@@ -10,7 +10,8 @@ using Random = UnityEngine.Random;
  * - Una embestida (dash) en dirección al jugador.
  * - Un ataque en área (AOE) que se carga y daña en un radio determinado.
  * 
- * Alterna entre ambos ataques cuando el jugador está a distancia de combate.
+ * Alterna entre ambos ataques cuando el jugador está a distancia de combate y su cuerpo cabe hasta él.
+ * Ninguno de los dos atraviesa los muros.
  */
 public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 {
@@ -21,6 +22,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     public float aoeRadius = 2.5f;
     public float attackCooldown = 2f;
     private Transform player;
+    private Collider2D playerCollider;
     private EnemyStats stats;
     private bool attacking;
     private bool isDashing;
@@ -50,6 +52,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     private void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player").transform;
+        playerCollider = player.GetComponent<Collider2D>();
         stats = GetComponent<EnemyStats>();
         rb = GetComponent<Rigidbody2D>();
         health = GetComponent<EnemyHealth>();
@@ -63,7 +66,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      * Lógica principal del enemigo.
      * 
      * Si está atacando o el jugador no existe, no hace nada.
-     * Si el jugador está lejos, se mueve hacia él.
+     * Si el jugador está lejos, o la embestida chocaría antes con un muro, se mueve hacia él.
      * Si está a distancia de combate, inicia un ataque aleatorio.
      */
     private void Update()
@@ -75,7 +78,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 
         float dist = Vector2.Distance(transform.position, player.position);
 
-        if (dist > engageDistance)
+        if (dist > engageDistance || !RoomMap.Current.CanDash(transform.position, playerCollider.bounds, RoomMap.GetHalf(transform)))
         {
             MoveTowardsPlayer();
         }
@@ -89,15 +92,26 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      * Movimiento físico del dash.
      * 
      * Mientras el enemigo esté embistiendo, se le asigna una velocidad
-     * constante en la dirección calculada previamente.
+     * constante en la dirección calculada previamente. Se detiene justo antes de un muro.
      */
     private void FixedUpdate()
     {
         if (health != null && health.isDead)
             return;
 
-        if (isDashing)
-            rb.linearVelocity = dashDirection * stats.CurrentSpeed * dashMultiplier;
+        if (!isDashing)
+            return;
+
+        float speed = stats.CurrentSpeed * dashMultiplier;
+        rb.linearVelocity = dashDirection * speed;
+        float step = speed * Time.fixedDeltaTime;
+        float free = RoomMap.Current.GetFreeDistance(transform.position, dashDirection, step, RoomMap.GetHalf(transform));
+
+        if (free < step)
+        {
+            transform.position += (Vector3)(dashDirection * free);
+            EndDash();
+        }
     }
 
     /*
@@ -105,8 +119,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      */
     private void MoveTowardsPlayer()
     {
-        Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.CurrentSpeed * Time.deltaTime);
+        RoomMap.Current.Walk(transform, player.position, stats.CurrentSpeed * Time.deltaTime);
     }
 
     /*
@@ -218,7 +231,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         
         foreach (var hit in hits)
         {
-            if (hit.CompareTag("Player"))
+            if (hit.CompareTag("Player") && RoomMap.Current.CanReach(transform.position, hit.bounds))
             {
                 hit.GetComponent<PlayerHealth>()
                     ?.TakeDamage(stats.baseDamage, source);
@@ -267,8 +280,13 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         if (other.CompareTag("MapBoundary") && isDashing)
         {
             //Debug.Log("HA PARADO EMBESTIDA");
-            isDashing = false;
-            rb.linearVelocity = Vector2.zero;
+            EndDash();
         }
+    }
+
+    private void EndDash()
+    {
+        isDashing = false;
+        rb.linearVelocity = Vector2.zero;
     }
 }

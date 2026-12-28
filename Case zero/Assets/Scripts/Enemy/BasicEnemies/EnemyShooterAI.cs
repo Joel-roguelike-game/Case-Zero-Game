@@ -5,7 +5,7 @@ using UnityEngine;
  * EnemyShooterAI
  * 
  * Enemigo a distancia básico.
- * Se acerca al jugador hasta una distancia mínima
+ * Se acerca al jugador hasta una distancia mínima y sin muros en medio
  * y dispara proyectiles de forma periódica usando cooldown. Un destello avisa de cada disparo.
  */
 public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
@@ -36,7 +36,7 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
 
     /*
      * Decide el comportamiento según la distancia al jugador:
-     * - Si está lejos, se mueve hacia él.
+     * - Si está lejos o lo tapa un muro, se mueve hacia él.
      * - Si está a rango, intenta disparar. Mientras apunta no se mueve.
      */
     private void Update()
@@ -45,7 +45,7 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
 
         float dist = Vector2.Distance(transform.position, player.position);
 
-        if (dist > stopDistance)
+        if (dist > stopDistance || RoomMap.Current.Blocks(transform.position, player.position))
             MoveTowardsPlayer();
         else
             TryShoot();
@@ -56,8 +56,7 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
      */
     private void MoveTowardsPlayer()
     {
-        Vector2 dir = (player.position - transform.position).normalized;
-        transform.position += (Vector3)(dir * stats.CurrentSpeed * Time.deltaTime);
+        RoomMap.Current.Walk(transform, player.position, stats.CurrentSpeed * Time.deltaTime);
     }
 
     /*

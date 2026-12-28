@@ -34,7 +34,7 @@ Archivo: Camera/PlayerFollow.cs (el nombre no coincide con la clase).
 Responsabilidades:
 - Seguir al jugador mediante LateUpdate.
 - Utilizar cámara ortográfica.
-- Restringir la posición mediante los límites de un BoxCollider2D.
+- Restringir la posición mediante los límites de un BoxCollider2D, que mira en cada frame: cambian con cada sala.
 - Aplicar padding configurable.
 - Adaptar el zoom a la ventana en cada frame (FitToScreen).
 
@@ -598,7 +598,8 @@ Pausa de ataque:
 
 Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA solo llama a Chase() para moverse.
 - GetGap() mide la separación entre los bordes del enemigo y del jugador, no entre centros.
-- Chase() acerca al enemigo hasta stopGap (0,6).
+- Chase() acerca al enemigo hasta stopGap (0,6), rodeando los muros con RoomMap.
+- Con un muro en medio (RoomMap.CanReach) no empieza a golpear, y el golpe no cuenta los puntos del jugador que tape.
 - A startGap (1) empieza a canalizar durante windupTime (0,6 s) a windupSpeed (25 %) de su velocidad. La hitbox apunta al jugador en todo momento, también al golpear.
 - La hitbox es un sector de attackAngle (90 grados) con la punta en el centro del enemigo. Su alcance (Range) cubre stopGap, el tamaño del jugador y behindMargin, multiplicado por rangeMultiplier (1,4).
 - Al terminar, daña al jugador si alguna parte de él está dentro: se comprueban su centro, sus esquinas y su punto más cercano.
@@ -652,8 +653,8 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemyShooterAI — Shooter
 
-- Se acerca al jugador.
-- Se detiene a stopDistance.
+- Se acerca al jugador, rodeando los muros.
+- Se detiene a stopDistance, si ningún muro tapa la línea hasta el jugador.
 - Dispara periódicamente. Empieza a apuntar warningTime (0,4 s) antes de que acabe el cooldown, con el destello y sin moverse.
 - Utiliza EnemyProjectile.
 
@@ -662,12 +663,12 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Movimiento lineal.
 - Daño al jugador.
 - Destrucción al impactar o alcanzar lifetime.
-- Se destruye al llegar a una pared. La busca con LinecastAll (tag MapBoundary y no trigger), porque sin Rigidbody2D Unity no avisa del contacto.
+- Se destruye al llegar a una pared. La busca con LinecastAll (tag MapBoundary y no trigger), porque sin Rigidbody2D Unity no avisa del contacto. Los muros se los pregunta a RoomMap. Mide más que el grosor de un muro: antes de dañar comprueba que ninguno tape al jugador.
 
 ### EnemySquishyAI — Squishy
 
 - Persigue al jugador.
-- Entra en rango de ataque.
+- Entra en rango de ataque, y su cuerpo llega al jugador sin chocar con un muro (RoomMap.CanDash).
 - Espera chargeTime, con el destello.
 - Ejecuta dash hacia el jugador.
 - Al impactar aplica daño.
@@ -689,7 +690,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - No se mueve: elige acción según la distancia al jugador.
 - Si el jugador está lejos, canaliza una invocación.
-- Invoca dos Bruisers cada summonTime (10 s).
+- Invoca dos Bruisers cada summonTime (10 s), en sitios que da RoomMap.FindFreePoint().
 - Los invocados heredan su nivel y no dan focus.
 - Apunta cada uno con EnemyHealth.AddSummon(), y al morir EnemyHealth los mata a todos. Un invocador nuevo solo tiene que llamar a ese método.
 - Si el jugador se acerca, cancela la invocación y golpea con EnemyMeleeAttack.
@@ -702,16 +703,16 @@ Dos ataques:
    - Espera chargeTime. El destello sale en el último medio segundo.
    - Calcula dirección hacia el jugador.
    - Aplica velocidad multiplicada.
-   - Se detiene al tocar MapBoundary.
+   - Se detiene al tocar MapBoundary o antes de entrar en un muro (RoomMap.GetFreeDistance). El Squishy, igual.
 
 2. AOE:
    - Instancia indicador visual.
    - Escala el indicador según aoeRadius.
    - Parpadea en rojo durante la carga.
-   - Detecta jugadores mediante OverlapCircleAll.
+   - Detecta jugadores mediante OverlapCircleAll, y descarta a los que tape un muro.
    - Aplica baseDamage.
 
-Alterna aleatoriamente ambos ataques y utiliza attackCooldown. También guarda nextAttackTime, por si un parry corta la corrutina.
+Solo empieza a atacar si RoomMap.CanDash() dice que su cuerpo llega al jugador. Alterna aleatoriamente ambos ataques y utiliza attackCooldown. También guarda nextAttackTime, por si un parry corta la corrutina.
 
 ### Jefes: Boss, NhoiAI, WhusAI y RhakAI
 
@@ -733,7 +734,7 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 
-Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso.
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso. Los jefes todavía no tienen en cuenta los muros: solo las paredes de la sala.
 
 ### Salas: SORoom y RoomCombat
 
@@ -750,8 +751,9 @@ ClearedText es el texto que se lee con las puertas abiertas.
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - SetStatus(): texto de arriba a la derecha.
+- SetRoom(): cambia de sala y le da su forma. Siempre antes de colocar al jugador y de StartRoom().
 - ClampInside(punto, margen): el punto de la sala más cercano. Lo usan los enemigos, EnemySeparation y lo que cae al suelo.
-- SpawnBlocks() y AddAmmoBlocks(): colocan bloques en sitios libres al azar. TryFindBlockPosition() compara el rectángulo de la caja, con 1 de hueco, con los de GetFloorAreas(): cajas, Pickup.Area, Interactable.Area, el jugador y el centro, que se reserva para el maletín. Algo nuevo que ocupe suelo debe añadirse ahí. Los bloques paran las balas del jugador. Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
+- SpawnBlocks() y AddAmmoBlocks(): colocan bloques en sitios libres al azar. TryFindBlockPosition() compara el rectángulo de la caja, con 1 de hueco, con los de GetFloorAreas(): muros, cajas, Pickup.Area, Interactable.Area, el jugador y el centro, que se reserva para el maletín. Algo nuevo que ocupe suelo debe añadirse ahí. Los bloques paran las balas del jugador. Al empezar la sala, RollBlockCount() sortea cuántos, si SORoom.hasBlocks lo permite.
 - KillAll(): mata a todos sin dar focus, experiencia ni bajas.
 - Al terminar Run(), Complete() crea el maletín, si toca, y lanza el evento Cleared. Toca si la sala lo tiene siempre (SORoom.alwaysHasCase) o si RunManager puso HasExtraCase antes de empezarla. El oro es SORoom.caseGold.
 - StartRoom() lanza OnRoomStarted.
@@ -759,11 +761,25 @@ RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas
 
 - Lo crea RunManager, que le asigna cada sala.
 - Las esperas usan el tiempo del juego: nada empieza hasta salir del menú.
-- En FixedUpdate devuelve a la sala a los enemigos que se salen: una embestida que empieza tocando la pared puede atravesarla, y una sala de combate no terminaría.
+- En FixedUpdate devuelve a la sala a los enemigos que se salen: una embestida que empieza tocando la pared puede atravesarla, y una sala de combate no terminaría. También saca a los que queden dentro de un muro.
 - Desactiva los enemigos colocados en la escena. No modifica el archivo de la escena.
 - EnemyCombat.Alive es la lista estática de enemigos vivos: entran en OnEnable y salen en OnDisable, que también se ejecuta al morir. Incluye a los invocados.
 
 Para añadir un tipo de sala basta con otra clase que herede de SORoom.
+
+### Forma de la sala: SORoomLayout y RoomMap
+
+SORoomLayout (carpeta Resources/Layouts) guarda el tamaño de una sala y sus muros, como rectángulos medidos desde el centro. SORoom.layout dice cuál usa; vacío, la común. Para una forma nueva basta con otro asset.
+
+RoomMap aplica la forma y responde a todo lo que tiene que ver con los muros. Lo crea RunManager, y RoomMap.Current da el de la escena.
+- Apply(): escala el objeto Room, con su suelo, sus límites y su dibujo, y crea los muros. Quien use el tamaño de la sala debe leer los bounds en el momento, y no guardarlos.
+- El collider de cada muro solo para al jugador. Los enemigos son triggers y se mueven con transform, así que todo lo demás se calcula con los rectángulos.
+- half es la mitad del tamaño del cuerpo por el que se pregunta. GetHalf() da la de un enemigo.
+- **Ver y chocar:** Blocks() (línea entre dos puntos), CanReach() (si se ve alguna parte de un cuerpo), CanDash() (si un cuerpo llega en línea recta a otro) y GetFreeDistance() (cuánto se puede avanzar).
+- **Sitios:** Overlaps(), PushOut() y FindFreePoint().
+- **Caminos:** Walk() mueve a un enemigo hacia un punto por el camino más corto. GetNextPoint() lo busca de esquina en esquina, con Dijkstra. Las esquinas se guardan por tamaño de enemigo.
+
+Un enemigo nuevo debe moverse con Walk(), y un ataque que no deba atravesar muros, preguntar a CanReach() o a GetFreeDistance().
 
 ### Bloques y lo que sueltan: BreakableBlock, Pickup y AmmoVisuals
 

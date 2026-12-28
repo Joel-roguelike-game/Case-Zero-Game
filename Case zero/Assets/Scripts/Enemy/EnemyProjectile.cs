@@ -5,7 +5,7 @@ using UnityEngine;
  *
  * Proyectil disparado por enemigos ranged.
  * Se mueve en una dirección fija, aplica daño al jugador
- * y se destruye al impactar o al superar su tiempo de vida.
+ * y se destruye al impactar, también con un muro, o al superar su tiempo de vida.
  */
 public class EnemyProjectile : MonoBehaviour
 {
@@ -16,6 +16,17 @@ public class EnemyProjectile : MonoBehaviour
     private float damage;
     private float timer;
     private EnemyCombat source;
+
+    // Del centro a la punta
+    private float halfSize;
+
+    // Destroy espera al final del frame: Enter y Stay podrían llegar los dos
+    private bool hasHit;
+
+    private void Awake()
+    {
+        halfSize = GetComponent<BoxCollider2D>().size.x * transform.localScale.x / 2f;
+    }
 
     /*
      * Inicializa la dirección y el daño del proyectil.
@@ -51,10 +62,14 @@ public class EnemyProjectile : MonoBehaviour
      * Busca una pared en el tramo que va a recorrer. Unity no avisa del contacto porque
      * ni el proyectil ni las paredes tienen Rigidbody2D.
      * Limits tiene el mismo tag, pero es un trigger que cubre toda la sala: no cuenta.
+     * Los muros de la sala los sabe RoomMap. Con ellos cuenta la punta, para que no asome al otro lado.
      */
     private bool HitsWall(Vector2 step)
     {
         Vector2 position = transform.position;
+
+        if (RoomMap.Current.Blocks(position, position + step + (direction * halfSize)))
+            return true;
 
         foreach (RaycastHit2D hit in Physics2D.LinecastAll(position, position + step))
             if (!hit.collider.isTrigger && hit.collider.CompareTag("MapBoundary"))
@@ -64,12 +79,17 @@ public class EnemyProjectile : MonoBehaviour
     }
 
     /*
-     * Daña al jugador y se destruye.
+     * Daña al jugador y se destruye. Es más ancho que un muro: puede tocar al jugador a través de
+     * uno, y entonces no cuenta. Stay, porque después puede dejar de estar tapado.
      */
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other) => TryHit(other);
+    private void OnTriggerStay2D(Collider2D other) => TryHit(other);
+
+    private void TryHit(Collider2D other)
     {
-        if (other.CompareTag("Player"))
+        if (!hasHit && other.CompareTag("Player") && RoomMap.Current.CanReach(transform.position, other.bounds))
         {
+            hasHit = true;
             other.GetComponent<PlayerHealth>()
                 ?.TakeDamage(damage, source, this);
             Destroy(gameObject);

@@ -118,8 +118,9 @@ public class EnemySeparation : MonoBehaviour
     private void Move(Body body)
     {
         Vector2 step = Vector2.ClampMagnitude(body.push, body.maxSpeed * Time.deltaTime);
-        Vector2 target = RunManager.Instance.Combat.ClampInside(body.position + step, 0f);
         Transform enemy = body.enemy.transform;
+        Vector2 target = RunManager.Instance.Combat.ClampInside(body.position + step, 0f);
+        target = RoomMap.Current.PushOut(target, RoomMap.GetHalf(enemy));
         Vector3 before = enemy.position;
         enemy.position = new Vector3(target.x, target.y, before.z);
         CombatDebug.EnemySeparated(body.enemy, enemy.position - before);
