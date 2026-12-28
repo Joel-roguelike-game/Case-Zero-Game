@@ -682,6 +682,17 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Genera charcos tóxicos periódicamente.
 - Transfiere baseDamage al charco.
 
+### EnemyKamikazeAI — Kamikaze
+
+- Fases: Walk, Wait, Flee, Run y Lit. Las mide sumando los frames, sin corrutinas: un aturdimiento las pausa y después siguen.
+- No daña por contacto (EnemyCombat.dealsContactDamage).
+- Al llegar al jugador, o si muere en Run, crea una EnemyExplosion. Se entera de su muerte con EnemyHealth.Died, porque aturdido su script ya está apagado y OnDisable no se llama.
+
+### EnemyExplosion
+
+- Objeto aparte: marca la zona, espera la mecha y daña una vez al jugador (TakeDamage) y a los enemigos (PlayerAttack.HitExact, así que cuentan como bajas del jugador). Los muros tapan.
+- Al explotar mata a quien la creó con Kill(), sin recompensa si seguía vivo.
+
 ### ToxicPuddle
 
 - Zona de daño persistente.
@@ -777,7 +788,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Grupos de enemigos: SOEnemyGroups y EnemySleep
 
-- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination y Necromancer. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
+- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
 - **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (12, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, es lo que divide el focus. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
 
 ### Forma de la sala: SORoomLayout y RoomMap

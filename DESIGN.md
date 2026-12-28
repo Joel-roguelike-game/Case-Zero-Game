@@ -668,6 +668,15 @@ Idea de Joel del 23-12-2026. No está implementada. Los desafíos desbloquean pe
 - Completar 3 rutas con un personaje en las que al menos la mitad de las salas sean de una facción.
 - Infligir una cantidad de daño con un personaje, sumando todas las partidas.
 
+**Misiones de desbloqueo (Joel, 28-12-2026).** La mayoría de los personajes se desbloquean con 3 misiones, y algunos objetos con una. Ejemplo de un personaje:
+1. Conseguir la medalla de bronce con 3 personajes, con o sin Obsesión.
+2. Derrotar a Phel con Levee y terminar la run. Obliga a llegar a Obsesión III con los Ángeles Caídos.
+3. Eliminar 10000 enemigos con Xeno, sumando todas las partidas. Estimación de Claude: unas 12 runs completas.
+
+Ejemplo de un objeto: uno exclusivo de Levee, por derrotar a Phel.
+
+El juego tendrá 12 personajes. Joel diseñará la misión de cada uno cuando estén las 5 facciones, salvo quizá las de los 5 actuales, que se pueden hacer antes.
+
 **Propuesta de Claude, sin aprobar.** Tres piezas:
 1. **Resumen de la run:** personaje, daño, bajas, jefes derrotados, salas por facción y si se completó. Se rellena con los eventos del juego y se consulta al terminar.
 2. **Desafío:** un ScriptableObject con un identificador fijo, un objetivo y una recompensa. Al terminar la run mira el resumen y dice cuánto avanza: 1 por derrotar al jefe, 1 por una ruta válida, o el daño hecho.
@@ -684,7 +693,8 @@ Reglas:
 - En el lobby se podrá subir la dificultad de los enemigos. En la más alta, el último jefe será de nivel 30. Por eso la curva de vida (sección 6) está pensada hasta ese nivel, aunque hoy solo se llega al 19.
 - Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.
 - Para jugar en una dificultad hacen falta las dos cosas: que ese personaje tenga la medalla de la anterior y un número de medallas de esa anterior entre todos los personajes.
-- Las medallas van en el archivo de guardado.
+- Las medallas van en el archivo de guardado, y se ven en la selección de personaje, como las marcas de The Binding of Isaac (Joel, 28-12-2026).
+- No piden Obsesión: solo cuenta la dificultad elegida en el lobby (Joel, 28-12-2026).
 
 | Dificultad | Medalla que da | Medalla que necesita el personaje | Medallas de ese tipo en total |
 |---|---|---|---|
@@ -703,6 +713,8 @@ Reglas:
 ### Estadísticas por personaje
 
 Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerla antes. El archivo guardaría las runs, las bajas y el daño total de cada personaje. Un desafío añadido más tarde podría contar así lo ya jugado, pero solo desde que se empiecen a guardar.
+
+**Propuesta de Claude, por decidir (28-12-2026):** adelantar solo el recuento, sin misiones ni pantallas. Por cada personaje: runs empezadas y terminadas, bajas, daño, y las veces que ha derrotado a cada jefe. No hace falta saber qué misiones habrá: cuando existan, mirarán estos números.
 
 ---
 
@@ -751,8 +763,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a 3 o 4 para que quepan todos los enemigos. El bloque central de la tercera sala de 40 x 40 es macizo.
 
-**Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination y Necromancer cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
-- 31 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 6 grupos lleva Abomination o Necromancer.
+**Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination, Necromancer y Kamikaze cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
+- 36 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 4 grupos lleva Abomination, Necromancer o Kamikaze (antes, uno de cada 6): así los dos primeros salen lo mismo que antes de añadir el Kamikaze.
 - Los enemigos de la sala se reparten por igual entre las oleadas, y los que sobran van a las últimas.
 
 **Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
@@ -780,11 +792,46 @@ Propuesta de Claude: cambiar antes las oleadas y después poner un único multip
 - Propuesta de Claude para los que persiguen: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
 
 **Enemigos nuevos.** Son lo primordial para Joel (28-12-2026), antes que las oleadas, el focus y el movimiento. Está preparando los diseños. Primeras ideas, en el orden que propone Claude:
-1. **Ráfaga:** dispara varios proyectiles a la vez.
-2. **Kamikaze:** se aleja mientras se hincha y después corre hacia el jugador para explotar. Propuesta de Claude: que la explosión también dañe a los demás enemigos.
+1. **Kamikaze:** diseñado, más abajo.
+2. **Ráfaga:** dispara varios proyectiles a la vez.
 3. **De pared:** se agarra a las paredes y ataca a distancia desde allí.
 4. **Sigiloso:** se vuelve casi transparente o se oculta a ratos para atacar por la espalda. Matiz de Claude: siempre con un aviso antes del golpe.
 5. **Deslizante:** carga y se desliza muy rápido hacia el jugador. Se parece a Squishy y a Abomination: falta darle algo propio.
+
+### Kamikaze (Joel, 28-12-2026)
+
+**Hecho.** Enemigo general: sale con cualquier facción, cada una con su arte. No sale en salas de jefe. Del tamaño de un Trapper, negro como el Necromancer, y ocupa 2 unidades.
+1. Anda hacia el jugador hasta estar a 8.
+2. Se queda quieto 1 s.
+3. Durante 2 s parpadea entre negro y rojo y huye muy despacio.
+4. Se pone rojo y corre muy rápido hacia el jugador.
+5. A 1 de distancia, espera 0,2 s y explota: daña a todo lo que haya a 4 o menos. Daño base de 30 al jugador (Joel; antes, 35) y de 250 a los enemigos.
+6. Si muere antes de ponerse rojo, no explota. Si muere en rojo, explota donde esté a los 0,2 s: matarlo a distancia lo convierte en una bomba para los demás.
+
+El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a nivel 1, 893 a nivel 5 y 5963 a nivel 17.
+
+**Reglas de Claude, por confirmar:**
+- Vida 60, firmeza 40, 35 de focus al matarlo y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
+- Tocarlo no daña: solo hace daño al explotar. Si no, rozarlo quitaría 30.
+- Aturdido en rojo no corre ni explota, y después sigue. Si lo mata el final de una supervivencia, no explota.
+- La explosión alcanza a los enemigos dormidos, y los despierta.
+- Los enemigos que mate dan su recompensa normal. Si explota por su cuenta, él no da la suya.
+- La explosión se evita con dash o con parry, y los muros la tapan. Si en 4 s no alcanza al jugador, explota donde esté.
+
+### Fallen Guardian (Joel, 28-12-2026)
+
+**Sin hacer.** Exclusivo de los Ángeles Caídos: solo sale con Obsesión II o más contra ellos. Lleva escudo y guja, tiene mucha vida, anda despacio hacia el jugador y ocupa 3 unidades (Joel; antes, 4).
+- **Proteger:** si hay otro enemigo cerca, avisa y se teletransporta delante de él, con una barrera hacia el jugador. Dura unos 2 s y se queda quieto; el protegido sigue moviéndose. Mientras protege no se le puede dañar.
+- **Estocada:** si se le ataca mientras protege, 0,25 s después lanza una estocada recta, del ancho de su cuerpo, que cruza todo el mapa. Los muros la paran.
+- **Estocada corta:** cuando no protege a nadie. Hacia el frente, de alcance limitado y con 0,5 s de aviso.
+
+**Propuestas de Claude, por confirmar:**
+- Vida 300, daño 20, firmeza 100, velocidad 3 y 80 de focus al matarlo.
+- La barrera solo cubre su frente: por detrás sí recibe daño. Así hay una forma de ganarle que no es esperar.
+- 5 s entre una protección y la siguiente, 0,5 s de aviso y una estocada por protección. La estocada solo la provocan los golpes y las balas, no el sangrado ni el daño repartido.
+- Busca a un enemigo a 10 o menos. No protege a otro Guardian.
+- Hasta que exista la Obsesión solo se podrá ver en el menú de pruebas.
+- Mejor después de las oleadas grandes: hoy son de 2 o 3 unidades y saldría casi siempre solo, sin nadie a quien proteger.
 
 ### Escena del crimen (Joel, 28-12-2026)
 
@@ -821,7 +868,7 @@ Reglas de Claude, por confirmar:
 
 ### Enemigos
 
-- Seis tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer y Trapper.
+- Siete tipos: Bruiser, Shooter, Abomination, Squishy, Necromancer, Trapper y Kamikaze.
 - El Necromancer invoca 2 Bruisers cada 10 s y tiene 20 de vida base (Joel, 27-12-2026; antes, 50).
 - Al morir un invocador mueren también sus invocados, sin dar recompensa ni contar como bajas. De momento, solo el Necromancer (Joel, 27-12-2026).
 - Los charcos del Trapper desaparecen cuando muere (Joel, 27-12-2026).
@@ -853,6 +900,8 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 | Trapper | 100 | 189 | 357 | 556 | 825 | 1163 | 1558 | 1980 | 2385 |
 | Abomination | 200 | 378 | 715 | 1113 | 1649 | 2325 | 3115 | 3960 | 4770 |
 
+El Kamikaze, que es posterior, tiene su propio apartado.
+
 Daño de cada tipo a nivel 1. Es un 50 % más que antes, salvo el jefe, que no cambia (Joel, 27-12-2026). El de Trapper es también el de su charco:
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
@@ -861,7 +910,7 @@ Daño de cada tipo a nivel 1. Es un 50 % más que antes, salvo el jefe, que no c
 
 ### Facciones y jefes
 
-Chupasangre, Infectados, Psicópatas, Secta Negra, Corruptos y Ángeles Caídos, con 4 jefes previstos en cada una.
+Chupasangre, Psicópatas, Secta Negra, Corruptos y Ángeles Caídos, con 4 jefes previstos en cada una. Joel quita a los Infectados del juego el 28-12-2026.
 
 Todos los jefes comparten umbrales de vida (Joel, 25-12-2026; sustituyen a los del GDD):
 - 80 %: esbirros de su facción, melee y a distancia.
@@ -881,25 +930,27 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 |---|---|---|---|
 | 900 | 1100 | 1500 | 2000 |
 
-### Cambio de facción (Joel, 27-12-2026)
+### Cambio de facción y Obsesión (Joel, 28-12-2026)
 
-**Idea a futuro: se hará al meter la segunda facción (Joel, 28-12-2026).** Seguir contra la misma facción acumula desventajas y sube la bonificación de experiencia. Cambiar quita las dos cosas.
+**Idea a futuro: se hará al meter la segunda facción.** Sustituye al plan del 27-12-2026, que elegía al terminar los pisos 1, 3, 5 y 7. Ahora se elige después de cada jefe.
 
-- Cada run empieza contra una facción al azar.
-- Al terminar los pisos 1, 3, 5 y 7 hay tres puertas: una para seguir contra la misma facción y dos para cambiar a otras. Elegir en el piso 1 no tiene coste ni bonificación.
-- **Cambiar:** el siguiente jefe es el primero de la facción nueva. Se pierden los efectos positivos y los negativos, y la facción abandonada no vuelve a salir en esa run.
-- **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte. Da más experiencia y un efecto negativo nuevo.
+- El piso 1 es de una facción al azar.
+- **Al terminar el piso 1:** tres portales para elegir la facción del piso 2, sin coste ni bonificación.
+- **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión.
+- **Cambiar:** quita la Obsesión y todos sus efectos. El siguiente jefe es el primero de la facción nueva, y la abandonada no vuelve a salir en esa run. La Obsesión vuelve a empezar por la I si más adelante se sigue contra la nueva.
+- **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte.
 
-| Seguir al terminar el piso | Experiencia extra | Efecto negativo | Jefe siguiente |
-|---|---|---|---|
-| 1 | - | - | El primero, en el piso 2 |
-| 3 | +25 % | El primero | El segundo, en el piso 4 |
-| 5 | +50 %, en vez del 25 | Uno más | El tercero, en el piso 6 |
-| 7 | +100 %, en vez del 50 | El último | El cuarto, en el piso 8 |
+| Seguir siempre, al terminar el piso | Obsesión | Experiencia extra | Desventajas de la facción | Jefe siguiente |
+|---|---|---|---|---|
+| 2 | I | +25 % | 1 | El segundo, en el piso 4 |
+| 4 | II | +50 %, en vez del 25 | 2 | El tercero, en el piso 6 |
+| 6 | III | +100 %, en vez del 50 | 3 | El cuarto, en el piso 8 |
 
-- Efectos negativos posibles: más daño enemigo, más vida enemiga, enemigos nuevos o un efecto sobre el jugador.
+- Las desventajas son propias de cada facción y duran hasta cambiar. Faltan por diseñar.
+- **Enemigos propios de cada facción:** aparecen mientras se tenga cierta Obsesión con ella. El primero de los Ángeles Caídos es el Fallen Guardian, desde la II (más abajo).
+- **Es injusta a propósito** (Joel, 28-12-2026): jugársela hasta la III es lo que desbloquea algunos personajes y objetos (sección 5, Desafíos). La experiencia no pretende compensar toda la dificultad.
 - **Por qué:** más variedad, misiones desbloqueables y más riesgo a cambio de una build mejor. Más experiencia es más daño base, que es lo que multiplican objetos, pistas y armas. Por eso los últimos jefes de cada facción tienen a propósito mucha más vida y daño.
-- Por decidir: qué bonificación toca si se cambia de facción y después se sigue contra la nueva. Claude entiende que se empieza otra vez por el 25 %.
+- **Por decidir: cómo se elige la primera facción** sin que convenga reiniciar hasta que toque la que se quiere. Propuesta de Claude, a partir de una idea de Joel: elegirla en el lobby, con 6 opciones, las 5 facciones o "Aleatoria". La aleatoria da un premio pequeño, como más conocimiento al terminar la run. La elegida vale para los pisos 1 y 2, y desaparecen los tres portales del final del piso 1.
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
@@ -1049,7 +1100,7 @@ Algunas diferencias pueden ser cambios hechos al probar el juego. Confirmarlas a
 
 ## 8. Alcance de la primera versión (aprobado el 22-12-2026)
 
-El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evoluciones y 74 objetos. Es demasiado para validar si el juego funciona. Además, **el core (evolucionar armas) aún no estaba hecho**, mientras que ya hay cuatro clases jugables.
+El diseño completo suma 12 clases con 96 mejoras, 20 jefes, 5 facciones, 10 evoluciones y 74 objetos. Es demasiado para validar si el juego funciona. Además, **el core (evolucionar armas) aún no estaba hecho**, mientras que ya hay cuatro clases jugables.
 
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
@@ -1057,7 +1108,7 @@ El diseño completo suma 12 clases con 96 mejoras, 24 jefes, 6 facciones, 10 evo
 | Pisos | 8, de 8 a 15 salas (Joel, 25-12-2026; se aprobaron 3) | - |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), escena del crimen (28-12-2026), despacho, descanso y jefe | Pacto |
-| Facciones | 1 | 5 más |
+| Facciones | 1 | 4 más (Joel, 28-12-2026; antes, 5) |
 | Jefes | 1, Nhoi. Se aprobó con 2 fases y Joel lo ha pedido con 4 umbrales | Resto |
 | Evoluciones | 2 melee y 2 a distancia, una por run | 10, dos por run |
 | Pistas | De nivel, 5 rarezas (Joel, 25-12-2026; se aprobaron 3), y clave (Joel, 27-12-2026) | Pacto |

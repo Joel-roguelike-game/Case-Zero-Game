@@ -469,7 +469,7 @@ public static partial class CombatDebug
     private static readonly Dictionary<string, float> expectedKillFocus = new()
     {
         { "Squishy", 10f }, { "Bruiser", 15f }, { "Shooter", 20f },
-        { "Trapper", 25f }, { "Necromancer", 40f }, { "Abomination", 50f }
+        { "Trapper", 25f }, { "Necromancer", 40f }, { "Abomination", 50f }, { "Kamikaze", 35f }
     };
 
     // Cuentas propias, para compararlas con las de RunManager
@@ -728,13 +728,13 @@ public static partial class CombatDebug
             Info($"Oleada {wave}: {string.Join(", ", prefabs.ConvertAll(prefab => prefab.name))}");
     }
 
-    // Abomination y Necromancer cuentan como 2
+    // Abomination, Necromancer y Kamikaze cuentan como 2
     private static int GetSize(List<GameObject> prefabs)
     {
         int size = 0;
 
         foreach (GameObject prefab in prefabs)
-            size += prefab.name is "Abomination" or "Necromancer" ? 2 : 1;
+            size += prefab.name is "Abomination" or "Necromancer" or "Kamikaze" ? 2 : 1;
 
         return size;
     }
@@ -2005,15 +2005,15 @@ public static partial class CombatDebug
 
     /*
      * Un muerto no puede golpear, pero sus balas y charcos siguen en la sala. Solo los
-     * dejan el Shooter, el Trapper y los árboles de Phel.
+     * dejan el Shooter, el Trapper y los árboles de Phel. El Kamikaze explota al morir en rojo.
      */
     private static void CheckDamageSource(EnemyCombat enemy)
     {
         if (!enemy.health.isDead)
             return;
 
-        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null || enemy.GetComponent<EnemyTurretAI>() != null)
-            Info($"Te ha dado una bala o un charco de {enemy.name}, que ya había muerto");
+        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null || enemy.GetComponent<EnemyTurretAI>() != null || enemy.GetComponent<EnemyKamikazeAI>() != null)
+            Info($"Te ha dado una bala, un charco o la explosión de {enemy.name}, que ya había muerto");
         else
             Fail($"{enemy.name} hace daño al jugador después de morir");
     }

@@ -1845,3 +1845,23 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Una prueba que pueda fallar.** Comprobar solo que el dormido no recibe daño saldría bien aunque Levee dejara de repartir. Por eso hay siempre otro despierto al lado que *sí* debe recibirlo. Y al final se golpea al dormido, para saber que podía despertar.
 
 **Para practicar.** Cambia la escala del prefab `EnemyProjectile` a 6 x 6 y dispara en diagonal: ¿qué ves ahora que antes no se notaba? Después busca quién más recorre `EnemyCombat.Alive` y decide si debería saltarse a los dormidos.
+
+## 106. El Kamikaze: un enemigo por fases
+
+**Dónde:** `EnemyKamikazeAI`, `EnemyExplosion`, `EnemyHealth.Died`, el prefab `Kamikaze` y `EnemyGroups`.
+
+**Una máquina de estados.** El Kamikaze siempre está en una sola fase: anda, espera, huye, corre o tiene la mecha encendida. Un `enum` dice en cuál y un `switch` hace solo lo de esa. La otra forma sería un `bool` por cosa (`huyendo`, `corriendo`…), pero entonces podrían ser ciertos dos a la vez, y ese es justo el fallo que cuesta encontrar.
+
+**Por qué sin corrutinas.** Un aturdimiento corta las corrutinas del enemigo: la preparación se perdería entera. Sumar `Time.deltaTime` en `Update` lo resuelve solo. Aturdido, el script está apagado, `Update` no se ejecuta y el tiempo no avanza. Al encenderse sigue por donde iba.
+
+**Enterarse de que ha muerto.** Lo primero que se piensa es `OnDisable`, porque al morir se apagan los scripts. Pero si ya estaba apagado por un aturdimiento, Unity no vuelve a llamarlo, y matarlo aturdido en rojo no explotaría. Por eso `EnemyHealth` tiene ahora un evento, `Died`. Avisa siempre, y no necesita saber quién escucha.
+
+**La explosión es otro objeto.** Un muerto no hace nada: sus scripts están apagados. Si la mecha estuviera en el Kamikaze, matarlo la apagaría. `EnemyExplosion` vive aparte y solo recuerda de quién es. También sirve para cualquier enemigo que explote en el futuro.
+
+**Dos daños que crecen distinto.** El del jugador sube con la curva de daño, como el de todos. El de los enemigos, con la de vida. Si subiera con la de daño, a nivel 17 haría 730 y un Bruiser tiene 1908. Regla general: un daño se compara con la vida a la que va a dar, y debe crecer como ella.
+
+**Medir el hueco entre dos cuadrados.** "A 1 de distancia" es entre bordes, no entre centros. En cada eje se resta a la distancia la mitad de cada cuerpo; si sale negativo, en ese eje se solapan y cuenta como 0. Con lo que queda en los dos ejes se calcula la diagonal.
+
+**Añadir un tipo sin tocar las salas.** Las salas no conocen a ningún enemigo: piden un grupo de un tamaño. Ha bastado con 5 grupos nuevos en el asset y `roomCost` 2 en el prefab. También he subido `heavyChance` del 17 al 25 %: hay tres tipos pesados donde había dos, y si no, Abomination y Necromancer saldrían menos.
+
+**Para practicar.** Pon `maxRunTime` a 1 en el prefab: ¿qué pasa si te alejas corriendo? Después haz que el parpadeo se acelere al acercarse el final. Pista: `BlinkTime` no tiene por qué ser constante si conoces `elapsed` y `fleeTime`.

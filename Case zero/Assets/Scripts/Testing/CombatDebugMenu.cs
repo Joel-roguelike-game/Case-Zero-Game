@@ -51,14 +51,14 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 36f;
+    private const float RowHeight = 34f;
 
     // Las de apartados y pruebas son más grandes: solo se ve un apartado a la vez
     private const float TestRowHeight = 46f;
     private const float ButtonHeight = 34f;
 
     // Los apartados son muchos: más juntos, para que quepan con los dos botones de debajo
-    private const float GroupRowHeight = 40f;
+    private const float GroupRowHeight = 38f;
     private const float FirstRow = 310f;
     private const float ColumnWidth = 445f;
     private const float ColumnSpacing = 460f;
@@ -67,7 +67,7 @@ public static partial class CombatDebug
     private static readonly Vector2 MenuCenter = new Vector2(0.5f, 0.5f);
     private static readonly Color MenuButtonColor = new Color(0.2f, 0.2f, 0.26f);
     private static readonly string[] enemyNames =
-        { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination" };
+        { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination", "Kamikaze" };
 
     // Cada apartado del menú. F2 sigue este mismo orden
     private static readonly List<TestGroup> testGroups = new()
@@ -81,6 +81,7 @@ public static partial class CombatDebug
         new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
         new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateParryStabilityTest()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
+        new TestGroup("Enemigos nuevos", CreateKamikazeTests()),
         new TestGroup("Whus", CreateWhusTests()),
         new TestGroup("Rhak", CreateRhakTests()),
         new TestGroup("Phel", CreatePhelTests()),

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d6277702fe77ba5c7eed3852eebaa0c, type: 3}
   m_Name: EnemyGroups
   m_EditorClassIdentifier: Assembly-CSharp::SOEnemyGroups
-  heavyChance: 0.167
+  heavyChance: 0.25
   groups:
   - enemies:
     - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
@@ -168,4 +168,31 @@ MonoBehaviour:
     - prefab: {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
       count: 3
     - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
+      count: 1
+  - enemies:
+    - prefab: {fileID: 2633973366028521012, guid: 400ec3f4e819425a933f4b09b185ba24, type: 3}
+      count: 1
+  - enemies:
+    - prefab: {fileID: 2633973366028521012, guid: 400ec3f4e819425a933f4b09b185ba24, type: 3}
+      count: 1
+    - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
+      count: 1
+  - enemies:
+    - prefab: {fileID: 2633973366028521012, guid: 400ec3f4e819425a933f4b09b185ba24, type: 3}
+      count: 1
+    - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
+      count: 2
+  - enemies:
+    - prefab: {fileID: 2633973366028521012, guid: 400ec3f4e819425a933f4b09b185ba24, type: 3}
+      count: 1
+    - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
+      count: 2
+    - prefab: {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
+      count: 1
+  - enemies:
+    - prefab: {fileID: 2633973366028521012, guid: 400ec3f4e819425a933f4b09b185ba24, type: 3}
+      count: 1
+    - prefab: {fileID: 7483944699652285861, guid: 025e36d49958cbc4bbc335a9b4d8183d, type: 3}
+      count: 3
+    - prefab: {fileID: 2367118718980643613, guid: 1e519bb35f59be94486ccfbd1193c4e6, type: 3}
       count: 1

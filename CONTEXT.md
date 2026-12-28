@@ -85,6 +85,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Squishy: persecución y embestida.
 - Trapper: persecución, charcos tóxicos y golpe canalizado.
 - Necromancer: invocación de enemigos y golpe canalizado.
+- Kamikaze: huye, corre hacia el jugador y explota, y daña también a los enemigos.
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
 - Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.

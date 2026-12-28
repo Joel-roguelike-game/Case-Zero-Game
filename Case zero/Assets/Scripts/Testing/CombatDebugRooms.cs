@@ -38,7 +38,7 @@ public static partial class CombatDebug
             new MenuTest { name = CaseRoomShapes, prepare = () => PrepareShapeTest(TestRoomShapes),
                 help = "Automática (10 s): en las 10 formas se llega a todas las cajas, nada sale encima de un muro, y en las grandes el Necromancer sale fuera de la cámara." },
             new MenuTest { name = CaseGroups, prepare = () => PrepareShapeTest(TestGroups),
-                help = "Automática: reparte enemigos en oleadas y sortea 10000 grupos. Uno de cada 6 lleva Abomination o Necromancer." },
+                help = "Automática: reparte enemigos en oleadas y sortea 10000 grupos. Uno de cada 4 lleva Abomination, Necromancer o Kamikaze." },
             new MenuTest { name = CaseCaseFirst, prepare = () => PrepareShapeTest(TestCaseFirst),
                 help = "Automática (3 s): con el maletín cerrado la puerta no deja pasar. Al abrirlo, sí." },
             new MenuTest { name = CaseCrimeSleep, prepare = () => PrepareShapeTest(TestCrimeSleep),
@@ -270,9 +270,9 @@ public static partial class CombatDebug
 
             float percent = heavy * 100f / rolls;
 
-            // 16,7 %, con margen por el azar
-            if (size <= 6 && Mathf.Abs(percent - 16.7f) > 4f)
-                error ??= $"el {percent:F1} % de los grupos de {size} son pesados y debería ser el 16,7";
+            // 25 %, con margen por el azar
+            if (size <= 6 && Mathf.Abs(percent - 25f) > 4f)
+                error ??= $"el {percent:F1} % de los grupos de {size} son pesados y debería ser el 25";
         }
 
         foreach (string roomName in new[] { "Room_Survival", "Room_SurvivalPlus" })
@@ -288,7 +288,7 @@ public static partial class CombatDebug
                     error ??= $"{roomName}: en {option.duration:F0} s solo caben {room.GetGroupCount(option)} grupos";
         }
 
-        Report(CaseGroups, error, "todos cuentan lo que deben, y uno de cada 6 es pesado");
+        Report(CaseGroups, error, "todos cuentan lo que deben, y uno de cada 4 es pesado");
         yield break;
     }
 
@@ -346,7 +346,7 @@ public static partial class CombatDebug
 
         foreach (EnemyCombat enemy in groups.SelectMany(group => group))
         {
-            size += enemy.name is "Abomination" or "Necromancer" ? 2 : 1;
+            size += enemy.name is "Abomination" or "Necromancer" or "Kamikaze" ? 2 : 1;
 
             if (!enemy.IsAsleep || enemy.IsActing)
                 crimeError ??= $"{enemy.name} empieza despierto";

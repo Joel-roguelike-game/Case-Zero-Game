@@ -115,7 +115,7 @@ public static partial class CombatDebug
         PrepareRoom();
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 7.5f, ["Bruiser"] = 7.5f, ["Shooter"] = 11.25f, ["Trapper"] = 9f, ["Necromancer"] = 3f, ["Abomination"] = 18.75f
+            ["Squishy"] = 7.5f, ["Bruiser"] = 7.5f, ["Shooter"] = 11.25f, ["Trapper"] = 9f, ["Necromancer"] = 3f, ["Abomination"] = 18.75f, ["Kamikaze"] = 30f
         };
         string error = null;
 
@@ -133,7 +133,7 @@ public static partial class CombatDebug
         if (!Same(boss, BossBody))
             error ??= $"Nhoi hace {boss:F1} y debería hacer {BossBody:F1}";
 
-        Report(CaseBaseDamage, error, "los 6 tipos y Nhoi, a nivel 1");
+        Report(CaseBaseDamage, error, "los 7 tipos y Nhoi, a nivel 1");
     }
 
     private static IEnumerator TestLowHealth()

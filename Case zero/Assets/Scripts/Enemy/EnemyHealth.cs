@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -21,6 +22,9 @@ public class EnemyHealth : MonoBehaviour
 
     // Ha muerto por la sala o con quien lo invocó, no por el jugador: no da ninguna recompensa
     public bool KilledByRoom { get; private set; }
+
+    // Al morir, por lo que sea. Para lo que tenga que hacer cada tipo, aunque su script esté apagado
+    public event Action Died;
 
     // Los enemigos que ha invocado: mueren con él
     private readonly List<EnemyHealth> summons = new();
@@ -76,6 +80,7 @@ public class EnemyHealth : MonoBehaviour
      * - Detiene el Rigidbody
      * - Desactiva todos los colliders
      * - Mata a los que haya invocado
+     * - Avisa con Died
      */
     private void HandleDeath()
     {
@@ -105,6 +110,8 @@ public class EnemyHealth : MonoBehaviour
         foreach (EnemyHealth summoned in summons)
             if (summoned != null)
                 summoned.Kill();
+
+        Died?.Invoke();
 
         // Iniciar la secuencia visual de muerte
         StartCoroutine(Die());

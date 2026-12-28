@@ -191,7 +191,7 @@ public static partial class CombatDebug
         // A nivel 5, con el 70 % de los que no son jefes
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 18.9f, ["Bruiser"] = 25.2f, ["Shooter"] = 25.2f, ["Trapper"] = 37.8f, ["Necromancer"] = 47.6f, ["Abomination"] = 80.5f
+            ["Squishy"] = 18.9f, ["Bruiser"] = 25.2f, ["Shooter"] = 25.2f, ["Trapper"] = 37.8f, ["Necromancer"] = 47.6f, ["Abomination"] = 80.5f, ["Kamikaze"] = 47.6f
         };
         string error = null;
 
@@ -216,7 +216,7 @@ public static partial class CombatDebug
         if (boss.xpBase != 250f || boss.xpPerLevel != 50f)
             error ??= $"Nhoi da {boss.xpBase:F0} + {boss.xpPerLevel:F0} x nivel, y debería ser 250 + 50 x nivel";
 
-        Report(CaseEnemyXp, error, "los 6 tipos dan lo suyo y los invocados, nada");
+        Report(CaseEnemyXp, error, "los 7 tipos dan lo suyo y los invocados, nada");
     }
 
     private static float KillForXp(string enemyName, bool givesRewards)

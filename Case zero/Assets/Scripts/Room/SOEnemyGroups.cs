@@ -9,8 +9,8 @@ using Random = UnityEngine.Random;
  * Los grupos de enemigos que pueden salir juntos (Resources/EnemyGroups). Las salas no eligen
  * enemigos sueltos: piden un grupo de un tamaño, y así siempre salen combinaciones pensadas.
  *
- * El tamaño no es cuántos son, sino lo que cuentan: Abomination y Necromancer valen por 2
- * (EnemyStats.roomCost). Los grupos que llevan alguno son los pesados, y salen menos.
+ * El tamaño no es cuántos son, sino lo que cuentan: Abomination, Necromancer y Kamikaze
+ * valen por 2 (EnemyStats.roomCost). Los grupos que llevan alguno son los pesados, y salen menos.
  */
 [CreateAssetMenu(fileName = "EnemyGroups", menuName = "Rooms/Enemy Groups")]
 public class SOEnemyGroups : ScriptableObject
@@ -45,8 +45,8 @@ public class SOEnemyGroups : ScriptableObject
         public bool IsHeavy => enemies.Exists(entry => GetCost(entry.prefab) > 1);
     }
 
-    [Tooltip("Probabilidad de que un grupo lleve un Abomination o un Necromancer.")]
-    [Range(0f, 1f)] public float heavyChance = 0.167f;
+    [Tooltip("Probabilidad de que un grupo lleve alguno de los que cuentan como 2.")]
+    [Range(0f, 1f)] public float heavyChance = 0.25f;
     public List<Group> groups = new();
 
     private static SOEnemyGroups current;
