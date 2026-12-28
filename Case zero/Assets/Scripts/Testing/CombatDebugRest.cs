@@ -18,6 +18,8 @@ public static partial class CombatDebug
     private const string CaseVendor = "comprar munición al vendedor";
     private const string CaseShop = "precio de la munición";
     private const string CaseShopClue = "comprar pistas al vendedor";
+    private const string CaseShopItems = "objetos del vendedor";
+    private const string CaseShopItemsManual = "comprar un objeto al vendedor";
     private const string CaseEnemyAmmo = "munición que sueltan los enemigos";
     private const string CaseBossFocus = "focus por dañar al jefe";
     private const string CaseEchoCooldown = "un eco de Blade cada 5 s";
@@ -34,6 +36,10 @@ public static partial class CombatDebug
             help = "Automática (1 s): compra por 100 y por 200, y no llega para 400." },
         new MenuTest { name = CaseShopClue, prepare = PrepareShopClue,
             help = "Automática (5 s): no toques nada. Compra 3 pistas por 150, 200 y 250, y no llega para otra." },
+        new MenuTest { name = CaseShopItems, prepare = PrepareShopItems,
+            help = "Automática (6 s): no toques nada. Compra los tres, y otro con los huecos llenos: cancelar no cobra." },
+        new MenuTest { name = CaseShopItemsManual, prepare = PrepareShopItemsManual,
+            help = "Piso 8, 3000 de oro y un hueco libre. Pon el ratón sobre cada objeto para ver qué hace y compra dos: el segundo te pide cuál cambias." },
         new MenuTest { name = CaseEnemyAmmo, prepare = PrepareEnemyAmmo,
             help = "Automática (2 s): mata a 3 enemigos. Solo uno debe soltar munición." }
     };
@@ -231,6 +237,126 @@ public static partial class CombatDebug
 
         player.gold = 0;
         Report(CaseShopClue, error, "150, 200 y 250; en otra sala, 150");
+    }
+
+    // Cinco o seis objetos al azar en los huecos y el vendedor del piso 8
+    private static void PrepareItemShop(int items, int gold)
+    {
+        PrepareRoom();
+        SetRoomNumber(floorEnds[7] - 1);
+
+        for (int i = 0; i < items; i++)
+            player.Items.TryAdd(SOItem.Roll(player.Items, 1));
+
+        player.gold = gold;
+        StartRoom("Room_Rest");
+    }
+
+    private static void PrepareShopItemsManual() => PrepareItemShop(5, 3000);
+
+    // Vendor avisa después de cada compra
+    private static void CheckItemBought(Vendor.Offer offer)
+    {
+        if (!offer.isSold || !player.Items.Has(offer.item))
+            Fail($"Vendedor: cobra {offer.item.itemName} y no lo da");
+        else if (player.Items.IsFull && Object.FindFirstObjectByType<ItemPickup>() != null)
+            PassCase(CaseShopItemsManual, $"{offer.item.itemName} por {offer.Price} de oro, y el cambiado queda en el suelo");
+    }
+
+    private static void PrepareShopItems()
+    {
+        PrepareItemShop(0, 0);
+        runner.StartCoroutine(TestShopItems());
+    }
+
+    // Pulsa los botones de verdad, como haría el jugador
+    private static IEnumerator TestShopItems()
+    {
+        int[] prices = { 50, 100, 250, 500, 1000 };
+        yield return null;
+        GameMenu menu = GameMenu.Instance;
+        Vendor vendor = Object.FindFirstObjectByType<Vendor>();
+        string error = vendor.Offers.Count != 3 ? $"ofrece {vendor.Offers.Count} objetos y deberían ser 3" : null;
+        HashSet<string> names = new();
+        int total = 0;
+
+        foreach (Vendor.Offer offer in vendor.Offers)
+        {
+            total += offer.Price;
+
+            if (!names.Add(offer.item.name))
+                error ??= $"repite {offer.item.itemName}";
+            else if (offer.Price != prices[(int)offer.item.rarity])
+                error ??= $"{offer.item.itemName} cuesta {offer.Price} y debería costar {prices[(int)offer.item.rarity]}";
+
+            player.gold = offer.Price - 1;
+
+            if (vendor.BuyItem(offer) || player.gold != offer.Price - 1)
+                error ??= "vende sin oro suficiente";
+        }
+
+        // Los tres, uno detrás de otro
+        player.gold = total + 10;
+        menu.OpenShop(vendor);
+        yield return new WaitForSecondsRealtime(0.5f);
+
+        for (int i = 0; i < vendor.Offers.Count; i++)
+        {
+            Button buy = FindItemButton(i);
+            buy.onClick.Invoke();
+
+            if (!player.Items.Has(vendor.Offers[i].item) || buy.interactable)
+                error ??= $"el objeto {i + 1} no se compra, o se puede volver a comprar";
+        }
+
+        if (player.gold != 10 || player.Items.Items.Count != 3)
+            error ??= $"tras comprar los tres quedan {player.gold} de oro, y deberían ser 10";
+
+        // Con los 6 huecos llenos, en otra sala
+        while (!player.Items.IsFull)
+            player.Items.TryAdd(SOItem.Roll(player.Items, 1));
+
+        menu.transform.Find("Shop/Back").GetComponent<Button>().onClick.Invoke();
+        RoomCombat.ClearInteractables();
+        yield return null;
+        StartRoom("Room_Rest");
+        yield return null;
+        vendor = Object.FindFirstObjectByType<Vendor>();
+        Vendor.Offer wanted = vendor.Offers[0];
+        SOItem old = player.Items.Items[0];
+        player.gold = wanted.Price;
+        menu.OpenShop(vendor);
+        yield return new WaitForSecondsRealtime(0.5f);
+        FindItemButton(0).onClick.Invoke();
+
+        if (menu.Current != GameMenu.MenuScreen.ItemReplace || player.gold != wanted.Price)
+            error ??= "con los huecos llenos no pregunta cuál se cambia, o cobra antes de elegir";
+
+        yield return new WaitForSecondsRealtime(0.7f);
+        menu.transform.Find("ItemReplace/Leave").GetComponent<Button>().onClick.Invoke();
+
+        if (menu.Current != GameMenu.MenuScreen.Shop || player.gold != wanted.Price || wanted.isSold)
+            error ??= "al cancelar no vuelve a la tienda, o cobra";
+
+        yield return new WaitForSecondsRealtime(0.5f);
+        FindItemButton(0).onClick.Invoke();
+        yield return new WaitForSecondsRealtime(0.7f);
+        menu.transform.Find("ItemReplace/Slot1").GetComponent<Button>().onClick.Invoke();
+        ItemPickup left = Object.FindFirstObjectByType<ItemPickup>();
+
+        if (player.gold != 0 || player.Items.Items[0] != wanted.item || left == null || left.Item != old)
+            error ??= $"al cambiarlo quedan {player.gold} de oro, o el que había no está en el suelo";
+        else if (menu.Current != GameMenu.MenuScreen.Shop)
+            error ??= $"al cambiarlo sale {menu.Current} y debería volver a la tienda";
+
+        menu.transform.Find("Shop/Back").GetComponent<Button>().onClick.Invoke();
+        player.Items.Clear();
+        Report(CaseShopItems, error, "3 distintos con su precio, y con los huecos llenos se cambia uno");
+    }
+
+    private static Button FindItemButton(int index)
+    {
+        return GameMenu.Instance.transform.Find("Shop/Item" + (index + 1)).GetComponent<Button>();
     }
 
     // =========================

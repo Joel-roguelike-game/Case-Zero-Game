@@ -142,7 +142,7 @@ public class TutorialScreen : MonoBehaviour
             "- Sale de las cajas, que se rompen con un ataque, y a veces de los enemigos.\n" +
             "- El vendedor de las salas de descanso también la vende. Sube de precio con cada compra.\n\n" +
             Title("Oro") +
-            "- Sale de las cajas y de algunos enemigos. Sirve para comprar munición y pistas al vendedor, y para cambiar las cartas de una pista.\n" +
+            "- Sale de las cajas y de algunos enemigos. Sirve para comprar munición, pistas y objetos al vendedor, y para cambiar las cartas de una pista.\n" +
             "- Se pierde al terminar la run. Una parte se convierte en conocimiento, que es permanente.";
     }
 
@@ -202,6 +202,7 @@ public class TutorialScreen : MonoBehaviour
             "- Hay uno en cada sala de descanso, uno al derrotar a cada jefe y otros repartidos por el piso.\n" +
             "- Los despachos son salas sin enemigos, con cajas y un maletín.\n\n" +
             Title("Objetos") +
+            "- El vendedor ofrece tres. Cuestan más cuanto mejor es su rareza.\n" +
             $"- Puedes llevar {PlayerItems.MaxItems}. Duran lo que dura la run, y no salen repetidos.\n" +
             $"- Se recogen con {Key(GameControl.Interact)}. Si no te queda hueco, eliges cuál cambias y ese se queda en el suelo. Al salir de la sala se pierde.\n" +
             "- Pon el ratón encima, sin atacar, para ver qué hace. En el suelo sale al momento; si ya lo llevas, tras 1 s.\n\n" +

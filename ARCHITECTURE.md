@@ -165,7 +165,7 @@ Recorrido: Cleared -> RunManager.ChooseClues() -> GameMenu.OpenClues(), que sigu
 ### Objetos: SOItem, PlayerItems y PlayerEffects
 
 Carpeta Items. Lista y reglas en DESIGN.md, sección 5.
-- **SOItem:** nombre, build, rareza y estadísticas. Los assets están en Resources/Items. Roll() sortea uno que el jugador no lleve. Lo que se lleva es siempre una copia (CreateCopy), que puede guardar estado, como "gastado", sin tocar el asset.
+- **SOItem:** nombre, build, rareza y estadísticas. Los assets están en Resources/Items. Roll() sortea uno que el jugador no lleve, para los maletines y el vendedor. Lo que se lleva es siempre una copia (CreateCopy), que puede guardar estado, como "gastado", sin tocar el asset.
 - **Pasivas:** clases hijas de SOItem en Items/Passives, una por mecánica y no por objeto. Escriben PassiveText a partir de sus campos y solo los métodos que necesitan: Tick, OnHit, OnKill, OnDash, PreventDeath...
 - **PlayerItems:** los 6 huecos. Es el único suscrito a CombatEvents, y se lo cuenta a cada objeto. También responde al combate: GetDamageMultiplier(), TryPreventDeath() y ExtraBrokenTime. Version sube con cada cambio, para la interfaz.
 - **Orígenes de los modificadores:** las estadísticas usan el propio objeto; las mejoras de su pasiva, bonus (SetBonus y AddTimedBonus). Unequip() quita los dos y los que haya creado aparte.
@@ -807,7 +807,7 @@ Un enemigo nuevo debe moverse con Walk(), y un ataque que no deba atravesar muro
 ### Objetos con los que se interactúa: Interactable
 
 Interactable (abstracta, carpeta Room) es la base de RoomDoor, Vendor, Doctor, Blacksmith, ClassChanger, Briefcase e ItemPickup. Create<T>() hace el dibujo y el texto provisionales, y Update comprueba si el jugador está a 1 unidad o menos comparando rectángulos, sin collider. Si lo está, añade la tecla de interactuar al texto y, al pulsarlo, llama a Interact(), que escribe cada tipo.
-- Vendor: abre GameMenu.OpenShop(). Tiene los precios y las compras (BuyAmmo y BuyClue); ShopScreen solo los muestra. Cada sala crea uno nuevo, así que los precios vuelven al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
+- Vendor: abre GameMenu.OpenShop(). Tiene los precios y las compras (BuyAmmo, BuyClue y BuyItem). Al crearse sortea sus 3 objetos (Offers) con SOItem.Roll(), que recibe los ya sorteados para no repetirlos; ShopScreen solo los muestra. Cada sala crea uno nuevo, así que los precios vuelven al inicial. Cobra con PlayerStats.SpendGold(), que no reduce goldEarned.
 - Doctor: llama a PlayerPotions.Refill().
 - Blacksmith (herrero): abre GameMenu.OpenSmith(). CanEvolve() compara las evoluciones que se llevan (SOWeapon.isEvolution) con las que permite SOProgression; no se guarda ninguna cuenta. Evolve() llama a PlayerStats.EquipWeapon(). SmithScreen dibuja las cartas.
 - ClassChanger: abre GameMenu.OpenClassChange().
@@ -878,7 +878,7 @@ Funcionamiento:
 - ItemsHUD, con su propio Canvas, lo crea PlayerStats en Start. Dibuja los 6 huecos (ItemBar), los efectos de PlayerEffects y el panel de un objeto (ItemPanel) al poner el ratón encima sin atacar: al momento en el suelo y tras 1 s en un hueco, en tiempo real.
 - PassiveMeter, también creado por ItemsHUD, dibuja en cada frame el GetMeter() de la pasiva. Si hay barra, los efectos suben para dejarle sitio.
 - ItemPanel.ShowAt() lo coloca junto al ratón, en el lado en el que quepa.
-- PauseItems (en la pausa) y ReplaceScreen (cambiar un objeto) usan los mismos ItemBar e ItemPanel.
+- PauseItems (en la pausa), ShopScreen (la tienda) y ReplaceScreen (cambiar un objeto) usan los mismos ItemBar e ItemPanel.
 - RarityInfo da el nombre y el color de cada rareza, para objetos y pistas.
 
 ### BossBar
@@ -905,6 +905,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - OpenKeyClue() muestra KeyClue para una sola elección y después llama a la función que recibe. Escape tampoco la cierra.
 - OpenBoughtClue(), que llama Vendor.BuyClue() tras cobrar, muestra una sola elección en la misma pantalla, sin tocar PendingClues, y vuelve a la tienda. clueVendor distingue los dos casos.
+- ItemReplace sirve para el suelo (OpenReplace) y para el vendedor (OpenBoughtItem). ReplaceScreen.Open() recibe qué hacer con el hueco elegido y adónde volver, así que no sabe quién la abre.
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.

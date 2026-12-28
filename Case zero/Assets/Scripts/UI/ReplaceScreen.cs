@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -10,8 +11,9 @@ using static UIBuilder;
 /*
  * ReplaceScreen
  *
- * Al coger un objeto con los 6 huecos llenos: a la izquierda el nuevo, a la derecha el que se
- * dejaría, y debajo los 6 para elegir. GameMenu la abre y la cierra.
+ * Al coger o comprar un objeto con los 6 huecos llenos: a la izquierda el nuevo, a la derecha el que se
+ * dejaría, y debajo los 6 para elegir. GameMenu la abre y le dice qué hacer con el hueco
+ * elegido y adónde se vuelve al cerrarla.
  *
  * Los botones no responden al aparecer, como en las pistas: el jugador puede venir
  * disparando y elegiría sin querer.
@@ -31,29 +33,29 @@ public class ReplaceScreen : MonoBehaviour
     private ItemPanel newPanel;
     private ItemPanel oldPanel;
 
-    private ItemPickup pickup;
     private PlayerItems items;
-    private UnityAction onClose;
+    private Action<int> onChoose;
+    private Action onClose;
     private float readyAt;
     private bool ready;
 
     // screen ya tiene el fondo y el título
-    public static ReplaceScreen Create(RectTransform screen, Color buttonColor, UnityAction onClose)
+    public static ReplaceScreen Create(RectTransform screen, Color buttonColor)
     {
         ReplaceScreen replace = screen.gameObject.AddComponent<ReplaceScreen>();
-        replace.onClose = onClose;
         replace.Build(screen, buttonColor);
         return replace;
     }
 
-    public void Open(ItemPickup found, PlayerStats player)
+    public void Open(SOItem found, PlayerStats player, Action<int> choose, Action close)
     {
-        pickup = found;
+        onChoose = choose;
+        onClose = close;
         items = player.Items;
         ready = false;
         readyAt = Time.unscaledTime + ReadyDelay;
         leaveButton.interactable = false;
-        newPanel.Show(found.Item);
+        newPanel.Show(found);
         oldPanel.Show(items.Items[0]);
 
         for (int i = 0; i < buttons.Count; i++)
@@ -108,9 +110,12 @@ public class ReplaceScreen : MonoBehaviour
 
     private void Choose(int slot)
     {
-        pickup.SwapWith(slot);
-        onClose();
+        onChoose(slot);
+        Close();
     }
+
+    // Sin elegir ninguno, no cambia nada
+    public void Close() => onClose();
 
     // =========================
     // CONSTRUCCIÓN
@@ -131,7 +136,7 @@ public class ReplaceScreen : MonoBehaviour
 
         RectTransform leave = CreateRect("Leave", screen);
         Place(leave, Center, new Vector2(0f, -330f), new Vector2(560f, 70f));
-        leaveButton = AddButton(leave, "No cambiar ninguno", 30f, buttonColor, onClose);
+        leaveButton = AddButton(leave, "No cambiar ninguno", 30f, buttonColor, Close);
     }
 
     private static ItemPanel CreatePanel(RectTransform screen, string caption, float x)

@@ -285,6 +285,14 @@ public static partial class CombatDebug
     }
 
     [Conditional("UNITY_EDITOR")]
+    public static void ItemBought(Vendor.Offer offer)
+    {
+#if UNITY_EDITOR
+        CheckItemBought(offer);
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
     public static void PotionsRefilled(PlayerStats owner)
     {
 #if UNITY_EDITOR

@@ -1,12 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
  * Vendor
  *
- * Vendedor de la sala de descanso. Abre la tienda (ShopScreen), que vende munición y
- * pistas. Aquí están los precios y las compras.
+ * Vendedor de la sala de descanso. Abre la tienda (ShopScreen), que vende munición,
+ * pistas y tres objetos. Aquí están los precios y las compras.
  *
- * Cada sala crea el suyo: por eso los precios vuelven al inicial al salir.
+ * Cada sala crea el suyo: por eso los precios vuelven al inicial al salir, y los objetos son otros.
  */
 public class Vendor : Interactable
 {
@@ -17,13 +18,32 @@ public class Vendor : Interactable
     private const int FirstCluePrice = 150;
     private const int CluePriceGrowth = 50;
 
+    // De común a reliquia, en el orden de Rarity
+    private static readonly int[] ItemPrices = { 50, 100, 250, 500, 1000 };
+    public const int MaxOffers = 3;
+
+    // Dónde deja el objeto que se cambia por el comprado: debajo de él, cada uno en su sitio
+    private static readonly Vector2 DropOffset = new Vector2(-3f, -4.5f);
+    private const float DropSpacing = 3f;
+
     // Parte de la munición máxima que da cada compra
     private const float AmmoPart = 0.2f;
 
     private static readonly Vector2 Size = new Vector2(2f, 2.4f);
     private static readonly Color BodyColor = new Color(0.3f, 0.55f, 0.75f);
 
+    // Un objeto a la venta
+    public class Offer
+    {
+        public SOItem item;
+        public bool isSold;
+        public int Price => ItemPrices[(int)item.rarity];
+    }
+
+    private readonly List<Offer> offers = new();
+
     public PlayerStats Customer => player;
+    public IReadOnlyList<Offer> Offers => offers;
     public int AmmoPrice { get; private set; } = FirstAmmoPrice;
     public int CluePrice { get; private set; } = FirstCluePrice;
 
@@ -42,7 +62,24 @@ public class Vendor : Interactable
 
     public static void Create(Vector2 position)
     {
-        Create<Vendor>(position, Size, BodyColor, "Vendedor");
+        Create<Vendor>(position, Size, BodyColor, "Vendedor").RollOffers();
+    }
+
+    // Con las rarezas del piso, como los maletines, y sin repetir ninguno
+    private void RollOffers()
+    {
+        List<SOItem> rolled = new();
+
+        for (int i = 0; i < MaxOffers; i++)
+        {
+            SOItem item = SOItem.Roll(player.Items, RunManager.Instance.Floor, rolled);
+
+            if (item == null)
+                return;
+
+            rolled.Add(item);
+            offers.Add(new Offer { item = item });
+        }
     }
 
     protected override void Interact()
@@ -82,5 +119,51 @@ public class Vendor : Interactable
         CluePrice += CluePriceGrowth;
         GameMenu.Instance.OpenBoughtClue(this);
         return true;
+    }
+
+    // El del maletín de la sala puede ser igual que uno de estos, y no se pueden llevar dos
+    public bool CanBuyItem(Offer offer)
+    {
+        return !offer.isSold && player.gold >= offer.Price && !player.Items.Has(offer.item);
+    }
+
+    /*
+     * Cobra y da el objeto. Con los 6 huecos llenos no cobra todavía: GameMenu pregunta cuál
+     * se cambia y llama a SwapItem. Devuelve false si no se ha comprado.
+     */
+    public bool BuyItem(Offer offer)
+    {
+        if (!CanBuyItem(offer))
+            return false;
+
+        if (player.Items.IsFull)
+        {
+            GameMenu.Instance.OpenBoughtItem(this, offer);
+            return false;
+        }
+
+        Pay(offer);
+        player.Items.TryAdd(offer.item);
+        CombatDebug.ItemBought(offer);
+        return true;
+    }
+
+    // Lo guarda en ese hueco y deja en el suelo el que había
+    public void SwapItem(Offer offer, int slot)
+    {
+        if (!CanBuyItem(offer))
+            return;
+
+        Pay(offer);
+        SOItem old = player.Items.Replace(slot, offer.item);
+        Vector2 position = (Vector2)transform.position + DropOffset + (Vector2.right * (DropSpacing * offers.IndexOf(offer)));
+        ItemPickup.Create(old, position);
+        CombatDebug.ItemBought(offer);
+    }
+
+    private void Pay(Offer offer)
+    {
+        player.SpendGold(offer.Price);
+        offer.isSold = true;
     }
 }

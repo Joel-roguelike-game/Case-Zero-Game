@@ -1789,3 +1789,23 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Comparar armas por segundo.** El eco de Blade sumaba lo que quita *un golpe* de cada arma, y las rápidas pegan flojo muchas veces: el Subfusil contaba 2 y el Rifle, 20. Por segundo son 14 y 20. `StabilityPerSecond` multiplica golpe, perdigones y cadencia. Usa la del arma y no la del jugador, para que los objetos de velocidad de ataque no la suban.
 
 **Para practicar.** Abre `Resources/EnemyGroups` y añade un grupo de 3 Trappers. ¿Qué tamaño tiene? ¿En qué salas puede salir? Después cambia `WakeDistance` a 6 y juega una escena del crimen: ¿puedes pasar entre dos grupos sin despertarlos?
+
+## 103. El vendedor vende objetos
+
+**Dónde:** `Vendor` (`Offer`, `RollOffers`, `BuyItem` y `SwapItem`), `SOItem.Roll`, `ShopScreen`, `ReplaceScreen` y `GameMenu.OpenBoughtItem`.
+
+**Quién decide y quién dibuja.** `Vendor` tiene los objetos, los precios y las compras. `ShopScreen` solo los enseña y avisa de qué botón se ha pulsado. Por eso la prueba puede comprar sin abrir la tienda, y podrías cambiar todo el dibujo sin tocar un precio.
+
+**El precio no se guarda.** `Offer` tiene el objeto y si está vendido. `Price` lo calcula a partir de la rareza: `ItemPrices[(int)item.rarity]`. Un `enum` es un número por dentro (Común es 0 y Reliquia, 4), así que sirve de posición en la lista. Un dato que se puede calcular no se puede quedar desfasado.
+
+**Reutilizar el sorteo.** Las probabilidades por piso ya existían para los maletines. Solo faltaba no repetir entre los tres, y para eso `Roll` recibe una lista de excluidos. El parámetro es opcional (`= null`), así que el maletín lo sigue llamando igual que antes.
+
+**Los tres se sortean al crear el vendedor, no al abrir la tienda.** Si fuera al abrirla, bastaría con cerrar y volver a entrar para cambiarlos gratis.
+
+**Una pantalla que no sabe quién la abre.** `ReplaceScreen` solo servía para objetos del suelo, porque llamaba a `pickup.SwapWith`. Ahora recibe dos funciones: qué hacer con el hueco elegido y adónde volver. Desde el suelo son "cámbialo" y "sigue la partida"; desde la tienda, "cóbralo y cámbialo" y "vuelve a la tienda". Pasar una función como si fuera un dato es lo que permiten `Action` y las lambdas (`slot => vendor.SwapItem(offer, slot)`).
+
+**Cobrar lo último.** Con los huecos llenos, `BuyItem` no cobra: abre la pantalla y termina. El oro se gasta en `SwapItem`, cuando ya has elegido. Si se cobrara antes, al cancelar habría que devolverlo, y un fallo ahí te dejaría sin oro y sin objeto.
+
+**Leer un botón apagado.** Los botones sin oro suficiente no reaccionan al ratón. Pero ahí es justo cuando quieres saber si te compensa ahorrar. Por eso `GetHovered` mira si el ratón está dentro del rectángulo, sin preguntar al botón.
+
+**Para practicar.** Haz que cada objeto comprado encarezca los demás un 10 %. ¿Dónde guardarías cuántos se han vendido? Pista: `offers` ya lo sabe.

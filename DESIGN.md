@@ -437,7 +437,7 @@ El resto lo ponen las evoluciones, que multiplican el daño por 1,8 más o menos
 La velocidad de movimiento que dan los objetos es un tercio de la primera versión (Joel, 27-12-2026). Las tablas ya llevan el valor nuevo.
 
 Decidido por Joel el 25-12-2026:
-- Se llevan 6 como máximo. Salen de los maletines (más abajo) y se recogen con la tecla de interactuar.
+- Se llevan 6 como máximo. Salen de los maletines (más abajo), que se recogen con la tecla de interactuar, y del vendedor.
 - Con los 6 huecos llenos, el juego se detiene y pregunta cuál se cambia. El que se quita se queda en el suelo.
 - Comunes y raros solo dan estadísticas. Únicos, legendarios y reliquias tienen además una pasiva.
 - La probabilidad de cada rareza cambia poco a poco con el piso. Los legendarios salen desde el piso 3 y las reliquias, desde el 5, con la mitad de probabilidad que antes (Joel, 26-12-2026). Lo que pierden se reparte entre las otras tres, en proporción a lo que tenían (Claude, por confirmar):
@@ -624,6 +624,13 @@ Los invocados y las muertes por tiempo no sueltan nada. El conocimiento se redon
 **Vendedor (Joel).** Los precios vuelven al inicial al salir de la sala.
 - **Munición (25-12-2026):** un 20 % de la máxima por 100 de oro. El precio se duplica con cada compra (200, 400...). Con la munición llena no vende.
 - **Pistas (26-12-2026):** 150 de oro la primera, y cada compra encarece la siguiente en 50 (200, 250...).
+- **Objetos (28-12-2026):** ofrece 3, y se pueden comprar todos. Salen con las mismas probabilidades por piso que en los maletines. Al poner el ratón encima se ve qué hace cada uno. Precios:
+
+| Común | Raro | Único | Legendario | Reliquia |
+|---|---|---|---|---|
+| 50 | 100 | 250 | 500 | 1000 |
+
+Reglas de Claude para los objetos comprados, por confirmar: los 3 son distintos y ninguno es de los que ya lleva el jugador. Con los 6 huecos llenos se elige cuál se cambia: se paga al elegir, cancelar no cuesta nada y el que se quita queda en el suelo, junto al vendedor. Cada vendedor trae otros, y el precio no cambia al comprar.
 
 Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cartas, como al subir de nivel, con las rarezas del nivel actual. Las cartas se pueden cambiar por oro. No se puede cancelar una vez pagada, y al elegir se vuelve a la tienda.
 

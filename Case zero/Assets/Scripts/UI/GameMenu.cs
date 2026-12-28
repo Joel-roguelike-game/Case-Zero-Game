@@ -191,9 +191,12 @@ public class GameMenu : MonoBehaviour
                 break;
 
             case MenuScreen.Shop:
-            case MenuScreen.ItemReplace:
             case MenuScreen.Smith:
                 Resume();
+                break;
+
+            case MenuScreen.ItemReplace:
+                replace.Close();
                 break;
 
             case MenuScreen.ClassSelect:
@@ -311,7 +314,15 @@ public class GameMenu : MonoBehaviour
     public void OpenReplace(ItemPickup pickup, PlayerStats player)
     {
         StopGame();
-        replace.Open(pickup, player);
+        replace.Open(pickup.Item, player, pickup.SwapWith, Resume);
+        Show(MenuScreen.ItemReplace);
+    }
+
+    // Al comprar un objeto sin huecos libres. Se paga al elegir, y siempre se vuelve a la tienda
+    public void OpenBoughtItem(Vendor vendor, Vendor.Offer offer)
+    {
+        StopGame();
+        replace.Open(offer.item, vendor.Customer, slot => vendor.SwapItem(offer, slot), () => OpenShop(vendor));
         Show(MenuScreen.ItemReplace);
     }
 
@@ -769,7 +780,7 @@ public class GameMenu : MonoBehaviour
         tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
 
         replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", pauseBackground);
-        replace = ReplaceScreen.Create(replaceScreen, buttonColor, Resume);
+        replace = ReplaceScreen.Create(replaceScreen, buttonColor);
 
         smithScreen = CreateScreen("Smith", "Elige una evolución", pauseBackground);
         smith = SmithScreen.Create(smithScreen, buttonColor, Resume);

@@ -11,12 +11,12 @@ public enum ItemBuild { All, Crit, Rhythm, Focus, Life, Parry, Break, Bleed, Gol
  * SOItem
  *
  * Un objeto: nombre, build, rareza y estadísticas. Los de Resources/Items salen en los
- * maletines; para añadir uno basta con dejar ahí su asset.
+ * maletines y en el vendedor; para añadir uno basta con dejar ahí su asset.
  *
  * Los que tienen pasiva son una clase hija, en Items/Passives: escribe su texto en
  * PassiveText y solo los métodos que necesite. PlayerItems los llama.
  *
- * Al salir de un maletín se hace una copia del asset (CreateCopy). Esa copia es la que
+ * Al sortearlo se hace una copia del asset (CreateCopy). Esa copia es la que
  * lleva el jugador, así que puede guardar datos de la partida sin tocar el original, y los
  * conserva si se deja en el suelo y se vuelve a coger.
  */
@@ -57,13 +57,13 @@ public class SOItem : ScriptableObject
 
     /*
      * Un objeto al azar que el jugador no lleve: primero la rareza, según el piso, y después
-     * uno cualquiera de ella. Devuelve null si ya los tiene todos.
+     * uno cualquiera de ella. Tampoco sale ninguno de excluded. Devuelve null si no queda ninguno.
      */
-    public static SOItem Roll(PlayerItems owned, int floor)
+    public static SOItem Roll(PlayerItems owned, int floor, List<SOItem> excluded = null)
     {
         SOProgression progression = SOProgression.Current;
         Rarity rolled = SOProgression.RollRarity(rarity => progression.GetItemChance(rarity, floor));
-        List<SOItem> free = LoadAll().FindAll(item => !owned.Has(item));
+        List<SOItem> free = LoadAll().FindAll(item => !owned.Has(item) && (excluded == null || !excluded.Exists(other => other.name == item.name)));
         List<SOItem> options = free.FindAll(item => item.rarity == rolled);
 
         // Podría llevar todos los de esa rareza

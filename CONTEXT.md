@@ -96,7 +96,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Salas de combate (de 5 a 7 oleadas) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
 - Escena del crimen: 25 enemigos dormidos que despiertan por grupos, en 2 salas de 80 x 60, una vez por piso desde el 2.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
-- Sala de descanso al principio y a mitad de cada piso, con un doctor, un maletín y un vendedor de munición y pistas.
+- Sala de descanso al principio y a mitad de cada piso, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos. Los objetos, pendientes de probar.
 - Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Salen delante de las puertas, que no dejan pasar hasta abrirlos. Una puerta puede llevar a un despacho, sin enemigos.
 - 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
@@ -145,7 +145,6 @@ Estos elementos tienen estructuras de datos o código, pero no su funcionalidad 
 ### Pendiente de implementar o completar
 
 - Tipo de sala: pacto.
-- Objetos del vendedor en la sala de descanso.
 - Más usos del oro.
 - Uso de la moneda permanente en el lobby.
 - Resto de la interfaz de usuario.
