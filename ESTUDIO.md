@@ -1974,3 +1974,38 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Reutilizar en lugar de copiar.** Las cuchillas son las de Nhoi. Solo se ha añadido a `BossVolley` ir despacio al principio y chocar con los muros. Los dos cambios están apagados si nadie los pide, así que los jefes siguen igual.
 
 **Para practicar.** En el prefab `FallenGuardian`, pon `shieldAngle` a 60 y pelea contra él. Después cambia `aimedAngle` de la Divinity a 10. ¿Cuál de los dos cambios se nota más, y por qué?
+
+
+## 113. Mover los descansos: una regla en un solo sitio
+
+**Dónde:** `RunManager.FloorSizes`, `RunManager.GetPlacement`, `SORoom.RoomPlacement`.
+
+**Qué ha cambiado.** El descanso pasa de la mitad del piso a su primera sala, y hay otro antes del último jefe. En el código son dos cosas: los tamaños de `FloorSizes` y la condición de `GetPlacement`.
+
+**Por qué basta con eso.** Nadie más sabe dónde hay descansos. Las puertas, los maletines, las supervivencias y la escena del crimen preguntan a `GetPlacement` y se adaptan. Si cada uno lo calculara por su cuenta, habría que cambiar cinco sitios, y olvidar uno pondría un maletín en un descanso.
+
+**Un nombre que dejó de ser verdad.** El valor se llamaba `MiddleOfFloor`. Si se queda así, dentro de un mes alguien lee "mitad" y se lo cree. Ahora es `Rest`. Se puede cambiar sin romper los assets porque Unity guarda el *número* del `enum`, no el nombre. Por eso mismo, cambiar el orden sí los rompería.
+
+**Para practicar.** Pon un descanso también en la sala 4 del piso 7. ¿Qué prueba falla, y por qué es bueno que falle?
+
+## 114. La Obsesión: un número del que sale todo lo demás
+
+**Dónde:** `ObsessionInfo`, `ObsessionEffects`, `ObsessionTorrent`, `ObsessionHUD`, `FactionChangeScreen`, `RunManager`.
+
+**Un solo dato.** Solo se guarda `Obsession`, de 0 a 3. De él salen la experiencia, las desventajas, los enemigos, el icono y hasta el siguiente jefe: `Obsession + 1`. Parece casualidad, pero no lo es. Cada jefe derrotado hace una de dos cosas: seguir, y suben los dos, o cambiar, y los dos vuelven al principio. Con un contador aparte tendrías dos números que siempre deben coincidir, y algún día no coincidirían.
+
+**Quién hace qué.** `ObsessionInfo` tiene los números y los textos. `ObsessionEffects` los aplica. `ObsessionHUD` los enseña. El texto se construye con las mismas constantes que usa el juego: si cambias `WingsTime` a 5, el aviso, el icono y la pausa dirán 5 sin tocar nada más.
+
+**Escuchar en lugar de preguntar.** `PlayerHealth` no sabe que existe la Obsesión. Al quitarte vida lanza `OnPlayerDamaged`, y `ObsessionEffects` escucha. Es la misma idea que usan los objetos, y permite quitar toda la Obsesión sin tocar la vida del jugador.
+
+**La lentitud se quita sola.** `SetPercent(this, -0.3f)` guarda el modificador a nombre de `this`. Un segundo golpe lo sustituye en vez de sumarse: dos golpes seguidos no te dejan un 60 % más lento. `PlayerEffects` cuenta el tiempo y al acabar ejecuta la función que se le dio, que borra lo de `this`.
+
+**Alas rotas guarda una hora, no una cuenta atrás.** `wingsBrokenUntil = Time.time + 3`. Para saber si siguen rotas basta comparar. El dash dura lo mismo y va a la mitad de velocidad: por eso recorre la mitad, y no hay que tocar ningún otro tiempo.
+
+**Un torrente que golpea en cada frame y no te mata.** `ObsessionTorrent` llama a `TakeDamage` unas 60 veces por segundo mientras lo tocas. Solo cuenta una cada 0,5 s, porque tras cada golpe eres invulnerable ese tiempo. La regla ya existía, así que el torrente no necesita su propio reloj.
+
+**Encender y apagar.** `Update` compara si los torrentes están activos ahora con si lo estaban antes (`wasActive`). Solo cuando cambia limpia los que quedan. Sin esa comparación los buscaría en cada frame de toda la run para nada.
+
+**El Guardian, de saltar a correr.** Antes cambiaba su posición de golpe. Ahora un bucle lo acerca un poco en cada frame, y vuelve a calcular el sitio cada vez, porque el protegido se mueve. Multiplicar por `Time.deltaTime` hace que vaya igual de rápido a 60 FPS que a 144.
+
+**Para practicar.** Haz que los torrentes salgan más cerca con `TorrentRange` a 3 y juega la prueba "Obsesión III: combate entero". Después piensa cómo separarías las desventajas por facción cuando exista la segunda. ¿Qué tendría que recibir `GetDrawbacks`?

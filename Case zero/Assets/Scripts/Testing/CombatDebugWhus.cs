@@ -564,12 +564,16 @@ public static partial class CombatDebug
         for (int i = 0; i < expected.Length; i++)
         {
             int floor = (i + 1) * 2;
-            SORoomBoss room = RunManager.Instance.GetBossRoom(floor);
+
+            // Siguiendo siempre contra la misma facción
+            RunManager.Instance.SetObsession(i);
+            SORoomBoss room = RunManager.Instance.GetBossRoom();
 
             if (room == null || room.name != expected[i])
                 error ??= $"en el piso {floor} sale {(room != null ? room.name : "nada")} y debería salir {expected[i]}";
         }
 
+        RunManager.Instance.SetObsession(0);
         Report(CaseBossOrder, error, "Nhoi en el 2, Whus en el 4, Rhak en el 6 y Phel en el 8");
     }
 

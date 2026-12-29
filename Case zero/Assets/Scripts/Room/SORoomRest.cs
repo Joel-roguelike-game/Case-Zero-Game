@@ -3,7 +3,7 @@ using UnityEngine;
 /*
  * SORoomRest
  *
- * Sala de descanso, a mitad de cada piso. Tiene un vendedor y un doctor que
+ * Sala de descanso, al empezar cada piso desde el 2 y antes del último jefe. Tiene un vendedor y un doctor que
  * recarga las pociones, y un maletín (alwaysHasCase) en el centro. El herrero que evoluciona
  * armas solo está cuando el jugador puede evolucionar una (Blacksmith).
  */

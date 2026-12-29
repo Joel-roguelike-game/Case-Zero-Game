@@ -18,7 +18,7 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
  *   su ficha, donde se confirma o se vuelve atrás.
- * - Elección de la primera facción, en la puerta del lobby.
+ * - Elección de la primera facción, en la puerta del lobby, y de seguir o cambiar tras cada jefe.
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
@@ -36,7 +36,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect, FactionChange }
 
     public static GameMenu Instance { get; private set; }
 
@@ -99,6 +99,9 @@ public class GameMenu : MonoBehaviour
     private RectTransform keyClueScreen;
     private KeyClueScreen keyClues;
     private RectTransform factionScreen;
+    private RectTransform changeScreen;
+    private FactionChangeScreen factionChange;
+    private TextMeshProUGUI obsessionInfo;
     private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
@@ -138,6 +141,9 @@ public class GameMenu : MonoBehaviour
 
     // Qué hacer con la facción elegida
     private Action<Faction?> factionChosen;
+
+    // Qué hacer tras decidir si se sigue contra la misma
+    private Action<bool> factionDecided;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -199,6 +205,7 @@ public class GameMenu : MonoBehaviour
             case MenuScreen.Shop:
             case MenuScreen.Smith:
             case MenuScreen.FactionSelect:
+            case MenuScreen.FactionChange:
                 Resume();
                 break;
 
@@ -332,6 +339,24 @@ public class GameMenu : MonoBehaviour
     {
         Resume();
         factionChosen(choice);
+    }
+
+    /*
+     * La abre la puerta que baja de piso tras un jefe. onDecided recibe true si se sigue contra la
+     * misma. Cerrarla sin elegir deja al jugador en la sala.
+     */
+    public void OpenFactionChange(Action<bool> onDecided)
+    {
+        factionDecided = onDecided;
+        StopGame();
+        factionChange.Open(RunManager.Instance);
+        Show(MenuScreen.FactionChange);
+    }
+
+    private void DecideFaction(bool stays)
+    {
+        Resume();
+        factionDecided(stays);
     }
 
     // Al coger un objeto sin huecos libres. Cerrarla sin elegir lo deja en el suelo
@@ -614,6 +639,7 @@ public class GameMenu : MonoBehaviour
         smithScreen.gameObject.SetActive(screen == MenuScreen.Smith);
         keyClueScreen.gameObject.SetActive(screen == MenuScreen.KeyClue);
         factionScreen.gameObject.SetActive(screen == MenuScreen.FactionSelect);
+        changeScreen.gameObject.SetActive(screen == MenuScreen.FactionChange);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -646,6 +672,12 @@ public class GameMenu : MonoBehaviour
             SelectFirstButton(shopScreen);
         else if (screen == MenuScreen.FactionSelect)
             SelectFirstButton(factionScreen);
+        // Sin ninguna marcada: parecería ya elegida, y esta decisión no se deshace
+        else if (screen == MenuScreen.FactionChange)
+        {
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(null);
+        }
         else if (screen == MenuScreen.Controls)
             SelectFirstButton(controlsScreen);
         else if (screen == MenuScreen.Tutorial)
@@ -657,6 +689,7 @@ public class GameMenu : MonoBehaviour
         {
             // En pausa los datos no cambian: basta con leerlos al abrirla
             runInfo.text = RunManager.Instance != null ? RunManager.Instance.GetSummary() : "";
+            obsessionInfo.text = RunManager.Instance != null ? ObsessionInfo.GetSummary(RunManager.Instance.Obsession) : "";
             pauseItems.Open(FindFirstObjectByType<PlayerStats>());
             SetButtonText(finishButton, InRun ? "Terminar run" : "Menú principal");
             SelectFirstButton(pauseScreen);
@@ -766,8 +799,12 @@ public class GameMenu : MonoBehaviour
         finishButton = CreateBottomButton(pauseScreen, "Finish", "Terminar run", FinishRun);
         runInfo = CreateSideText(pauseScreen, 38f);
 
-        // Deja sitio debajo para los objetos
+        // Deja sitio debajo para los objetos, y a la derecha para la Obsesión
+        float half = MenuLayout.SidePanel.width / 2f;
         runInfo.rectTransform.offsetMin = new Vector2(36f, 220f);
+        runInfo.rectTransform.offsetMax = new Vector2(-half - 20f, -36f);
+        obsessionInfo = MenuLayout.AddPanelText((RectTransform)runInfo.transform.parent, 25f);
+        obsessionInfo.rectTransform.offsetMin = new Vector2(half + 20f, 220f);
         pauseItems = PauseItems.Create(pauseScreen);
 
         deathScreen = MenuLayout.CreateScreen(transform, "Death", "", "", deathBackground);
@@ -804,6 +841,9 @@ public class GameMenu : MonoBehaviour
 
         factionScreen = CreateScreen("FactionSelect", "Elige facción", "Su primer jefe te espera al final del piso 2");
         FactionScreen.Build(factionScreen, buttonColor, ChooseFaction, Resume);
+
+        changeScreen = CreateScreen("FactionChange", "¿Sigues contra ellos?", "Seguir contra la misma facción da Obsesión");
+        factionChange = FactionChangeScreen.Create(changeScreen, buttonColor, DecideFaction, Resume);
     }
 
     private void BuildSettingsScreen()

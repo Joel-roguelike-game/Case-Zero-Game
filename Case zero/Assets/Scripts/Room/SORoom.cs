@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // En qué parte de un piso puede salir una sala
-public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, MiddleOfFloor }
+public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, Rest }
 
 /*
  * SORoom
@@ -22,7 +22,7 @@ public abstract class SORoom : ScriptableObject
     [Tooltip("Tipo de sala que lee el jugador.")]
     public string roomName = "Sala";
     public Color doorColor = Color.gray;
-    [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. MiddleOfFloor, solo a mitad de piso.")]
+    [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. Rest, solo donde toca descanso.")]
     public RoomPlacement placement = RoomPlacement.Anywhere;
 
     [Header("Forma")]

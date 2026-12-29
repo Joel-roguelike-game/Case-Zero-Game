@@ -86,7 +86,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Trapper: persecución, charcos tóxicos y golpe canalizado.
 - Necromancer: invocación de enemigos y golpe canalizado.
 - Kamikaze: huye, corre hacia el jugador y explota, y daña también a los enemigos.
-- Fallen Gladiator, Fallen Guardian y Fallen Divinity, de los Ángeles Caídos. Aún no salen en las salas: dependen de la Obsesión, que no está hecha.
+- Fallen Gladiator, Fallen Guardian y Fallen Divinity, de los Ángeles Caídos. Solo salen con Obsesión I, II y III.
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
 - Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
@@ -98,7 +98,8 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Salas de combate (2 o 3 oleadas grandes) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
 - Escena del crimen: 25 enemigos dormidos que despiertan por grupos, a oscuras a más de 8 del jugador, en 2 salas de 80 x 60, una vez por piso desde el 2.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra. En la puerta se elige la primera facción, o "Aleatoria", que da un 25 % más de focus. Solo están abiertos los Ángeles Caídos.
-- Sala de descanso a mitad de cada piso, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos.
+- Obsesión: tras cada jefe se sigue contra la misma facción o se cambia, al usar la puerta que baja de piso. Seguir da más experiencia, desventajas y enemigos propios, hasta el nivel III. Mientras no haya otra facción, cambiar vuelve a empezar por Nhoi.
+- Sala de descanso al empezar cada piso desde el 2, y otra antes del último jefe, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos.
 - Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Salen delante de las puertas, que no dejan pasar hasta abrirlos. Una puerta puede llevar a un despacho, sin enemigos.
 - 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.

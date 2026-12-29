@@ -686,10 +686,10 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 En Enemy/FallenAngels. FallenAI guarda los componentes y mide la distancia al jugador; de ella heredan los tres:
 - **EnemyGladiatorAI:** ChargeRoutine() carga y fija la dirección, y FixedUpdate() hace la embestida con la velocidad del Rigidbody, como el Squishy. Attacking cuenta los que atacan, para que no pasen de maxAttacking.
-- **EnemyGuardianAI:** Shields tiene los que protegen. EnemyCombat.ReceiveHit() pregunta a TryBlockHit() y Projectile, a TryBlockShot(). La barrera no tiene collider: es una cuenta de una recta contra un arco. Un ataque nuevo del jugador que pase por ReceiveHit() ya la respeta.
+- **EnemyGuardianAI:** Shields tiene los que protegen. EnemyCombat.ReceiveHit() pregunta a TryBlockHit() y Projectile, a TryBlockShot(). La barrera no tiene collider: es una cuenta de una recta contra un arco. Un ataque nuevo del jugador que pase por ReceiveHit() ya la respeta. ProtectRoutine() lo lleva hasta el protegido con RoomMap.Walk(), que rodea los muros.
 - **EnemyDivinityAI:** cada oleada es un BossVolley con LaunchAfter() y stopsAtWalls.
 
-RunManager.Obsession dice qué grupos de enemigos pueden salir. Aún no sube jugando: solo lo cambia SetObsession(), de las pruebas.
+RunManager.Obsession dice qué grupos de enemigos pueden salir (SOEnemyGroups).
 
 ### EnemyKamikazeAI — Kamikaze
 
@@ -760,7 +760,7 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 
-Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su facción en faction y su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso, solo entre las de la facción actual.
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su facción en faction y su puesto en bossOrder. RunManager.GetBossRoom() elige entre las de la facción actual la de puesto Obsession + 1.
 
 ### Salas: SORoom y RoomCombat
 
@@ -771,7 +771,7 @@ SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre 
 - **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
-placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; MiddleOfFloor, solo en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
+placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; Rest, solo donde toca descanso. RunManager.GetPlacement() dice cuál toca.
 
 ClearedText es el texto que se lee con las puertas abiertas.
 
@@ -845,6 +845,7 @@ Para añadir otro basta con heredar de Interactable y crearlo en CreateContent()
 RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena. Se crea solo al cargarla: volver al lobby la recarga y deja los datos a cero.
 - Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
 - El lobby tiene una sola puerta, a Room_Start. Al usarla, GameMenu.OpenFactions() muestra FactionScreen, que devuelve la facción o null con "Aleatoria". ChooseFaction() la guarda en Faction e IsRandomFaction. Para abrir una facción nueva: añadirla a FactionInfo.Open y poner su faction en sus SORoomBoss.
+- Tras un jefe, la puerta abre GameMenu.OpenFactionChange() (FactionChangeScreen). ContinueFaction() sube Obsession y ChangeFaction() la pone a 0. Como el siguiente jefe sale de Obsession, no hay otro contador. Al abrir más facciones, ChangeFaction() tendrá que recibir la elegida.
 - Al salir del lobby, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero y, al final de un piso impar, una pista clave (sección 3). Tras el último jefe no se eligen.
@@ -858,12 +859,19 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Las puertas se reparten en los 39,2 centrales, y FindDoorSide() las aparta de los muros y de otras puertas.
 - Despacho: si la siguiente sala tiene maletín, con officeChance (35 %) una de las puertas lleva a officeRoom. Si el jugador elige otra, el maletín pasa a otra sala del piso (AddCaseAfter).
 - GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.
-- Experiencia: OnEnemyKilled da XpReward al jugador, salvo si es un invocado.
+- Experiencia: OnEnemyKilled da XpReward, más el extra de ObsessionInfo.GetXpBonus(), al jugador, salvo si es un invocado.
 - Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance y RollGold() de su EnemyStats. Los invocados no (EnemyCombat.givesRewards). Con ammoDropChance suelta además un AmmoPickup, con la cantidad de BreakableBlock.RollAmmo().
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
 - DamageDealt suma todo el daño del jugador con OnDamageDealt. Es el daño de los números en pantalla: cuenta también lo que sobra al matar.
 - EndRun() guarda la run en SaveSystem, una sola vez. La llama GameMenu al morir el jugador y al terminarla desde la pausa, y RunManager al cerrar el juego.
 - Datos: RoomNumber, Kills (con OnEnemyKilled) y RunTime (tiempo real, sin contar pausas). GetSummary() los da para la pausa.
+
+### Obsesión: ObsessionInfo, ObsessionEffects y ObsessionTorrent
+
+- **ObsessionInfo:** números y textos de cada nivel. Los textos usan los mismos números que el juego. Las desventajas son las de los Ángeles Caídos: con otra facción habrá que separarlas por facción.
+- **ObsessionEffects:** en el objeto de RunManager. Con OnPlayerDamaged pone la lentitud (un modificador de moveSpeed que quita PlayerEffects) y llama a PlayerMovement.BreakWings(). Con la III crea un ObsessionTorrent cada TorrentInterval si la sala tiene enemigos y no está completada.
+- **ObsessionTorrent:** llama a TakeDamage() en cada frame que toca al jugador. La invulnerabilidad de PlayerHealth decide cuántos golpes son.
+- **ObsessionHUD:** el icono bajo el objetivo de la sala y el panel con los efectos. En la pausa los escribe GameMenu (obsessionInfo).
 
 ### Guardado: SaveSystem y SaveData
 

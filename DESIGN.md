@@ -732,14 +732,14 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Salas | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 9 |
+| Salas | 7 | 7 | 8 | 8 | 9 | 9 | 9 | 11 |
 | Última | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe |
 
 - Reglas de Claude, por confirmar: la sala inicial cuenta como la primera del piso 1; la supervivencia normal sigue saliendo al azar en cualquier piso; tras el último jefe aparece una puerta que termina la run. Mientras no haya más jefes, todos son Nhoi.
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, supervivencia, escena del crimen, despacho, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
-- **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Sale solo a mitad de cada piso (Joel, 29-12-2026; antes, también al principio), con una sola puerta que lleva a ella: la sala 4 en los pisos de 6 y 7, y la 5 en los de 8 y 9.
+- **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Es la primera sala de todos los pisos menos el 1, y también la penúltima del 8, justo antes del jefe (Joel, 29-12-2026; antes, a mitad de cada piso). Lleva a ella una sola puerta.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
 - **Combate:** 2 o 3 oleadas grandes, y siempre 3 con maletín (Joel, 28-12-2026; antes, de 5 a 7), con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
 - **Despacho:** sin enemigos, con cajas y un maletín (sección 5, Maletines).
@@ -759,6 +759,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - La sala común mide 39,2 x 21,2 unidades. Cada jefe tiene siempre la misma sala: Nhoi, Whus y Rhak, la común, y Phel, la suya.
 
 **Runs más cortas (Joel, 29-12-2026; hecho).** A Joel le parecen muy largas (29-12-2026). En su run, la sala 41 de 87 llega a los 38:49: 57 s por sala, unos 80 minutos la run entera. Ahora son 59 salas, con un solo descanso por piso, y unos 55 minutos según el cálculo de Claude. Los 8 pisos y los 4 jefes se quedan. Los enemigos dan más experiencia y oro para llegar con un nivel parecido (sección 5).
+
+**Los descansos no cuentan como salas de juego (Joel, 29-12-2026; hecho).** Suma una sala a los 7 primeros pisos y dos al último: son 68. De ellas, 59 tienen enemigos o son despachos; antes, 50. Según el cálculo de Claude, la run dura unos 9 minutos más y se acaba un nivel por encima de la tabla de la sección 5. Con estos sitios, la primera evolución suele llegar en el descanso del piso 4, y la segunda, en el del 7.
 
 ### Formas de las salas y grupos de enemigos (Joel, 28-12-2026)
 
@@ -839,7 +841,7 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 
 ### Fallen Gladiator (Joel, 29-12-2026)
 
-**Hecho, sin probar.** De los Ángeles Caídos, desde Obsesión I: después de derrotar a Nhoi y seguir contra ellos. Que siga saliendo en la II y la III es de Claude, por confirmar. Ocupa 1 unidad.
+**Hecho.** De los Ángeles Caídos, desde Obsesión I: si se sigue siempre contra ellos, desde el piso 3 (Joel, 29-12-2026). Ocupa 1 unidad.
 - **Estocada:** carga un destello y se lanza muy rápido hacia el jugador, hasta quedar 2 unidades detrás de él si hay sitio. Después se recoloca a 5 o menos.
 - **Disparo:** si el jugador se aleja mucho, 3 proyectiles en arco.
 
@@ -847,7 +849,7 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 
 ### Fallen Divinity (Joel, 29-12-2026)
 
-**Hecho, sin probar.** De los Ángeles Caídos, con Obsesión III. Pequeña, como el Squishy, y ocupa 2 unidades. Se acerca guardando la distancia.
+**Hecho.** De los Ángeles Caídos, con Obsesión III: si se sigue siempre contra ellos, desde el piso 7 (Joel, 29-12-2026). Pequeña, como el Squishy, y ocupa 2 unidades. Se acerca guardando la distancia.
 - **Cuchillas:** 5 oleadas seguidas de unas 8 cuchillas a su alrededor. Van muy despacio durante 0,5 s y después a 30 de velocidad. 3 o 4 van más o menos hacia el jugador, sin que sea descarado, y las demás, en direcciones al azar.
 - **Cuerpo a cuerpo:** si el jugador se acerca demasiado.
 
@@ -855,10 +857,11 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 
 ### Fallen Guardian (Joel, 28-12-2026)
 
-**Hecho, sin probar.** Exclusivo de los Ángeles Caídos: solo sale con Obsesión II o más contra ellos. Lleva escudo y guja, tiene mucha vida, anda despacio hacia el jugador y ocupa 3 unidades (Joel; antes, 4).
-- **Proteger:** si hay otro enemigo cerca, avisa y se teletransporta delante de él, con una barrera hacia el jugador. Dura unos 2 s y se queda quieto; el protegido sigue moviéndose. Mientras protege no se le puede dañar.
-- **Estocada:** si se le ataca mientras protege, 0,25 s después lanza una estocada recta, del ancho de su cuerpo, que cruza todo el mapa. Los muros la paran.
-- **Estocada corta:** cuando no protege a nadie. Hacia el frente, de alcance limitado y con 0,5 s de aviso.
+**Hecho.** Exclusivo de los Ángeles Caídos: solo sale con Obsesión II o más contra ellos, desde el piso 5 si se sigue siempre. Lleva escudo y guja, tiene mucha vida, anda despacio hacia el jugador y ocupa 3 unidades (Joel; antes, 4).
+- **Proteger:** si hay otro enemigo cerca, avisa con un destello y se desplaza a 35 de velocidad hasta ponerse delante de él, con una barrera hacia el jugador. No dice a quién va a proteger (Joel, 29-12-2026; antes, se teletransportaba y lo marcaba). Dura unos 2 s y se queda quieto; el protegido sigue moviéndose. Mientras protege no se le puede dañar.
+- **Estocada:** si se le ataca mientras protege, 0,17 s después lanza una estocada recta, del doble de ancho que su cuerpo, que cruza todo el mapa. Los muros la paran.
+- **Estocada corta:** cuando no protege a nadie. Hacia el frente, de alcance limitado, 3 de ancho y con 0,33 s de aviso.
+- Las dos estocadas son el doble de anchas y salen un 50 % más rápido que al principio (Joel, 29-12-2026).
 
 **Valores de Claude, aprobados por Joel el 29-12-2026:**
 - Vida 300, daño 20, firmeza 100, y velocidad 3.
@@ -970,10 +973,10 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 
 ### Cambio de facción y Obsesión (Joel, 28-12-2026)
 
-**Hecha la elección del lobby. La Obsesión, sin hacer: es lo siguiente.** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Solo se elige en el lobby y después de cada jefe (Joel, 29-12-2026).
+**Hecha.** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Solo se elige en el lobby y después de cada jefe (Joel, 29-12-2026).
 
 - **En el lobby (Joel, 29-12-2026; hecho):** la puerta "Comenzar run" abre las 6 opciones, las 5 facciones o "Aleatoria". La elegida vale para los pisos 1 y 2. "Aleatoria" da un 25 % más de focus durante toda la run, y nunca toca una bloqueada. De momento solo están abiertas Aleatoria y Ángeles Caídos. Después del piso 1 ya no se elige nada.
-- **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión.
+- **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión. Se decide al usar la puerta que baja al piso siguiente (Joel, 29-12-2026).
 - **Cambiar:** quita la Obsesión y todos sus efectos. El siguiente jefe es el primero de la facción nueva, y la abandonada no vuelve a salir en esa run. La Obsesión vuelve a empezar por la I si más adelante se sigue contra la nueva.
 - **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte.
 
@@ -984,29 +987,28 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 | 6 | III | +100 %, en vez del 50 | 3 | El cuarto, en el piso 8 |
 
 - Las desventajas son propias de cada facción y duran hasta cambiar. Las de los Ángeles Caídos, más abajo.
-- **Aviso (Joel, 29-12-2026):** antes de elegir seguir contra la misma facción sale un aviso con lo que da y lo que quita.
+- **Aviso (Joel, 29-12-2026):** antes de elegir seguir contra la misma facción sale un aviso con lo que da y lo que quita. Está en la propia tarjeta de seguir (Claude, por confirmar).
 - **Icono (Joel, 29-12-2026):** debajo del panel de misiones, un cuadrado rojo con el número romano de la Obsesión. Con el ratón encima 1 s, o en la pausa, se leen sus efectos en una lista con guiones.
 - **Enemigos propios de cada facción:** aparecen mientras se tenga cierta Obsesión con ella. Los de los Ángeles Caídos: Fallen Gladiator con la I, Fallen Guardian desde la II y Fallen Divinity con la III.
 - **Es injusta a propósito** (Joel, 28-12-2026): jugársela hasta la III es lo que desbloquea algunos personajes y objetos (sección 5, Desafíos). La experiencia no pretende compensar toda la dificultad.
 - **Por qué:** más variedad, misiones desbloqueables y más riesgo a cambio de una build mejor. Más experiencia es más daño base, que es lo que multiplican objetos, pistas y armas. Por eso los últimos jefes de cada facción tienen a propósito mucha más vida y daño.
 
-**Desventajas de los Ángeles Caídos (Joel, 29-12-2026; sin hacer).** Se acumulan: la III las tiene todas.
+**Desventajas de los Ángeles Caídos (Joel, 29-12-2026; hechas).** Se acumulan: la III las tiene todas.
 - **I:** cada golpe que recibes te ralentiza un 30 % durante 0,5 s.
-- **II:** por decidir. Joel descarta el 25 % más de daño, por pobre, y quiere un estado propio de la facción al recibir un golpe, como el sangrado en los Chupasangre. Opciones de Claude, más abajo.
-- **III:** en las salas activas aparece un torrente circular cada segundo, al azar, a 8 o menos del jugador. Dura 2 s, tiene 2 de radio y daña. No salen en descansos y despachos, ni entre que se completa una sala y empieza la siguiente.
+- **II, Alas rotas:** durante 3 s después de un golpe, el dash cuesta el doble de energía y recorre la mitad.
+- **III:** en las salas activas aparece un torrente circular cada 2 s, al azar, a 8 o menos del jugador. Avisa 1 s antes, dura 2 s, tiene 1,5 de radio (Joel, 29-12-2026; antes, cada segundo, 0,5 s y 2, demasiado frustrante) y quita un 10 % de la vida máxima en cada golpe, mientras se siga dentro. No salen en descansos y despachos, ni entre que se completa una sala y empieza la siguiente.
 
-Joel rechaza los ajustes que propuso Claude a la I y a la III: se quedan como están arriba (29-12-2026).
-
-**Opciones de Claude para la II, por decidir:**
-- **Sentencia (la que recomienda):** cada golpe te marca. Un círculo de 2 de radio te sigue 0,5 s, se queda fijo, y 0,6 s después cae una cuchilla de luz que hace la mitad del daño de ese golpe. Se evita moviéndote, con dash o con parry. La cuchilla no vuelve a marcarte.
-- **Alas rotas:** durante 3 s después de un golpe, el dash cuesta el doble de energía y recorre la mitad.
-- **Sin gracia:** durante 4 s después de un golpe no te curas ni ganas focus.
+Reglas de Claude, por confirmar:
+- Vale cualquier golpe que quite vida, también el de un charco o un torrente. Otro golpe vuelve a empezar la cuenta de la lentitud y de las alas.
+- Lo que marca el ritmo de un torrente son los 0,5 s de invulnerabilidad tras cada golpe. El dash y el parry lo evitan, pero no cuenta como parry con éxito.
+- Los muros no tapan los torrentes, y no dañan a los enemigos. En la escena del crimen también caen.
+- Al completar la sala desaparecen los que queden.
 
 En las demás facciones, la II también será un estado propio de cada una al recibir un golpe (Joel, 29-12-2026).
 
-**Facción simulada (Joel, 29-12-2026):** mientras no haya otra, tras cada jefe se podrá elegir una segunda opción de prueba que hace de otra facción. Quita la Obsesión, y el siguiente jefe vuelve a ser Nhoi.
+**Facción simulada (Joel, 29-12-2026):** mientras no haya otra, tras cada jefe se puede elegir "Cambiar de facción", que hace de otra con los mismos enemigos (hecho). Quita la Obsesión, y el siguiente jefe vuelve a ser Nhoi.
 
-Con la tabla de nivel esperado (sección 5), seguir siempre lleva del nivel 24 al 28 al acabar la run, sin llegar al máximo: un 19 % más de daño base, según el cálculo de Claude.
+Con la tabla de nivel esperado (sección 5) y las 68 salas, seguir siempre lleva al nivel 30, el máximo, al acabar la run, y cambiar siempre, al 25 (cálculo de Claude). La sección 5 dice que llegar al 30 debe ser excepcional: por decidir si es el premio de la Obsesión III o hay que ajustarlo.
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
@@ -1161,7 +1163,7 @@ El diseño completo suma 12 clases con 96 mejoras, 20 jefes, 5 facciones, 10 evo
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
 | Clases | Las 4 actuales y Zhex | Las otras 7 |
-| Pisos | 8, de 6 a 9 salas (Joel, 29-12-2026; se aprobaron 3) | - |
+| Pisos | 8, de 7 a 11 salas (Joel, 29-12-2026; se aprobaron 3) | - |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), escena del crimen (28-12-2026), despacho, descanso y jefe | Pacto |
 | Facciones | 1 | 4 más (Joel, 28-12-2026; antes, 5) |

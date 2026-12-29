@@ -13,8 +13,10 @@ using static UIBuilder;
  *   run: hasta entonces no cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
- *   mejorada en los pisos impares y jefe en los pares. También la de descanso, a mitad
- *   de cada piso.
+ *   mejorada en los pisos impares y jefe en los pares. También las de descanso: la primera
+ *   de cada piso desde el 2, y la anterior al último jefe.
+ * - Tras el jefe de los pisos 2, 4 y 6, la puerta pregunta si seguir contra la misma facción,
+ *   que sube la Obsesión, o cambiar, que la quita.
  * - Reparte por las salas normales de cada piso sus maletines (FloorCases). Una sala con
  *   maletín es más larga y, a veces, una de sus puertas es un despacho.
  * - Con un maletín cerrado en la sala, las puertas no dejan pasar.
@@ -49,7 +51,7 @@ public class RunManager : MonoBehaviour
     private static readonly Vector2 DoorClear = new Vector2(4f, 3f);
 
     // Salas de cada piso. La primera del piso 1 es la inicial
-    private static readonly int[] FloorSizes = { 6, 6, 7, 7, 8, 8, 8, 9 };
+    private static readonly int[] FloorSizes = { 7, 7, 8, 8, 9, 9, 9, 11 };
 
     // Mínimo (X) y máximo (Y) de maletines de cada piso. Aparte van los fijos: descanso, jefe y
     // supervivencia mejorada del final
@@ -91,7 +93,8 @@ public class RunManager : MonoBehaviour
     public Faction Faction { get; private set; }
     public bool IsRandomFaction { get; private set; }
 
-    // De 0 a 3: cuántas veces se ha seguido contra ella. Aún no sube jugando
+    // De 0 a 3: cuántas veces seguidas se ha seguido contra ella. Es también cuántos jefes suyos
+    // se han derrotado desde que se empezó con ella
     public int Obsession { get; private set; }
 
     // Contando las de todos los pisos. 0 en el lobby
@@ -188,6 +191,8 @@ public class RunManager : MonoBehaviour
         run.Combat.SetRoom(lobby);
         run.Combat.Cleared += run.OnRoomCleared;
         run.gameObject.AddComponent<EnemySeparation>();
+        run.gameObject.AddComponent<ObsessionEffects>();
+        ObsessionHUD.Create(run);
 
         // El lobby y la sala inicial no salen en las puertas de la run. El despacho y la escena del
         // crimen van aparte
@@ -230,7 +235,7 @@ public class RunManager : MonoBehaviour
             return;
 
         EnemyStats enemyStats = enemy.GetComponent<EnemyStats>();
-        source.GainXp(enemyStats.XpReward);
+        source.GainXp(enemyStats.XpReward * (1f + ObsessionInfo.GetXpBonus(Obsession)));
 
         Vector2 position = enemy.transform.position;
 
@@ -255,6 +260,21 @@ public class RunManager : MonoBehaviour
     {
         IsRandomFaction = choice == null;
         Faction = choice ?? FactionInfo.Roll();
+    }
+
+    // Tras un jefe: el siguiente será el siguiente de la misma facción
+    public void ContinueFaction()
+    {
+        Obsession = Mathf.Min(Obsession + 1, ObsessionInfo.Max);
+    }
+
+    /*
+     * Tras un jefe: se empieza de cero contra otra, con su primer jefe. Mientras no haya otra
+     * abierta la simula la misma. Con más, aquí se pondrá la elegida.
+     */
+    public void ChangeFaction()
+    {
+        Obsession = 0;
     }
 
     /*
@@ -346,7 +366,7 @@ public class RunManager : MonoBehaviour
 
     /*
      * Piso de una sala, a partir de su número en la run. Le va quitando las salas de cada
-     * piso hasta que cabe en uno: la 10 es la 2 del piso 2, porque el primero tiene 8.
+     * piso hasta que cabe en uno: la 10 es la 3 del piso 2, porque el primero tiene 7.
      */
     private static int GetFloor(int roomNumber, out int roomInFloor)
     {
@@ -376,8 +396,10 @@ public class RunManager : MonoBehaviour
         int size = FloorSizes[floor - 1];
 
         // La primera de la run es la inicial: tampoco es una sala normal
-        if (roomNumber == 1 || roomInFloor == (size / 2) + 1)
-            return RoomPlacement.MiddleOfFloor;
+        bool beforeLastBoss = floor == FloorSizes.Length && roomInFloor == size - 1;
+
+        if (roomInFloor == 1 || beforeLastBoss)
+            return RoomPlacement.Rest;
 
         if (roomInFloor < size)
             return RoomPlacement.Anywhere;
@@ -393,7 +415,7 @@ public class RunManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Para las pruebas: llegar al último piso jugando llevaría 59 salas. Con keyClue a false,
+    // Para las pruebas: llegar al último piso jugando llevaría 68 salas. Con keyClue a false,
     // completar esa sala abre las puertas sin pasar por la pista clave
     public void SetRoomNumber(int roomNumber, bool keyClue = true)
     {
@@ -597,7 +619,7 @@ public class RunManager : MonoBehaviour
             options.RemoveAll(option => option is SORoomSurvival);
 
         if (placement == RoomPlacement.EndOfEvenFloor)
-            options = new List<SORoom> { GetBossRoom(GetFloor(nextNumber, out _)) };
+            options = new List<SORoom> { GetBossRoom() };
 
         int wanted = placement == RoomPlacement.Anywhere ? maxDoors : 1;
         List<SORoom> chosen = new();
@@ -632,15 +654,15 @@ public class RunManager : MonoBehaviour
     }
 
     /*
-     * Los de la facción actual salen en orden: el primero en el piso 2, el segundo en el 4...
-     * Mientras falten jefes, los últimos pisos repiten el último que haya.
+     * Los de la facción actual salen en orden, empezando por el primero cada vez que se cambia: con
+     * Obsesión I toca el segundo. Si faltan jefes, se repite el último que haya.
      */
-    public SORoomBoss GetBossRoom(int floor)
+    public SORoomBoss GetBossRoom()
     {
         SORoomBoss chosen = null;
 
         foreach (SORoom option in rooms)
-            if (option is SORoomBoss boss && boss.faction == Faction && boss.bossOrder <= floor / 2 && (chosen == null || boss.bossOrder > chosen.bossOrder))
+            if (option is SORoomBoss boss && boss.faction == Faction && boss.bossOrder <= Obsession + 1 && (chosen == null || boss.bossOrder > chosen.bossOrder))
                 chosen = boss;
 
         return chosen;
@@ -730,6 +752,8 @@ public class RunManager : MonoBehaviour
             door.Refuse("Abre el maletín antes de seguir");
         else if (!RunStarted)
             GameMenu.Instance.OpenFactions(choice => LeaveLobby(choice, door.Room));
+        else if (GetPlacement(RoomNumber) == RoomPlacement.EndOfEvenFloor)
+            GameMenu.Instance.OpenFactionChange(stays => LeaveBoss(stays, door.Room));
         else
             StartCoroutine(ChangeRoom(door.Room));
     }
@@ -741,6 +765,17 @@ public class RunManager : MonoBehaviour
     private void LeaveLobby(Faction? choice, SORoom next)
     {
         ChooseFaction(choice);
+        StartCoroutine(ChangeRoom(next));
+    }
+
+    // La run completa no llega aquí: su puerta la termina
+    private void LeaveBoss(bool stays, SORoom next)
+    {
+        if (stays)
+            ContinueFaction();
+        else
+            ChangeFaction();
+
         StartCoroutine(ChangeRoom(next));
     }
 

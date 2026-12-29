@@ -148,12 +148,13 @@ public class TutorialScreen : MonoBehaviour
         Title("La run") +
         $"- Baja {SOProgression.Current.floorLevels.Length} pisos. Si mueres, empiezas otra desde el principio.\n" +
         "- Al salir del lobby eliges contra qué facción vas. Sus jefes esperan al final de los pisos pares.\n" +
+        "- Tras cada jefe decides si sigues contra su facción. Seguir da Obsesión: más experiencia, pero también desventajas y enemigos nuevos. Cambiar la quita.\n" +
         $"- Al limpiar una sala se abren puertas. Acércate a una y pulsa {Key(GameControl.Interact)}. Cada puerta dice qué sala hay detrás.\n" +
         "- Los enemigos son más fuertes en cada piso.\n\n" +
         Title("Salas") +
         "- Combate: elimina todas las oleadas. Una marca en el suelo avisa de dónde va a aparecer cada enemigo.\n" +
         "- Supervivencia: aguanta hasta que se acabe el tiempo. Si matas a todos, los siguientes llegan antes y queda menos.\n" +
-        "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una a mitad de cada piso.\n" +
+        "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una al empezar cada piso, desde el 2, y otra antes del último jefe.\n" +
         $"- Herrero: aparece en los descansos cuando puedes evolucionar un arma. {GetEvolutions()}\n" +
         "- Final de piso: una supervivencia más dura en los impares y un jefe en los pares.\n\n" +
         Title("Jefes") +

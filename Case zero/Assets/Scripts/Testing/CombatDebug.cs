@@ -495,11 +495,11 @@ public static partial class CombatDebug
     private static int roomsCounted;
     private static bool doorsFailed;
 
-    // Número en la run de la última sala de cada piso: 6, 6, 7, 7, 8, 8, 8 y 9 salas
-    private static readonly int[] floorEnds = { 6, 12, 19, 26, 34, 42, 50, 59 };
+    // Número en la run de la última sala de cada piso: 7, 7, 8, 8, 9, 9, 9 y 11 salas
+    private static readonly int[] floorEnds = { 7, 14, 22, 30, 39, 48, 57, 68 };
 
-    // Salas de descanso: la de la mitad de cada piso
-    private static readonly int[] restRooms = { 4, 10, 16, 23, 31, 39, 47, 55 };
+    // Salas de descanso: la primera de cada piso desde el 2, y la anterior al último jefe
+    private static readonly int[] restRooms = { 8, 15, 23, 31, 40, 49, 58, 67 };
     private static float timeCounted;
     private static SORoom chosenRoom;
     private static int roomLeft;
@@ -1391,6 +1391,7 @@ public static partial class CombatDebug
             case GameMenu.MenuScreen.ClueSelect:
             case GameMenu.MenuScreen.KeyClue:
             case GameMenu.MenuScreen.FactionSelect:
+            case GameMenu.MenuScreen.FactionChange:
             case GameMenu.MenuScreen.ClassDetails:
             case GameMenu.MenuScreen.Shop:
             case GameMenu.MenuScreen.Controls:

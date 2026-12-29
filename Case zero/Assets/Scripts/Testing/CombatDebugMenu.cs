@@ -91,7 +91,8 @@ public static partial class CombatDebug
         new TestGroup("Sala de Phel y muros", CreateMapTests()),
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
-        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests()))
+        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests())),
+        new TestGroup("Obsesión", CreateObsessionTests())
     };
 
     private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();
@@ -282,7 +283,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateRoomTests() => new()
     {
         new MenuTest { name = CaseFloors, prepare = PrepareFloors,
-            help = "Automática (2 s): recorre las 59 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 1, y 2 desde el 4." },
+            help = "Automática (2 s): recorre las 68 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 1, y 2 desde el 4." },
         new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(floorEnds[1] - 1),
             help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
         new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
@@ -520,7 +521,7 @@ public static partial class CombatDebug
 
         SetRoomNumber(1);
         CompleteRoom();
-        Report(CaseFloors, error, "59 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
+        Report(CaseFloors, error, "68 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
     }
 
     private static void PrepareEnemy(string enemyName)
@@ -605,6 +606,9 @@ public static partial class CombatDebug
             RunManager.Instance.ChooseFaction(Faction.FallenAngels);
             RunManager.Instance.BeginRun();
         }
+
+        // Sus desventajas cambiarían las demás pruebas
+        RunManager.Instance.SetObsession(0);
 
         // Otra prueba puede haberlo dejado en el último piso
         SetRoomNumber(1);

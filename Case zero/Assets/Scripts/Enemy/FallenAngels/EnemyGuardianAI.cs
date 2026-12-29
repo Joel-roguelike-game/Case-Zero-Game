@@ -5,8 +5,8 @@ using UnityEngine;
 /*
  * EnemyGuardianAI
  *
- * Fallen Guardian: anda despacio hacia el jugador y, si hay otro enemigo cerca, se teletransporta
- * delante de él y lo cubre con una barrera. Mientras protege se queda quieto, y nada que venga de
+ * Fallen Guardian: anda despacio hacia el jugador y, si hay otro enemigo cerca, se lanza a ponerse
+ * delante de él y lo cubre con una barrera. Avisa de que va a hacerlo, pero no de a quién cubrirá. Mientras protege se queda quieto, y nada que venga de
  * frente le hace daño, ni a él ni a quien tenga detrás. Si se le ataca, responde con una estocada
  * que cruza la sala. Sin nadie a quien proteger, da estocadas cortas.
  *
@@ -28,6 +28,8 @@ public class EnemyGuardianAI : FallenAI
     [Tooltip("Hasta dónde busca a quien proteger.")]
     public float protectRange = 10f;
     public float protectWarning = 0.5f;
+    [Tooltip("Velocidad a la que va hasta el protegido.")]
+    public float protectSpeed = 35f;
     public float protectTime = 2f;
     public float protectCooldown = 5f;
     [Tooltip("Hueco entre él y el protegido.")]
@@ -36,13 +38,14 @@ public class EnemyGuardianAI : FallenAI
     [Range(10f, 180f)] public float shieldAngle = 140f;
 
     [Header("Estocada de respuesta")]
-    public float counterDelay = 0.25f;
+    public float counterDelay = 0.17f;
+    public float counterWidth = 5f;
 
     [Header("Estocada corta")]
     public float thrustGap = 1.5f;
     public float thrustReach = 5f;
-    public float thrustWidth = 1.5f;
-    public float thrustWarning = 0.5f;
+    public float thrustWidth = 3f;
+    public float thrustWarning = 0.33f;
     public float thrustCooldown = 1.5f;
     [Tooltip("Separación con el jugador a la que deja de acercarse.")]
     public float stopGap = 0.6f;
@@ -58,7 +61,6 @@ public class EnemyGuardianAI : FallenAI
     private float nextProtect;
     private float nextThrust;
     private SpriteRenderer shield;
-    private SpriteRenderer mark;
     private SpriteRenderer strip;
 
     private void Update()
@@ -129,26 +131,26 @@ public class EnemyGuardianAI : FallenAI
         busy = true;
         Ally = ally;
         flash.Play(protectWarning);
-        float start = Time.time;
-        Vector2 spot = transform.position;
+        float goesAt = Time.time + protectWarning;
+        Vector2 spot;
 
-        // La marca sigue al protegido: donde esté al final es donde aparece
-        while (Time.time - start < protectWarning)
+        // Primero avisa quieto y después va hacia él. El sitio se mira en cada frame: el protegido se mueve
+        do
         {
+            yield return null;
+
             if (ally == null || ally.health.isDead || !TryGetSpot(ally, out spot))
             {
                 StopAttack();
                 yield break;
             }
 
-            mark = Show(mark, spot, Vector2.one * (Half * 2f), 0f, ShieldColor, 0.35f);
-            yield return null;
+            if (Time.time >= goesAt)
+                RoomMap.Current.Walk(transform, spot, protectSpeed * stats.SpeedMultiplier * Time.deltaTime);
         }
+        while (Time.time < goesAt || Vector2.Distance(transform.position, spot) > 0.05f);
 
-        FadingVisual.CreateCircle(transform.position, Half, ShieldColor);
         FadingVisual.CreateCircle(spot, Half * 1.5f, ShieldColor);
-        mark.enabled = false;
-        MoveTo(spot);
         facing = DirectionToPlayer;
         attacked = false;
         IsProtecting = true;
@@ -170,7 +172,7 @@ public class EnemyGuardianAI : FallenAI
             if (attacked && !countered)
             {
                 countered = true;
-                yield return ThrustRoutine(facing, float.PositiveInfinity, Half * 2f, counterDelay);
+                yield return ThrustRoutine(facing, float.PositiveInfinity, counterWidth, counterDelay);
             }
 
             yield return null;
@@ -339,7 +341,7 @@ public class EnemyGuardianAI : FallenAI
         nextProtect = Time.time + protectCooldown;
         flash.Stop();
 
-        foreach (SpriteRenderer visual in new[] { shield, mark, strip })
+        foreach (SpriteRenderer visual in new[] { shield, strip })
             if (visual != null)
                 visual.enabled = false;
     }

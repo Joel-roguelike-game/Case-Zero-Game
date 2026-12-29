@@ -8,6 +8,7 @@ using System.Collections;
  * - Movimiento básico
  * - Dash
  * - Parry, que comparte cooldown con el dash
+ * - Alas rotas, de la Obsesión: durante un tiempo, el dash cuesta más y llega menos lejos
  * - Dash libre: uno sin cooldown durante la cámara lenta de un parry con éxito. Termina con los dos
  * - Restricción a los límites de la sala
  * - Integración con el sistema de input y estadísticas
@@ -33,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
     public float dashCooldown = 1f;
     [Tooltip("Segundos en los que se ignoran los ataques desde que empieza el dash.")]
     public float dashInvulnerability = 0.5f;
+    public float dashStaminaCost = 20f;
     [Header("Parry Settings")]
     [Tooltip("Segundos sin dash ni parry después de un parry.")]
     [SerializeField] public float parryCooldown = 1f;
@@ -51,6 +53,9 @@ public class PlayerMovement : MonoBehaviour
     // Lo da un parry con éxito, y se pierde al terminar su cámara lenta
     private bool freeDash;
     private bool HasFreeDash => freeDash && SlowMotionController.Instance.IsActive;
+
+    private float wingsBrokenUntil;
+    public bool HasBrokenWings => Time.time < wingsBrokenUntil;
 
     // Dash de la Katana
     public bool IsLunging { get; private set; }
@@ -143,7 +148,7 @@ public class PlayerMovement : MonoBehaviour
         if (isDashing || direction == Vector2.zero || (!isFree && (!defenseReady || isParrying)))
             return false;
         //intenta consumir stamina
-        if (!stats.ConsumeStamina(20f))
+        if (!stats.ConsumeStamina(dashStaminaCost * (HasBrokenWings ? ObsessionInfo.WingsCost : 1f)))
             return false;
 
         if (isFree)
@@ -165,6 +170,12 @@ public class PlayerMovement : MonoBehaviour
         return true;
     }
 
+    // Otro golpe lo renueva
+    public void BreakWings(float seconds)
+    {
+        wingsBrokenUntil = Time.time + seconds;
+    }
+
     // PlayerHealth la llama cuando un parry bloquea un ataque
     public void GrantFreeDash()
     {
@@ -183,11 +194,13 @@ public class PlayerMovement : MonoBehaviour
         
         GetComponent<PlayerHealth>().StartDashInvulnerability(dashInvulnerability);
 
+        // Dura lo mismo: recorre menos porque va más despacio
+        float speed = dashMultiplier * (HasBrokenWings ? ObsessionInfo.WingsDistance : 1f);
         float elapsed = 0f;
 
         while (elapsed < dashDuration)
         {
-            rb.linearVelocity = dashMultiplier * stats.moveSpeed.Current * dashDirection;
+            rb.linearVelocity = speed * stats.moveSpeed.Current * dashDirection;
             elapsed += Time.fixedDeltaTime;
             yield return new WaitForFixedUpdate();
         }

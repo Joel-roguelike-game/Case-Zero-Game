@@ -114,15 +114,15 @@ public static partial class CombatDebug
         // Sala de descanso de la run, su piso, nivel, evoluciones hechas y si debe estar
         (int room, int floor, int level, int evolved, bool expected)[] visits =
         {
-            (10, 2, 15, 0, false),
-            (16, 3, 9, 0, false),
-            (16, 3, 10, 0, true),
-            (16, 3, 10, 1, false),
+            (8, 2, 15, 0, false),
+            (15, 3, 9, 0, false),
+            (15, 3, 10, 0, true),
+            (15, 3, 10, 1, false),
             (31, 5, 25, 0, true),
             (31, 5, 25, 1, false),
-            (39, 6, 19, 1, false),
-            (39, 6, 20, 1, true),
-            (55, 8, 30, 2, false)
+            (40, 6, 19, 1, false),
+            (40, 6, 20, 1, true),
+            (67, 8, 30, 2, false)
         };
         string error = CheckEvolutionTexts();
 
@@ -191,7 +191,7 @@ public static partial class CombatDebug
     private static void PrepareSmith()
     {
         PrepareRoom();
-        SetRoomNumber(39);
+        SetRoomNumber(40);
         player.level = 20;
         StartRoom("Room_Rest");
     }

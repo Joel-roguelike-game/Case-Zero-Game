@@ -27,7 +27,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseGladiator, prepare = () => PrepareWeapon("Class_Levee", null, TestGladiator),
             help = "Automática (6 s): te atraviesa y queda 2 detrás, descansa cerca, y otro lejano dispara 3 balas." },
         new MenuTest { name = CaseGuardianFight, prepare = () => PrepareFallenFight(CaseGuardianFight, "FallenGuardian", "Shooter", "Shooter", "Bruiser"),
-            help = "Un Guardian (azul, grande), 2 Shooters y un Bruiser. Ataca la barrera de frente y después por detrás. Acaba al morir todos." },
+            help = "Un Guardian (azul, grande), 2 Shooters y un Bruiser. Va muy rápido hasta uno, sin decir a cuál. Ataca la barrera de frente y después por detrás. Acaba al morir todos." },
         new MenuTest { name = CaseGuardian, prepare = () => PrepareWeapon("Class_Levee", null, TestGuardian),
             help = "Automática (4 s): protege a un Squishy. De frente nadie recibe daño y te responde; por detrás, sí." },
         new MenuTest { name = CaseDivinityFight, prepare = () => PrepareFallenFight(CaseDivinityFight, "FallenDivinity", "Bruiser", "Bruiser"),
@@ -120,8 +120,22 @@ public static partial class CombatDebug
         EnemyCombat ally = SpawnMeleeTargets(Vector2.right * 12f)[0];
         EnemyCombat enemy = SpawnAt("FallenGuardian", 6f, 6f).GetComponent<EnemyCombat>();
         EnemyGuardianAI guardian = enemy.GetComponent<EnemyGuardianAI>();
-        yield return WaitUntil(() => guardian.IsProtecting, 1.5f);
+        Vector2 before = enemy.transform.position;
+        float fastest = 0f;
+        float limit = Time.time + 2f;
+
+        while (!guardian.IsProtecting && Time.time < limit)
+        {
+            yield return null;
+            fastest = Mathf.Max(fastest, Vector2.Distance(before, enemy.transform.position) / Time.deltaTime);
+            before = enemy.transform.position;
+        }
+
         string error = guardian.IsProtecting ? null : "no protege a nadie";
+
+        // Teletransportarse sería cientos de unidades por segundo
+        if (fastest is < 25f or > 40f)
+            error ??= $"va a {fastest:F0} de velocidad y deberían ser 35";
 
         // 0,5 del Squishy, 1,25 suyo y 0,5 de hueco
         Vector2 expected = InRoom(1.75f, 0f);
@@ -163,7 +177,7 @@ public static partial class CombatDebug
 
         RemoveEnemies();
         MovePlayer(0f, 0f);
-        Report(CaseGuardian, error, "de frente, nada; por detrás, sí, y responde con 20 de daño");
+        Report(CaseGuardian, error, "llega a 35 de velocidad; de frente, nada; por detrás, sí, y responde con 20 de daño");
     }
 
     // =========================
