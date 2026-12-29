@@ -112,8 +112,8 @@ public static partial class CombatDebug
 
         if (player.level != 30 || player.xP != 0f || !Same(player.maxHP.Current, 303f))
             error ??= $"en el máximo queda a nivel {player.level}, con {player.xP:F0} de experiencia y {player.maxHP.Current:F0} de vida";
-        else if (!Same(player.caCDmg.Current, 48.15f) || !Same(player.distDmg.Current, 72.225f))
-            error ??= $"a nivel 30 tiene {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 48,2 y 72,2";
+        else if (!Same(player.caCDmg.Current, 48.15f) || !Same(player.distDmg.Current, 57.78f))
+            error ??= $"a nivel 30 tiene {player.caCDmg.Current:F1} y {player.distDmg.Current:F1} de daño, y deberían ser 48,2 y 57,8";
 
         Report(CaseLevels, error, "vida, 7 % de la base por nivel; daño, del 7 al 17,5 %. La experiencia sobrante se conserva y el máximo es 30");
     }
@@ -188,10 +188,10 @@ public static partial class CombatDebug
 
     private static IEnumerator TestEnemyXp()
     {
-        // A nivel 5, con el 70 % de los que no son jefes
+        // A nivel 5
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 18.9f, ["Bruiser"] = 25.2f, ["Shooter"] = 25.2f, ["Trapper"] = 37.8f, ["Necromancer"] = 47.6f, ["Abomination"] = 80.5f, ["Kamikaze"] = 47.6f
+            ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f, ["Kamikaze"] = 68f
         };
         string error = null;
 

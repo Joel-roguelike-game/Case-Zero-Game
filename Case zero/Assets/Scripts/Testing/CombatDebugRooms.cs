@@ -17,6 +17,7 @@ public static partial class CombatDebug
     private const string CaseGroups = "Salas: grupos y cantidades";
     private const string CaseCaseFirst = "Salas: el maletín antes que las puertas";
     private const string CaseCrimeSleep = "Escena del crimen: dormidos y despertar";
+    private const string CaseCrimeDark = "Escena del crimen: oscuridad";
     private const string CaseSleepShared = "Escena del crimen: el daño repartido no despierta";
     private const string CaseCrime = "Escena del crimen ";
     private const string CaseShapeFight = "Combate en la sala ";
@@ -38,9 +39,11 @@ public static partial class CombatDebug
             new MenuTest { name = CaseRoomShapes, prepare = () => PrepareShapeTest(TestRoomShapes),
                 help = "Automática (10 s): en las 10 formas se llega a todas las cajas, nada sale encima de un muro, y en las grandes el Necromancer sale fuera de la cámara." },
             new MenuTest { name = CaseGroups, prepare = () => PrepareShapeTest(TestGroups),
-                help = "Automática: reparte enemigos en oleadas y sortea 10000 grupos. Uno de cada 4 lleva Abomination, Necromancer o Kamikaze." },
+                help = "Automática: reparte enemigos en 2 o 3 oleadas y sortea 24000 grupos. Uno de cada 4 lleva Abomination, Necromancer o Kamikaze." },
             new MenuTest { name = CaseCaseFirst, prepare = () => PrepareShapeTest(TestCaseFirst),
                 help = "Automática (3 s): con el maletín cerrado la puerta no deja pasar. Al abrirlo, sí." },
+            new MenuTest { name = CaseCrimeDark, prepare = () => PrepareShapeTest(TestCrimeDark),
+                help = "Automática (1 s): se oculta a los enemigos a más de 8, se ve a los que se acercan y todo vuelve al terminar." },
             new MenuTest { name = CaseCrimeSleep, prepare = () => PrepareShapeTest(TestCrimeSleep),
                 help = "Automática (8 s): 25 dormidos. Despierta un grupo por daño, otro por una muerte y otro por verte. Los muros tapan." },
             new MenuTest { name = CaseSleepShared, prepare = () => PrepareWeapon("Class_Levee", null, TestSleepShared),
@@ -122,6 +125,7 @@ public static partial class CombatDebug
     private static void LeaveShape()
     {
         PrepareRoomAgain();
+        RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/Room_Basic"));
         Map.Apply(null);
         MovePlayer(0f, 0f);
     }
@@ -235,6 +239,33 @@ public static partial class CombatDebug
         Report(CaseRoomShapes, error, "10 formas, con todo a mano y nada encima de un muro");
     }
 
+    /*
+     * Ninguna oleada baja de 3 ni pasa de 10, o de 13 con maletín.
+     */
+    private static string CheckWaveShapes()
+    {
+        SORoomWaves room = Resources.Load<SORoomWaves>("Rooms/Room_Basic");
+
+        if (room.shapes.Count != 3 || room.upgradedShapes.Count != 2)
+            return $"hay {room.shapes.Count} y {room.upgradedShapes.Count} formas de repartir, y deberían ser 3 y 2";
+
+        foreach (bool hasCase in new[] { false, true })
+        {
+            Vector2Int range = hasCase ? room.upgradedCount : room.enemyCount;
+
+            foreach (SORoomWaves.Shape shape in hasCase ? room.upgradedShapes : room.shapes)
+                for (int total = range.x; total <= range.y; total++)
+                {
+                    List<int> sizes = SORoomWaves.Split(total, shape.weights);
+
+                    if (sizes.Sum() != total || sizes.Count is < 2 or > 3 || sizes.Min() < 3 || sizes.Max() > (hasCase ? 13 : 10))
+                        return $"{shape.name}: {total} queda en {string.Join(", ", sizes)}";
+                }
+        }
+
+        return null;
+    }
+
     private static IEnumerator TestGroups()
     {
         const int rolls = 2000;
@@ -249,8 +280,10 @@ public static partial class CombatDebug
                     error ??= $"{total} entre {parts} queda en {string.Join(", ", sizes)}";
             }
 
+        error ??= CheckWaveShapes();
+
         // Con más de 6 se juntan varios grupos
-        for (int size = 2; size <= 8; size++)
+        for (int size = 2; size <= 13; size++)
         {
             int heavy = 0;
 
@@ -339,7 +372,8 @@ public static partial class CombatDebug
 
     private static void CheckCrimeScene(RoomCombat room, List<List<EnemyCombat>> groups)
     {
-        crimeGroups = groups;
+        // Los Necromancer no duermen
+        crimeGroups = groups.ConvertAll(group => group.FindAll(enemy => enemy.name != "Necromancer"));
         crimeError = null;
         KnowAllEnemies();
         int size = 0;
@@ -348,8 +382,10 @@ public static partial class CombatDebug
         {
             size += enemy.name is "Abomination" or "Necromancer" or "Kamikaze" ? 2 : 1;
 
-            if (!enemy.IsAsleep || enemy.IsActing)
-                crimeError ??= $"{enemy.name} empieza despierto";
+            bool isAwake = enemy.name == "Necromancer";
+
+            if (enemy.IsAsleep == isAwake || enemy.IsActing != isAwake)
+                crimeError ??= $"{enemy.name} empieza {(enemy.IsAsleep ? "dormido" : "despierto")}";
 
             if (!Map.IsFree(enemy.transform.position, RoomMap.GetHalf(enemy.transform)))
                 crimeError ??= $"{enemy.name} está encima de un muro, en {(Vector2)enemy.transform.position}";
@@ -381,8 +417,20 @@ public static partial class CombatDebug
         {
             RemoveEnemies();
             yield return null;
-            StartShape("Room_CrimeScene", shape);
-            error ??= crimeError;
+
+            // Sin Necromancer: sus invocados cambiarían las cuentas. Casi la mitad de las veces sale alguno
+            for (int i = 0; i < 30; i++)
+            {
+                StartShape("Room_CrimeScene", shape);
+                error ??= crimeError;
+
+                if (EnemyCombat.Alive.All(enemy => enemy.name != "Necromancer"))
+                    break;
+
+                RemoveEnemies();
+                yield return null;
+            }
+
             List<Vector3> places = EnemyCombat.Alive.Select(enemy => enemy.transform.position).ToList();
             yield return new WaitForSeconds(1f);
 
@@ -413,7 +461,7 @@ public static partial class CombatDebug
             if (enemy != null)
                 enemy.gameObject.SetActive(false);
 
-        // Al otro lado del muro, a menos de 12. Después, a la vista
+        // Al otro lado del muro, a menos de 9. Después, a la vista
         MovePlayer(-4.5f, 3f);
         yield return new WaitForSeconds(0.3f);
 
@@ -430,6 +478,60 @@ public static partial class CombatDebug
 
         LeaveShape();
         Report(CaseCrimeSleep, error, "despiertan por grupos, y los muros tapan");
+    }
+
+    // Se oculta a los de lejos, a todos se les ve al acercarse, y al terminar no queda rastro
+    private static IEnumerator TestCrimeDark()
+    {
+        string error = null;
+        RemoveEnemies();
+        yield return null;
+        StartShape("Room_CrimeScene", crimeShapes[0]);
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        int hidden = EnemyCombat.Alive.Count(IsHidden);
+        error ??= CheckDark("al entrar");
+
+        if (hidden == 0)
+            error ??= "al entrar se ve a todos";
+
+        // A 7 y a 11 del jugador
+        List<EnemyCombat> moved = EnemyCombat.Alive.Take(2).ToList();
+        moved[0].transform.position = player.transform.position + (Vector3.up * 7f);
+        moved[1].transform.position = player.transform.position + (Vector3.up * 11f);
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        error ??= CheckDark("al moverlos");
+
+        if (IsHidden(moved[0]) || !IsHidden(moved[1]))
+            error ??= $"a 7 está {(IsHidden(moved[0]) ? "oculto" : "a la vista")} y a 11, {(IsHidden(moved[1]) ? "oculto" : "a la vista")}";
+
+        // Salir de la sala con todos vivos
+        RunManager.Instance.Combat.SetRoom(Resources.Load<SORoom>("Rooms/Room_Basic"));
+        yield return null;
+        yield return new WaitForEndOfFrame();
+
+        if (EnemyCombat.Alive.Any(IsHidden) || Object.FindFirstObjectByType<CrimeDarkness>() != null)
+            error ??= "la oscuridad sigue al salir de la sala";
+
+        LeaveShape();
+        Report(CaseCrimeDark, error, $"{hidden} ocultos al entrar, y se ven a 8 o menos");
+    }
+
+    private static bool IsHidden(EnemyCombat enemy) => enemy.GetComponent<SpriteRenderer>().forceRenderingOff;
+
+    private static string CheckDark(string moment)
+    {
+        foreach (EnemyCombat enemy in EnemyCombat.Alive)
+        {
+            float distance = Vector2.Distance(enemy.transform.position, player.transform.position) - RoomMap.GetHalf(enemy.transform);
+
+            // En el límite puede haberse movido en este mismo frame
+            if (Mathf.Abs(distance - 8f) > 0.5f && IsHidden(enemy) != distance > 8f)
+                return $"{moment}, {enemy.name} está a {distance:F1} y {(IsHidden(enemy) ? "no " : "")}se ve";
+        }
+
+        return null;
     }
 
     private static int CountHits(EnemyCombat enemy) => weaponHits.Count(hit => hit.target == enemy);

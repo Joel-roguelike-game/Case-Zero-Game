@@ -19,6 +19,6 @@ MonoBehaviour:
   - stat: 0
     value: 19.2
   - stat: 2
-    value: 36
+    value: 18
   healthPercent: 50
   damage: 12

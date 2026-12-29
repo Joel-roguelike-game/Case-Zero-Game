@@ -21,5 +21,5 @@ MonoBehaviour:
   - stat: 3
     value: 35
   - stat: 1
-    value: 40
+    value: 20
   invulnerableTime: 4

@@ -16,6 +16,9 @@ public enum ItemBuild { All, Crit, Rhythm, Focus, Life, Parry, Break, Bleed, Gol
  * Los que tienen pasiva son una clase hija, en Items/Passives: escribe su texto en
  * PassiveText y solo los métodos que necesite. PlayerItems los llama.
  *
+ * Ningún objeto suma daño base (Joel): ese es solo el del personaje y su nivel. Los objetos lo
+ * aumentan en %, con StatType, y nunca con SetFlat sobre caCDmg o distDmg.
+ *
  * Al sortearlo se hace una copia del asset (CreateCopy). Esa copia es la que
  * lleva el jugador, así que puede guardar datos de la partida sin tocar el original, y los
  * conserva si se deja en el suelo y se vuelve a coger.

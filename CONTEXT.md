@@ -94,10 +94,10 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Cuarto jefe, Primordial Ascendido: Phel, con siete ataques propios y su sala. Sale en el piso 8. Sin arte.
 
 **Sistemas generales**
-- Salas de combate (de 5 a 7 oleadas) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
-- Escena del crimen: 25 enemigos dormidos que despiertan por grupos, en 2 salas de 80 x 60, una vez por piso desde el 2.
+- Salas de combate (2 o 3 oleadas grandes) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
+- Escena del crimen: 25 enemigos dormidos que despiertan por grupos, a oscuras a más de 8 del jugador, en 2 salas de 80 x 60, una vez por piso desde el 2.
 - Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra.
-- Sala de descanso al principio y a mitad de cada piso, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos.
+- Sala de descanso a mitad de cada piso, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos.
 - Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Salen delante de las puertas, que no dejan pasar hasta abrirlos. Una puerta puede llevar a un despacho, sin enemigos.
 - 46 objetos en 5 rarezas, 26 con pasiva. Se llevan 6, y se pueden cambiar por los del suelo. Con iconos provisionales.
 - 8 pisos, con un jefe al final de los pares y una supervivencia mejorada al final de los impares. Tras el último jefe se completa la run.
@@ -105,7 +105,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Paso entre salas eligiendo entre 1 y 3 puertas de la pared superior, de tipos distintos. A la última sala del piso y a las de descanso lleva una sola.
 - Menús que tapan el juego, todos con el mismo aspecto. El nuevo, pendiente de probar.
 - Interacción con Espacio para puertas, vendedor, doctor, herrero y cambio de personaje.
-- Focus al herir y matar enemigos, salvo a los invocados. Los jefes dan más, y se reduce con varios enemigos en la sala.
+- Focus al herir y matar enemigos, salvo a los invocados. Cada sala reparte de 150 a 200 entre los suyos. Los jefes dan más.
 - Los enemigos se apartan entre sí para no solaparse, y un destello amarillo avisa de sus golpes, embestidas y disparos.
 - Munición que sueltan a veces los enemigos.
 - Bloques destruibles que a veces aparecen junto a las paredes de las salas y pueden soltar munición, oro, las dos cosas o nada.

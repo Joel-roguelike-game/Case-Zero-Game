@@ -10,7 +10,7 @@ using UnityEngine;
  */
 public class EnemySleep : MonoBehaviour
 {
-    public const float WakeDistance = 12f;
+    public const float WakeDistance = 9f;
 
     // Parte de su color mientras duerme
     private const float SleepShade = 0.5f;

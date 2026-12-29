@@ -16,6 +16,7 @@ using Random = UnityEngine.Random;
 public class SOEnemyGroups : ScriptableObject
 {
     private const string AssetName = "EnemyGroups";
+    private const int MinPart = 3;
 
     [Serializable]
     public class Entry
@@ -83,7 +84,7 @@ public class SOEnemyGroups : ScriptableObject
 
     /*
      * Los enemigos de un grupo al azar de ese tamaño. Si es más grande que todos los de la lista,
-     * junta varios.
+     * junta varios de MinPart o más, partidos al azar: así una oleada grande casi nunca se repite.
      */
     public List<GameObject> Pick(int size)
     {
@@ -95,8 +96,8 @@ public class SOEnemyGroups : ScriptableObject
 
         while (size > 0)
         {
-            // Que no quede suelto uno solo
-            int part = size > largest ? Mathf.Min(largest, size - 2) : size;
+            // El máximo de Random.Range no entra. Al resto también le queda al menos MinPart
+            int part = size > largest ? Random.Range(MinPart, Mathf.Min(largest, size - MinPart) + 1) : size;
             Group group = PickGroup(part);
 
             if (group == null)

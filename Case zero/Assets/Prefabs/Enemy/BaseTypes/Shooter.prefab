@@ -212,7 +212,7 @@ MonoBehaviour:
   baseDamage: 11.25
   baseStability: 40
   moveSpeed: 6
-  focusOnKill: 20
+  focusOnKill: 0
   xpBase: 11
   xpPerLevel: 5
   roomCost: 1

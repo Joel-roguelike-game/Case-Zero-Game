@@ -17,7 +17,8 @@ MonoBehaviour:
   rarity: 2
   stats:
   - stat: 2
-    value: 36
+    value: 18
   - stat: 8
-    value: 36
-  ammoPercent: 3
+    value: 18
+  ammoPercent: 2
+  cooldown: 15

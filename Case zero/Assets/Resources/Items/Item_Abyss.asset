@@ -21,6 +21,6 @@ MonoBehaviour:
   - stat: 4
     value: 25
   - stat: 1
-    value: 50
+    value: 25
   healthPercent: 20
   bossDamagePercent: 500

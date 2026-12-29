@@ -17,7 +17,7 @@ public static partial class CombatDebug
     private const string CaseSmith = "evolucionar un arma en el herrero";
     private const string CaseSeparation = "enemigos que se evitan sin bloquearse";
     private const string CaseFlash = "destello antes de embestir y disparar";
-    private const string CaseFocusShare = "focus según los enemigos de la sala";
+    private const string CaseFocusShare = "focus repartido por sala";
     private const string CaseSummonsDie = "los invocados mueren con su Necromancer";
     private const string CasePuddlesDie = "los charcos desaparecen con su Trapper";
     private const string CaseSurvivalSkip = "supervivencia: sin enemigos se adelanta";
@@ -38,7 +38,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseFlash, prepare = PrepareFlash,
             help = "Automática (8 s): no te muevas. Un Squishy, una Abomination y un Shooter avisan con la estrella amarilla." },
         new MenuTest { name = CaseFocusShare, prepare = PrepareFocusShare,
-            help = "Automática (1 s): el mismo golpe con 1, 5, 9 y 12 enemigos en la sala." },
+            help = "Automática (1 s): el mismo golpe con 1 y 12 enemigos, y salas enteras: las de 12 y 15 unidades dan de 150 a 200, y las de 25 y 30, con maletín, de 225 a 275." },
         new MenuTest { name = CaseSummonsDie, prepare = () => PrepareOwnerDeath(TestSummonsDie),
             help = "Automática (2 s): un Necromancer invoca y muere aturdido. Mueren sus 2 Bruisers, y otro que no es suyo sigue vivo." },
         new MenuTest { name = CasePuddlesDie, prepare = () => PrepareOwnerDeath(TestPuddlesDie),
@@ -114,15 +114,15 @@ public static partial class CombatDebug
         // Sala de descanso de la run, su piso, nivel, evoluciones hechas y si debe estar
         (int room, int floor, int level, int evolved, bool expected)[] visits =
         {
-            (9, 2, 15, 0, false),
-            (17, 3, 9, 0, false),
-            (17, 3, 10, 0, true),
-            (22, 3, 10, 1, false),
-            (43, 5, 25, 0, true),
-            (43, 5, 25, 1, false),
-            (49, 6, 19, 1, false),
-            (49, 6, 20, 1, true),
-            (73, 8, 30, 2, false)
+            (10, 2, 15, 0, false),
+            (16, 3, 9, 0, false),
+            (16, 3, 10, 0, true),
+            (16, 3, 10, 1, false),
+            (31, 5, 25, 0, true),
+            (31, 5, 25, 1, false),
+            (39, 6, 19, 1, false),
+            (39, 6, 20, 1, true),
+            (55, 8, 30, 2, false)
         };
         string error = CheckEvolutionTexts();
 
@@ -191,7 +191,7 @@ public static partial class CombatDebug
     private static void PrepareSmith()
     {
         PrepareRoom();
-        SetRoomNumber(49);
+        SetRoomNumber(39);
         player.level = 20;
         StartRoom("Room_Rest");
     }
@@ -372,7 +372,7 @@ public static partial class CombatDebug
         string error = null;
         float gain = player.focusGain.Current;
 
-        foreach (var (count, divider) in new[] { (1, 1f), (5, 2f), (9, 3f), (12, 3f) })
+        foreach (int count in new[] { 1, 12 })
         {
             RemoveEnemies();
             yield return null;
@@ -382,7 +382,7 @@ public static partial class CombatDebug
             stats.baseHealth = 100f;
             stats.currentHealth = 100f;
 
-            // Un cuarto de vida: 5. Los otros tres y matarlo: 15 + 10
+            // Un Squishy da 13 fuera de una sala: un octavo por cuarto de vida, y al matarlo, el resto
             player.currentFocus = 0f;
             PlayerAttack.HitDirect(player, target, 25f);
             float hurt = player.currentFocus;
@@ -390,12 +390,59 @@ public static partial class CombatDebug
             PlayerAttack.HitDirect(player, target, 999f);
             float killed = player.currentFocus;
 
-            if (!Same(hurt, 5f * gain / divider) || !Same(killed, 25f * gain / divider))
-                error ??= $"con {count} enemigos da {hurt:F1} y {killed:F1}, y deberían ser {5f * gain / divider:F1} y {25f * gain / divider:F1}";
+            if (!Same(hurt, 1.625f * gain) || !Same(killed, 11.375f * gain))
+                error ??= $"con {count} enemigos da {hurt:F2} y {killed:F2}, y deberían ser {1.625f * gain:F2} y {11.375f * gain:F2}";
         }
 
+        List<string> totals = new();
+
+        foreach (int units in new[] { 12, 15, 25, 30 })
+        {
+            RemoveEnemies();
+            yield return null;
+            bool hasCase = units > 15;
+            RunManager.Instance.Combat.HasExtraCase = hasCase;
+            float total = KillRoomForFocus(units) / gain;
+            float min = hasCase ? 225f : 150f;
+            totals.Add($"{total:F0}");
+
+            if (total < min - 0.1f || total > min + 50.1f)
+                error ??= $"una sala de {units} unidades da {total:F1}, y debería dar de {min:F0} a {min + 50f:F0}";
+        }
+
+        RunManager.Instance.Combat.HasExtraCase = false;
+
         PrepareRoomAgain();
-        Report(CaseFocusShare, error, "todo con 1, la mitad con 5 y un tercio desde 9");
+        Report(CaseFocusShare, error, $"lo mismo con 1 que con 12, y las salas dan {string.Join(", ", totals)}");
+    }
+
+    // Crea de golpe a los enemigos de una sala, los hiere y los mata. Devuelve el focus que dan
+    private static float KillRoomForFocus(int units)
+    {
+        RoomCombat combat = RunManager.Instance.Combat;
+        combat.ShareFocus(units);
+        List<EnemyCombat> enemies = SOEnemyGroups.Current.Pick(units)
+            .ConvertAll(prefab => combat.CreateEnemy(prefab, (Vector2)player.transform.position + (Vector2.up * 6f)));
+        float total = 0f;
+
+        foreach (EnemyCombat enemy in enemies)
+        {
+            EnemyStats stats = enemy.GetComponent<EnemyStats>();
+            stats.xpBase = 0f;
+            stats.xpPerLevel = 0f;
+            stats.goldDropChance = 0f;
+            stats.ammoDropChance = 0f;
+
+            // Desde cero cada vez: si se llena, lo que sobra se pierde
+            foreach (float damage in new[] { stats.baseHealth * 0.6f, stats.baseHealth * 10f })
+            {
+                player.currentFocus = 0f;
+                PlayerAttack.HitDirect(player, enemy, damage);
+                total += player.currentFocus;
+            }
+        }
+
+        return total;
     }
 
     // =========================

@@ -1865,3 +1865,73 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Añadir un tipo sin tocar las salas.** Las salas no conocen a ningún enemigo: piden un grupo de un tamaño. Ha bastado con 5 grupos nuevos en el asset y `roomCost` 2 en el prefab. También he subido `heavyChance` del 17 al 25 %: hay tres tipos pesados donde había dos, y si no, Abomination y Necromancer saldrían menos.
 
 **Para practicar.** Pon `maxRunTime` a 1 en el prefab: ¿qué pasa si te alejas corriendo? Después haz que el parpadeo se acelere al acercarse el final. Pista: `BlinkTime` no tiene por qué ser constante si conoces `elapsed` y `fleeTime`.
+
+## 107. Oleadas grandes: repartir por pesos
+
+**Dónde:** `SORoomWaves.Shape`, `SORoomWaves.Split`, `SOEnemyGroups.Pick` y el asset `Room_Basic`.
+
+**Pesos en lugar de cantidades.** La sala no sabe cuántos enemigos tendrá hasta que entras: entre 12 y 15. Si la forma dijera "3, 4 y 5", solo serviría para 12. Un peso dice *cuánto en comparación con las demás*: con 1 y 2, la segunda oleada lleva el doble que la primera, sean 12 o 30. A cada una le toca `total * peso / suma de pesos`.
+
+**Los decimales.** Con 13 enemigos y pesos 3, 4 y 5 salen 3,25, 4,33 y 5,42. No hay medio Bruiser, así que se redondea hacia abajo: 3, 4 y 5. Son 12, y falta uno. Redondear cada número por su cuenta puede dar uno de más o de menos. Por eso lo que sobra va a quien más decimales ha perdido: aquí, la tercera. El total siempre cuadra. Es el mismo método con el que algunos países reparten los escaños.
+
+**Partir al azar.** Los grupos pensados llegan hasta tamaño 6, y ahora hay oleadas de 10. `Pick` junta varios. Si cogiera siempre el mayor posible, un 10 sería siempre 6 y 4. Con `Random.Range` puede ser 3 y 7, que a su vez se parte, o 5 y 5. El límite `size - MinPart` evita que al final quede uno suelto.
+
+**Dos trampas de C#.**
+- `Random.Range(3, 6)` con enteros nunca da 6: el máximo no entra. De ahí el `+ 1`.
+- `OrderByDescending` no ordena en el momento, sino cuando alguien lee el resultado. El bucle cambia `sizes`, y el orden depende de `sizes`. El `ToList()` lo calcula antes de empezar a cambiar nada.
+
+**Datos fuera del código.** Las formas están en `Room_Basic`. Puedes añadir una desde el Inspector, sin tocar el script. Mira la prueba "grupos y cantidades" después: comprueba que ninguna oleada tenga menos de 3 enemigos.
+
+**Para practicar.** Añade en `Room_Basic` una forma con pesos 2, 1 y 2. Antes de jugar, calcula a mano cuántos salen en cada oleada con 12 y con 14.
+
+## 108. Focus por sala: repartir un total
+
+**Dónde:** `RoomCombat.ShareFocus`, `EnemyCombat.GiveFocus` y `SORoom.focusRange`.
+
+**Decidir el total, no las partes.** Antes cada enemigo tenía su cantidad y el total de la sala salía de sumarlas. Para que diera 175 había que tocar siete números, y otra vez con cada enemigo nuevo o cada cambio de oleadas. Ahora se decide lo que importa, el total, y cada parte se calcula: `total / unidades de la sala`, por las unidades del enemigo (`roomCost`). Con 175 y 14 unidades, un Squishy da 12,5 y una Abomination, 25.
+
+**Quién sabe qué.** La sala sabe cuántos van a salir, `RoomCombat` los crea, y el enemigo sabe cuándo pierde vida. Cada uno hace solo su parte: la sala llama a `ShareFocus`, `CreateEnemy` escribe `FocusReward` en el enemigo, y `GiveFocus` lo entrega. El enemigo no sabe nada de salas.
+
+**Por qué antes de crear a nadie.** El reparto necesita *todas* las unidades, también las de la tercera oleada. Si se calculara con los que hay vivos, la primera oleada se llevaría casi todo.
+
+**La cuenta que siempre cuadra.** La mitad va en cuatro cuartos de vida, así que cada cuarto es un octavo: 4/8 al herirlo + 1/2 al matarlo = 1. Matarlo de un golpe da lo mismo que en diez, porque `partsLost` recuerda qué partes ya se han pagado.
+
+**Con decimales dentro y sin ellos fuera.** Cada cuarto puede dar 1,56. Si redondearas cada vez, en una sala de 30 enemigos perderías mucho. Se guarda exacto y solo se redondea al escribirlo en pantalla.
+
+**Un valor para cuando no hay sala.** Los enemigos del menú de pruebas no salen de ningún reparto. `Awake` les pone 13 por unidad, y `CreateEnemy` lo cambia después si hay sala. Sin ese valor darían 0 y parecería un fallo.
+
+**Para practicar.** Pon `focusRange` a 300 y 300 en `Room_Survival` y mira en la consola "Focus de la sala" al terminarla. ¿Por qué casi nunca sueltan los 300? Pista: qué pasa con los que siguen vivos cuando el tiempo se acaba.
+
+## 109. Oscuridad: esconder sin tocar
+
+**Dónde:** `CrimeDarkness`, `SORoomCrimeScene`, `ItemSilverRounds`.
+
+**Dos problemas, dos soluciones.** "No se ve" significa dos cosas aquí. El suelo se *oscurece*, y para eso basta un dibujo negro encima. Los enemigos *desaparecen*, pero las cajas que están a su lado no. Un dibujo no distingue una caja de un enemigo, así que a ellos se les apaga uno a uno.
+
+**El orden de dibujo.** Cada sprite tiene un `sortingOrder`: el mayor se pinta encima. El suelo está en 0, las cajas en 85 y los muros en 88. La oscuridad, en 1: tapa el suelo y nada más. No hay ningún `if` que diga "las cajas sí": lo decide el orden.
+
+**El agujero.** Es una textura creada por código: transparente en el centro y blanca fuera. Mide 160 de lado, el doble de la sala, para que al seguir al jugador siga llegando a las cuatro esquinas. La sala está quieta y el dibujo se mueve, así que se saldría por los bordes: un `SpriteMask` del tamaño del suelo lo recorta.
+
+**`forceRenderingOff` en lugar de `enabled`.** Las barras de vida ya encienden y apagan su `enabled`. Si la oscuridad usara el mismo interruptor, se pisarían: al acercarte se encenderían barras que debían estar ocultas. `forceRenderingOff` es otro interruptor, y solo se ve algo si los dos lo permiten. Cuando dos sistemas quieren controlar lo mismo, dales un dato a cada uno.
+
+**`LateUpdate`.** Se ejecuta cuando todos los `Update` han terminado. Aquí importa: si se mirara la distancia antes de que el enemigo se mueva, se decidiría con su posición antigua.
+
+**Una espera sin contador.** Munición plateada no resta tiempo en cada frame: guarda la hora a la que vuelve a estar lista, `readyAt = Time.time + 15`, y compara. Es un solo número, y no necesita `Update`.
+
+**Para practicar.** Cambia `Darkness` a 1 y `SoftEdge` a 4. ¿Cuál de los dos cambia más el ambiente? Después piensa qué orden tendría que tener una antorcha para verse a oscuras.
+
+## 110. Daño base o porcentaje, y runs más cortas
+
+**Dónde:** `StatValue`, `ItemVampire`, los assets de `Resources/Items`, `RunManager.FloorSizes`.
+
+**Por qué el daño base es peligroso.** `StatValue` calcula `(base + fijo) * (1 + porcentajes)`. Lo fijo va *dentro* del paréntesis, así que todos los porcentajes lo multiplican. Los Colmillos sumaban 15 a una base de 38, y con +200 % de otros objetos esos 15 valían 45. Un porcentaje, en cambio, solo se suma a los demás porcentajes: +20 % es siempre un 20 % de tu base.
+
+**La misma idea, dicha de otra forma.** "Un 2 % de tu vida como daño" era daño base. Ahora es "+1 % por cada 15 de vida". Con 296 de vida y la base de Levee, las dos dan casi lo mismo solas. La diferencia aparece al juntarlas con otros objetos, que es donde se rompía.
+
+**Una regla que se vigila sola.** La prueba de estadísticas se pone cada objeto, uno a uno, y comprueba que `FlatBonus` sigue en 0 en los dos daños. Si dentro de tres meses un objeto nuevo suma daño base, saldrá `MAL` con su nombre. Una norma escrita se olvida; una prueba, no.
+
+**Cambiar un número que toca a otros.** Las runs pasan de 87 a 59 salas con un solo array. Pero de cuántas salas hay dependen los maletines, las supervivencias, la experiencia y el oro. Si solo cambias el array, llegas al jefe con menos nivel y los pisos cortos se llenan de maletines. Antes de tocar un número así, pregúntate qué se reparte *por sala*.
+
+**Las pruebas también tenían números escritos.** Varias decían "sala 16" queriendo decir "la última del piso 2". Al cambiar los pisos habrían fallado sin que el juego estuviera mal. Ahora dicen `floorEnds[1]`. Un número con significado merece un nombre.
+
+**Para practicar.** Con 10 de base, +100 % en porcentajes y un objeto que da 5 fijos, ¿cuánto daño haces? ¿Y si el objeto diera +50 % en lugar de los 5? Hazlo otra vez con +300 %.

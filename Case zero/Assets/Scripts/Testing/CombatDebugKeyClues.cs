@@ -99,16 +99,16 @@ public static partial class CombatDebug
     {
         (int room, string offered, string choice)[] floors =
         {
-            (8, "Passive1 Active1", "Active1"),
-            (26, "Passive1 Active2", "Passive1"),
-            (48, "Passive2 Active2", "Active2"),
-            (72, "Passive2 Active3", "Active3")
+            (floorEnds[0], "Passive1 Active1", "Active1"),
+            (floorEnds[2], "Passive1 Active2", "Passive1"),
+            (floorEnds[4], "Passive2 Active2", "Active2"),
+            (floorEnds[6], "Passive2 Active3", "Active3")
         };
         string error = null;
 
         // El piso 2 acaba en jefe: puertas sin panel
         yield return null;
-        SetRoomNumber(16);
+        SetRoomNumber(floorEnds[1]);
         CompleteRoom();
         yield return null;
 

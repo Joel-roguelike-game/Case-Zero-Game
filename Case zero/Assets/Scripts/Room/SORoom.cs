@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // En qué parte de un piso puede salir una sala
-public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, StartAndMiddle }
+public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, MiddleOfFloor }
 
 /*
  * SORoom
@@ -22,7 +22,7 @@ public abstract class SORoom : ScriptableObject
     [Tooltip("Tipo de sala que lee el jugador.")]
     public string roomName = "Sala";
     public Color doorColor = Color.gray;
-    [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. StartAndMiddle, solo al empezar y a mitad de piso.")]
+    [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. MiddleOfFloor, solo a mitad de piso.")]
     public RoomPlacement placement = RoomPlacement.Anywhere;
 
     [Header("Forma")]
@@ -40,6 +40,12 @@ public abstract class SORoom : ScriptableObject
     public float warningTime = 1.3f;
     public float minPlayerDistance = 7f;
     public float maxPlayerDistance = 14f;
+
+    [Header("Focus")]
+    [Tooltip("El que dan entre todos los enemigos de la sala, como mínimo (X) y como máximo (Y). Los jefes no lo usan.")]
+    public Vector2Int focusRange = new Vector2Int(150, 200);
+    [Tooltip("El mismo, si le ha tocado un maletín.")]
+    public Vector2Int caseFocusRange = new Vector2Int(225, 275);
 
     [Header("Bloques con munición")]
     [Tooltip("Si puede tener bloques. Cuántos salen lo sortea RoomCombat.")]

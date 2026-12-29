@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 2
   stats:
   - stat: 1
-    value: 36
+    value: 18
   - stat: 11
-    value: 1.2
+    value: 0.6
   staminaPercent: 20

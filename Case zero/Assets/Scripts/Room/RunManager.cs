@@ -13,8 +13,8 @@ using static UIBuilder;
  *   cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
- *   mejorada en los pisos impares y jefe en los pares. También las de descanso, que son la
- *   primera y la de la mitad.
+ *   mejorada en los pisos impares y jefe en los pares. También la de descanso, a mitad
+ *   de cada piso.
  * - Reparte por las salas normales de cada piso sus maletines (FloorCases). Una sala con
  *   maletín es más larga y, a veces, una de sus puertas es un despacho.
  * - Con un maletín cerrado en la sala, las puertas no dejan pasar.
@@ -49,13 +49,13 @@ public class RunManager : MonoBehaviour
     private static readonly Vector2 DoorClear = new Vector2(4f, 3f);
 
     // Salas de cada piso. La primera del piso 1 es la inicial
-    private static readonly int[] FloorSizes = { 8, 8, 10, 10, 12, 12, 12, 15 };
+    private static readonly int[] FloorSizes = { 6, 6, 7, 7, 8, 8, 8, 9 };
 
     // Mínimo (X) y máximo (Y) de maletines de cada piso. Aparte van los fijos: descanso, jefe y
     // supervivencia mejorada del final
     private static readonly Vector2Int[] FloorCases =
     {
-        new(0, 2), new(0, 3), new(1, 3), new(1, 4), new(1, 5), new(2, 5), new(2, 6), new(3, 6)
+        new(0, 1), new(0, 2), new(1, 2), new(1, 3), new(1, 3), new(1, 4), new(2, 4), new(2, 4)
     };
 
     public static RunManager Instance { get; private set; }
@@ -69,9 +69,9 @@ public class RunManager : MonoBehaviour
     public int crimeSceneFirstFloor = 2;
 
     [Tooltip("Veces que se ofrece una supervivencia en cada piso, como mucho.")]
-    public int survivalsPerFloor = 2;
+    public int survivalsPerFloor = 1;
     [Tooltip("Las mismas, desde survivalLateFloor.")]
-    public int lateSurvivalsPerFloor = 3;
+    public int lateSurvivalsPerFloor = 2;
     public int survivalLateFloor = 4;
 
     [Tooltip("Desde que se completa la sala hasta que salen las pistas.")]
@@ -347,9 +347,9 @@ public class RunManager : MonoBehaviour
 
         int size = FloorSizes[floor - 1];
 
-        // El piso 1 empieza en la sala inicial, así que ahí solo queda la de la mitad
-        if (roomInFloor == 1 || roomInFloor == (size / 2) + 1)
-            return RoomPlacement.StartAndMiddle;
+        // La primera de la run es la inicial: tampoco es una sala normal
+        if (roomNumber == 1 || roomInFloor == (size / 2) + 1)
+            return RoomPlacement.MiddleOfFloor;
 
         if (roomInFloor < size)
             return RoomPlacement.Anywhere;
@@ -365,7 +365,7 @@ public class RunManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Para las pruebas: llegar al último piso jugando llevaría 87 salas. Con keyClue a false,
+    // Para las pruebas: llegar al último piso jugando llevaría 59 salas. Con keyClue a false,
     // completar esa sala abre las puertas sin pasar por la pista clave
     public void SetRoomNumber(int roomNumber, bool keyClue = true)
     {
@@ -559,7 +559,8 @@ public class RunManager : MonoBehaviour
         if (!Combat.room.CanRepeat)
             options.Remove(Combat.room);
 
-        if (placement == RoomPlacement.Anywhere && !survivalRooms.Contains(nextNumber))
+        // Tampoco dos supervivencias seguidas, aunque la anterior sea la mejorada del final de un piso
+        if (placement == RoomPlacement.Anywhere && (Combat.room is SORoomSurvival || !survivalRooms.Contains(nextNumber)))
             options.RemoveAll(option => option is SORoomSurvival);
 
         if (placement == RoomPlacement.EndOfEvenFloor)

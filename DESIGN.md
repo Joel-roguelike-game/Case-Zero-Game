@@ -107,15 +107,11 @@ En el código, la energía se llama `stamina`.
 - Cada clase tiene un focus máximo.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
   - Costes, máximos y ganancias se multiplicaron por 5 el 25-12-2026 (Joel), para que se noten los porcentajes bajos de ganancia de focus.
-  - Quitar a un enemigo un 25 % de su vida máxima da 5. Cada enemigo puede dar 20.
+  - **Cada sala da de 150 a 200, al azar, entre todos sus enemigos** (Joel, 28-12-2026; antes, cada tipo daba lo suyo). Se reparte según sus unidades: uno de 2 da el doble. Cada enemigo da la mitad al herirlo, por cuartos de vida, y la otra mitad al matarlo. Las salas con maletín, la supervivencia mejorada y la escena del crimen dan unos 250, de 225 a 275 (Joel, 29-12-2026; el margen es de Claude). La ganancia de focus del jugador multiplica lo que recibe, también de los jefes.
+  - Solo cuentan los que mata el jugador: ni los que quedan al acabar una supervivencia ni un Kamikaze que explota.
   - En los jefes, cada 1 % de vida quitado da de 2 a 8, al azar, y matarlo, 75. Son unos 575 por jefe. Joel pidió bajarlo un poco el 26-12-2026 (antes, de 2 a 10 y 100: unos 700); los números son de Claude.
-  - Cuantos más enemigos hay en la sala, menos da cada uno (Joel, 26-12-2026). La ganancia se divide entre 1 más 0,25 por cada enemigo después del primero, hasta 3 con 9 o más: con 5 enemigos es la mitad y con 9, un tercio. El focus fijo de los objetos no se reduce (Claude, por confirmar).
+  - Ya no se reduce por los enemigos vivos (Joel, 28-12-2026). Tampoco con los jefes: dan algo más que antes si tienen esbirros vivos.
   - Los enemigos invocados no dan focus.
-  - Matarlo da de 10 a 50, según el tipo. Joel fijó los extremos y el 50 de Abomination; el resto son propuestas de Claude:
-
-| Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination |
-|---|---|---|---|---|---|
-| 10 | 15 | 20 | 25 | 40 | 50 |
 
 ---
 
@@ -127,7 +123,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 
 | Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
 |---|---|---|---|---|---|---|---|
-| Levee | 100 | 50 | 10 / 15 | 10 | 100 | 300 / 450 | Espada, pistola |
+| Levee | 100 | 50 | 10 / 12 | 10 | 100 | 300 / 450 | Espada, pistola |
 | Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 650 / 650 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 150 / 200 | Daga, subfusil |
 | Caela | 70 | 60 | 12 / 12 | 10 | 40 | 200 / 300 | Lanza, ballesta |
@@ -135,7 +131,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 
 Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con su pasiva.
 
-**Levee: crítico en área** (rework V.2 de Joel, 26-12-2026)
+**Levee: crítico en área** (rework V.2 de Joel, 26-12-2026). Su daño a distancia baja de 15 a 12 (Joel, 29-12-2026).
 - Pasiva, Deductor: la velocidad por encima de la base da un 500 % de ella como probabilidad de crítico: 5 puntos por cada punto. Un crítico da 1 de deducción, como mucho 1 por segundo. Cada una da un 3 % de velocidad. Máximo, 6. Tras 10 s sin ganar ninguna, se pierde una cada 5 s, sin espera para volver a llenarla.
 - Con 6 dejan de perderse y la barra, morada, se pone roja. 1 s después, el siguiente disparo hace un 250 % de su propio daño al enemigo que impacte. Si es crítico, los demás enemigos de la sala reciben un 25 % de ese daño. Acierte o no, la barra se vacía. Sin gastarla, se vacía a los 6 s.
 - Al vaciarse la barra roja, gastada o no, no se puede llenar durante 12 s, salvo con la activa.
@@ -351,7 +347,7 @@ El daño por nivel de esta tabla va del nivel 2 al 25:
 
 | Clase | Vida por nivel | Daño CaC | Daño a distancia | Vida a nivel 10 / 20 / 30 |
 |---|---|---|---|---|
-| Levee | 7 | 0,7 a 1,75 | 1,05 a 2,63 | 163 / 233 / 303 |
+| Levee | 7 | 0,7 a 1,75 | 0,84 a 2,1 | 163 / 233 / 303 |
 | Xeno | 8,4 | 0,7 a 1,75 | 0,7 a 1,75 | 196 / 280 / 364 |
 | Blade | 5,6 | 0,91 a 2,28 | 0,77 a 1,93 | 130 / 186 / 242 |
 | Caela | 4,9 | 0,84 a 2,1 | 0,84 a 2,1 | 114 / 163 / 212 |
@@ -365,7 +361,7 @@ Pasar del nivel 1 al 2 cuesta 200. Cada nivel siguiente cuesta lo del anterior +
 |---|---|---|---|---|---|---|---|---|---|
 | Cuesta | 200 | 254 | 320 | 488 | 1118 | 2048 | 3278 | 4808 | 6248 |
 
-Lo que da cada enemigo, siendo n su nivel. Los que no son jefes dan el **70 %** de esta tabla, y el 60 % de su oro (Joel, 28-12-2026): hay muchos más que cuando se hizo. Los invocados y los que mueren al acabarse el tiempo no dan nada.
+Lo que da cada enemigo, siendo n su nivel. Los que no son jefes dan toda la experiencia de esta tabla y el 85 % de su oro (29-12-2026, al acortar las runs; antes, el 70 y el 60 %). Los invocados y los que mueren al acabarse el tiempo no dan nada.
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination | Jefe |
 |---|---|---|---|---|---|---|
@@ -461,14 +457,14 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 
 | Objeto | Estadísticas |
 |---|---|
-| Punta mellada | +15 puntos daño crítico |
+| Punta mellada | +10 puntos daño crítico |
 | Vendas limpias | +12 % vida |
-| Contrapeso | +0,375 mult. de rotura |
-| Guantelete abollado | +0,75 mult. de parry |
+| Contrapeso | +0,25 mult. de rotura |
+| Guantelete abollado | +0,5 mult. de parry |
 | Martillo percutor | +7,5 % vel. de ataque a distancia |
 | Mango de cuero | +7,5 % vel. de ataque CaC |
-| Puntas perforadoras | +15 % daño a distancia |
-| Hoja afilada | +15 % daño CaC |
+| Puntas perforadoras | +10 % daño a distancia |
+| Hoja afilada | +10 % daño CaC |
 | Anilla puntiaguda | +7,5 puntos prob. crítico |
 | Café cargado | +11,25 % ganancia de focus |
 
@@ -476,13 +472,13 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 
 | Objeto | Estadísticas |
 |---|---|
-| Lente de éter | +30 % daño a distancia, +22,5 % ganancia de focus |
-| Demoledor | +30 % daño CaC, +0,75 mult. de rotura |
-| Corazón deshilachado | +18 % vida, +30 % daño CaC |
-| Munición pulida | +30 % daño a distancia, +30 puntos daño crítico |
-| Mango profesional | +22,5 % energía, +1,125 mult. de parry |
-| Vela ritual | +30 % daño CaC, +22,5 % ganancia de focus |
-| Hoja de plata | +30 % daño CaC, +15 puntos prob. crítico |
+| Lente de éter | +15 % daño a distancia, +22,5 % ganancia de focus |
+| Demoledor | +15 % daño CaC, +0,375 mult. de rotura |
+| Corazón deshilachado | +18 % vida, +15 % daño CaC |
+| Munición pulida | +15 % daño a distancia, +15 puntos daño crítico |
+| Mango profesional | +22,5 % energía, +0,55 mult. de parry |
+| Vela ritual | +15 % daño CaC, +22,5 % ganancia de focus |
+| Hoja de plata | +15 % daño CaC, +15 puntos prob. crítico |
 | Gatillo suave | +15 % vel. de ataque a distancia, +5 % vel. de movimiento |
 | Raíces extrañas | +18 % vida, +18 % regen. de energía |
 | Mil cortes | +15 % vel. de ataque CaC, +5 % vel. de movimiento |
@@ -492,41 +488,41 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 | Objeto | Estadísticas | Pasiva |
 |---|---|---|
 | Adrenalina | +18 % vel. de ataque a distancia, +6 % vel. de movimiento | Matar da +1,67 % de vel. de movimiento durante 6 s. Hasta 2 cargas, cada una con su tiempo |
-| Espejo agrietado | +36 % daño CaC, +1,2 mult. de parry | Un parry acertado devuelve un 20 % de la energía máxima, una vez por parry |
-| Manto de la secta | +36 % daño CaC, +27 % ganancia de focus | Al usar la activa, +6,67 % de vel. de movimiento durante 3 s |
-| Chapa de detective polvorienta | +36 % daño a distancia, +27 % ganancia de focus | Al empezar cada sala, un 15 % del focus máximo |
+| Espejo agrietado | +18 % daño CaC, +0,6 mult. de parry | Un parry acertado devuelve un 20 % de la energía máxima, una vez por parry |
+| Manto de la secta | +18 % daño CaC, +27 % ganancia de focus | Al usar la activa, +6,67 % de vel. de movimiento durante 3 s |
+| Chapa de detective polvorienta | +18 % daño a distancia, +27 % ganancia de focus | Al empezar cada sala, un 15 % del focus máximo |
 | Corazón puro | +19,2 % vida, +30 % energía | Una vez por piso, si un golpe deja la vida por debajo del 25 %, cura hasta el 50 %. No evita la muerte |
-| Munición plateada | +36 % daño a distancia, +36 puntos daño crítico | Matar con un crítico a distancia devuelve un 3 % de la munición máxima |
-| Cartel de se busca: Veyra | +36 % daño a distancia, +0,9 mult. de rotura | El enemigo con más vida actual de la sala recibe un 12 % más de daño |
+| Munición plateada | +18 % daño a distancia, +18 puntos daño crítico | Matar con un crítico a distancia devuelve un 2 % de la munición máxima, una vez cada 15 s (Joel, 29-12-2026; antes, un 3 % sin espera: siempre iba al máximo) |
+| Cartel de se busca: Veyra | +18 % daño a distancia, +0,45 mult. de rotura | El enemigo con más vida actual de la sala recibe un 12 % más de daño |
 | Figurita de Whus | +18 % vel. de ataque CaC, +6 % vel. de movimiento | Tras esquivar, +20 % de daño durante 1 s |
-| Ganas de vivir | +19,2 % vida, +36 % daño a distancia | Con la mitad de la vida o menos, +12 % de daño |
+| Ganas de vivir | +19,2 % vida, +18 % daño a distancia | Con la mitad de la vida o menos, +12 % de daño |
 
 **Legendarios**
 
 | Objeto | Estadísticas | Pasiva |
 |---|---|---|
-| Sello de Apocalips | +40 % daño CaC, +30 % ganancia de focus, +21 % regen. de energía | Al usar la activa, +25 % de daño durante 5 s |
-| Colmillos chupasangre | +22 % vida, +21 % regen. de energía, +40 % daño a distancia | Matar cura un 1 % de la vida máxima. Los dos daños suben en un 5 % de la vida máxima |
-| Hoja cristalizada | +40 % daño CaC, +20 % vel. de ataque CaC, +20 puntos prob. crítico | Los golpes CaC hacen sangrar: un 20 % del daño CaC por segundo, 5 s |
-| Figurita de Rhak | +40 % daño CaC, +40 % daño a distancia, +1 mult. de rotura | Romper la estabilidad de un enemigo provoca una explosión de 3 m de diámetro: un 200 % del daño más alto |
-| Peluche de foca | +22 % vida, +35 % energía, +1,5 mult. de parry | +5 % a los dos daños por cada 200 de oro que se lleve. Máximo, 100 % |
-| Chapa de detective senior | +40 % daño a distancia, +6,67 % vel. de movimiento, +30 % ganancia de focus | Matar da 5 de focus fijo y, durante 5 s, +10 puntos de crítico y +20 de daño crítico |
-| Munición espectral | +40 % daño a distancia, +20 % vel. de ataque a distancia, +6,67 % vel. de movimiento | Cada impacto a distancia daña a otro enemigo a 5 m o menos, con un 25 % de ese daño |
-| Corazón inquebrantable | +22 % vida, +35 % energía, +40 % daño CaC | Un golpe mortal deja con 1 de vida y 4 s de invulnerabilidad. Se recarga al matar a un jefe |
-| Munición matavampiros | +22 % vida, +40 % daño a distancia, +40 puntos daño crítico | Los enemigos por debajo del 35 % de vida reciben un 20 % más de daño a distancia |
-| Cartel de se busca: Jarek | +40 % daño CaC, +20 % vel. de ataque CaC, +6,67 % vel. de movimiento | Matar da +20 % a las dos vel. de ataque durante 4 s |
+| Sello de Apocalips | +20 % daño CaC, +30 % ganancia de focus, +21 % regen. de energía | Al usar la activa, +25 % de daño durante 5 s |
+| Colmillos chupasangre | +22 % vida, +21 % regen. de energía, +20 % daño a distancia | Matar cura un 1 % de la vida máxima. Los dos daños suben un 1 % por cada 15 de vida máxima |
+| Hoja cristalizada | +20 % daño CaC, +20 % vel. de ataque CaC, +20 puntos prob. crítico | Los golpes CaC hacen sangrar: un 20 % del daño CaC por segundo, 5 s |
+| Figurita de Rhak | +20 % daño CaC, +20 % daño a distancia, +0,5 mult. de rotura | Romper la estabilidad de un enemigo provoca una explosión de 3 m de diámetro: un 200 % del daño más alto |
+| Peluche de foca | +22 % vida, +35 % energía, +0,75 mult. de parry | +2,5 % a los dos daños por cada 200 de oro que se lleve. Máximo, 40 % |
+| Chapa de detective senior | +20 % daño a distancia, +6,67 % vel. de movimiento, +30 % ganancia de focus | Matar da 5 de focus fijo y, durante 5 s, +10 puntos de crítico y +20 de daño crítico |
+| Munición espectral | +20 % daño a distancia, +20 % vel. de ataque a distancia, +6,67 % vel. de movimiento | Cada impacto a distancia daña a otro enemigo a 5 m o menos, con un 25 % de ese daño |
+| Corazón inquebrantable | +22 % vida, +35 % energía, +20 % daño CaC | Un golpe mortal deja con 1 de vida y 4 s de invulnerabilidad. Se recarga al matar a un jefe |
+| Munición matavampiros | +22 % vida, +20 % daño a distancia, +20 puntos daño crítico | Los enemigos por debajo del 35 % de vida reciben un 20 % más de daño a distancia |
+| Cartel de se busca: Jarek | +20 % daño CaC, +20 % vel. de ataque CaC, +6,67 % vel. de movimiento | Matar da +20 % a las dos vel. de ataque durante 4 s |
 
 **Reliquias**
 
 | Objeto | Estadísticas | Pasiva |
 |---|---|---|
-| El abismo | +25 % vida, +25 % regen. de energía, +50 % daño CaC | Los enemigos por debajo del 20 % de vida mueren. A los jefes les hace, una vez, un 500 % del daño más alto |
-| El nacimiento de Elias | +50 % daño CaC, +40 % ganancia de focus, +25 % regen. de energía | Al usar la activa, devuelve un 25 % del focus gastado y, por cada punto, +0,1 % a los dos daños durante 5 s |
-| Fatiga al contacto | +50 % daño CaC, +50 % daño a distancia, +1,5 mult. de rotura | La estabilidad sigue rota 2,5 s más |
-| Frenetismo | +50 % daño a distancia, +25 % vel. de ataque a distancia, +10 % vel. de movimiento, -20 % vida | La mitad de la vel. de movimiento extra se suma a las dos vel. de ataque |
-| Máscara de Liar | +50 % daño CaC, +25 % vel. de ataque CaC, +10 % vel. de movimiento | Esquivar deja una copia que explota a los 0,5 s: un 100 % del daño más alto a 3 m o menos |
-| Alma de Phel | +50 % daño CaC, +25 % vel. de ataque CaC, +60 puntos daño crítico | Los golpes CaC hacen sangrar a quien no tenga un daño con el tiempo: un 50 % del daño CaC por segundo, 3 s |
-| Ojo de Virelia | +50 % daño a distancia, +30 puntos prob. crítico, +60 puntos daño crítico | Cada punto de crítico por encima de 100 da 2,5 de daño crítico |
+| El abismo | +25 % vida, +25 % regen. de energía, +25 % daño CaC | Los enemigos por debajo del 20 % de vida mueren. A los jefes les hace, una vez, un 500 % del daño más alto |
+| El nacimiento de Elias | +25 % daño CaC, +40 % ganancia de focus, +25 % regen. de energía | Al usar la activa, devuelve un 25 % del focus gastado y, por cada punto, +0,1 % a los dos daños durante 5 s |
+| Fatiga al contacto | +25 % daño CaC, +25 % daño a distancia, +0,75 mult. de rotura | La estabilidad sigue rota 2,5 s más |
+| Frenetismo | +25 % daño a distancia, +25 % vel. de ataque a distancia, +10 % vel. de movimiento, -20 % vida | La mitad de la vel. de movimiento extra se suma a las dos vel. de ataque |
+| Máscara de Liar | +25 % daño CaC, +25 % vel. de ataque CaC, +10 % vel. de movimiento | Esquivar deja una copia que explota a los 0,5 s: un 100 % del daño más alto a 3 m o menos |
+| Alma de Phel | +25 % daño CaC, +25 % vel. de ataque CaC, +30 puntos daño crítico | Los golpes CaC hacen sangrar a quien no tenga un daño con el tiempo: un 50 % del daño CaC por segundo, 3 s |
+| Ojo de Virelia | +25 % daño a distancia, +30 puntos prob. crítico, +30 puntos daño crítico | Cada punto de crítico por encima de 100 da 2,5 de daño crítico |
 
 "Daño más alto" es el mayor de los dos daños del jugador, cuerpo a cuerpo o a distancia.
 
@@ -555,6 +551,14 @@ A cambio, Joel subió el 26-12-2026 las estadísticas de los comunes y raros un 
 2. Que el sorteo favorezca los objetos de las builds que ya se llevan. Cada objeto ya tiene la suya en el código.
 3. Desmontar por oro los que sobran (más abajo, "Problema general").
 
+**Los objetos nunca dan daño base (Joel, 29-12-2026).** Ni ellos ni sus pasivas. El daño base es solo el del personaje y lo que sube con el nivel. Los objetos lo aumentan en %.
+
+**Rebaja de los objetos (Joel, 29-12-2026; hecha).** El daño, el daño crítico y los multiplicadores de parry y rotura, a la mitad; en los comunes, un tercio menos, para que no valgan menos que una pista. Lo que mejoran las pasivas no cambia, salvo Peluche de foca y Colmillos chupasangre. Las tablas ya llevan los valores nuevos. Los motivos: en una run de Joel, a nivel 16 y con 6 objetos, el daño a distancia es 166. Análisis de Claude:
+- Sin objetos sería 41. Los seis multiplican el daño por 4, y por algo más de 5 con el crítico y la velocidad de ataque. El objetivo era x3.
+- El problema no es la vida de los enemigos: sin objetos ya aguantan más golpes en cada piso.
+- Dos pasivas pesan casi tanto como el resto. Peluche de foca da +60 % con 2465 de oro. Colmillos chupasangre sumaba 15 de daño base, y todos los porcentajes lo multiplicaban.
+- Con la rebaja y los 12 de daño base de Levee, la misma build tendría unos 70, y los objetos multiplicarían el daño por algo menos de 3.
+
 ### Maletines (Joel, 25-12-2026)
 
 Un maletín abierto da oro y deja un objeto.
@@ -567,7 +571,9 @@ Un maletín abierto da oro y deja un objeto.
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| En salas normales | 0-2 | 0-3 | 1-3 | 1-4 | 1-5 | 2-5 | 2-6 | 3-6 |
+| En salas normales | 0-1 | 0-2 | 1-2 | 1-3 | 1-3 | 1-4 | 2-4 | 2-4 |
+
+Bajan en proporción a las salas, un 30 % (Claude, 29-12-2026, por confirmar).
 
 Una sala normal con maletín cambia, sin avisar al jugador:
 - **Combate y supervivencia:** de 22 a 30 enemigos, en una sala de 40 x 40 (sección 6). La supervivencia, además, dura lo de la mejorada.
@@ -586,7 +592,7 @@ Reglas de Claude, por confirmar:
 - El 30 % de los combates y supervivencias sin maletín también usan una sala de 40 x 40: ver una grande no asegura nada. Ver una pequeña sí dice que no hay.
 - Si delante de las puertas hay un muro, el maletín sale en el sitio libre más cercano.
 
-**Problema general, sin decidir.** Salen unos 45 maletines por run (22 al azar, 15 de descanso, 4 de jefe y 4 de supervivencia mejorada) para 6 huecos. Se llenarían en el piso 2, y casi todo lo que venga después sobrará. Propuesta de Claude: poder desmontar un objeto por oro, según su rareza, desde el suelo o desde un hueco.
+**Problema general, sin decidir.** Salen unos 32 maletines por run, sin contar las escenas del crimen (16 al azar, 8 de descanso, 4 de jefe y 4 de supervivencia mejorada) para 6 huecos. Se llenarían en el piso 2, y casi todo lo que venga después sobrará. Propuesta de Claude: poder desmontar un objeto por oro, según su rareza, desde el suelo o desde un hueco.
 
 Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
 
@@ -613,7 +619,7 @@ El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variabl
 | Caja con munición | 30 % | 1,25-5 % del máximo del arma |
 | Caja con oro | 30 % | 12-30 (Joel, 28-12-2026; antes, 20-50) |
 | Caja con las dos cosas | 15 % | Las dos anteriores |
-| Enemigo al morir | 30 %, igual en todos los tipos | 3-9 (el 60 % de 5-15) |
+| Enemigo al morir | 30 %, igual en todos los tipos | 4-13 (el 85 % de 5-15) |
 | Maletín (Joel, 25-12-2026) | Siempre | 30-100. El del jefe, 100-300 |
 | Enemigo al morir, munición (Joel, 25-12-2026) | 10 % | 1,25-5 % del máximo del arma, como las cajas |
 
@@ -726,16 +732,16 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Salas | 8 | 8 | 10 | 10 | 12 | 12 | 12 | 15 |
+| Salas | 6 | 6 | 7 | 7 | 8 | 8 | 8 | 9 |
 | Última | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe |
 
 - Reglas de Claude, por confirmar: la sala inicial cuenta como la primera del piso 1; la supervivencia normal sigue saliendo al azar en cualquier piso; tras el último jefe aparece una puerta que termina la run. Mientras no haya más jefes, todos son Nhoi.
 - Entre el 70 % y el 80 % de las salas son de combate.
 - Tipos: inicial, combate, supervivencia, escena del crimen, despacho, pacto, descanso y jefe. La puerta muestra el tipo.
 - **Inicial:** vacía. Es la primera de la run.
-- **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Sale solo al principio y a mitad de cada piso (Joel, 25-12-2026), con una sola puerta que lleva a ella. El piso 1 empieza en la sala inicial, así que solo tiene la de la mitad. Salas de cada piso (Claude, por confirmar): la 1 y la 5 en los de 8, la 1 y la 6 en los de 10, la 1 y la 7 en los de 12, y la 1 y la 8 en el de 15.
+- **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Sale solo a mitad de cada piso (Joel, 29-12-2026; antes, también al principio), con una sola puerta que lleva a ella: la sala 4 en los pisos de 6 y 7, y la 5 en los de 8 y 9.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
-- **Combate:** de 5 a 7 oleadas, con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
+- **Combate:** 2 o 3 oleadas grandes, y siempre 3 con maletín (Joel, 28-12-2026; antes, de 5 a 7), con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
 - **Despacho:** sin enemigos, con cajas y un maletín (sección 5, Maletines).
 - **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. De 12 a 20 enemigos en total (Joel, 28-12-2026), repartidos entre los grupos que caben en ese tiempo. Al matar al último enemigo, el contador salta hasta el siguiente grupo, que llega ya; si no quedan grupos, la sala termina (Joel, 26-12-2026). Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
 
@@ -746,11 +752,13 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 | 60 s | 10 s | 6 | 2-4 |
 
 - **Supervivencia mejorada:** la misma sala con 22 a 30 enemigos. Tiempos propuestos por Claude: 45 s o 60 s con un grupo cada 8 s, o 90 s con uno cada 10 s. Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
-- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia, despacho y escena del crimen. Tras una supervivencia no sale otra (Claude, por confirmar): queda combate y, a veces, despacho o escena del crimen. Una supervivencia al azar se ofrece como mucho 2 veces por piso, y 3 desde el piso 4 (Joel, 28-12-2026). En las demás salas suele quedar una sola puerta, a combate.
+- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia, despacho y escena del crimen. Tras una supervivencia no sale otra (Claude, por confirmar): queda combate y, a veces, despacho o escena del crimen. Una supervivencia al azar se ofrece como mucho 1 vez por piso, y 2 desde el piso 4 (Claude, 29-12-2026, en proporción a las salas; antes, 2 y 3). En las demás salas suele quedar una sola puerta, a combate.
 - El oro, la munición y los objetos nunca caen fuera de la sala ni pegados a la pared.
 - **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. En las salas con sitios marcados (las estrellas de los dibujos de Joel) solo salen en ellos, unas veces en unos y otras en otros. En las demás, en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el sitio del maletín libre, y si no hay hueco esa caja no sale.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
 - La sala común mide 39,2 x 21,2 unidades. Cada jefe tiene siempre la misma sala: Nhoi, Whus y Rhak, la común, y Phel, la suya.
+
+**Runs más cortas (Joel, 29-12-2026; hecho).** A Joel le parecen muy largas (29-12-2026). En su run, la sala 41 de 87 llega a los 38:49: 57 s por sala, unos 80 minutos la run entera. Ahora son 59 salas, con un solo descanso por piso, y unos 55 minutos según el cálculo de Claude. Los 8 pisos y los 4 jefes se quedan. Los enemigos dan más experiencia y oro para llegar con un nivel parecido (sección 5).
 
 ### Formas de las salas y grupos de enemigos (Joel, 28-12-2026)
 
@@ -765,25 +773,35 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 **Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination, Necromancer y Kamikaze cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
 - 36 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 4 grupos lleva Abomination, Necromancer o Kamikaze (antes, uno de cada 6): así los dos primeros salen lo mismo que antes de añadir el Kamikaze.
-- Los enemigos de la sala se reparten por igual entre las oleadas, y los que sobran van a las últimas.
+- En supervivencia, los enemigos se reparten por igual entre los grupos, y los que sobran van a los últimos. Las oleadas de combate tienen su propio reparto (siguiente apartado).
 
 **Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
 
 ### Oleadas y enemigos menos repetitivos (Joel, 28-12-2026)
 
-**Ideas de Joel, sin hacer.** Los números y matices marcados como de Claude están por aprobar.
+**Ideas de Joel. Hechas las oleadas y el focus; el resto, sin hacer.** Los números y matices marcados como de Claude están por aprobar.
 
 **Oleadas.** Cada enemigo vale unas unidades y cada sala tiene una capacidad máxima. La reparte en oleadas, o la saca entera, con loadouts al azar, como "3 Squishies, 2 Shooters y 2 Bruisers".
-- Ya existe casi todo: las unidades son `roomCost` y los loadouts, `EnemyGroups`. Lo repetitivo viene del reparto: de 12 a 15 unidades en 5 a 7 oleadas son 2 o 3 enemigos cada vez, y de tamaño 2 solo hay 6 combinaciones.
-- Propuesta de Claude: las mismas unidades en 2 a 4 oleadas de tamaño desigual, con loadouts de 4 a 8 unidades. Al entrar se sortea la forma de la sala: una sola oleada grande, oleadas que crecen, o una pequeña y otra grande.
+- **Hecho, pendiente de probar.** Como mucho 3 oleadas y nunca una sola, para que no salgan todos a la vez (Joel, 28-12-2026). Las unidades por sala no cambian. Al entrar se sortea la forma; los números son de Claude:
 
-**Focus.** Joel ve que todavía se gana demasiado. Cálculo aproximado de Claude, sin objetos ni pistas: una sala normal da unos 380.
+| Sala | Forma | Unidades por oleada |
+|---|---|---|
+| Normal, de 12 a 15 | De menos a más, en 3 | 3, 4 y 5, hasta 4, 5 y 6 |
+| Normal | De menos a más, en 2 | 5 y 7, hasta 6 y 9 |
+| Normal | Sorpresa | 4 y 8, hasta 5 y 10 |
+| Con maletín, de 22 a 30 | De menos a más | 6, 7 y 9, hasta 8, 10 y 12 |
+| Con maletín | Sorpresa en medio | 5, 10 y 7, hasta 7, 13 y 10 |
+
+- Las oleadas de más de 6 unidades juntan varias combinaciones, partidas al azar en trozos de 3 a 6.
+
+**Focus. Hecho, pendiente de probar.** Las reglas están en la sección 2, Habilidades. Antes, una sala normal daba unos 380. Un tipo nuevo de enemigo no obliga a ajustarlo.
 
 | | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|---|
-| Activas que paga una sala normal | 1,3 | 0,6 | 2,5 | 1,9 | 1,5 |
+| Coste | 300 | 650 | 150 | 200 | 250 |
+| Salas para una activa, con 175 | 1,7 | 3,7 | 0,9 | 1,1 | 1,4 |
 
-Propuesta de Claude: cambiar antes las oleadas y después poner un único multiplicador para todo el focus de los enemigos, como el del oro, empezando en 0,65. Objetivo: que Levee use la activa cada dos salas normales, más o menos. El coste de cada clase se ajusta después, si alguna se queda fuera.
+Los costes no cambian (Joel, 28-12-2026): es normal que Xeno tarde mucho, porque su kit le da mucha supervivencia. Joel lo probará.
 
 **Movimiento.** Hoy casi todos caminan en línea recta hacia el jugador.
 - **Squishy:** a menos de 5 del jugador se aleja, y embiste desde 5 o más. Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 10 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala.
@@ -791,7 +809,7 @@ Propuesta de Claude: cambiar antes las oleadas y después poner un único multip
 - **Bruiser:** si falla un golpe, se queda quieto 1 o 2 s. Claude propone 1.
 - Propuesta de Claude para los que persiguen: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
 
-**Enemigos nuevos.** Son lo primordial para Joel (28-12-2026), antes que las oleadas, el focus y el movimiento. Está preparando los diseños. Primeras ideas, en el orden que propone Claude:
+**Enemigos nuevos.** Joel está preparando los diseños. Primeras ideas, en el orden que propone Claude:
 1. **Kamikaze:** diseñado, más abajo.
 2. **Ráfaga:** dispara varios proyectiles a la vez.
 3. **De pared:** se agarra a las paredes y ataca a distancia desde allí.
@@ -811,7 +829,7 @@ Propuesta de Claude: cambiar antes las oleadas y después poner un único multip
 El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a nivel 1, 893 a nivel 5 y 5963 a nivel 17.
 
 **Reglas de Claude, por confirmar:**
-- Vida 60, firmeza 40, 35 de focus al matarlo y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
+- Vida 60, firmeza 40 y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
 - Tocarlo no daña: solo hace daño al explotar. Si no, rozarlo quitaría 30.
 - Aturdido en rojo no corre ni explota, y después sigue. Si lo mata el final de una supervivencia, no explota.
 - La explosión alcanza a los enemigos dormidos, y los despierta.
@@ -826,7 +844,7 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 - **Estocada corta:** cuando no protege a nadie. Hacia el frente, de alcance limitado y con 0,5 s de aviso.
 
 **Propuestas de Claude, por confirmar:**
-- Vida 300, daño 20, firmeza 100, velocidad 3 y 80 de focus al matarlo.
+- Vida 300, daño 20, firmeza 100, y velocidad 3.
 - La barrera solo cubre su frente: por detrás sí recibe daño. Así hay una forma de ganarle que no es esperar.
 - 5 s entre una protección y la siguiente, 0,5 s de aviso y una estocada por protección. La estocada solo la provocan los golpes y las balas, no el sangrado ni el daño repartido.
 - Busca a un enemigo a 10 o menos. No protege a otro Guardian.
@@ -836,15 +854,17 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 ### Escena del crimen (Joel, 28-12-2026)
 
 Los 25 enemigos ya están en la sala, por grupos y dormidos. Hay que matarlos a todos, y al final sale un maletín.
-- Un grupo despierta si el jugador está a 12 o menos de uno de ellos o si daña a uno. Los muros tapan la detección.
+- Un grupo despierta si el jugador está a 9 o menos (Joel, 29-12-2026; antes, 12) de uno de ellos o si daña a uno. Los muros tapan la detección.
 - Al despertar uno, despierta todo su grupo, y solo el suyo.
 - El daño que se reparte o salta a otros no daña ni despierta a los dormidos (Joel, 28-12-2026): la pasiva y la activa de Levee, la plaga de Zhex y los objetos. Matices de Claude: tampoco las explosiones de los objetos y de Caela ni la elección del rebote de los Chakrams, y para el objeto que mejora el daño al enemigo con más vida no cuentan. Golpearlos directamente sí los despierta.
+- **Necromancer despierto (Joel, 29-12-2026):** no duerme, así que invoca desde el principio, cada 10 s. Los demás de su grupo sí duermen, y herirlo a él no los despierta (Claude, por confirmar).
+- **Oscuridad (Joel, 29-12-2026):** a más de 8 del jugador todo está a oscuras y no se ve a los enemigos. Los bordes del mapa, los objetos y las cajas sí se ven. Matices de Claude: también se ven los muros, las puertas y los proyectiles, un enemigo se ve en cuanto asoma una parte, y la luz vuelve al completar la sala.
 - Se ofrece desde el piso 2, una vez por piso como mucho.
 - En la segunda, el grupo del centro rodea la caja.
 
 Reglas de Claude, por confirmar:
 - Se ofrece justo una vez en cada piso, como una puerta más de una sala al azar. Si se deja pasar, no vuelve.
-- Mientras duermen están oscurecidos, no cuentan para repartir el focus, y las pasivas no pierden cargas si no hay ninguno despierto.
+- Mientras duermen están oscurecidos, y las pasivas no pierden cargas si no hay ninguno despierto.
 - De 3 a 8 cajas.
 
 ### Muros y sala de Phel (Joel, 28-12-2026)
@@ -932,10 +952,10 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 
 ### Cambio de facción y Obsesión (Joel, 28-12-2026)
 
-**Idea a futuro: se hará al meter la segunda facción.** Sustituye al plan del 27-12-2026, que elegía al terminar los pisos 1, 3, 5 y 7. Ahora se elige después de cada jefe.
+**Lo siguiente que se hará, junto con los portales del lobby (Joel, 28-12-2026).** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Sustituye al plan del 27-12-2026, que elegía al terminar los pisos 1, 3, 5 y 7. Ahora se elige después de cada jefe.
 
-- El piso 1 es de una facción al azar.
-- **Al terminar el piso 1:** tres portales para elegir la facción del piso 2, sin coste ni bonificación.
+- El piso 1 es de la facción elegida en el lobby, o de una al azar con "Aleatoria" (más abajo).
+- **Al terminar el piso 1:** tres portales para elegir la facción del piso 2, sin coste ni bonificación. Claude propone quitarlos, por confirmar (más abajo).
 - **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión.
 - **Cambiar:** quita la Obsesión y todos sus efectos. El siguiente jefe es el primero de la facción nueva, y la abandonada no vuelve a salir en esa run. La Obsesión vuelve a empezar por la I si más adelante se sigue contra la nueva.
 - **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte.
@@ -950,7 +970,7 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 - **Enemigos propios de cada facción:** aparecen mientras se tenga cierta Obsesión con ella. El primero de los Ángeles Caídos es el Fallen Guardian, desde la II (más abajo).
 - **Es injusta a propósito** (Joel, 28-12-2026): jugársela hasta la III es lo que desbloquea algunos personajes y objetos (sección 5, Desafíos). La experiencia no pretende compensar toda la dificultad.
 - **Por qué:** más variedad, misiones desbloqueables y más riesgo a cambio de una build mejor. Más experiencia es más daño base, que es lo que multiplican objetos, pistas y armas. Por eso los últimos jefes de cada facción tienen a propósito mucha más vida y daño.
-- **Por decidir: cómo se elige la primera facción** sin que convenga reiniciar hasta que toque la que se quiere. Propuesta de Claude, a partir de una idea de Joel: elegirla en el lobby, con 6 opciones, las 5 facciones o "Aleatoria". La aleatoria da un premio pequeño, como más conocimiento al terminar la run. La elegida vale para los pisos 1 y 2, y desaparecen los tres portales del final del piso 1.
+- **La primera facción se elige en el lobby (Joel, 28-12-2026):** 6 portales, las 5 facciones o "Aleatoria". Así no conviene reiniciar hasta que toque la que se quiere. De momento solo estarán abiertos Aleatoria y Ángeles Caídos. Propuestas de Claude, por confirmar: la elegida vale para los pisos 1 y 2, desaparecen los tres portales del final del piso 1, y la aleatoria da un premio pequeño, como más conocimiento al terminar la run.
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
@@ -1105,7 +1125,7 @@ El diseño completo suma 12 clases con 96 mejoras, 20 jefes, 5 facciones, 10 evo
 | Contenido | Primera versión jugable | Más adelante |
 |---|---|---|
 | Clases | Las 4 actuales y Zhex | Las otras 7 |
-| Pisos | 8, de 8 a 15 salas (Joel, 25-12-2026; se aprobaron 3) | - |
+| Pisos | 8, de 6 a 9 salas (Joel, 29-12-2026; se aprobaron 3) | - |
 | Mapa | Salas prefabricadas en orden aleatorio | Generación con bifurcaciones |
 | Salas | Combate, supervivencia (añadida el 23-12-2026), escena del crimen (28-12-2026), despacho, descanso y jefe | Pacto |
 | Facciones | 1 | 4 más (Joel, 28-12-2026; antes, 5) |

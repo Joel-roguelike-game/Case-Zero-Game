@@ -17,10 +17,10 @@ MonoBehaviour:
   rarity: 3
   stats:
   - stat: 1
-    value: 40
+    value: 20
   - stat: 2
-    value: 40
+    value: 20
   - stat: 12
-    value: 1
+    value: 0.5
   damagePercent: 200
   diameter: 3

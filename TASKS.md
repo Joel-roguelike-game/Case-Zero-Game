@@ -17,16 +17,16 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-Nada empezado: falta que Joel elija entre lo de "Siguiente".
+1. **Portales del lobby:** elegir la primera facción al cruzar la puerta del lobby (DESIGN.md, sección 6).
 
 ## 3. Siguiente
 
-Ideas de Joel del 28-12-2026. Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
-1. **Oleadas con más enemigos y menos repetidas.** Antes que el Fallen Guardian, para que tenga a quien proteger. Las unidades y los loadouts ya existen (`EnemyGroups`), pero cada oleada es de 2 o 3.
-2. **Fallen Guardian,** de los Ángeles Caídos (diseño de Joel; DESIGN.md, sección 6). En partida solo sale con Obsesión II, que aún no existe.
-3. **Más enemigos nuevos,** de uno en uno, según lleguen los diseños de Joel. Son lo primordial.
-4. **Bajar el focus.** Después de las oleadas, porque cuantos más enemigos hay a la vez, menos da cada uno.
-5. **Movimiento de Squishy, Shooter y Bruiser.** Mantener la distancia y quedarse quietos al fallar.
+**Orden aprobado por Joel el 28-12-2026.** Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
+1. **Portales del lobby y Obsesión, juntos.** Primera facción o "Aleatoria". De momento, solo Aleatoria y Ángeles Caídos, y las demás bloqueadas (Joel, 28-12-2026). Falta que Joel diseñe las 3 desventajas de los Ángeles Caídos.
+2. **Los 3 enemigos de los Ángeles Caídos,** uno por nivel de Obsesión. El Fallen Guardian, para la II, ya está diseñado. Faltan los de la I y la III.
+3. **Movimiento de Squishy, Shooter y Bruiser,** y algún enemigo base más. Mantener la distancia y quedarse quietos al fallar.
+4. **Segunda facción con sus 4 jefes.**
+5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces.
 
 Otras:
 - Vigilar cuánto dura el jefe del piso 8 con las pistas rebajadas. Si se hace largo, Claude propone bajarle la vida.
@@ -48,10 +48,8 @@ Otras:
 - **Justo después de los 4 jefes** (Joel, 27-12-2026):
   - Obstáculos destruibles. Los indestructibles ya existen (`SORoomLayout`).
 - Más tipos de salas, entre ellos las de pacto, y más variantes de las que ya hay (idea de Joel, 28-12-2026; DESIGN.md, sección 5).
-- Segunda facción. Con ella, el cambio de facción y la Obsesión: seguir contra la misma tras cada jefe acumula desventajas y bonificación de experiencia (DESIGN.md, sección 6).
-- Dificultades en el lobby y medallas por personaje (DESIGN.md, sección 5). Se ven en la selección de personaje. Idea a futuro: no hacerla antes.
+- Cambio de facción tras cada jefe: con la segunda facción (DESIGN.md, sección 6).
 - Estadísticas por personaje en el archivo de guardado (DESIGN.md, sección 5). Claude propone adelantar solo el recuento. Por decidir.
-- Portales del lobby para elegir la primera facción o "Aleatoria" (DESIGN.md, sección 6). De momento, solo Aleatoria y Ángeles Caídos, y las demás bloqueadas (Joel, 28-12-2026).
 - Misiones de los 5 personajes actuales. Las de los otros 7, después de las 5 facciones.
 
 **Sin fase asignada**
@@ -79,7 +77,7 @@ Otras:
 | Si se protege el archivo de guardado | Nada | Hoy se puede editar a mano. Propuesta: dejarlo así mientras el juego no tenga clasificaciones |
 | Reglas que puso Claude en el aturdimiento por parry | Nada | DESIGN.md, sección 2, Defensa |
 | Equilibrio de las evoluciones y valores que puso Claude | Nada. Joel los da por buenos el 25-12-2026 y los ajustará jugando | DESIGN.md, sección 4 |
-| Qué hacer con los objetos que sobran: unos 45 maletines por run para 6 huecos | Que los maletines sigan valiendo a partir del piso 3 | DESIGN.md, sección 5, Maletines |
+| Qué hacer con los objetos que sobran: unos 32 maletines por run para 6 huecos | Que los maletines sigan valiendo a partir del piso 3 | DESIGN.md, sección 5, Maletines |
 | Ajustes de Hoja de oro y Expediente Cero | Programar esos dos objetos | DESIGN.md, sección 5, Objetos |
 | Ajustes de Figurita de Rhak y El abismo | Nada. Están como los escribió Joel | DESIGN.md, sección 5, Objetos |
 | Reglas que puso Claude en objetos y maletines, como que la supervivencia mejorada del final de piso dé uno | Nada | DESIGN.md, sección 5 |
@@ -101,6 +99,12 @@ Otras:
 
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
+### 2026-12-29
+- **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.
+- **Probado:** Joel juega una run hasta el piso 6 y después da todo por bien, también las oleadas, el focus y las 59 salas.
+- **Commits:** "feature: runs de 59 salas, oleadas grandes y focus por sala", sin subir.
+- **Siguiente paso:** portales del lobby y después la Obsesión.
+
 ### 2026-12-28
 - **Hecho:** tercer jefe, Rhak, con sus 5 ataques y 9 pruebas, y después más difícil. Dash libre tras un parry con éxito. Forma de la sala de Phel, con muros que respetan jugador, enemigos y balas, y 8 pruebas. Cuarto jefe, Phel, con sus 7 ataques y 11 pruebas. Antes, Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.
 - **Probado:** Joel ejecuta las 7 pruebas de pistas, Blade, cajas y munición de los jefes: 6 `BIEN` y ese `MAL`. Después da todas las pruebas por hechas, también las de la Katana, los Chakrams, los enemigos que se atraviesan y la rotura de los jefes. Rhak y sus pruebas, también `BIEN`, antes y después de hacerlo más difícil. El dash libre, uno por parry, también `BIEN`. La sala de Phel y sus muros, `BIEN`, también con el Squishy y la Abomination corregidos. Phel, a medio probar: Joel empieza la pelea y salen dos `MAL` falsos con los árboles, corregidos. Después da el resto por bien. Con la sala de 42 x 42 y las balas de los árboles a 25, la pelea completa, bien: en 3 intentos llega a dejarlo por debajo del 40 % de vida y le parece equilibrado. Sin ejecutar sus 10 pruebas automáticas.
@@ -108,7 +112,7 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 - **Último commit:** 10 formas de sala, grupos de enemigos, más enemigos con el 60 % de experiencia y oro, maletín ante las puertas y escena del crimen, con 13 pruebas nuevas. Tras jugarlo Joel: menos enemigos en combate, menos supervivencias, menos oro en las cajas, experiencia al 70 %, Necromancer fuera de la cámara y estabilidad del eco de Blade. Joel da todo por bueno. Aviso del Juicio de Phel a 3 s y prueba de las astas corregida (el `MAL` era de la prueba): compilan, sin probar.
 - **Después:** "feature: el vendedor vende objetos", con sus 2 pruebas en `BIEN`, sin subir. "feature: menús nuevos, dormidos y bala del Shooter", sin subir: aspecto nuevo de los menús y de la tienda, daño repartido que respeta a los dormidos y bala fina del Shooter. Joel lo da todo por bueno, también los cambios de Phel, y las peleas largas, por probadas en runs normales: quedan marcadas en el menú de pruebas.
 - **Kamikaze:** programado con 4 pruebas nuevas. Joel lo da por bueno de momento. "feature: Kamikaze y diseño de la Obsesión", sin subir. Obsesión, misiones y Fallen Guardian, apuntados. Joel quita la facción de los Infectados.
-- **Siguiente paso:** que Joel elija por dónde seguir. Claude propone las oleadas.
+- **Siguiente paso:** Joel prueba en una run completa las oleadas grandes y el focus por sala, programados y sin commit.
 
 ### 2026-12-27
 - **Hecho:** rework V2 de Caela (Ímpetu y Represalia) y de Zhex (herida, contagio, plaga, Hambre, Mordisco y Ritual), con sus barras. 10 pruebas nuevas en el apartado "Caela y Zhex". Se quitan las de las versiones antiguas y la del robo de vida, que ya nadie usa. Joel ajusta 3 números de Zhex: pausa de la herida de 2 a 5 s, Hambre por enemigo extra de 2 a 3 y cura máxima del Mordisco del 20 al 12 %. Después, pistas clave de las 5 clases con su panel, Xeno más débil y 12 pruebas nuevas; las de Zhex, al día con sus 3 números. Tras verlo Joel: límite del 40 % en la plaga a 2, salvo si solo llega a uno, activa de Caela reordenada con la cuarta, y cooldown de Blade de 3 a 5 s. Por último, más vida y daño enemigos, menos velocidad en los objetos y panel de pistas clave sin selección inicial. La vida, con una curva pensada para que Nhoi tenga 5000 en el piso 2 y Whus, unos 13000 en el 4. Segundo jefe, Whus, con 10 pruebas, e invulnerabilidad tras un golpe de 0,5 s. Dash y parry, de 1,5 a 1 s, con la espera de Caela ajustada. Caela, rebajada, y cargas en pausa entre combates. Los enemigos pueden atravesarse, y romper la estabilidad de un jefe lo aturde. Pistas, eco y activa de Blade, rebajados; cajas en sitios al azar y munición de los jefes solo si hace falta.

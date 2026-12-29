@@ -18,7 +18,7 @@ MonoBehaviour:
   maxHP: 100
   maxStamina: 50
   caCDmg: 10
-  distDmg: 15
+  distDmg: 12
   critChance: 10
   critDamage: 150
   moveSpeed: 10

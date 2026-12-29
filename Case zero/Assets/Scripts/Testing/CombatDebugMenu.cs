@@ -258,9 +258,9 @@ public static partial class CombatDebug
         new MenuTest { name = CaseLevee, prepare = PrepareLevee,
             help = "Pon el cursor cerca del enemigo y pulsa E: se marca al más cercano. La barra se llena de rojo." },
         new MenuTest { name = CaseFocusHit, prepare = () => PrepareFocus("Bruiser"),
-            help = "Empiezas sin focus. Dispara al enemigo quieto: +5 por cada cuarto de vida." },
+            help = "Empiezas sin focus. Dispara al enemigo quieto: unos 1,6 por cada cuarto de vida." },
         new MenuTest { name = CaseFocusKill, prepare = () => PrepareFocus("Abomination"),
-            help = "Empiezas sin focus. Mata a la Abomination quieta: +50, más 5 por cada cuarto." },
+            help = "Empiezas sin focus. Mata a la Abomination quieta: 26 en total, la mitad al morir." },
         new MenuTest { name = CaseFocusSummon, prepare = PrepareSummon,
             help = "Automática: un Necromancer invoca y se mata a un invocado. Espera unos segundos." }
     };
@@ -282,15 +282,15 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateRoomTests() => new()
     {
         new MenuTest { name = CaseFloors, prepare = PrepareFloors,
-            help = "Automática (2 s): recorre las 87 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 2, y 3 desde el 4." },
-        new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(15),
+            help = "Automática (2 s): recorre las 59 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 1, y 2 desde el 4." },
+        new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(floorEnds[1] - 1),
             help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
         new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
             help = "Aguanta hasta que el contador llegue a 0. F1 permite rellenar la vida." },
-        new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(87),
+        new MenuTest { name = CaseRunComplete, prepare = () => PrepareDoorsAt(floorEnds[^1]),
             help = "Hay una sola puerta, Terminar run. Acércate y pulsa Espacio. La run se guarda." },
         new MenuTest { name = CaseWavesDone, prepare = PrepareWaves,
-            help = "Supera de 5 a 7 oleadas. F1 permite quitar enemigos o rellenar la vida." },
+            help = "Supera 2 o 3 oleadas grandes. F1 permite quitar enemigos o rellenar la vida." },
         new MenuTest { name = CaseSurvivalEnd, prepare = PrepareSurvival,
             help = "Aguanta hasta que el contador llegue a 0: todos deben morir de golpe." },
         new MenuTest { name = CaseNextRoom, prepare = PrepareDoors,
@@ -459,7 +459,7 @@ public static partial class CombatDebug
     private static void PrepareSurvivalPlus()
     {
         PrepareRoom();
-        SetRoomNumber(8);
+        SetRoomNumber(floorEnds[0]);
         StartRoom("Room_SurvivalPlus", true);
     }
 
@@ -515,12 +515,12 @@ public static partial class CombatDebug
         for (int floor = 1; floor <= crimes.Length; floor++)
             if (crimes[floor - 1] != (floor == 1 ? 0 : 1))
                 error ??= $"en el piso {floor} se ofrecen {crimes[floor - 1]} escenas del crimen";
-            else if (survivals[floor - 1] != (floor < 4 ? 2 : 3))
+            else if (survivals[floor - 1] != (floor < 4 ? 1 : 2))
                 error ??= $"en el piso {floor} se ofrecen {survivals[floor - 1]} supervivencias";
 
         SetRoomNumber(1);
         CompleteRoom();
-        Report(CaseFloors, error, "87 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
+        Report(CaseFloors, error, "59 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
     }
 
     private static void PrepareEnemy(string enemyName)
@@ -795,8 +795,8 @@ public static partial class CombatDebug
         yield return KillForGold(true, 0f, never);
         yield return KillForGold(false, 1f, summoned);
 
-        if (always.Count != 1 || always[0] < 3 || always[0] > 9)
-            Fail($"Oro: debería haber un montón de 3 a 9 y hay {always.Count}: {string.Join(", ", always)}");
+        if (always.Count != 1 || always[0] < 4 || always[0] > 13)
+            Fail($"Oro: debería haber un montón de 4 a 13 y hay {always.Count}: {string.Join(", ", always)}");
         else if (never.Count > 0 || summoned.Count > 0)
             Fail($"Oro: lo sueltan un enemigo sin oro ({never.Count}) o un invocado ({summoned.Count})");
         else if (player.gold != start)

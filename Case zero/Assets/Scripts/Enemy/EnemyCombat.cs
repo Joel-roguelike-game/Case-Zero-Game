@@ -79,15 +79,17 @@ public class EnemyCombat : MonoBehaviour
     // Cada parte de la vida máxima perdida da focus, una sola vez: un cuarto en los enemigos
     // normales y un 1 % en los jefes
     private const int HealthQuarters = 4;
-    private const float FocusPerQuarter = 5f;
+
+    // De todo lo que da un enemigo normal, la parte que se consigue hiriéndolo. El resto, al matarlo
+    private const float FocusFromHealth = 0.5f;
     private const int BossHealthParts = 100;
     private const int MinBossFocus = 2;
     private const int MaxBossFocus = 8;
     private int partsLost;
 
-    // Cada enemigo de la sala después del primero divide un poco más el focus, hasta el noveno
-    private const float FocusCutPerEnemy = 0.25f;
-    private const int MaxFocusCuts = 8;
+    // Todo el focus que da, entre herirlo y matarlo. Se lo pone RoomCombat al repartir el de la sala.
+    // Los jefes no lo usan
+    public float FocusReward { get; set; }
 
     // Sus scripts de moverse y atacar
     private IEnemyBehaviour[] behaviours;
@@ -107,6 +109,7 @@ public class EnemyCombat : MonoBehaviour
         health = GetComponent<EnemyHealth>();
         boss = GetComponent<Boss>();
         behaviours = GetComponents<IEnemyBehaviour>();
+        FocusReward = stats.roomCost * RoomCombat.DefaultFocusPerUnit;
     }
 
     private void OnEnable()
@@ -309,10 +312,9 @@ public class EnemyCombat : MonoBehaviour
     }
 
     /*
-     * Un golpe fuerte puede quitar varias partes de una vez, y las da todas. La última
-     * se da al morir, junto al focus propio de cada enemigo.
-     * Se reparte entre los enemigos de la sala que ya están despiertos: con 5 vivos es la mitad, y
-     * con 9, un tercio.
+     * Un golpe fuerte puede quitar varias partes de una vez, y las da todas. Un enemigo normal
+     * reparte su FocusReward: la mitad por cuartos de vida y la otra mitad al morir. Un jefe
+     * sortea cada parte y al morir da su focusOnKill.
      */
     private void GiveFocus(PlayerStats player, bool killed, float healthBefore)
     {
@@ -325,25 +327,17 @@ public class EnemyCombat : MonoBehaviour
 
         // Un jefe sortea cada 1 % por separado. Con enteros, Random.Range no incluye el máximo
         for (; partsLost < nowLost; partsLost++)
-            amount += boss != null ? Random.Range(MinBossFocus, MaxBossFocus + 1) : FocusPerQuarter;
+            amount += boss != null ? Random.Range(MinBossFocus, MaxBossFocus + 1) : FocusReward * FocusFromHealth / HealthQuarters;
 
         if (killed)
-            amount += stats.focusOnKill;
+            amount += boss != null ? stats.focusOnKill : FocusReward * (1f - FocusFromHealth);
 
         if (!givesRewards)
             amount = 0f;
 
-        // El que acaba de morir ya no está en la lista, pero también cuenta
-        amount /= GetFocusDivider(AwakeCount + (killed ? 1 : 0));
-
         float focusBefore = player.currentFocus;
         player.GainFocus(amount);
         CombatDebug.FocusGained(this, player, killed, healthBefore, focusBefore);
-    }
-
-    private static float GetFocusDivider(int enemies)
-    {
-        return 1f + (FocusCutPerEnemy * Mathf.Clamp(enemies - 1, 0, MaxFocusCuts));
     }
 
     /*

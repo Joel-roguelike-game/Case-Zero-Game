@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /*
@@ -7,7 +8,8 @@ using UnityEngine;
  *
  * Escena del crimen: una sala enorme con los enemigos ya colocados y dormidos, por grupos, en las
  * zonas de su forma. Cada grupo despierta cuando ve al jugador o cuando le hacen daño a uno de los
- * suyos (EnemySleep). Termina al matarlos a todos. RunManager la ofrece una vez por piso.
+ * suyos (EnemySleep). Los Necromancer no duermen: invocan desde el principio. No se ve a los que
+ * están lejos (CrimeDarkness). Termina al matarlos a todos. RunManager la ofrece una vez por piso.
  */
 [CreateAssetMenu(fileName = "RoomCrimeScene", menuName = "Rooms/Crime Scene")]
 public class SORoomCrimeScene : SORoom
@@ -24,15 +26,17 @@ public class SORoomCrimeScene : SORoom
     public override IEnumerator Run(RoomCombat room)
     {
         List<List<EnemyCombat>> groups = new();
+        room.ShareFocus(room.Map.Layout.zones.Sum(zone => zone.enemies));
 
         // Todavía con la pantalla en negro: al entrar ya están ahí
         foreach (SORoomLayout.Zone zone in room.Map.Layout.zones)
         {
             List<EnemyCombat> group = CreateGroup(room, zone, SOEnemyGroups.Current.Pick(zone.enemies));
-            EnemySleep.Sleep(group);
+            EnemySleep.Sleep(group.FindAll(enemy => enemy.GetComponent<EnemyNecromancerAI>() == null));
             groups.Add(group);
         }
 
+        CrimeDarkness.Create(room);
         CombatDebug.CrimeSceneStarted(room, groups);
 
         while (EnemyCombat.Alive.Count > 0)

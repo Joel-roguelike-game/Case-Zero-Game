@@ -21,7 +21,7 @@ MonoBehaviour:
   - stat: 3
     value: 35
   - stat: 11
-    value: 1.5
+    value: 0.75
   goldStep: 200
-  damagePerStep: 5
-  maxDamage: 100
+  damagePerStep: 2.5
+  maxDamage: 40

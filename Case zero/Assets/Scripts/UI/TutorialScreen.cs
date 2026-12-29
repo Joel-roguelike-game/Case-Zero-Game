@@ -152,7 +152,7 @@ public class TutorialScreen : MonoBehaviour
         Title("Salas") +
         "- Combate: elimina todas las oleadas. Una marca en el suelo avisa de dónde va a aparecer cada enemigo.\n" +
         "- Supervivencia: aguanta hasta que se acabe el tiempo. Si matas a todos, los siguientes llegan antes y queda menos.\n" +
-        "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una al principio y otra a mitad de cada piso; el primero solo tiene la segunda.\n" +
+        "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una a mitad de cada piso.\n" +
         $"- Herrero: aparece en los descansos cuando puedes evolucionar un arma. {GetEvolutions()}\n" +
         "- Final de piso: una supervivencia más dura en los impares y un jefe en los pares.\n\n" +
         Title("Jefes") +

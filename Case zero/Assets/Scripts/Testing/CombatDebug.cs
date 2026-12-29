@@ -308,6 +308,25 @@ public static partial class CombatDebug
 #endif
     }
 
+    // RoomCombat avisa al repartir el focus de la sala y al completarla
+    [Conditional("UNITY_EDITOR")]
+    public static void FocusShared(int total)
+    {
+#if UNITY_EDITOR
+        roomFocus = total;
+        focusTaken = 0f;
+        focusReceived = 0f;
+#endif
+    }
+
+    [Conditional("UNITY_EDITOR")]
+    public static void RoomCompleted()
+    {
+#if UNITY_EDITOR
+        ShowRoomFocus();
+#endif
+    }
+
     // EnemyCombat avisa tras dar el focus de cada golpe
     [Conditional("UNITY_EDITOR")]
     public static void FocusGained(EnemyCombat enemy, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
@@ -466,22 +485,21 @@ public static partial class CombatDebug
     private static bool blocksFailed;
 
     // Focus que debe dar cada enemigo al morir
-    private static readonly Dictionary<string, float> expectedKillFocus = new()
-    {
-        { "Squishy", 10f }, { "Bruiser", 15f }, { "Shooter", 20f },
-        { "Trapper", 25f }, { "Necromancer", 40f }, { "Abomination", 50f }, { "Kamikaze", 35f }
-    };
+    // El focus repartido en la sala, el que han soltado los enemigos y el que ha llegado al jugador
+    private static int roomFocus;
+    private static float focusTaken;
+    private static float focusReceived;
 
     // Cuentas propias, para compararlas con las de RunManager
     private static int killsCounted;
     private static int roomsCounted;
     private static bool doorsFailed;
 
-    // Número en la run de la última sala de cada piso: 8, 8, 10, 10, 12, 12, 12 y 15 salas
-    private static readonly int[] floorEnds = { 8, 16, 26, 36, 48, 60, 72, 87 };
+    // Número en la run de la última sala de cada piso: 6, 6, 7, 7, 8, 8, 8 y 9 salas
+    private static readonly int[] floorEnds = { 6, 12, 19, 26, 34, 42, 50, 59 };
 
-    // Salas de descanso: la de la mitad de cada piso y la primera de todos menos el 1
-    private static readonly int[] restRooms = { 5, 9, 13, 17, 22, 27, 32, 37, 43, 49, 55, 61, 67, 73, 80 };
+    // Salas de descanso: la de la mitad de cada piso
+    private static readonly int[] restRooms = { 4, 10, 16, 23, 31, 39, 47, 55 };
     private static float timeCounted;
     private static SORoom chosenRoom;
     private static int roomLeft;
@@ -745,8 +763,8 @@ public static partial class CombatDebug
         int min = combat.HasExtraCase ? 22 : 12;
         int max = combat.HasExtraCase ? 30 : 15;
 
-        if (total is < 5 or > 7)
-            Fail($"La sala tiene {total} oleadas y deberían ser de 5 a 7");
+        if (total is < 2 or > 3 || (combat.HasExtraCase && total != 3))
+            Fail($"La sala tiene {total} oleadas y deberían ser 2 o 3, y 3 con maletín");
         else if (wavesSize < min || wavesSize > max)
             Fail($"La sala tiene {wavesSize} enemigos y deberían ser de {min} a {max}");
         else if (lastWave != total || EnemyCombat.Alive.Count > 0)
@@ -805,24 +823,14 @@ public static partial class CombatDebug
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
         string enemyName = enemy.name.Replace("(Clone)", "");
         int quarters = CountParts(stats.currentHealth, stats.baseHealth, 4) - CountParts(healthBefore, stats.baseHealth, 4);
-        float expected = quarters * 5f;
+        // La mitad de lo suyo al herirlo, en cuatro partes, y la otra mitad al matarlo
+        float expected = enemy.FocusReward * ((quarters / 8f) + (killed ? 0.5f : 0f));
 
         // Los de un Necromancer o un jefe
         bool summoned = !enemy.givesRewards;
 
-        if (killed && !enemy.TryGetComponent(out Boss _))
-        {
-            if (!expectedKillFocus.TryGetValue(enemyName, out float killFocus))
-                return;
-
-            expected += killFocus;
-        }
-
         if (summoned)
             expected = 0f;
-
-        // Las pistas lo aumentan, y los demás enemigos de la sala lo reducen
-        expected *= owner.focusGain.Current / ExpectedFocusDivider(killed);
 
         // Cada 1 % de un jefe se sortea: solo se puede comprobar que esté entre dos valores
         if (enemy.TryGetComponent(out Boss _))
@@ -831,13 +839,19 @@ public static partial class CombatDebug
             return;
         }
 
+        focusTaken += expected;
+        focusReceived += owner.currentFocus - focusBefore;
+
+        // Las pistas y los objetos lo aumentan
+        expected *= owner.focusGain.Current;
+
         // Con el focus casi lleno solo cabe una parte
         float expectedFocus = Mathf.Min(focusBefore + expected, owner.maxFocus.Current);
         string detail = $"{enemyName} pasa de {healthBefore:F0} a {Mathf.Max(0f, stats.currentHealth):F0} de {stats.baseHealth:F0}: " +
-            $"focus {focusBefore:F0} -> {owner.currentFocus:F0}";
+            $"focus {focusBefore:F1} -> {owner.currentFocus:F1}";
 
         if (Mathf.Abs(owner.currentFocus - expectedFocus) > 0.01f)
-            Fail($"Focus: {detail} y debería ser {expectedFocus:F0}");
+            Fail($"Focus: {detail} y debería ser {expectedFocus:F1}");
         else if (summoned && killed && focusBefore < owner.maxFocus.Current)
             PassCase(CaseFocusSummon, detail);
         else if (owner.currentFocus <= focusBefore)
@@ -848,24 +862,20 @@ public static partial class CombatDebug
             PassCase(CaseFocusHit, detail);
     }
 
-    // Un 25 % por cada enemigo después del primero, hasta 9. El muerto ya no está en la lista
-    private static float ExpectedFocusDivider(bool killed)
+    // Para ajustarlo jugando. Las salas sin reparto, como las de jefe, no muestran nada
+    private static void ShowRoomFocus()
     {
-        int others = killed ? 0 : -1;
+        if (roomFocus > 0)
+            Info($"Focus de la sala: {focusTaken:F0} de {roomFocus}. Con tu ganancia y sin pasar del máximo, recibes {focusReceived:F0}");
 
-        // Los dormidos no cuentan
-        foreach (EnemyCombat enemy in EnemyCombat.Alive)
-            if (!enemy.IsAsleep)
-                others++;
-
-        return 1f + (0.25f * Mathf.Clamp(others, 0, 8));
+        roomFocus = 0;
     }
 
     private static void CheckBossFocus(EnemyStats stats, PlayerStats owner, bool killed, float healthBefore, float focusBefore)
     {
         int percents = CountParts(stats.currentHealth, stats.baseHealth, 100) - CountParts(healthBefore, stats.baseHealth, 100);
         float onKill = killed ? 75f : 0f;
-        float gain = owner.focusGain.Current / ExpectedFocusDivider(killed);
+        float gain = owner.focusGain.Current;
         float min = Mathf.Min(focusBefore + (((percents * 2f) + onKill) * gain), owner.maxFocus.Current);
         float max = Mathf.Min(focusBefore + (((percents * 8f) + onKill) * gain), owner.maxFocus.Current);
 
@@ -1113,8 +1123,8 @@ public static partial class CombatDebug
             Fail($"Cambio de sala: {error}");
         else if (begins)
             CheckInitialValues(CaseBeginRun);
-        else if (run.RoomNumber == 16 && run.Combat.room is SORoomBoss)
-            PassCase(CaseBossDoor, "la sala 8 del piso 2 es la del jefe");
+        else if (run.RoomNumber == floorEnds[1] && run.Combat.room is SORoomBoss)
+            PassCase(CaseBossDoor, "la última sala del piso 2 es la del jefe");
         else
             PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.roomName}. {GetPlayerValues()}");
     }
@@ -2058,7 +2068,10 @@ public static partial class CombatDebug
         else if (w.positionSaved && Vector3.Distance(w.position, w.enemy.transform.position) > 0.05f)
             error = "se mueve";
 
-        if (!livingSummoner)
+        // Los demás no invocan: si aparece alguien es de un Necromancer que ha muerto después
+        bool isSummoner = w.enemy.GetComponent<EnemyNecromancerAI>() != null || w.enemy.GetComponent<PhelAI>() != null;
+
+        if (isSummoner && !livingSummoner)
             foreach (EnemyCombat e in enemies)
                 if (!w.known.Contains(e))
                     error = $"ha aparecido {e.name}";

@@ -28,8 +28,8 @@ public class EnemyStats : MonoBehaviour
     public bool spawnsHidden;
 
     [Header("Reward")]
-    [Tooltip("Focus que recibe el jugador al matarlo.")]
-    public float focusOnKill = 10f;
+    [Tooltip("Focus al matarlo. Solo los jefes: el de los demás sale del que reparte la sala.")]
+    public float focusOnKill;
     [Tooltip("Experiencia al matarlo: una parte fija y otra por cada nivel suyo.")]
     public float xpBase = 11f;
     public float xpPerLevel = 5f;

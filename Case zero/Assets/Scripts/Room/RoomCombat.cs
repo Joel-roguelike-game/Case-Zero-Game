@@ -53,6 +53,9 @@ public class RoomCombat : MonoBehaviour
     private const float LowAmmoPart = 0.25f;
     private const float EnemySpacing = 2.5f;
 
+    // Focus por unidad fuera de un reparto, como en las pruebas: el de una sala normal
+    public const float DefaultFocusPerUnit = 13f;
+
     // Del centro de un enemigo que aparece al borde de un muro: el más grande, Phel, mide 1,5 hasta el suyo
     public const float ObstacleMargin = 1.75f;
 
@@ -73,6 +76,7 @@ public class RoomCombat : MonoBehaviour
     public event Action Cleared;
 
     private int groupsSpawning;
+    private float focusPerUnit = DefaultFocusPerUnit;
 
     private Transform player;
     private readonly List<SpriteRenderer> marks = new();
@@ -364,6 +368,7 @@ public class RoomCombat : MonoBehaviour
     {
         StopAllCoroutines();
         groupsSpawning = 0;
+        focusPerUnit = DefaultFocusPerUnit;
         ClearMarks();
         Boss.ClearLeftovers();
         SetStatus("");
@@ -384,6 +389,7 @@ public class RoomCombat : MonoBehaviour
      */
     public void Complete()
     {
+        CombatDebug.RoomCompleted();
         StopRoom();
         CombatClock.Pause();
         IsCleared = true;
@@ -402,6 +408,19 @@ public class RoomCombat : MonoBehaviour
     public void SetStatus(string objective, string detail = "")
     {
         status = detail == "" ? objective : $"{objective}\n<size=75%>{detail}</size>";
+    }
+
+    /*
+     * Sortea el focus de la sala y lo reparte entre sus unidades (EnemyStats.roomCost). La sala la
+     * llama antes de crear a nadie, con las de todos los que van a salir. Así da lo mismo con 12
+     * enemigos que con 30.
+     */
+    public void ShareFocus(int units)
+    {
+        Vector2Int range = HasExtraCase ? room.caseFocusRange : room.focusRange;
+        int total = Random.Range(range.x, range.y + 1);
+        focusPerUnit = (float)total / units;
+        CombatDebug.FocusShared(total);
     }
 
     /*
@@ -452,7 +471,9 @@ public class RoomCombat : MonoBehaviour
         EnemyCombat enemy = Instantiate(prefab, position, Quaternion.identity).GetComponent<EnemyCombat>();
         enemy.name = prefab.name;
         int level = RunManager.Instance.GetEnemyLevel(enemy.IsBoss);
-        enemy.GetComponent<EnemyStats>().InitializeFromLevel(enemy.IsBoss ? level : SOProgression.Current.RollEnemyLevel(level));
+        EnemyStats stats = enemy.GetComponent<EnemyStats>();
+        enemy.FocusReward = stats.roomCost * focusPerUnit;
+        stats.InitializeFromLevel(enemy.IsBoss ? level : SOProgression.Current.RollEnemyLevel(level));
         return enemy;
     }
 

@@ -17,9 +17,9 @@ MonoBehaviour:
   rarity: 4
   stats:
   - stat: 2
-    value: 50
+    value: 25
   - stat: 7
     value: 30
   - stat: 8
-    value: 60
+    value: 30
   critDamagePerPoint: 2.5

@@ -17,7 +17,7 @@ MonoBehaviour:
   rarity: 4
   stats:
   - stat: 1
-    value: 50
+    value: 25
   - stat: 10
     value: 40
   - stat: 4

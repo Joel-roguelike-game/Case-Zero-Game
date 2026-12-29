@@ -273,8 +273,8 @@ public static partial class CombatDebug
                 error ??= $"en una sala de nivel {level} salen del {min} al {max}, con media {average:F1}. Deberían ser del {level - spread} al {level + spread}";
         }
 
-        // Los de verdad, creados como en una sala. La 36 es la última del piso 4, de nivel 9
-        SetRoomNumber(36);
+        // Los de verdad, creados como en una sala. La 26 es la última del piso 4, de nivel 9
+        SetRoomNumber(26);
         GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}Squishy.prefab");
         yield return RunManager.Instance.Combat.SpawnGroup(new List<GameObject> { prefab, prefab, prefab, prefab, prefab, prefab });
         List<float> levels = new();

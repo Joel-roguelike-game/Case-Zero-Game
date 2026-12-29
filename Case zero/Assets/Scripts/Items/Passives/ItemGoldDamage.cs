@@ -10,8 +10,8 @@ public class ItemGoldDamage : SOItem
 {
     [Header("Pasiva")]
     public int goldStep = 200;
-    public float damagePerStep = 5f;
-    public float maxDamage = 100f;
+    public float damagePerStep = 2.5f;
+    public float maxDamage = 40f;
 
     public override string PassiveText
     {

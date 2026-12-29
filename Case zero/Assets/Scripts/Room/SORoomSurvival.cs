@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -47,6 +48,7 @@ public class SORoomSurvival : SORoom
         Option option = options[Random.Range(0, options.Count)];
         List<int> sizes = SOEnemyGroups.Split(Roll(enemyCount), GetGroupCount(option));
         int groupsCalled = 0;
+        room.ShareFocus(sizes.Sum());
         ShowTimeLeft(room, option.duration);
         yield return new WaitForSeconds(startDelay);
 

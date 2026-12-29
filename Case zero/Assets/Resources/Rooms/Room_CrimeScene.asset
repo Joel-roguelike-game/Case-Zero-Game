@@ -25,4 +25,5 @@ MonoBehaviour:
   hasBlocks: 1
   blockRange: {x: 3, y: 8}
   alwaysHasCase: 1
+  focusRange: {x: 225, y: 275}
   caseGold: {x: 30, y: 100}

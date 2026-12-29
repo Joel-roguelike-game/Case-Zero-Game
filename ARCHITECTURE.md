@@ -540,9 +540,9 @@ Contiene:
 - baseDamage
 - baseStability
 - moveSpeed
-- focusOnKill
+- focusOnKill: solo los jefes. Los demás, EnemyCombat.FocusReward
 - roomCost: por cuántos enemigos cuenta en una sala
-- xpBase y xpPerLevel (XpReward es la suma según su nivel; si no es un jefe, por SOProgression.normalEnemyXp, 0,7). RollGold() hace lo mismo con el oro y normalEnemyGold, 0,6
+- xpBase y xpPerLevel (XpReward es la suma según su nivel; si no es un jefe, por SOProgression.normalEnemyXp, 1). RollGold() hace lo mismo con el oro y normalEnemyGold, 0,85
 - spawnsHidden: RoomCombat.FindPosition() le busca un sitio que no vea la cámara. Solo el Necromancer
 - currentHealth
 - currentStability
@@ -574,7 +574,7 @@ ReceiveHit():
 7. Lanza OnPlayerHit con una copia del DamageContext que lleva el daño final y el enemigo.
 8. Si el golpe lo ha matado, lanza OnEnemyKilled, y si le ha roto la estabilidad, OnStabilityBroken.
 
-Antes de los eventos, GiveFocus() da 5 de focus por cada cuarto de vida máxima perdido por primera vez y, si muere, EnemyStats.focusOnKill (en cada prefab). En los jefes, las partes son de un 1 %, y cada una sortea de 2 a 8. El total se divide según los enemigos vivos (GetFocusDivider). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
+Antes de los eventos, GiveFocus() da el focus. Un enemigo normal reparte su FocusReward: un octavo por cada cuarto de vida máxima perdido por primera vez y la mitad al morir. En los jefes, las partes son de un 1 %, cada una sortea de 2 a 8, y al morir dan EnemyStats.focusOnKill. FocusReward lo pone RoomCombat.CreateEnemy(). Con givesRewards a false no da focus ni oro: así deja el Necromancer a los que invoca.
 
 EnemyHealth.Kill() mata sin pasar por ReceiveHit: no da focus ni lanza eventos, y marca KilledByRoom. La activa de Levee lo consulta, porque premia la muerte sin usar OnEnemyKilled.
 
@@ -756,18 +756,19 @@ Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORo
 ### Salas: SORoom y RoomCombat
 
 SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre y color de la puerta, espera inicial, aviso y distancia al jugador. Cada tipo hereda de él y escribe la sala en la corrutina Run():
-- **SORoomWaves (combate):** sortea cuántos enemigos (enemyCount, o upgradedCount con HasExtraCase) y cuántas oleadas (waveCount), y los reparte con SOEnemyGroups.Split(). Marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Es la única sala con CanRepeat: puede salir después de sí misma.
+- **SORoomWaves (combate):** sortea cuántos enemigos (enemyCount, o upgradedCount con HasExtraCase) y una forma (shapes, o upgradedShapes), que es una lista de pesos con uno por oleada. Su propio Split() reparte los enemigos según esos pesos. Para cambiar cuántas oleadas hay o su tamaño basta con el asset Room_Basic. Marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Es la única sala con CanRepeat: puede salir después de sí misma.
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración e intervalo), reparte enemyCount entre los grupos que caben en ese tiempo (GetGroupCount), lanza uno en cada intervalo y, al acabar el tiempo, llama a KillAll(). Sin enemigos vivos ni grupos por aparecer (RoomCombat.IsSpawning), el contador salta al siguiente grupo o al final. Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
-- **SORoomCrimeScene (escena del crimen):** crea un grupo en cada zona (Zone) de su forma con RoomCombat.CreateEnemy() y lo duerme con EnemySleep.Sleep(). Si en el centro de la zona hay un sitio de caja, se colocan en corro. Termina cuando EnemyCombat.Alive queda vacío.
+- **SORoomCrimeScene (escena del crimen):** crea un grupo en cada zona (Zone) de su forma con RoomCombat.CreateEnemy() y lo duerme con EnemySleep.Sleep(), menos a los Necromancer. Crea también CrimeDarkness. Si en el centro de la zona hay un sitio de caja, se colocan en corro. Termina cuando EnemyCombat.Alive queda vacío.
 - **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
-placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; StartAndMiddle, solo como primera y en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
+placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; MiddleOfFloor, solo en la mitad (descanso). RunManager.GetPlacement() dice cuál toca.
 
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
 - SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
+- ShareFocus(unidades): sortea el focus de la sala (SORoom.focusRange, o caseFocusRange con HasExtraCase) y lo divide entre las unidades de todos los que van a salir. Lo llaman SORoomWaves, SORoomSurvival y SORoomCrimeScene antes de crear a nadie: una sala nueva con enemigos debe hacerlo también. Sin reparto, cada unidad vale DefaultFocusPerUnit.
 - SetStatus(): texto de arriba a la derecha.
 - SetRoom(): cambia de sala y elige su forma con SORoom.PickLayout(): una de largeLayouts si da maletín, o a veces sin él (largeChance), y si no, una de layouts. Por eso HasExtraCase se pone antes. Siempre antes de colocar al jugador y de StartRoom().
 - GetCasePosition(): el sitio del maletín, a 4,5 de la pared de las puertas o, con un muro ahí, el libre más cercano.
@@ -788,8 +789,9 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Grupos de enemigos: SOEnemyGroups y EnemySleep
 
-- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
-- **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (12, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, es lo que divide el focus. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
+- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. Si el tamaño pasa del mayor de la lista, junta varios, partidos al azar en trozos de 3 (MinPart) o más. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
+- **CrimeDarkness:** la oscuridad de la escena del crimen. Un dibujo con un agujero sigue al jugador, en el orden 1 (el suelo es el 0) y recortado al suelo con un SpriteMask. A los enemigos lejanos les pone forceRenderingOff en todos sus Renderer. Algo nuevo que deba verse a oscuras necesita un orden mayor que 1. Se quita sola al completar la sala o cambiar de sala.
+- **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (9, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, dice a SORoomCrimeScene si hay combate. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
 
 ### Forma de la sala: SORoomLayout y RoomMap
 

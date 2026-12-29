@@ -33,8 +33,8 @@ public static partial class CombatDebug
     private const string CaseSurvivalCase = "supervivencia mejorada con maletín";
 
     // Mínimo y máximo de maletines de cada piso, sin contar los fijos
-    private static readonly int[] minCases = { 0, 0, 1, 1, 1, 2, 2, 3 };
-    private static readonly int[] maxCases = { 2, 3, 3, 4, 5, 5, 6, 6 };
+    private static readonly int[] minCases = { 0, 0, 1, 1, 1, 1, 2, 2 };
+    private static readonly int[] maxCases = { 1, 2, 2, 3, 3, 4, 4, 4 };
 
     // Cuántos ha puesto RunManager cada vez, por piso
     private static readonly Dictionary<int, List<int>> placedCases = new();
@@ -73,7 +73,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseOffice, prepare = PrepareOffice,
             help = "Un despacho: sin enemigos, de 3 a 6 cajas, un maletín y las puertas abiertas." },
         new MenuTest { name = CaseFiveWaves, prepare = () => PrepareCaseRoom("Room_Basic"),
-            help = "Supera de 5 a 7 oleadas, con más enemigos. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
+            help = "Supera 3 oleadas, con más enemigos. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
         new MenuTest { name = CaseSurvivalCase, prepare = () => PrepareCaseRoom("Room_Survival"),
             help = "Aguanta 45, 60 o 90 s. Se llama Supervivencia, sin más, y al final sale un maletín." }
     };
@@ -239,6 +239,10 @@ public static partial class CombatDebug
 
             // Las pasivas que miran algo sin parar lo aplican en el siguiente frame
             yield return null;
+
+            if (player.caCDmg.FlatBonus != 0f || player.distDmg.FlatBonus != 0f)
+                error ??= $"{asset.itemName}: suma daño base, y ningún objeto debe hacerlo";
+
             player.Items.Clear();
             float[] after = GetAllStats();
 
@@ -255,8 +259,8 @@ public static partial class CombatDebug
         if (!player.Items.IsFull || player.Items.TryAdd(LoadItem("StrongCoffee")))
             error ??= "cabe un séptimo";
 
-        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.15f))
-            error ??= $"Hoja afilada: el daño es {player.caCDmg.Current} y debería ser {player.caCDmg.Base * 1.15f}";
+        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.1f))
+            error ??= $"Hoja afilada: el daño es {player.caCDmg.Current} y debería ser {player.caCDmg.Base * 1.1f}";
 
         player.currentHp = player.maxHP.Current;
         player.Items.Clear();
@@ -321,7 +325,7 @@ public static partial class CombatDebug
         player.currentFocus = 200f;
         player.ConsumeFocus(100f);
 
-        if (!Same(player.currentFocus, 125f) || !Near(player.caCDmg.Current, player.caCDmg.Base * 1.6f))
+        if (!Same(player.currentFocus, 125f) || !Near(player.caCDmg.Current, player.caCDmg.Base * 1.35f))
             error ??= $"El nacimiento de Elias: quedan {player.currentFocus:F0} de focus y {player.caCDmg.Current:F1} de daño";
 
         HoldOnly("SealPlush");
@@ -329,14 +333,15 @@ public static partial class CombatDebug
         yield return null;
         yield return null;
 
-        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.1f))
+        if (!Near(player.caCDmg.Current, player.caCDmg.Base * 1.05f))
             error ??= $"Peluche de foca: con 450 de oro el daño es {player.caCDmg.Current:F1}";
 
         player.gold = 0;
         HoldOnly("BloodsuckerFangs");
         yield return null;
         yield return null;
-        float expected = (player.distDmg.Base + (player.maxHP.Current * 0.05f)) * 1.4f;
+        // Un 20 % del objeto y un 1 % por cada 15 de vida
+        float expected = player.distDmg.Base * (1.2f + (Mathf.Floor(player.maxHP.Current / 15f) / 100f));
 
         if (!Same(player.distDmg.Current, expected))
             error ??= $"Colmillos chupasangre: el daño a distancia es {player.distDmg.Current:F1} y debería ser {expected:F1}";
@@ -547,11 +552,19 @@ public static partial class CombatDebug
         player.currentAmmo = 0;
         targets[1].GetComponent<EnemyStats>().currentHealth = 1f;
         PlayerAttack.HitWithWeapon(player, targets[1], AttackType.Ranged);
-        player.critChance.SetFixed(noCritSource, 0f);
-        int ammo = Mathf.RoundToInt(player.weaponRanged.maxAmmo * 0.03f);
+        int ammo = Mathf.RoundToInt(player.weaponRanged.maxAmmo * 0.02f);
 
         if (player.currentAmmo != ammo)
             error ??= $"Munición plateada: devuelve {player.currentAmmo} balas y deberían ser {ammo}";
+
+        // Otra muerte enseguida, antes de los 15 s
+        EnemyCombat second = SpawnMeleeTargets(Vector2.up * 4f)[0];
+        second.GetComponent<EnemyStats>().currentHealth = 1f;
+        PlayerAttack.HitWithWeapon(player, second, AttackType.Ranged);
+        player.critChance.SetFixed(noCritSource, 0f);
+
+        if (player.currentAmmo != ammo)
+            error ??= $"Munición plateada: matar otra vez enseguida la deja en {player.currentAmmo} balas, y debería seguir en {ammo}";
 
         HoldOnly("Abyss");
         EnemyStats weak = targets[2].GetComponent<EnemyStats>();
@@ -623,7 +636,7 @@ public static partial class CombatDebug
             casesError = $"piso {floor}: hay {places.Count} y deberían ser de {minCases[floor - 1]} a {maxCases[floor - 1]}";
 
         foreach (int place in places)
-            if (place <= first || place >= floorEnds[floor - 1] || Array.IndexOf(restRooms, place) >= 0)
+            if (place < first || place == 1 || place >= floorEnds[floor - 1] || Array.IndexOf(restRooms, place) >= 0)
                 casesError = $"piso {floor}: hay uno en la sala {place} de la run, que no es normal";
 
         if (casesError != null)
@@ -744,7 +757,7 @@ public static partial class CombatDebug
             error = "el maletín no está delante de las puertas";
         else if (isSurvival && Time.time - survivalStart < 44f)
             error = $"dura {Time.time - survivalStart:F0} s";
-        else if (!isSurvival && lastWave is < 5 or > 7)
+        else if (!isSurvival && lastWave != 3)
             error = $"termina en la oleada {lastWave}";
         else if (shown.Contains("/5") || shown.Contains("ejorada"))
             error = $"el texto delata la sala: {shown}";
