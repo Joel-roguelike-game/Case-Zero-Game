@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f43c6ac64d0b8e25a234a6ddbac848a5, type: 3}
   m_Name: Room_Start
   m_EditorClassIdentifier: Assembly-CSharp::SORoomSafe
-  roomName: Inicial
   doorColor: {r: 0.5, g: 0.5, b: 0.55, a: 1}
   startDelay: 1.5
   warningTime: 1.3

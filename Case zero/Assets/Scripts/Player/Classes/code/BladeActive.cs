@@ -35,19 +35,15 @@ public class BladeActive : SOClassActive
         float damage = melee.flatDamage + ranged.flatDamage + ((c.caCDmg + c.distDmg) * echo.explosionDamage * percent / 100f);
         float stability = echo.GetExplosionStability(melee, ranged);
 
-        return "Te teletransportas a tu eco. Sin eco no se puede usar.\n" +
-               $"El eco explota y daña a los enemigos a {echo.explosionRadius:0.#} m o menos.\n" +
-               $"La explosión hace un {echo.explosionDamage * 100f:0.#} % del daño cuerpo a cuerpo y otro tanto del daño a distancia, por el % de las dos armas juntas ({percent:0.#} %), más un {(echo.echoDamageMultiplier - 1f) * 100f:0.#} %. A nivel 1: {damage * echo.echoDamageMultiplier:0}.\n" +
-               $"También quita {stability:0.#} de estabilidad: la que quitan tus dos armas juntas en {echo.explosionStability:0.#} s, sin contar tus aumentos de velocidad de ataque.\n" +
-               $"Al llegar eres invulnerable durante {invulnerableDuration:0.#} s y vas un {moveSpeedBonus * 100f:0.#} % más rápido durante {moveSpeedDuration:0.#} s.";
+        return Texts.Get("BladeActive.details", echo.explosionRadius, echo.explosionDamage * 100f, percent, (echo.echoDamageMultiplier - 1f) * 100f, damage * echo.echoDamageMultiplier, stability, echo.explosionStability, invulnerableDuration, moveSpeedBonus * 100f, moveSpeedDuration);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        "Al teletransportarte dejas otro eco donde estabas, con el tiempo que le quedaba al que explota.",
-        $"Si la explosión rompe la estabilidad de algún enemigo, recuperas {focusOnBreak:0.#} de focus, una vez por uso.",
-        $"Vas más rápido durante {upgradedSpeedDuration:0.#} s, en vez de {moveSpeedDuration:0.#} s, y la explosión hace un {upgradedExplosion * 100f:0.#} % de cada uno de tus dos daños.",
-        $"Tu focus máximo es {upgradedMaxFocus:0.#}: puedes guardar hasta {upgradedMaxFocus / focusCost:0} usos."
+        Texts.Get("BladeActive.upgrade1"),
+        Texts.Get("BladeActive.upgrade2", focusOnBreak),
+        Texts.Get("BladeActive.upgrade3", upgradedSpeedDuration, moveSpeedDuration, upgradedExplosion * 100f),
+        Texts.Get("BladeActive.upgrade4", upgradedMaxFocus, upgradedMaxFocus / focusCost)
     };
 
     public override void OnUpgraded(PlayerStats stats)

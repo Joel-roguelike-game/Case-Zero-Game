@@ -106,7 +106,7 @@ public class RoomCombat : MonoBehaviour
             return;
 
         shownText = current;
-        text.text = current == "" ? "" : $"Objetivo actual:\n{current}";
+        text.text = current == "" ? "" : $"{Texts.Get("objective.title")}\n{current}";
     }
 
     /*

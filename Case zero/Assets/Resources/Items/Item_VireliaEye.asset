@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 318c424227022f101329d4bca288d5ae, type: 3}
   m_Name: Item_VireliaEye
   m_EditorClassIdentifier: Assembly-CSharp::ItemCritOverflow
-  itemName: Ojo de Virelia
   build: 1
   rarity: 4
   stats:

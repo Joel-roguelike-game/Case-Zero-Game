@@ -14,9 +14,9 @@ public class RoomDoor : Interactable
 
     private Action<RoomDoor> onEnter;
 
-    public static RoomDoor Create(SORoom room, string text, Vector2 position, Action<RoomDoor> onEnter)
+    public static RoomDoor Create(SORoom room, Func<string> getText, Vector2 position, Action<RoomDoor> onEnter)
     {
-        RoomDoor door = Create<RoomDoor>(position, Size, room.doorColor, text);
+        RoomDoor door = Create<RoomDoor>(position, Size, room.doorColor, getText);
         door.Room = room;
         door.onEnter = onEnter;
         return door;

@@ -18,9 +18,10 @@ public enum RoomPlacement { Anywhere, EndOfOddFloor, EndOfEvenFloor, Rest }
  */
 public abstract class SORoom : ScriptableObject
 {
+    // Tipo de sala que lee el jugador. El asset Room_Basic usa la clave "room.Basic"
+    public string DisplayName => Texts.Get("room." + name.Replace("Room_", ""));
+
     [Header("Puerta")]
-    [Tooltip("Tipo de sala que lee el jugador.")]
-    public string roomName = "Sala";
     public Color doorColor = Color.gray;
     [Tooltip("Anywhere sale al azar. EndOf..., solo como última sala de su piso. Rest, solo donde toca descanso.")]
     public RoomPlacement placement = RoomPlacement.Anywhere;
@@ -60,7 +61,7 @@ public abstract class SORoom : ScriptableObject
     public Vector2Int caseGold = new Vector2Int(30, 100);
 
     // Lo que se lee arriba a la derecha con las puertas abiertas
-    public virtual string ClearedText => "Elige una puerta";
+    public virtual string ClearedText => Texts.Get("objective.door");
 
     // Si puede salir en las puertas de una sala igual
     public virtual bool CanRepeat => false;

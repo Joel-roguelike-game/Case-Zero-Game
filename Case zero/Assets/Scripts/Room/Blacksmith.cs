@@ -20,7 +20,7 @@ public class Blacksmith : Interactable
 
     public static void Create(Vector2 position)
     {
-        Create<Blacksmith>(position, Size, BodyColor, "Herrero: evolucionar un arma");
+        Create<Blacksmith>(position, Size, BodyColor, () => Texts.Get("place.smith"));
     }
 
     public static bool CanEvolve(PlayerStats player, int floor)
@@ -55,11 +55,11 @@ public class Blacksmith : Interactable
             return;
 
         player.EquipWeapon(evolution);
-        ShowMessage($"Ahora llevas: {evolution.weaponName}");
+        ShowMessage(Texts.Get("place.weaponEvolved", evolution.DisplayName));
 
         // Puede quedar otra, si el jugador llega aquí con las dos pendientes
         if (!CanInteract)
-            SetLook("Herrero", DoneColor);
+            SetLook(() => Texts.Get("place.smithDone"), DoneColor);
 
         CombatDebug.WeaponEvolved(player, evolution);
     }

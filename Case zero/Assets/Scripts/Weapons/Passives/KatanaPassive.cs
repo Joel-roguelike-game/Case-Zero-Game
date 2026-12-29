@@ -22,8 +22,7 @@ public class KatanaPassive : WeaponPassive
     private float lastAttackTime = -999f;
 
     public override string Details =>
-        $"El primer ataque es un dash de {dashDistance:0.#} m hacia el cursor que daña a todos los que atraviesa un {dashDamagePercent:0.#} %, sin recibir daño. " +
-        $"Vuelve a estar listo tras {restTime:0.#} s sin atacar cuerpo a cuerpo.";
+        Texts.Get("weaponPassive.Katana", dashDistance, dashDamagePercent, restTime);
 
     public override bool BlocksAttacks => movement.IsLunging;
 

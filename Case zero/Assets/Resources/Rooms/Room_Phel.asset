@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44c309c8ecb611902517b4c5b0b565bb, type: 3}
   m_Name: Room_Phel
   m_EditorClassIdentifier: Assembly-CSharp::SORoomBoss
-  roomName: Jefe
   doorColor: {r: 0.45, g: 0.1, b: 0.5, a: 1}
   layouts:
   - {fileID: 11400000, guid: 476aa08fb3e61cba874aee404032d340, type: 2}

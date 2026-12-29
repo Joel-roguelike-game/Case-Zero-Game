@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c7b8fb4433152588d433d0b8abf331a, type: 3}
   m_Name: Item_SealPlush
   m_EditorClassIdentifier: Assembly-CSharp::ItemGoldDamage
-  itemName: Peluche de foca
   build: 8
   rarity: 3
   stats:

@@ -8,9 +8,10 @@ using UnityEngine;
  */
 public abstract class SOClassActive : ScriptableObject
 {
-    [Header("Ficha")]
-    public string abilityName;
-    [TextArea(2, 8)] public string description;
+    // Las claves empiezan por el nombre de su script: "BladeActive.name"
+    protected string TextKey => GetType().Name;
+    public string DisplayName => Texts.Get(TextKey + ".name");
+    public string Description => Texts.Get(TextKey + ".description");
 
     [Header("Coste")]
     public float focusCost = 500f; // coste base
@@ -19,7 +20,7 @@ public abstract class SOClassActive : ScriptableObject
 
     /*
      * Todos los datos de la habilidad para la ficha completa. Se escriben a partir de los
-     * campos: si cambia un número en el asset, la ficha cambia sola. description es la
+     * campos: si cambia un número en el asset, la ficha cambia sola. Description es la
      * versión resumida, escrita a mano.
      */
     public abstract string GetDetails(SOPlayerClass c);

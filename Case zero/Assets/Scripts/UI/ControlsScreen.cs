@@ -90,7 +90,7 @@ public class ControlsScreen : MonoBehaviour
         startFrame = Time.frameCount;
         finished = false;
         IsListening = true;
-        listenText.text = $"Pulsa la tecla o el botón para\n<size=150%>{ControlBindings.GetLabel(changed)}</size>\n\n<size=70%>Escape para cancelar</size>";
+        listenText.text = $"{Texts.Get("controls.press")}\n<size=150%>{ControlBindings.GetLabel(changed)}</size>\n\n<size=70%>{Texts.Get("controls.cancel")}</size>";
         listenPanel.gameObject.SetActive(true);
 
         // Con un botón seleccionado, Enter o Espacio lo volverían a pulsar
@@ -137,10 +137,10 @@ public class ControlsScreen : MonoBehaviour
         RectTransform help = CreateRect("Help", screen);
         Place(help, Center, new Vector2(0f, -285f), new Vector2(1500f, 90f));
         AddText(help, 26f, TextAlignmentOptions.Center).text =
-            "Pulsa una tecla de la lista para cambiarla. Si la nueva ya se usa en otra acción, se intercambian.\nEscape siempre abre y cierra el menú.";
+            Texts.Get("controls.help");
 
-        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
-        MenuLayout.AddBottomButton(screen, "Reset", "Restablecer", true, buttonColor, () =>
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("menu.back"), false, buttonColor, onBack);
+        MenuLayout.AddBottomButton(screen, "Reset", Texts.Get("controls.reset"), true, buttonColor, () =>
         {
             ControlBindings.Reset();
             Refresh();

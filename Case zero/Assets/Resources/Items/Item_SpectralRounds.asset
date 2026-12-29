@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a7923a2ee54f3c609195103a9dc4d55, type: 3}
   m_Name: Item_SpectralRounds
   m_EditorClassIdentifier: Assembly-CSharp::ItemChainShot
-  itemName: "Munici\xF3n espectral"
   build: 2
   rarity: 3
   stats:

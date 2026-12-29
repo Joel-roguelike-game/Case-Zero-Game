@@ -258,9 +258,9 @@ public static partial class CombatDebug
     private static void CheckItemBought(Vendor.Offer offer)
     {
         if (!offer.isSold || !player.Items.Has(offer.item))
-            Fail($"Vendedor: cobra {offer.item.itemName} y no lo da");
+            Fail($"Vendedor: cobra {offer.item.DisplayName} y no lo da");
         else if (player.Items.IsFull && Object.FindFirstObjectByType<ItemPickup>() != null)
-            PassCase(CaseShopItemsManual, $"{offer.item.itemName} por {offer.Price} de oro, y el cambiado queda en el suelo");
+            PassCase(CaseShopItemsManual, $"{offer.item.DisplayName} por {offer.Price} de oro, y el cambiado queda en el suelo");
     }
 
     private static void PrepareShopItems()
@@ -285,9 +285,9 @@ public static partial class CombatDebug
             total += offer.Price;
 
             if (!names.Add(offer.item.name))
-                error ??= $"repite {offer.item.itemName}";
+                error ??= $"repite {offer.item.DisplayName}";
             else if (offer.Price != prices[(int)offer.item.rarity])
-                error ??= $"{offer.item.itemName} cuesta {offer.Price} y debería costar {prices[(int)offer.item.rarity]}";
+                error ??= $"{offer.item.DisplayName} cuesta {offer.Price} y debería costar {prices[(int)offer.item.rarity]}";
 
             if (total > offer.Price && offer.item.rarity < vendor.Offers[names.Count - 2].item.rarity)
                 error ??= "no van de menor a mayor rareza";
@@ -518,7 +518,7 @@ public static partial class CombatDebug
 
         foreach (SOPlayerClass c in classes)
         {
-            string[] texts = { c.description, c.passive.abilityName, c.passive.description, c.active.abilityName, c.active.description,
+            string[] texts = { c.Description, c.passive.DisplayName, c.passive.Description, c.active.DisplayName, c.active.Description,
                 c.passive.GetDetails(c), c.active.GetDetails(c) };
 
             if (System.Array.Exists(texts, string.IsNullOrWhiteSpace))

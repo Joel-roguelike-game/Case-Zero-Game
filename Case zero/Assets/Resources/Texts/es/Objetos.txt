@@ -1,0 +1,157 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# ---------- Nombres de los objetos ----------
+item.Abyss = El abismo
+item.Adrenaline = Adrenalina
+item.AetherLens = Lente de éter
+item.ApocalipsSeal = Sello de Apocalips
+item.BloodsuckerFangs = Colmillos chupasangre
+item.ChippedTip = Punta mellada
+item.CleanBandages = Vendas limpias
+item.Counterweight = Contrapeso
+item.CrackedMirror = Espejo agrietado
+item.CrystalBlade = Hoja cristalizada
+item.CultCloak = Manto de la secta
+item.Demolisher = Demoledor
+item.DentedGauntlet = Guantelete abollado
+item.DustyBadge = Chapa de detective polvorienta
+item.EliasBirth = El nacimiento de Elias
+item.FatigueTouch = Fatiga al contacto
+item.FrayedHeart = Corazón deshilachado
+item.Frenzy = Frenetismo
+item.HammerSpring = Martillo percutor
+item.LeatherGrip = Mango de cuero
+item.LiarMask = Máscara de Liar
+item.PhelSoul = Alma de Phel
+item.PiercingTips = Puntas perforadoras
+item.PolishedRounds = Munición pulida
+item.ProfessionalGrip = Mango profesional
+item.PureHeart = Corazón puro
+item.RhakFigurine = Figurita de Rhak
+item.RitualCandle = Vela ritual
+item.SealPlush = Peluche de foca
+item.SeniorBadge = Chapa de detective senior
+item.SharpBlade = Hoja afilada
+item.SilverBlade = Hoja de plata
+item.SilverRounds = Munición plateada
+item.SoftTrigger = Gatillo suave
+item.SpectralRounds = Munición espectral
+item.SpikedRing = Anilla puntiaguda
+item.StrangeRoots = Raíces extrañas
+item.StrongCoffee = Café cargado
+item.ThousandCuts = Mil cortes
+item.UnbreakableHeart = Corazón inquebrantable
+item.VampireSlayer = Munición matavampiros
+item.VireliaEye = Ojo de Virelia
+item.WantedJarek = Cartel de se busca: Jarek
+item.WantedVeyra = Cartel de se busca: Veyra
+item.WhusFigurine = Figurita de Whus
+item.WillToLive = Ganas de vivir
+
+# ---------- Pasivas ----------
+itemPassive.Abyss = *Ejecuta* a los enemigos que bajan del {0} % de la vida. A los jefes, en su lugar, les hace una sola vez un {1} % de tu daño más alto.
+itemPassive.ActiveBoost = Al usar tu *activa*: {0} {1} durante {2} s.
+itemPassive.ActiveBoost.allDamage = Al usar tu *activa* haces un {0} % más de daño durante {1} s.
+itemPassive.BreakExplosion = Al *romper la estabilidad* de un enemigo se produce una *explosión* de {1} m de diámetro que hace un {0} % de tu daño más alto.
+itemPassive.ChainShot = Cada impacto de tu arma a distancia daña también a *otro enemigo* a {0} m o menos, con un {1} % de ese daño.
+itemPassive.CritOverflow = Cada punto de *probabilidad de crítico* por encima de 100 suma {0} puntos de *daño crítico*.
+itemPassive.Decoy = Al *esquivar* dejas una copia que *explota* a los {0} s y hace un {1} % de tu daño más alto a {2} m o menos.
+itemPassive.DodgeDamage = Después de *esquivar* haces un {0} % más de daño durante {1} s.
+itemPassive.FocusToDamage = Al usar tu *activa* recuperas un {0} % del *focus* gastado. Por cada punto gastado, tu daño cuerpo a cuerpo y a distancia aumenta un {1} % durante {2} s.
+itemPassive.KillStacks = *Eliminar* a un enemigo aumenta tu *velocidad de movimiento* un {0} % durante {1} s. Se acumula hasta {2} veces, y cada carga tiene su propia duración.
+itemPassive.LongBreak = La *estabilidad rota* de los enemigos dura {0} s más.
+itemPassive.LowHealthDamage = Con un {0} % de *tu vida* o menos, haces un {1} % más de daño.
+itemPassive.LowHealthTarget = Los enemigos con menos del {0} % de *su vida* reciben un {1} % más de tu *daño a distancia*.
+itemPassive.ParryStamina = Un *bloqueo con éxito* devuelve un {0} % de la *energía* máxima. Una vez por bloqueo, aunque detengas varios ataques.
+itemPassive.PureHeart = Una vez por piso, si un golpe te deja por debajo del {0} % de la vida, te *curas* hasta el {1} %. No evita la muerte.
+itemPassive.RoomFocus = Al empezar cada sala recuperas un {0} % del *focus* máximo.
+itemPassive.SilverRounds = Eliminar a un enemigo con un *crítico* de tu arma a distancia devuelve un {0} % de la *munición* máxima. Una vez cada {1} s.
+itemPassive.SpeedToAttack = Un {0} % de tu *velocidad de movimiento* adicional se suma a tu *velocidad de ataque* cuerpo a cuerpo y a distancia.
+itemPassive.StrongestTarget = El enemigo con *más vida actual* de la sala recibe un {0} % más de daño.
+itemPassive.Bleed = Tus golpes cuerpo a cuerpo causan *sangrado*: un {0} % de tu daño cuerpo a cuerpo por segundo durante {1} s.
+itemPassive.Bleed.withoutDot = Tus golpes cuerpo a cuerpo causan *sangrado*: un {0} % de tu daño cuerpo a cuerpo por segundo durante {1} s. No afecta a enemigos que ya sufren daño con el tiempo.
+itemPassive.GoldDamage = Tu daño cuerpo a cuerpo y a distancia aumenta un {0} % por cada {1} de *oro* que llevas, hasta un {2} %.
+itemPassive.KillBoost.focus = Cada enemigo que *eliminas* te da {0} de *focus* fijo.
+# {1} es la lista de estadísticas que suben
+itemPassive.KillBoost =
+| Al *eliminar* a un enemigo, durante {0} s:
+| {1}
+| Eliminar a otro reinicia la duración.
+itemPassive.LastChance = Un *golpe mortal* te deja con 1 de vida y eres *invulnerable* durante {0} s. Tiene un solo uso y se recarga al derrotar a un jefe.
+itemPassive.LastChance.used = Usado
+itemPassive.LastChance.ready = Disponible
+itemPassive.Vampire =
+| Cada enemigo que eliminas te *cura* un {0} % de la vida máxima.
+| Tu daño cuerpo a cuerpo y a distancia aumenta un 1 % por cada {1} de *vida máxima*.
+# Lo que da en este momento, en los que crecen
+itemPassive.now = Ahora: +{0} %
+
+# ---------- Estadísticas: objetos, pistas y panel de estadísticas ----------
+stat.CritChance = Probabilidad de crítico
+stat.CritDamage = Daño crítico
+stat.FocusGain = Ganancia de focus
+stat.MaxHealth = Vida máxima
+stat.MaxStamina = Energía máxima
+stat.MeleeDamage = Daño cuerpo a cuerpo
+stat.MeleeSpeed = Vel. de ataque cuerpo a cuerpo
+stat.MoveSpeed = Velocidad de movimiento
+stat.RangedDamage = Daño a distancia
+stat.RangedSpeed = Vel. de ataque a distancia
+stat.StaminaRegen = Regeneración de energía
+stat.ParryMultiplier = Multiplicador de bloqueo
+stat.StabilityMultiplier = Multiplicador de rotura
+stat.AllDamage = Todo el daño
+# El crítico no sube en %, sino en puntos: "+5 puntos"
+item.points = {0} puntos
+
+# ---------- Rarezas ----------
+itemRarity.Common = Común
+itemRarity.Rare = Raro
+itemRarity.Unique = Único
+itemRarity.Legendary = Legendario
+itemRarity.Relic = Reliquia
+clueRarity.Common = Común
+clueRarity.Rare = Rara
+clueRarity.Unique = Única
+clueRarity.Legendary = Legendaria
+clueRarity.Relic = Reliquia
+
+# ---------- Tienda ----------
+shop.title = Vendedor
+shop.subtitle = Compra objetos, munición o pistas con tu oro
+shop.buyClue = Comprar pista aleatoria
+shop.buyAmmo = Comprar munición
+shop.ammoFull = Munición llena
+shop.sold = Vendido
+shop.owned = Ya lo llevas
+
+# ---------- Cambiar un objeto por otro ----------
+replace.leave = No cambiar ninguno
+replace.new = Nuevo
+replace.old = Lo dejas en el suelo
+replace.subtitle = Tienes los huecos llenos
+replace.title = ¿Qué objeto quieres cambiar?
+
+# ---------- Pistas ----------
+clues.title = Elige una pista
+clues.subtitle = Mejora una estadística hasta el final del descenso
+clues.bought = Pista comprada
+clues.level = Nivel {0}
+clues.oneLeft = Queda 1 más
+clues.left = Quedan {0} más
+clues.reroll = Cambiar cartas: {0} de oro   (tienes {1})
+
+# ---------- Pistas clave ----------
+keyClues.title = Pistas clave: {0}
+keyClues.subtitle = Cambian cómo funcionan tus habilidades
+keyClues.info = Elige la siguiente mejora de una de las dos   ({0} de {1})
+keyClues.obtained = Conseguida
+keyClues.available = Disponible
+keyClues.locked = Bloqueada
+keyClues.undesigned = Por diseñar.

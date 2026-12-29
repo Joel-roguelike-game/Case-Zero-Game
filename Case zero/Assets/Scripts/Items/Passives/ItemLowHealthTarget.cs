@@ -13,7 +13,7 @@ public class ItemLowHealthTarget : SOItem
     public float damage = 20f;
 
     public override string PassiveText =>
-        $"Los enemigos con menos del {healthPercent:0.#} % de la vida reciben un {damage:0.#} % más de tu daño a distancia.";
+        Texts.Get("itemPassive.LowHealthTarget", healthPercent, damage);
 
     public override float GetDamageBonus(EnemyCombat enemy, DamageContext ctx)
     {

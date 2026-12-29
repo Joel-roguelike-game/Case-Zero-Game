@@ -10,14 +10,14 @@ using UnityEngine;
 public static partial class CombatDebug
 {
     private const string CaseFaction = "elegir la primera facción";
-    private const string CaseFactionRandom = "Aleatoria: facción abierta y más focus";
+    private const string CaseFactionRandom = "Aleatoria: facción abierta y más conocimiento";
 
     private static List<MenuTest> CreateFactionTests() => new()
     {
         new MenuTest { name = CaseFaction, prepare = PrepareLobby,
             help = "En la puerta Comenzar run, pulsa Espacio. Hay 6 tarjetas, 4 apagadas. Prueba Escape y Volver al lobby, y después entra con una." },
         new MenuTest { name = CaseFactionRandom, prepare = PrepareFactionRandom,
-            help = "Automática: empieza una run con Aleatoria y otra con Ángeles Caídos, y compara el focus que ganas." }
+            help = "Automática: empieza una run con Aleatoria y otra con Ángeles Caídos, y compara el conocimiento que da el mismo oro. El focus no cambia." }
     };
 
     private static void PrepareFactionRandom()
@@ -34,28 +34,41 @@ public static partial class CombatDebug
                 error = $"sale {FactionInfo.GetName(run.Faction)}, que está bloqueada";
         }
 
-        float random = GainTestFocus();
+        (int randomKnowledge, float randomFocus) = StartTestRun();
         run.ChooseFaction(Faction.FallenAngels);
-        float chosen = GainTestFocus();
+        (int chosenKnowledge, float chosenFocus) = StartTestRun();
 
-        if (Mathf.Abs(random - (chosen * 1.25f)) > 0.01f)
-            error ??= $"con Aleatoria se ganan {random:0.##} de focus y sin ella {chosen:0.##}";
+        // 450 de oro dan 4, y con un 25 % más, 5,6: se redondea hacia abajo después de sumar
+        if (randomKnowledge != 5 || chosenKnowledge != 4)
+            error ??= $"450 de oro dan {randomKnowledge} de conocimiento con Aleatoria y {chosenKnowledge} sin ella, y deberían ser 5 y 4";
+        else if (Mathf.Abs(randomFocus - chosenFocus) > 0.01f)
+            error ??= $"Aleatoria cambia el focus que se gana: {randomFocus:0.##} en vez de {chosenFocus:0.##}";
 
-        Report(CaseFactionRandom, error, $"el mismo focus pasa de {chosen:0.##} a {random:0.##}");
+        Report(CaseFactionRandom, error, $"450 de oro dan {randomKnowledge} de conocimiento en vez de {chosenKnowledge}, y el focus no cambia");
     }
 
-    private static float GainTestFocus()
+    private static (int knowledge, float focus) StartTestRun()
     {
         RunManager.Instance.BeginRun();
         player.currentFocus = 0f;
         player.GainFocus(20f);
-        return player.currentFocus;
+
+        int gold = player.goldEarned;
+        player.goldEarned = 450;
+        int knowledge = RunManager.Instance.Knowledge;
+        player.goldEarned = gold;
+        return (knowledge, player.currentFocus);
+    }
+
+    private static int GetExpectedKnowledge(int gold)
+    {
+        return (int)(gold * (RunManager.Instance.IsRandomFaction ? 1.25f : 1f) / 100f);
     }
 
     // Al entrar en la sala inicial desde el lobby
     private static void CheckFactionChosen(RunManager run)
     {
-        float expected = player.focusGain.Base * (run.IsRandomFaction ? 1.25f : 1f);
+        float expected = player.focusGain.Base;
 
         if (!FactionInfo.IsOpen(run.Faction))
             Fail($"Facción: {FactionInfo.GetName(run.Faction)} está bloqueada");

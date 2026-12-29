@@ -66,7 +66,7 @@ public class Vendor : Interactable
 
     public static void Create(Vector2 position)
     {
-        Create<Vendor>(position, Size, BodyColor, "Vendedor").RollOffers();
+        Create<Vendor>(position, Size, BodyColor, () => Texts.Get("place.vendor")).RollOffers();
     }
 
     // Con las rarezas del piso, como los maletines, y sin repetir ninguno. De menor a mayor rareza

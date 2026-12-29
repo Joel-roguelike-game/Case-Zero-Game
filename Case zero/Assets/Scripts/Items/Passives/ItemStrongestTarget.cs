@@ -11,7 +11,7 @@ public class ItemStrongestTarget : SOItem
     [Header("Pasiva")]
     public float damage = 12f;
 
-    public override string PassiveText => $"El enemigo con más vida actual de la sala recibe un {damage:0.#} % más de daño.";
+    public override string PassiveText => Texts.Get("itemPassive.StrongestTarget", damage);
 
     public override float GetDamageBonus(EnemyCombat enemy, DamageContext ctx)
     {

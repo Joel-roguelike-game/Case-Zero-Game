@@ -53,26 +53,22 @@ public class CaelaActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Solo puedes usarla con {minCharges} cargas de Ímpetu o más. Las gastas todas y entras en Represalia durante {duration:0.#} s, sin perder su efecto hasta que acabe.\n" +
-               "Represalia bloquea los ataques como un parry.\n" +
-               $"Al primer enemigo que te golpee le devuelves un {counterPercent:0.#} % de tu daño más alto, cuerpo a cuerpo o a distancia, con el multiplicador de parry. El golpe explota y hace un {explosionPercent:0.#} % a los demás enemigos a {explosionRadius:0.#} m o menos.\n" +
-               $"Al devolver el golpe termina Represalia, recuperas {chargesOnCounter} cargas y no recibes daño durante {safeTime:0.#} s.\n" +
-               $"Si nadie te golpea, recuperas {chargesOnMiss} cargas y {focusCost * focusOnMiss:0.#} de focus.";
+        return Texts.Get("CaelaActive.details", minCharges, duration, counterPercent, explosionPercent, explosionRadius, chargesOnCounter, safeTime, chargesOnMiss, focusCost * focusOnMiss);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Cuesta {upgradedCost:0.#} de focus, en vez de {focusCost:0.#}.",
-        $"Represalia dura {upgradedDuration:0.#} s, en vez de {duration:0.#} s.",
-        $"Al devolver el golpe te curas un {counterHeal * 100f:0.#} % de tu vida máxima.",
-        $"Devuelves un {upgradedCounter:0.#} % de la suma de tus dos daños, en vez de un {counterPercent:0.#} % del más alto, y un {upgradedExplosion:0.#} % de esa suma a los enemigos cercanos."
+        Texts.Get("CaelaActive.upgrade1", upgradedCost, focusCost),
+        Texts.Get("CaelaActive.upgrade2", upgradedDuration, duration),
+        Texts.Get("CaelaActive.upgrade3", counterHeal * 100f),
+        Texts.Get("CaelaActive.upgrade4", upgradedCounter, counterPercent, upgradedExplosion)
     };
 
     public override float GetFocusCost(PlayerStats stats) => stats.ActiveUpgrades >= 1 ? upgradedCost : focusCost;
 
     public override string GetMissing(PlayerStats stats)
     {
-        return stats.classPassive is CaelaPassive passive && passive.GetCharges(stats) < minCharges ? "Ímpetu" : null;
+        return stats.classPassive is CaelaPassive passive && passive.GetCharges(stats) < minCharges ? Texts.Get("CaelaPassive.bar") : null;
     }
 
     public override void Activar(PlayerStats stats)

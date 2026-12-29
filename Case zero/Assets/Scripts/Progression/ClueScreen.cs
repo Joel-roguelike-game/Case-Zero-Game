@@ -65,7 +65,7 @@ public class ClueScreen : MonoBehaviour
         // Sin oro suficiente se queda apagado, pero se lee cuánto falta
         canReroll = player.gold >= player.RerollCost;
         rerollButton.interactable = false;
-        rerollText.text = $"Otras cartas: {player.RerollCost} de oro   (tienes {player.gold})";
+        rerollText.text = Texts.Get("clues.reroll", player.RerollCost, player.gold);
 
         for (int i = 0; i < cards.Count; i++)
         {
@@ -104,7 +104,7 @@ public class ClueScreen : MonoBehaviour
         card.rarity.color = color;
         card.icon.sprite = Resources.Load<Sprite>(IconFolder + clue.Data.stat);
         card.value.text = clue.ValueText;
-        card.label.text = clue.Data.label;
+        card.label.text = clue.Data.Label;
         card.preview.text = clue.GetPreview(player.GetStat(clue.Data.stat));
     }
 

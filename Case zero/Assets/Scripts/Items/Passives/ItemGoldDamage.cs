@@ -17,8 +17,8 @@ public class ItemGoldDamage : SOItem
     {
         get
         {
-            string now = owner != null ? $"\n<b>Ahora: +{Damage:0.#} %</b>" : "";
-            return $"Tu daño cuerpo a cuerpo y a distancia aumenta un {damagePerStep:0.#} % por cada {goldStep} de oro que lleves encima. Máximo: {maxDamage:0.#} %.{now}";
+            string now = owner != null ? $"\n<b>{Texts.Get("itemPassive.now", Damage)}</b>" : "";
+            return Texts.Get("itemPassive.GoldDamage", damagePerStep, goldStep, maxDamage) + now;
         }
     }
 

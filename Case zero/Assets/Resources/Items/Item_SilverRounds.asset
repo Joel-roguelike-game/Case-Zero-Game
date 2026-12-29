@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac2045803e16c67d9aa4cbdee61dd5a3, type: 3}
   m_Name: Item_SilverRounds
   m_EditorClassIdentifier: Assembly-CSharp::ItemSilverRounds
-  itemName: "Munici\xF3n plateada"
   build: 1
   rarity: 2
   stats:

@@ -19,8 +19,7 @@ public class ItemAbyss : SOItem
     private EnemyCombat waitingBoss;
 
     public override string PassiveText =>
-        $"Los enemigos que bajan del {healthPercent:0.#} % de su vida mueren al instante. " +
-        $"A los jefes les hace, una sola vez, un {bossDamagePercent:0.#} % de tu daño más alto.";
+        Texts.Get("itemPassive.Abyss", healthPercent, bossDamagePercent);
 
     public override void OnDamage(DamageContext ctx)
     {

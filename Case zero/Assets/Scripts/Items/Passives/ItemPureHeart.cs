@@ -15,7 +15,7 @@ public class ItemPureHeart : SOItem
     private int usedFloor;
 
     public override string PassiveText =>
-        $"Una vez por piso, si un golpe te deja por debajo del {triggerPercent:0.#} % de la vida, te curas hasta el {healToPercent:0.#} %. No evita la muerte.";
+        Texts.Get("itemPassive.PureHeart", triggerPercent, healToPercent);
 
     public override void OnDamaged()
     {

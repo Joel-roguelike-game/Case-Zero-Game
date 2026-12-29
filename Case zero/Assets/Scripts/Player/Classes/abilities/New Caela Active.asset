@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29f8719767e4b17478f2a21575e8c26b, type: 3}
   m_Name: New Caela Active
   m_EditorClassIdentifier: Assembly-CSharp::CaelaActive
-  abilityName: "La vigilante de Ephidra"
-  description: "Gastas todo tu \xCDmpetu para entrar en Represalia durante un instante. Si un enemigo te golpea, le devuelves un golpe enorme que adem\xE1s explota, y recuperas parte del \xCDmpetu. Si nadie te golpea, recuperas menos y la mitad del focus. Necesitas al menos seis cargas."
   focusCost: 200
   cooldown: 10
   minCharges: 6

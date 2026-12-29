@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 215dee1605eb7b84d54427ac3ce1025c, type: 3}
   m_Name: Item_PureHeart
   m_EditorClassIdentifier: Assembly-CSharp::ItemPureHeart
-  itemName: "Coraz\xF3n puro"
   build: 4
   rarity: 2
   stats:

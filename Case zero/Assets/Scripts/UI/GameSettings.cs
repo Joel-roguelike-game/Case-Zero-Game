@@ -11,6 +11,7 @@ public static class GameSettings
     private const string VSyncKey = "Settings.VSync";
     private const string FrameLimitKey = "Settings.FrameLimit";
     private const string ClassSummaryKey = "Settings.ClassSummary";
+    private const string LanguageKey = "Settings.Language";
 
     // -1: sin límite
     private static readonly int[] frameLimits = { -1, 60, 120, 144 };
@@ -18,6 +19,8 @@ public static class GameSettings
     public static bool Fullscreen => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
     public static bool VSync => PlayerPrefs.GetInt(VSyncKey, QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
     public static int FrameLimit => PlayerPrefs.GetInt(FrameLimitKey, -1);
+
+    public static Language Language => (Language)PlayerPrefs.GetInt(LanguageKey, (int)Language.Spanish);
 
     // Versión corta de la ficha de personaje. Se cambia en la propia ficha
     public static bool ClassSummary => PlayerPrefs.GetInt(ClassSummaryKey, 0) == 1;
@@ -69,6 +72,15 @@ public static class GameSettings
         PlayerPrefs.SetInt(VSyncKey, VSync ? 0 : 1);
         PlayerPrefs.Save();
         Apply();
+    }
+
+    // Pasa al siguiente y hace que todos los textos se vuelvan a leer
+    public static void NextLanguage()
+    {
+        int count = System.Enum.GetValues(typeof(Language)).Length;
+        PlayerPrefs.SetInt(LanguageKey, ((int)Language + 1) % count);
+        PlayerPrefs.Save();
+        Texts.Reload();
     }
 
     public static void ToggleClassSummary()

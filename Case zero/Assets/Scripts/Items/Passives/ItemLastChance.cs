@@ -15,8 +15,8 @@ public class ItemLastChance : SOItem
     private bool used;
 
     public override string PassiveText =>
-        $"Una vez, un golpe mortal te deja con 1 de vida y te hace invulnerable durante {invulnerableTime:0.#} s. Se recarga al matar a un jefe.\n" +
-        $"<b>{(used ? "Gastado" : "Listo")}</b>";
+        Texts.Get("itemPassive.LastChance", invulnerableTime) + "\n" +
+        $"<b>{Texts.Get(used ? "itemPassive.LastChance.used" : "itemPassive.LastChance.ready")}</b>";
 
     public override bool PreventDeath()
     {

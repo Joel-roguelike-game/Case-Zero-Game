@@ -34,18 +34,15 @@ public class BladePassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Al esquivar dejas un eco que dura {echoPrefab.lifetime:0.#} s. Solo puedes dejar uno cada {echoCooldown:0.#} s.\n" +
-               $"El eco imita tus ataques con un {(echoPrefab.echoDamageMultiplier - 1f) * 100f:0.#} % más de daño, sin gastar energía ni munición.\n" +
-               "Cuerpo a cuerpo, el eco golpea a su alrededor, en 360 grados.\n" +
-               $"A distancia, dispara un {echoPrefab.fireRateBonus * 100f:0.#} % más rápido que tú.";
+        return Texts.Get("BladePassive.details", echoPrefab.lifetime, echoCooldown, (echoPrefab.echoDamageMultiplier - 1f) * 100f, echoPrefab.fireRateBonus * 100f);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"El eco y la espera para dejar otro duran {echoCooldown - timeCut:0.#} s, en vez de {echoCooldown:0.#} s.",
-        $"El eco hace un {(upgradedEchoDamage - 1f) * 100f:0.#} % más de daño, en vez de un {(echoPrefab.echoDamageMultiplier - 1f) * 100f:0.#} %.",
-        $"El eco llega {extraReach:0.#} m más lejos cuerpo a cuerpo y dispara un {upgradedFireRate * 100f:0.#} % más rápido que tú, en vez de un {echoPrefab.fireRateBonus * 100f:0.#} %.",
-        $"Cada enemigo que mata tu eco te da un {killAmmoPart * 100f:0.#} % de tu munición máxima y un {killStaminaPart * 100f:0.#} % de tu energía máxima."
+        Texts.Get("BladePassive.upgrade1", echoCooldown - timeCut, echoCooldown),
+        Texts.Get("BladePassive.upgrade2", (upgradedEchoDamage - 1f) * 100f, (echoPrefab.echoDamageMultiplier - 1f) * 100f),
+        Texts.Get("BladePassive.upgrade3", extraReach, upgradedFireRate * 100f, echoPrefab.fireRateBonus * 100f),
+        Texts.Get("BladePassive.upgrade4", killAmmoPart * 100f, killStaminaPart * 100f)
     };
 
     private float GetEchoCooldown(PlayerStats stats) => stats.PassiveUpgrades >= 1 ? echoCooldown - timeCut : echoCooldown;
@@ -60,7 +57,7 @@ public class BladePassive : SOClassPassive
             return null;
 
         float left = Mathf.Max(0f, next - Time.time);
-        return new ClassMeter("Eco", left, GetEchoCooldown(stats), Color.black) { seconds = left, textColor = Color.white };
+        return new ClassMeter(Texts.Get("BladePassive.bar"), left, GetEchoCooldown(stats), Color.black) { seconds = left, textColor = Color.white };
     }
 
     public override void Activate(PlayerStats stats)

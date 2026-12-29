@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ef08e41828d095b339c7c3f037e2834, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WhusAI
-  bossName: "\xC1ngel Fantasmal: Whus"
   stopDistance: 3
   attackInterval: 1.5
   attacksInARow: 3

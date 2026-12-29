@@ -63,7 +63,7 @@ public class ReplaceScreen : MonoBehaviour
             SOItem item = items.Items[i];
             buttons[i].interactable = false;
             icons[i].sprite = item.Icon;
-            labels[i].text = RarityInfo.Paint(item.itemName, item.rarity);
+            labels[i].text = RarityInfo.Paint(item.DisplayName, item.rarity);
         }
     }
 
@@ -123,13 +123,13 @@ public class ReplaceScreen : MonoBehaviour
 
     private void Build(RectTransform screen, Color buttonColor)
     {
-        newPanel = CreatePanel(screen, "Nuevo", -PanelX);
-        oldPanel = CreatePanel(screen, "Lo dejas en el suelo", PanelX);
+        newPanel = CreatePanel(screen, Texts.Get("replace.new"), -PanelX);
+        oldPanel = CreatePanel(screen, Texts.Get("replace.old"), PanelX);
 
         for (int i = 0; i < PlayerItems.MaxItems; i++)
             BuildButton(screen, i, buttonColor);
 
-        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", "No cambiar ninguno", false, buttonColor, Close);
+        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", Texts.Get("replace.leave"), false, buttonColor, Close);
     }
 
     private static ItemPanel CreatePanel(RectTransform screen, string caption, float x)

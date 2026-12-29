@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b46234c43fb54e040853d28841751866, type: 3}
   m_Name: Zhex Active
   m_EditorClassIdentifier: Assembly-CSharp::ZhexActive
-  abilityName: "Ritual"
-  description: "Te quedas quieto un momento y creas en el cursor una zona que hiere una vez a cada enemigo que la toca y te da Hambre. Dentro, los enemigos van m\xE1s lentos y sus heridas no dejan de sangrar."
   focusCost: 250
   cooldown: 12
   castTime: 0.75

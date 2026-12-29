@@ -17,7 +17,7 @@ public class ItemChainShot : SOItem
     public float range = 5f;
 
     public override string PassiveText =>
-        $"Cada impacto de tu arma a distancia daña también a otro enemigo a {range:0.#} m o menos: un {damagePercent:0.#} % de ese daño.";
+        Texts.Get("itemPassive.ChainShot", range, damagePercent);
 
     public override void OnHit(DamageContext ctx, bool hadDot)
     {

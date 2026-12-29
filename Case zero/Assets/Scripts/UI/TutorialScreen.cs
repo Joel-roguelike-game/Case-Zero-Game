@@ -12,7 +12,7 @@ using static UIBuilder;
  * GameMenu la abre desde el menú principal y desde la pausa.
  *
  * Los textos se escriben al abrirlos: así llevan las teclas que use el jugador y los valores
- * del juego. Un apartado nuevo es una línea más en sections.
+ * del juego. Un apartado nuevo es una línea más en sections y sus textos en Tutorial.txt.
  */
 public class TutorialScreen : MonoBehaviour
 {
@@ -25,16 +25,16 @@ public class TutorialScreen : MonoBehaviour
 
     private static readonly Rect TextArea = new Rect(230f, -20f, 1140f, 650f);
 
-    private static readonly (string title, Func<string> getText)[] sections =
+    private static readonly (string titleKey, Func<string> getText)[] sections =
     {
-        ("Controles", GetControls),
-        ("Combate", GetCombat),
-        ("Defensa", GetDefense),
-        ("Habilidades y focus", GetSkills),
-        ("Pociones y munición", GetSupplies),
-        ("La run y las salas", GetRun),
-        ("Niveles y pistas", GetProgress),
-        ("Objetos y maletines", GetItems)
+        ("tutorial.controls", GetControls),
+        ("tutorial.combat", GetCombat),
+        ("tutorial.defense", GetDefense),
+        ("tutorial.skills", GetSkills),
+        ("tutorial.supplies", GetSupplies),
+        ("tutorial.run", GetRun),
+        ("tutorial.progress", GetProgress),
+        ("tutorial.items", GetItems)
     };
 
     private readonly TextMeshProUGUI[] buttonTexts = new TextMeshProUGUI[sections.Length];
@@ -56,7 +56,7 @@ public class TutorialScreen : MonoBehaviour
 
     private void ShowSection(int index)
     {
-        text.text = sections[index].getText();
+        text.text = Style(sections[index].getText());
 
         for (int i = 0; i < buttonTexts.Length; i++)
             buttonTexts[i].color = i == index ? MenuLayout.AccentColor : Color.white;
@@ -66,122 +66,61 @@ public class TutorialScreen : MonoBehaviour
     // TEXTOS
     // =========================
 
-    private static string Title(string title) => $"<size=120%><color={TitleColor}>{title}</color></size>\n";
-
-    private static string Key(GameControl control) => $"<color={KeyColor}>{ControlBindings.GetKeyName(control)}</color>";
+    private static string Key(GameControl control) => $"<k>{ControlBindings.GetKeyName(control)}</k>";
 
     private static PlayerStats Player => FindFirstObjectByType<PlayerStats>();
 
+    // En los archivos de texto, <t> marca un título y <k> una tecla
+    private static string Style(string text) => text
+        .Replace("<t>", $"<size=120%><color={TitleColor}>").Replace("</t>", "</color></size>")
+        .Replace("<k>", $"<color={KeyColor}>").Replace("</k>", "</color>");
+
     private static string GetControls()
     {
-        string line = Title("Controles");
-        line += $"Moverse: {Key(GameControl.Up)}, {Key(GameControl.Left)}, {Key(GameControl.Down)}, {Key(GameControl.Right)}\n";
-        line += "Apuntar: el ratón\n";
+        string actions = "";
 
         for (GameControl control = GameControl.Melee; control <= GameControl.Stats; control++)
-            line += $"{ControlBindings.GetLabel(control)}: {Key(control)}\n";
+            actions += $"{ControlBindings.GetLabel(control)}: {Key(control)}\n";
 
-        return line + $"Pausa: <color={KeyColor}>Escape</color>\n\nLas teclas se cambian en Configuración, Controles.";
+        return Texts.Get("tutorial.controls.text", Key(GameControl.Up), Key(GameControl.Left), Key(GameControl.Down), Key(GameControl.Right), actions.TrimEnd());
     }
 
-    private static string GetCombat() =>
-        Title("Atacar") +
-        $"- {Key(GameControl.Ranged)}: dispara hacia el ratón. Gasta munición. Al disparar seguido se pierde precisión, y se recupera al parar.\n" +
-        $"- {Key(GameControl.Melee)}: golpea cuerpo a cuerpo hacia el ratón. Gasta energía, y alcanza a todos los enemigos de la zona.\n" +
-        "- Puedes mantener pulsado el botón para seguir atacando.\n" +
-        "- La energía es la segunda barra. Se recupera sola mientras no atacas, esquivas ni bloqueas.\n\n" +
-        Title("Estabilidad") +
-        $"Es la barra que hay bajo la vida del enemigo. Cada golpe la baja según el arma. Al vaciarse se rompe durante 5 s, y en ese tiempo recibe x{Player.stabilityMultiplier.Current:0.##} de daño. " +
-        "Además pierde el ataque que preparaba y no se mueve ni ataca durante 2 s. Los jefes aguantan sin pararse.\n\n" +
-        Title("Críticos") +
-        "Algunos golpes hacen más daño al azar. La probabilidad y el daño se ven en el panel de estadísticas " +
-        $"({Key(GameControl.Stats)}).";
+    private static string GetCombat() => Texts.Get("tutorial.combat.text",
+        Key(GameControl.Ranged), Key(GameControl.Melee), Player.stabilityMultiplier.Current, Key(GameControl.Stats));
 
     private static string GetDefense()
     {
         PlayerMovement movement = Player.GetComponent<PlayerMovement>();
 
-        return Title("Esquivar") +
-            $"- {Key(GameControl.Dodge)} mientras te mueves: un impulso rápido en esa dirección.\n" +
-            $"- Cuesta 20 de energía. Eres invulnerable durante {movement.dashInvulnerability:0.##} s.\n\n" +
-            Title("Parry") +
-            $"- {Key(GameControl.Parry)} justo antes de que te golpeen: bloquea los ataques durante {movement.parryInvulnerability:0.##} s.\n" +
-            $"- Cuesta {movement.parryStaminaCost:0.#} de energía.\n" +
-            $"- Si bloqueas un ataque, tu siguiente golpe a ese enemigo hace x{Player.parryMultiplier.Current:0.##} de daño y quita x{PlayerAttack.ParryStabilityMultiplier:0.##} de estabilidad, y él se queda 1 s sin moverse ni atacar. Los jefes no se paran.\n" +
-            "- Mientras dura la cámara lenta de un parry con éxito puedes esquivar una vez sin espera. Gasta energía, como siempre, y termina con la cámara lenta.\n\n" +
-            Title("Ten en cuenta") +
-            $"- Esquivar y hacer parry comparten la espera: usar uno bloquea los dos durante unos {movement.dashCooldown:0.##} s.\n" +
-            "- Tocar a un enemigo hace daño.\n" +
-            "- Un destello amarillo sobre un enemigo avisa de que va a golpear, embestir o disparar.\n" +
-            "- El daño de un parry y el de la estabilidad rota no se suman: cuenta el mayor.";
+        return Texts.Get("tutorial.defense.text", Key(GameControl.Dodge), movement.dashInvulnerability,
+            Key(GameControl.Parry), movement.parryInvulnerability, movement.parryStaminaCost,
+            Player.parryMultiplier.Current, PlayerAttack.ParryStabilityMultiplier, movement.dashCooldown);
     }
 
-    private static string GetSkills() =>
-        Title("Pasiva y activa") +
-        "- Cada personaje tiene una pasiva, que funciona sola, y una activa. Se leen en su ficha al elegirlo.\n" +
-        $"- {Key(GameControl.Ability)}: usa la activa. Cuesta focus y después hay que esperar unos segundos.\n\n" +
-        Title("Focus") +
-        "- Es el círculo de abajo a la derecha. La activa está lista cuando se llena.\n" +
-        "- Se gana al herir y al matar enemigos. Los más peligrosos dan más.\n" +
-        "- Los jefes dan focus por cada 1 % de vida que les quitas.\n" +
-        "- Cuantos más enemigos hay en la sala, menos da cada uno.\n" +
-        "- Los enemigos invocados por otros no dan nada.";
+    private static string GetSkills() => Texts.Get("tutorial.skills.text", Key(GameControl.Ability));
 
     private static string GetSupplies()
     {
         PlayerPotions potions = Player.Potions;
 
-        return Title("Pociones") +
-            $"- {Key(GameControl.Potion)}: bebe una. Cura {potions.healAmount:0.#} de vida en {potions.healTime:0.#} s, después de beberla.\n" +
-            $"- Beber tarda {potions.drinkTime:0.#} s. Mientras tanto vas un {potions.moveSlow * 100f:0.#} % más lento y no puedes atacar, hacer parry ni usar la activa. Sí puedes esquivar.\n" +
-            $"- Tienes {potions.maxPotions}. El doctor de las salas de descanso las rellena gratis.\n\n" +
-            Title("Munición") +
-            "- No se recarga sola. Sin munición solo puedes golpear cuerpo a cuerpo.\n" +
-            "- Sale de las cajas, que se rompen con un ataque, y a veces de los enemigos.\n" +
-            "- El vendedor de las salas de descanso también la vende. Sube de precio con cada compra.\n\n" +
-            Title("Oro") +
-            "- Sale de las cajas y de algunos enemigos. Sirve para comprar munición, pistas y objetos al vendedor, y para cambiar las cartas de una pista.\n" +
-            "- Se pierde al terminar la run. Una parte se convierte en conocimiento, que es permanente.";
+        return Texts.Get("tutorial.supplies.text", Key(GameControl.Potion), potions.healAmount, potions.healTime,
+            potions.drinkTime, potions.moveSlow * 100f, potions.maxPotions);
     }
 
-    private static string GetRun() =>
-        Title("La run") +
-        $"- Baja {SOProgression.Current.floorLevels.Length} pisos. Si mueres, empiezas otra desde el principio.\n" +
-        "- Al salir del lobby eliges contra qué facción vas. Sus jefes esperan al final de los pisos pares.\n" +
-        "- Tras cada jefe decides si sigues contra su facción. Seguir da Obsesión: más experiencia, pero también desventajas y enemigos nuevos. Cambiar la quita.\n" +
-        $"- Al limpiar una sala se abren puertas. Acércate a una y pulsa {Key(GameControl.Interact)}. Cada puerta dice qué sala hay detrás.\n" +
-        "- Los enemigos son más fuertes en cada piso.\n\n" +
-        Title("Salas") +
-        "- Combate: elimina todas las oleadas. Una marca en el suelo avisa de dónde va a aparecer cada enemigo.\n" +
-        "- Supervivencia: aguanta hasta que se acabe el tiempo. Si matas a todos, los siguientes llegan antes y queda menos.\n" +
-        "- Descanso: sin enemigos, con un doctor y un vendedor. Hay una al empezar cada piso, desde el 2, y otra antes del último jefe.\n" +
-        $"- Herrero: aparece en los descansos cuando puedes evolucionar un arma. {GetEvolutions()}\n" +
-        "- Final de piso: una supervivencia más dura en los impares y un jefe en los pares.\n\n" +
-        Title("Jefes") +
-        "Cambian al bajar del 80, 60, 40 y 20 % de vida: llaman a ayudantes, mejoran sus ataques o van más rápido.";
-
-    private static string GetEvolutions()
+    private static string GetRun()
     {
         SOProgression progression = SOProgression.Current;
-        return $"La primera, desde el piso {progression.evolutionFloors[0]} y el nivel {progression.evolutionLevels[0]}; la segunda, desde el piso {progression.evolutionFloors[1]} y el nivel {progression.evolutionLevels[1]}.";
+
+        return Texts.Get("tutorial.run.text", progression.floorLevels.Length, Key(GameControl.Interact),
+            progression.evolutionFloors[0], progression.evolutionLevels[0], progression.evolutionFloors[1], progression.evolutionLevels[1]);
     }
 
     private static string GetProgress()
     {
         SOProgression progression = SOProgression.Current;
 
-        return Title("Niveles") +
-            "- Matar enemigos da experiencia. El nivel se ve junto a tus barras.\n" +
-            $"- Cada nivel suma un {progression.statsPerLevel * 100f:0.#} % de tu vida y tu daño iniciales. El máximo es el {progression.maxLevel}.\n" +
-            $"- El daño que suma cada nivel va creciendo: desde el {progression.damageStepFullLevel}, x{progression.damageStepGrowth:0.#}.\n" +
-            "- Los niveles duran lo que dura la run.\n\n" +
-            Title("Pistas") +
-            $"- Al limpiar la sala eliges una mejora entre {progression.cluesOffered} por cada nivel que hayas subido.\n" +
-            "- Hay cinco rarezas: común, rara, única, legendaria y reliquia. Cuanto más nivel tienes, mejores salen.\n" +
-            $"- Si no te gustan, puedes cambiarlas por oro. Cuesta {progression.rerollCost} la primera vez y sube cada vez que las cambias. Al elegir una, vuelve al principio.\n" +
-            "- El vendedor también las vende. Cada una sube el precio de la siguiente hasta que sales de la sala.\n\n" +
-            Title("Estadísticas") +
-            $"{Key(GameControl.Stats)} abre un panel con tus valores actuales, con todas las mejoras.";
+        return Texts.Get("tutorial.progress.text", progression.statsPerLevel * 100f, progression.maxLevel,
+            progression.damageStepFullLevel, progression.damageStepGrowth, progression.cluesOffered, progression.rerollCost, Key(GameControl.Stats));
     }
 
     private static string GetItems()
@@ -194,19 +133,10 @@ public class TutorialScreen : MonoBehaviour
             int from = progression.firstItemFloors[(int)rarity];
             float first = progression.GetItemChance(rarity, from);
             float last = progression.GetItemChance(rarity, progression.floorLevels.Length);
-            chances += $"- {RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity)}: {first:0.#} % en el piso {from} y {last:0.#} % en el último.\n";
+            chances += Texts.Get("tutorial.items.chance", RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity), first, from, last) + "\n";
         }
 
-        return Title("Maletines") +
-            $"- Dan oro y un objeto. Se abren con {Key(GameControl.Interact)}.\n" +
-            "- Hay uno en cada sala de descanso, uno al derrotar a cada jefe y otros repartidos por el piso.\n" +
-            "- Los despachos son salas sin enemigos, con cajas y un maletín.\n\n" +
-            Title("Objetos") +
-            "- El vendedor ofrece tres. Cuestan más cuanto mejor es su rareza.\n" +
-            $"- Puedes llevar {PlayerItems.MaxItems}. Duran lo que dura la run, y no salen repetidos.\n" +
-            $"- Se recogen con {Key(GameControl.Interact)}. Si no te queda hueco, eliges cuál cambias y ese se queda en el suelo. Al salir de la sala se pierde.\n" +
-            "- Pon el ratón encima, sin atacar, para ver qué hace. En el suelo sale al momento; si ya lo llevas, tras 1 s.\n\n" +
-            Title("Rarezas") + chances;
+        return Texts.Get("tutorial.items.text", Key(GameControl.Interact), PlayerItems.MaxItems, chances);
     }
 
     // =========================
@@ -220,11 +150,11 @@ public class TutorialScreen : MonoBehaviour
             int index = i;
             RectTransform rect = CreateRect("Section" + i, screen);
             Place(rect, Center, new Vector2(-585f, FirstButtonY - (ButtonSpacing * i)), ButtonSize);
-            Button button = AddButton(rect, sections[i].title, 30f, buttonColor, () => ShowSection(index));
+            Button button = AddButton(rect, Texts.Get(sections[i].titleKey), 30f, buttonColor, () => ShowSection(index));
             buttonTexts[i] = button.GetComponentInChildren<TextMeshProUGUI>();
         }
 
         text = MenuLayout.AddPanelText(MenuLayout.AddPanel(screen, TextArea), 28f);
-        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("menu.back"), false, buttonColor, onBack);
     }
 }

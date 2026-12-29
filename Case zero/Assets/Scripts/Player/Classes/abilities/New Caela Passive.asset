@@ -12,8 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6bb358f7872bf4f4f80ede86851570e0, type: 3}
   m_Name: New Caela Passive
   m_EditorClassIdentifier: Assembly-CSharp::CaelaPassive
-  abilityName: "Esp\xEDritu luchador"
-  description: "Tu parry cuesta muy poca energ\xEDa y, si bloqueas un ataque, vuelves a tenerlo antes. Cada parry con \xE9xito te da una carga de \xCDmpetu, que aumenta tu da\xF1o y lo fuerte que pegas a quien acabas de bloquear. Si dejas de hacer parries, las cargas se pierden poco a poco."
   parryCostPercent: 25
   successCooldown: 0.7
   maxCharges: 8

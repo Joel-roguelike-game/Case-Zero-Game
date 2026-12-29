@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af1c0dce74cfaef1d0c22cd73e0cdb8e, type: 3}
   m_Name: Item_LiarMask
   m_EditorClassIdentifier: Assembly-CSharp::ItemDecoy
-  itemName: "M\xE1scara de Liar"
   build: 2
   rarity: 4
   stats:

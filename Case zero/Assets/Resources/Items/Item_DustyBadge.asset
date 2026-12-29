@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d8fc1fdf61fae6610bb254482ab712f1, type: 3}
   m_Name: Item_DustyBadge
   m_EditorClassIdentifier: Assembly-CSharp::ItemRoomFocus
-  itemName: Chapa de detective polvorienta
   build: 3
   rarity: 2
   stats:

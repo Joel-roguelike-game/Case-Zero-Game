@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fb9185b7c3e005c74aa5b82390aae63, type: 3}
   m_Name: Item_SeniorBadge
   m_EditorClassIdentifier: Assembly-CSharp::ItemKillBoost
-  itemName: Chapa de detective senior
   build: 3
   rarity: 3
   stats:

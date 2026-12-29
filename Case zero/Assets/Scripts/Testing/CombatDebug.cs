@@ -691,9 +691,9 @@ public static partial class CombatDebug
             error = $"no recupera la precisión tras {elapsed:F1} s ({spread:F1})";
 
         if (error != null)
-            Fail($"{weapon.weaponName}: {error}");
+            Fail($"{weapon.DisplayName}: {error}");
         else if (weapon.maxSpread > weapon.minSpread && spread >= weapon.maxSpread - 0.01f)
-            PassCase(CaseSpread, $"{weapon.weaponName}: de {weapon.minSpread:F0} a {spread:F0} grados");
+            PassCase(CaseSpread, $"{weapon.DisplayName}: de {weapon.minSpread:F0} a {spread:F0} grados");
 
         lastShotWeapon = weapon;
         lastShotTime = Time.time;
@@ -993,11 +993,9 @@ public static partial class CombatDebug
 
         if (run == null)
             error = "no existe RunManager";
-        else if (!text.Contains($"Daño total: {run.DamageDealt:F0}\n"))
-            error = $"el daño no es {run.DamageDealt:F0}";
-        else if (!text.Contains($"Enemigos asesinados: {killsCounted}\n"))
-            error = $"las bajas no son {killsCounted}";
-        else if (!text.Contains($"{SaveSystem.KnowledgeName}: +{player.goldEarned / 100}"))
+        else if (!text.Contains(Texts.Get("run.statistics", $"{run.DamageDealt:F0}", killsCounted, player.goldEarned)))
+            error = $"deberían leerse {run.DamageDealt:F0} de daño, {killsCounted} bajas y {player.goldEarned} de oro";
+        else if (!text.Contains(Texts.Get("run.knowledge", "+" + GetExpectedKnowledge(player.goldEarned))))
             error = $"con {player.goldEarned} de oro el conocimiento no es {player.goldEarned / 100}";
 
         string shown = text.Replace("\n", ", ");
@@ -1049,7 +1047,7 @@ public static partial class CombatDebug
 
         if (!run.RunStarted)
         {
-            if (doors.Count != 1 || doors[0].Room.roomName != "Inicial")
+            if (doors.Count != 1 || GetKind(doors[0].Room) != "Room_Start")
                 Fail($"Lobby: hay {doors.Count} puertas y debería haber una, a la sala inicial");
 
             return;
@@ -1057,15 +1055,15 @@ public static partial class CombatDebug
 
         // Impar: jefe, porque la lista empieza en 0 con el piso 1
         int floorEnd = System.Array.IndexOf(floorEnds, run.RoomNumber + 1);
-        string onlyRoom = floorEnd < 0 ? null : floorEnd % 2 == 1 ? "Jefe" : "Supervivencia mejorada";
+        string onlyRoom = floorEnd < 0 ? null : floorEnd % 2 == 1 ? "Boss" : "Room_SurvivalPlus";
 
         if (System.Array.IndexOf(restRooms, run.RoomNumber + 1) >= 0)
-            onlyRoom = "Descanso";
+            onlyRoom = "Room_Rest";
 
         if (run.RoomNumber == floorEnds[^1])
-            onlyRoom = "Lobby";
+            onlyRoom = "Room_Lobby";
 
-        if (onlyRoom != null && (doors.Count != 1 || doors[0].Room.roomName != onlyRoom))
+        if (onlyRoom != null && (doors.Count != 1 || GetKind(doors[0].Room) != onlyRoom))
             error = $"tras la sala {run.RoomNumber} solo debería haber una, a {onlyRoom}, y hay {doors.Count}";
         else if (onlyRoom == null && doors.Count is < 1 or > 3)
             error = $"hay {doors.Count} y deberían ser de 1 a 3";
@@ -1074,16 +1072,16 @@ public static partial class CombatDebug
         {
             Vector3 position = door.transform.position;
 
-            if (!options.Add(door.Room.roomName))
-                error = $"{door.Room.roomName} está repetida";
+            if (!options.Add(door.Room.DisplayName))
+                error = $"{door.Room.DisplayName} está repetida";
             else if (door.Room == run.Combat.room && door.Room is not SORoomWaves)
-                error = $"{door.Room.roomName} es la sala actual";
-            else if (onlyRoom == null && door.Room.roomName is not ("Combate" or "Supervivencia" or "Despacho" or "Escena del crimen"))
-                error = $"{door.Room.roomName} no puede salir tras la sala {run.RoomNumber}";
+                error = $"{door.Room.DisplayName} es la sala actual";
+            else if (onlyRoom == null && GetKind(door.Room) is not ("Room_Basic" or "Room_Survival" or "Room_Office" or "Room_CrimeScene"))
+                error = $"{door.Room.DisplayName} no puede salir tras la sala {run.RoomNumber}";
             else if (position.y < bounds.max.y || position.x < bounds.min.x || position.x > bounds.max.x)
-                error = $"{door.Room.roomName} no está en la pared superior";
+                error = $"{door.Room.DisplayName} no está en la pared superior";
             else if (doors.Exists(other => other != door && Mathf.Abs(other.transform.position.x - position.x) < 4.4f))
-                error = $"{door.Room.roomName} está pegada a otra puerta";
+                error = $"{door.Room.DisplayName} está pegada a otra puerta";
         }
 
         doorsFailed = error != null;
@@ -1092,12 +1090,16 @@ public static partial class CombatDebug
             Fail($"Puertas: {error}");
     }
 
+    // El nombre del asset, que no cambia con el idioma. Todas las de jefe cuentan como la misma
+    private static string GetKind(SORoom room) => room is SORoomBoss ? "Boss" : room.name;
+
     // "Piso: 2 de 8" y "Sala: 3 de 8", con las cuentas propias
-    private static string GetExpectedPlace(int roomNumber)
+    private static string GetExpectedPlace(int roomNumber, int kills)
     {
         int index = System.Array.FindIndex(floorEnds, end => roomNumber <= end);
         int before = index > 0 ? floorEnds[index - 1] : 0;
-        return $"Piso: {index + 1} de 8\nSala: {roomNumber - before} de {floorEnds[index] - before}\n";
+        string time = RunManager.FormatTime(RunManager.Instance.RunTime);
+        return Texts.Get("run.summary", time, kills, index + 1, 8, roomNumber - before, floorEnds[index] - before) + "\n";
     }
 
     private static void CheckRoomEntered(RunManager run)
@@ -1112,7 +1114,7 @@ public static partial class CombatDebug
         if (run.RoomNumber != roomLeft + 1)
             error = $"pasa de la sala {roomLeft} a la {run.RoomNumber}";
         else if (run.Combat.room != chosenRoom)
-            error = $"entra en {run.Combat.room.roomName} y la puerta era {chosenRoom.roomName}";
+            error = $"entra en {run.Combat.room.DisplayName} y la puerta era {chosenRoom.DisplayName}";
         else if (EnemyCombat.Alive.Count > 0 && run.Combat.room is not SORoomCrimeScene)
             error = $"quedan {EnemyCombat.Alive.Count} enemigos";
         else if (player.transform.position.y > entrance + 3f)
@@ -1121,8 +1123,8 @@ public static partial class CombatDebug
             error = "los controles o el tiempo siguen detenidos";
         else if (player.pClass != classLeft)
             error = $"la clase cambia de {classLeft.name} a {player.pClass.name}";
-        else if (begins && (!run.RunStarted || run.Combat.room.roomName != "Inicial" || run.RunTime > 0f))
-            error = $"la run no empieza en la sala inicial y a cero: {run.Combat.room.roomName}, {run.RunTime:F1} s";
+        else if (begins && (!run.RunStarted || GetKind(run.Combat.room) != "Room_Start" || run.RunTime > 0f))
+            error = $"la run no empieza en la sala inicial y a cero: {run.Combat.room.DisplayName}, {run.RunTime:F1} s";
         else if (!begins && (player.currentAmmo != ammoLeft || player.currentHp < hpLeft - 0.01f))
             error = $"el jugador no conserva lo suyo: vida {hpLeft:F0} -> {player.currentHp:F0}, munición {ammoLeft} -> {player.currentAmmo}";
 
@@ -1136,7 +1138,7 @@ public static partial class CombatDebug
         else if (run.RoomNumber == floorEnds[1] && run.Combat.room is SORoomBoss)
             PassCase(CaseBossDoor, "la última sala del piso 2 es la del jefe");
         else
-            PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.roomName}. {GetPlayerValues()}");
+            PassCase(CaseNextRoom, $"sala {run.RoomNumber}, {run.Combat.room.DisplayName}. {GetPlayerValues()}");
     }
 
     /*
@@ -1158,10 +1160,8 @@ public static partial class CombatDebug
             error = $"tiempo {run.RunTime:F1} s y han pasado {timeCounted:F1} s";
         else if (!text.Contains(RunManager.FormatTime(run.RunTime)))
             error = "el tiempo no se ve";
-        else if (!text.Contains($"Bajas: {killsCounted}\n"))
-            error = $"las bajas no son {killsCounted}";
-        else if (!text.Contains(GetExpectedPlace(roomsCounted)))
-            error = $"en la sala {roomsCounted} de la run debería leerse {GetExpectedPlace(roomsCounted).Replace("\n", " ")}";
+        else if (!text.Contains(GetExpectedPlace(roomsCounted, killsCounted)))
+            error = $"en la sala {roomsCounted} de la run debería leerse {GetExpectedPlace(roomsCounted, killsCounted).Replace("\n", " ")}";
 
         string shown = text.Replace("\n", ", ");
 
@@ -1409,7 +1409,7 @@ public static partial class CombatDebug
                 {
                     CheckRunEnd(menu);
 
-                    if (menu.RunEndTitle == "Run completada" && RunManager.Instance.RoomNumber == floorEnds[^1])
+                    if (menu.RunEndTitle == Texts.Get("end.complete") && RunManager.Instance.RoomNumber == floorEnds[^1])
                         PassCase(CaseRunComplete, "la puerta termina la run y salen las estadísticas");
                 }
 
@@ -1744,31 +1744,31 @@ public static partial class CombatDebug
 
     private static string CheckStatsPanel(StatsPanel panel, string moment)
     {
-        (string label, string value)[] expected =
+        (string stat, string value)[] expected =
         {
-            ("Daño cuerpo a cuerpo", $"{player.caCDmg.Current:0.##}"),
-            ("Daño a distancia", $"{player.distDmg.Current:0.##}"),
-            ("Probabilidad de crítico", $"{player.critChance.Current:0.##} %"),
-            ("Daño crítico", $"{player.critDamage.Current:0.##} %"),
-            ("Vel. de ataque CaC", $"{player.atkSpeedCaC.Current * 100f:0.##} %"),
-            ("Vel. de ataque a distancia", $"{player.atkSpeedDist.Current * 100f:0.##} %"),
-            ("Velocidad de movimiento", $"{player.moveSpeed.Current:0.##}"),
-            ("Ganancia de focus", $"x{player.focusGain.Current:0.##}"),
-            ("Regeneración de energía", $"{player.staminaRegen.Current * 10f:0.##} /s"),
-            ("Multiplicador de parry", $"x{player.parryMultiplier.Current:0.##}"),
-            ("Mult. de rotura de estabilidad", $"x{player.stabilityMultiplier.Current:0.##}")
+            ("MeleeDamage", $"{player.caCDmg.Current:0.##}"),
+            ("RangedDamage", $"{player.distDmg.Current:0.##}"),
+            ("CritChance", $"{player.critChance.Current:0.##} %"),
+            ("CritDamage", $"{player.critDamage.Current:0.##} %"),
+            ("MeleeSpeed", $"{player.atkSpeedCaC.Current * 100f:0.##} %"),
+            ("RangedSpeed", $"{player.atkSpeedDist.Current * 100f:0.##} %"),
+            ("MoveSpeed", $"{player.moveSpeed.Current:0.##}"),
+            ("FocusGain", $"x{player.focusGain.Current:0.##}"),
+            ("StaminaRegen", $"{player.staminaRegen.Current * 10f:0.##} /s"),
+            ("ParryMultiplier", $"x{player.parryMultiplier.Current:0.##}"),
+            ("StabilityMultiplier", $"x{player.stabilityMultiplier.Current:0.##}")
         };
 
-        foreach (var stat in expected)
+        foreach (var row in expected)
         {
-            Transform value = panel.transform.Find($"Panel/{stat.label}/Value");
+            Transform value = panel.transform.Find($"Panel/{row.stat}/Value");
             string shown = value != null ? value.GetComponent<TMP_Text>().text : "nada";
 
             if (value != null && value.parent.Find("Icon").GetComponent<Image>().sprite == null)
-                return $"{stat.label} no tiene icono";
+                return $"{row.stat} no tiene icono";
 
-            if (shown != stat.value)
-                return $"{moment}, {stat.label} muestra \"{shown}\" y debería mostrar \"{stat.value}\"";
+            if (shown != row.value)
+                return $"{moment}, {row.stat} muestra \"{shown}\" y debería mostrar \"{row.value}\"";
         }
 
         return null;

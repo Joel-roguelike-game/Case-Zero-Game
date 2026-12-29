@@ -14,7 +14,7 @@ public class ItemSpeedToAttack : SOItem
     public float convertedPercent = 50f;
 
     public override string PassiveText =>
-        $"Un {convertedPercent:0.#} % de la velocidad de movimiento extra que tengas se suma a tu velocidad de ataque cuerpo a cuerpo y a distancia.";
+        Texts.Get("itemPassive.SpeedToAttack", convertedPercent);
 
     // Ir más lento de lo normal no quita velocidad de ataque
     public override void Tick()

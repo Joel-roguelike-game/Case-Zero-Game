@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d423cf3baf98e8620676fe401aec2bbe, type: 3}
   m_Name: Item_UnbreakableHeart
   m_EditorClassIdentifier: Assembly-CSharp::ItemLastChance
-  itemName: "Coraz\xF3n inquebrantable"
   build: 4
   rarity: 3
   stats:

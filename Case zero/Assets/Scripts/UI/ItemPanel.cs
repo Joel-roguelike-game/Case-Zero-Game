@@ -72,7 +72,7 @@ public class ItemPanel : MonoBehaviour
         Shown = item;
         Color color = RarityInfo.GetColor(item.rarity);
         border.color = color;
-        nameText.text = item.itemName;
+        nameText.text = item.DisplayName;
         rarityText.text = RarityInfo.GetItemName(item.rarity);
         rarityText.color = color;
         statsText.text = item.StatsText;

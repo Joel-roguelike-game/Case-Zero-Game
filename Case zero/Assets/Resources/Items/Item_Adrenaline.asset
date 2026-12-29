@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f29c5dd1edbd41fc9403d205354def62, type: 3}
   m_Name: Item_Adrenaline
   m_EditorClassIdentifier: Assembly-CSharp::ItemKillStacks
-  itemName: Adrenalina
   build: 2
   rarity: 2
   stats:

@@ -97,7 +97,7 @@ public class ShopScreen : MonoBehaviour
 
         bool isFull = vendor.AmmoAmount == 0;
         ammo.button.interactable = vendor.CanBuyAmmo;
-        ammo.label.text = isFull ? "Munición llena" : $"Comprar munición ({vendor.AmmoAmount}";
+        ammo.label.text = isFull ? Texts.Get("shop.ammoFull") : $"{Texts.Get("shop.buyAmmo")} ({vendor.AmmoAmount}";
         ammoIcon.SetActive(!isFull);
         ammoEnd.SetActive(!isFull);
         ammo.price.text = vendor.AmmoPrice.ToString();
@@ -124,12 +124,12 @@ public class ShopScreen : MonoBehaviour
         card.border.color = offer.isSold ? MenuLayout.LineColor : color;
         card.icon.sprite = item.Icon;
         card.icon.color = offer.isSold ? new Color(1f, 1f, 1f, 0.3f) : Color.white;
-        card.itemName.text = item.itemName;
+        card.itemName.text = item.DisplayName;
         card.itemName.color = color;
         card.rarity.text = RarityInfo.GetItemName(item.rarity);
 
         bool hasPrice = !offer.isSold && !isOwned;
-        card.price.text = hasPrice ? offer.Price.ToString() : offer.isSold ? "Vendido" : "Ya lo llevas";
+        card.price.text = hasPrice ? offer.Price.ToString() : offer.isSold ? Texts.Get("shop.sold") : Texts.Get("shop.owned");
         card.price.color = hasPrice ? GoldColor : NextColor;
         card.coin.SetActive(hasPrice);
     }
@@ -191,7 +191,7 @@ public class ShopScreen : MonoBehaviour
     private void Build(RectTransform screen, Color buttonColor, UnityAction onClose)
     {
         clue = BuildPriceButton(screen, "Clue", -OfferX, buttonColor, BuyClue);
-        clue.label.text = "Comprar pista aleatoria";
+        clue.label.text = Texts.Get("shop.buyClue");
 
         ammo = BuildPriceButton(screen, "Ammo", OfferX, buttonColor, BuyAmmo);
         Transform ammoRow = ammo.label.transform.parent;
@@ -202,7 +202,7 @@ public class ShopScreen : MonoBehaviour
         for (int i = 0; i < Vendor.MaxOffers; i++)
             BuildCard(screen, i, buttonColor);
 
-        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onClose);
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("menu.back"), false, buttonColor, onClose);
 
         // Lo que tiene el jugador, enfrente del botón de volver
         RectTransform wallet = AddRow(screen, "Wallet", TextAnchor.MiddleRight);

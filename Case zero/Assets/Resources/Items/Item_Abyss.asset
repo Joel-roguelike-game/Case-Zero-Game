@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 548df3966157d1e04a2d7c3fb21db06e, type: 3}
   m_Name: Item_Abyss
   m_EditorClassIdentifier: Assembly-CSharp::ItemAbyss
-  itemName: El abismo
   build: 4
   rarity: 4
   stats:

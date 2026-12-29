@@ -11,7 +11,7 @@ public class ItemRoomFocus : SOItem
     [Header("Pasiva")]
     public float focusPercent = 15f;
 
-    public override string PassiveText => $"Al empezar cada sala, recuperas un {focusPercent:0.#} % de tu focus máximo.";
+    public override string PassiveText => Texts.Get("itemPassive.RoomFocus", focusPercent);
 
     public override void OnRoomStarted()
     {

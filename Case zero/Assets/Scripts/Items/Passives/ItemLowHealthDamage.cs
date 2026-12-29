@@ -12,7 +12,7 @@ public class ItemLowHealthDamage : SOItem
     public float healthPercent = 50f;
     public float damage = 12f;
 
-    public override string PassiveText => $"Con el {healthPercent:0.#} % de la vida o menos, haces un {damage:0.#} % más de daño.";
+    public override string PassiveText => Texts.Get("itemPassive.LowHealthDamage", healthPercent, damage);
 
     public override float GetDamageBonus(EnemyCombat enemy, DamageContext ctx)
     {

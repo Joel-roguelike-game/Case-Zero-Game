@@ -15,7 +15,7 @@ public class ItemDecoy : SOItem
     public float delay = 0.5f;
 
     public override string PassiveText =>
-        $"Al esquivar, dejas una copia que explota a los {delay:0.#} s: un {damagePercent:0.#} % de tu daño más alto a {radius:0.#} m o menos.";
+        Texts.Get("itemPassive.Decoy", delay, damagePercent, radius);
 
     public override void OnDash()
     {

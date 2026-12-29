@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 /*
@@ -34,11 +35,11 @@ public static class ObsessionInfo
     private const string TitleColor = "#FF5A5A";
 
     // El enemigo propio que empieza a salir con cada nivel (SOEnemyGroups)
-    private static readonly string[] Enemies = { "Fallen Gladiator", "Fallen Guardian", "Fallen Divinity" };
+    private static readonly string[] Enemies = { "enemy.FallenGladiator", "enemy.FallenGuardian", "enemy.FallenDivinity" };
 
     public static string GetRoman(int level) => new string('I', level);
 
-    public static string GetTitle(int level) => $"<color={TitleColor}>Obsesión {GetRoman(level)}</color>";
+    public static string GetTitle(int level) => $"<color={TitleColor}>{Texts.Get("obsession.title", GetRoman(level))}</color>";
 
     // Cada nivel sustituye al anterior, no se suman
     public static float GetXpBonus(int level) => level switch
@@ -49,20 +50,21 @@ public static class ObsessionInfo
         _ => 1f
     };
 
-    public static string GetBenefits(int level) => $"- Ganas un {GetXpBonus(level) * 100f:0.#} % más de experiencia.";
+    public static string GetBenefits(int level) => Texts.Get("obsession.experience", GetXpBonus(level) * 100f);
 
     // Una por línea, con guion
     public static string GetDrawbacks(int level)
     {
-        string text = $"- Cada golpe que recibes te ralentiza un {SlowPart * 100f:0.#} % durante {SlowTime:0.##} s.";
+        string text = Texts.Get("obsession.slow", SlowPart * 100f, SlowTime);
 
         if (level >= 2)
-            text += $"\n- Alas rotas: durante {WingsTime:0.#} s después de un golpe, esquivar gasta x{WingsCost:0.#} de energía y recorre un {(1f - WingsDistance) * 100f:0.#} % menos.";
+            text += "\n" + Texts.Get("obsession.wings", WingsTime, WingsCost, (1f - WingsDistance) * 100f);
 
         if (level >= 3)
-            text += $"\n- En las salas con enemigos caen torrentes a tu alrededor. Avisan {TorrentWarning:0.##} s antes y quitan un {TorrentDamage * 100f:0.#} % de tu vida máxima.";
+            text += "\n" + Texts.Get("obsession.torrents", TorrentWarning, TorrentDamage * 100f);
 
-        return $"{text}\n- Aparecen enemigos propios de la facción: {string.Join(", ", Enemies, 0, Mathf.Min(level, Enemies.Length))}.";
+        string enemies = string.Join(", ", Enemies.Take(level).Select(key => Texts.Get(key)));
+        return $"{text}\n{Texts.Get("obsession.enemies", enemies)}";
     }
 
     // Lo que se lee en la pausa y en el icono. Vacío sin Obsesión

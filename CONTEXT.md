@@ -97,7 +97,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 **Sistemas generales**
 - Salas de combate (2 o 3 oleadas grandes) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
 - Escena del crimen: 25 enemigos dormidos que despiertan por grupos, a oscuras a más de 8 del jugador, en 2 salas de 80 x 60, una vez por piso desde el 2.
-- Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra. En la puerta se elige la primera facción, o "Aleatoria", que da un 25 % más de focus. Solo están abiertos los Ángeles Caídos.
+- Lobby, donde se puede cambiar de personaje, y sala inicial vacía: la run empieza al pasar de uno a otra. En la puerta se elige la primera facción, o "Aleatoria", que da un 25 % más de conocimiento. Solo están abiertos los Ángeles Caídos.
 - Obsesión: tras cada jefe se sigue contra la misma facción o se cambia, al usar la puerta que baja de piso. Seguir da más experiencia, desventajas y enemigos propios, hasta el nivel III. Mientras no haya otra facción, cambiar vuelve a empezar por Nhoi.
 - Sala de descanso al empezar cada piso desde el 2, y otra antes del último jefe, con un doctor, un maletín y un vendedor de munición, pistas y 3 objetos.
 - Maletines con oro y un objeto: en los descansos, tras cada jefe y, al azar, en salas normales, que entonces son más duras. Salen delante de las puertas, que no dejan pasar hasta abrirlos. Una puerta puede llevar a un despacho, sin enemigos.
@@ -136,6 +136,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Salas con su propio tamaño y muros que los enemigos rodean y el jugador no puede romper. De momento, solo la de Phel.
 - Muerte del jugador y vuelta al lobby.
 - Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
+- Todos los textos en archivos por idioma, con selector de español e inglés en la configuración. El inglés está sin escribir: sale en español.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
 - CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, la activa de Levee, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas de nivel y clave, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee, Xeno, Caela y Zhex, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
@@ -175,6 +176,7 @@ Las tareas en curso están en TASKS.md. El orden de fases está aprobado en DESI
 - Mantener responsabilidades diferenciadas entre estadísticas, combate, movimiento y vida.
 - Preferir sistemas reutilizables frente a lógica duplicada.
 - Mantener configuraciones de balance accesibles desde el Inspector.
+- Ningún texto que lea el jugador va en el código ni en un asset: se escribe en Resources/Texts/es y se pide con Texts.Get("clave"). Las pruebas de CombatDebug sí llevan los suyos en el código (ARCHITECTURE.md, sección 10, Texts).
 
 ## 5. Qué no tocar sin analizar antes
 

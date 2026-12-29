@@ -150,7 +150,7 @@ public static partial class CombatDebug
                 error ??= $"hay {count} de rareza {(Rarity)i} y deberían ser {expected[i]}";
         }
 
-        if (items.Select(item => item.itemName).Distinct().Count() != items.Count)
+        if (items.Select(item => item.DisplayName).Distinct().Count() != items.Count)
             error ??= "hay dos con el mismo nombre";
 
         foreach (SOItem item in items)
@@ -158,9 +158,9 @@ public static partial class CombatDebug
             bool shouldHavePassive = item.rarity >= Rarity.Unique;
 
             if (item.stats.Count == 0 || item.Icon == null || string.IsNullOrWhiteSpace(item.StatsText))
-                error ??= $"a {item.itemName} le faltan estadísticas o icono";
+                error ??= $"a {item.DisplayName} le faltan estadísticas o icono";
             else if (item.PassiveText != "" != shouldHavePassive)
-                error ??= $"{item.itemName} {(shouldHavePassive ? "no tiene" : "tiene")} pasiva";
+                error ??= $"{item.DisplayName} {(shouldHavePassive ? "no tiene" : "tiene")} pasiva";
         }
 
         Report(CaseItemData, error, $"{items.Count} objetos completos");
@@ -233,22 +233,22 @@ public static partial class CombatDebug
             player.Items.TryAdd(asset.CreateCopy());
 
             if (player.Items.Items.Count != 1 || !Near(player.currentHp / player.maxHP.Current, 0.5f))
-                error ??= $"{asset.itemName}: no se guarda, o la vida no sigue a la mitad";
+                error ??= $"{asset.DisplayName}: no se guarda, o la vida no sigue a la mitad";
             else if (player.Items.TryAdd(asset.CreateCopy()))
-                error ??= $"{asset.itemName}: se pueden llevar dos iguales";
+                error ??= $"{asset.DisplayName}: se pueden llevar dos iguales";
 
             // Las pasivas que miran algo sin parar lo aplican en el siguiente frame
             yield return null;
 
             if (player.caCDmg.FlatBonus != 0f || player.distDmg.FlatBonus != 0f)
-                error ??= $"{asset.itemName}: suma daño base, y ningún objeto debe hacerlo";
+                error ??= $"{asset.DisplayName}: suma daño base, y ningún objeto debe hacerlo";
 
             player.Items.Clear();
             float[] after = GetAllStats();
 
             for (int i = 0; i < before.Length; i++)
                 if (!Near(before[i], after[i]))
-                    error ??= $"{asset.itemName}: al quitarlo, {(StatType)i} pasa de {before[i]} a {after[i]}";
+                    error ??= $"{asset.DisplayName}: al quitarlo, {(StatType)i} pasa de {before[i]} a {after[i]}";
         }
 
         string[] files = { "SharpBlade", "PiercingTips", "SpikedRing", "ChippedTip", "LeatherGrip", "HammerSpring" };
@@ -712,11 +712,11 @@ public static partial class CombatDebug
         if (gold < min || gold > max)
             Fail($"Maletín: da {gold} de oro y debería dar entre {min} y {max}");
         else if (item == null || player.Items.Has(item))
-            Fail($"Maletín: {(item == null ? "no da ningún objeto" : $"da {item.itemName}, que ya llevas")}");
+            Fail($"Maletín: {(item == null ? "no da ningún objeto" : $"da {item.DisplayName}, que ya llevas")}");
         else
         {
-            Info($"Maletín: {gold} de oro y {item.itemName} ({item.rarity})");
-            PassCase(CaseOpenCase, $"{gold} de oro y {item.itemName}");
+            Info($"Maletín: {gold} de oro y {item.DisplayName} ({item.rarity})");
+            PassCase(CaseOpenCase, $"{gold} de oro y {item.DisplayName}");
         }
     }
 
@@ -759,7 +759,7 @@ public static partial class CombatDebug
             error = $"dura {Time.time - survivalStart:F0} s";
         else if (!isSurvival && lastWave != 3)
             error = $"termina en la oleada {lastWave}";
-        else if (shown.Contains("/5") || shown.Contains("ejorada"))
+        else if (shown.Contains("/5") || shown.Contains(Texts.Get("room.SurvivalPlus")))
             error = $"el texto delata la sala: {shown}";
 
         Report(isSurvival ? CaseSurvivalCase : CaseFiveWaves, error, "al terminar deja un maletín, sin avisar antes");
@@ -863,11 +863,11 @@ public static partial class CombatDebug
         if (player.Items.Items.Count != 6 || left == null)
             error = $"hay {player.Items.Items.Count} objetos en los huecos";
         else if (ground.Count != 1 || ground[0].Item != left)
-            error = $"en el suelo hay {ground.Count} objetos y debería estar {left.itemName}";
+            error = $"en el suelo hay {ground.Count} objetos y debería estar {left.DisplayName}";
         else if (Time.timeScale != 1f || !IsInputActive())
             error = "la partida no continúa";
 
-        Report(CaseItemReplace, error, $"entra {wanted.itemName} y {left?.itemName} se queda en el suelo");
+        Report(CaseItemReplace, error, $"entra {wanted.DisplayName} y {left?.DisplayName} se queda en el suelo");
     }
 
     private static void PrepareEffects()

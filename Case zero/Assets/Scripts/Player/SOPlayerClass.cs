@@ -6,10 +6,10 @@ public class SOPlayerClass : ScriptableObject
 {
     private const string NamePrefix = "Class_";
 
-    // El del asset, sin el principio
-    public string DisplayName => name.Replace(NamePrefix, "");
-
-    [TextArea(2, 5)] public string description;
+    // El asset Class_Blade usa las claves "class.Blade.name" y "class.Blade.description"
+    private string TextKey => "class." + name.Replace(NamePrefix, "");
+    public string DisplayName => Texts.Get(TextKey + ".name");
+    public string Description => Texts.Get(TextKey + ".description");
 
     [Header("Stats Base")]
     public SOWeapon weaponMelee;

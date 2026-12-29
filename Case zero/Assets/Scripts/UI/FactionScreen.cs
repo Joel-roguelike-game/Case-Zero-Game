@@ -24,18 +24,18 @@ public static class FactionScreen
     // onChoose recibe null con "Aleatoria". screen ya tiene el fondo y el título
     public static void Build(RectTransform screen, Color buttonColor, Action<Faction?> onChoose, UnityAction onClose)
     {
-        string bonus = $"Una facción al azar.\n\n+{RunManager.RandomFocusBonus * 100f:0.#} % de focus durante toda la run.";
-        AddCard(screen, 0, "Aleatoria", bonus, true, buttonColor, () => onChoose(null));
+        string bonus = Texts.Get("faction.randomText", RunManager.RandomKnowledgeBonus * 100f);
+        AddCard(screen, 0, Texts.Get("faction.random"), bonus, true, buttonColor, () => onChoose(null));
 
         for (int i = 0; i < FactionInfo.Count; i++)
         {
             Faction faction = (Faction)i;
             bool open = FactionInfo.IsOpen(faction);
-            string text = open ? "Te enfrentas a sus jefes en orden, cada uno más duro que el anterior." : "Bloqueada";
+            string text = open ? Texts.Get("faction.openText") : Texts.Get("faction.locked");
             AddCard(screen, i + 1, FactionInfo.GetName(faction), text, open, buttonColor, () => onChoose(faction));
         }
 
-        MenuLayout.AddBottomButton(screen, "Back", "Volver al lobby", false, buttonColor, onClose);
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("faction.back"), false, buttonColor, onClose);
     }
 
     private static void AddCard(RectTransform screen, int index, string title, string text, bool open, Color buttonColor, UnityAction onClick)

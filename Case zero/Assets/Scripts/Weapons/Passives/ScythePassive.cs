@@ -23,8 +23,7 @@ public class ScythePassive : WeaponPassive
     private bool spinGiven;
 
     public override string Details =>
-        $"Atravesar enemigos con el dash los hace sangrar: un {bleedPercent:0.#} % del daño cuerpo a cuerpo por segundo durante {bleedDuration:0.#} s. " +
-        "Después, tu siguiente ataque es un giro completo.";
+        Texts.Get("weaponPassive.Scythe", bleedPercent, bleedDuration);
 
     protected override void OnEquip()
     {

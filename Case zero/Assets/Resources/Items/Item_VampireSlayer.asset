@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa4c8450ae1a71c0df8cb79e5f821898, type: 3}
   m_Name: Item_VampireSlayer
   m_EditorClassIdentifier: Assembly-CSharp::ItemLowHealthTarget
-  itemName: "Munici\xF3n matavampiros"
   build: 1
   rarity: 3
   stats:

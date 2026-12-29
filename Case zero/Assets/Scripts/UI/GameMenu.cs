@@ -115,6 +115,7 @@ public class GameMenu : MonoBehaviour
     private Button fullscreenButton;
     private Button vSyncButton;
     private Button frameLimitButton;
+    private Button languageButton;
 
     // Jugador de la escena actual: cambia en cada recarga
     private PlayerInputController playerInput;
@@ -162,6 +163,8 @@ public class GameMenu : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         playerInput = FindFirstObjectByType<PlayerInputController>();
+        AddCanvas(gameObject, SortingOrder);
+        gameObject.AddComponent<GraphicRaycaster>();
         Build();
 
         CombatEvents.OnPlayerDeath += OnPlayerDeath;
@@ -407,7 +410,7 @@ public class GameMenu : MonoBehaviour
     {
         if (clueVendor != null)
         {
-            clueCards.SetClues(Clue.Roll(cluePlayer.level), cluePlayer, "Pista comprada");
+            clueCards.SetClues(Clue.Roll(cluePlayer.level), cluePlayer, Texts.Get("clues.bought"));
             Show(MenuScreen.ClueSelect);
             return;
         }
@@ -422,8 +425,8 @@ public class GameMenu : MonoBehaviour
         // Las rarezas dependen del nivel que tenía al subir, no del actual
         int level = cluePlayer.PendingClues.Peek();
         int left = cluePlayer.PendingClues.Count - 1;
-        string more = left == 0 ? "" : left == 1 ? "   Queda 1 más" : $"   Quedan {left} más";
-        clueCards.SetClues(Clue.Roll(level), cluePlayer, $"Nivel {level + 1}{more}");
+        string more = left == 0 ? "" : "   " + (left == 1 ? Texts.Get("clues.oneLeft") : Texts.Get("clues.left", left));
+        clueCards.SetClues(Clue.Roll(level), cluePlayer, Texts.Get("clues.level", level + 1) + more);
         Show(MenuScreen.ClueSelect);
     }
 
@@ -647,8 +650,8 @@ public class GameMenu : MonoBehaviour
         if (screen == MenuScreen.Main)
         {
             saveInfo.text = SaveSystem.HasSlot
-                ? $"{Highlight("Archivo " + SaveSystem.CurrentSlot)}\n{GetSaveText(SaveSystem.Current, "\n")}"
-                : $"{Highlight("Sin archivo")}\nAl jugar eliges en cuál se guarda tu progreso.";
+                ? $"{Highlight(Texts.Get("saves.slot", SaveSystem.CurrentSlot))}\n{GetSaveText(SaveSystem.Current, "\n")}"
+                : $"{Highlight(Texts.Get("main.noSave"))}\n{Texts.Get("main.noSaveText")}";
             SelectFirstButton(mainScreen);
         }
         else if (screen == MenuScreen.SaveSelect)
@@ -691,7 +694,7 @@ public class GameMenu : MonoBehaviour
             runInfo.text = RunManager.Instance != null ? RunManager.Instance.GetSummary() : "";
             obsessionInfo.text = RunManager.Instance != null ? ObsessionInfo.GetSummary(RunManager.Instance.Obsession) : "";
             pauseItems.Open(FindFirstObjectByType<PlayerStats>());
-            SetButtonText(finishButton, InRun ? "Terminar run" : "Menú principal");
+            SetButtonText(finishButton, InRun ? Texts.Get("menu.finishRun") : Texts.Get("menu.mainMenu"));
             SelectFirstButton(pauseScreen);
         }
         else if (screen == MenuScreen.Settings)
@@ -704,10 +707,10 @@ public class GameMenu : MonoBehaviour
     private static (string title, string subtitle) GetEndTitle(MenuScreen screen)
     {
         if (screen == MenuScreen.Death)
-            return ("Has muerto", "Tu investigación termina aquí");
+            return (Texts.Get("end.death"), Texts.Get("end.deathSubtitle"));
 
         bool complete = RunManager.Instance != null && RunManager.Instance.IsRunComplete;
-        return complete ? ("Run completada", "Has llegado al final de las ruinas") : ("Fin de la run", "Has dejado la investigación a medias");
+        return complete ? (Texts.Get("end.complete"), Texts.Get("end.completeSubtitle")) : (Texts.Get("end.finished"), Texts.Get("end.finishedSubtitle"));
     }
 
     private static string Highlight(string text)
@@ -738,22 +741,22 @@ public class GameMenu : MonoBehaviour
         {
             int slot = i + 1;
             bool readable = SaveSystem.TryRead(slot, out SaveData data);
-            string text = "Vacío";
+            string text = Texts.Get("saves.empty");
 
             if (!readable)
-                text = "Dañado";
+                text = Texts.Get("saves.damaged");
             else if (SaveSystem.Exists(slot))
                 text = GetSaveText(data, "\n");
 
             // Uno dañado no se puede elegir: al guardar se perdería lo que tenga
             saveButtons[i].interactable = readable;
-            SetButtonText(saveButtons[i], $"<size=48>Archivo {slot}</size>\n\n{text}");
+            SetButtonText(saveButtons[i], $"<size=48>{Texts.Get("saves.slot", slot)}</size>\n\n{text}");
         }
     }
 
     private static string GetSaveText(SaveData data, string separator)
     {
-        return $"Tiempo: {RunManager.FormatTime(data.playTime)}{separator}{SaveSystem.KnowledgeName}: {data.knowledge}";
+        return $"{Texts.Get("saves.time", RunManager.FormatTime(data.playTime))}{separator}{Texts.Get("run.knowledge", data.knowledge)}";
     }
 
     // =========================
@@ -762,13 +765,39 @@ public class GameMenu : MonoBehaviour
 
     private void RefreshSettings()
     {
-        SetButtonText(fullscreenButton, "Pantalla completa: " + (GameSettings.Fullscreen ? "sí" : "no"));
-        SetButtonText(vSyncButton, "VSync: " + (GameSettings.VSync ? "sí" : "no"));
+        string yes = Texts.Get("settings.yes");
+        string no = Texts.Get("settings.no");
+        SetButtonText(fullscreenButton, Texts.Get("settings.fullscreen", GameSettings.Fullscreen ? yes : no));
+        SetButtonText(vSyncButton, Texts.Get("settings.vSync", GameSettings.VSync ? yes : no));
+        SetButtonText(languageButton, Texts.Get("settings.language", Texts.LanguageName));
 
         // Con VSync los FPS los marca el monitor
-        string limit = GameSettings.FrameLimit < 0 ? "no" : GameSettings.FrameLimit.ToString();
-        SetButtonText(frameLimitButton, "Límite de FPS: " + (GameSettings.VSync ? "VSync" : limit));
+        string limit = GameSettings.FrameLimit < 0 ? no : GameSettings.FrameLimit.ToString();
+        SetButtonText(frameLimitButton, Texts.Get("settings.frameLimit", GameSettings.VSync ? "VSync" : limit));
         frameLimitButton.interactable = !GameSettings.VSync;
+    }
+
+    /*
+     * Los textos fijos de las pantallas se escriben al construirlas. En vez de recorrerlos uno a
+     * uno, se tiran todas y se hacen de nuevo en el otro idioma. Lo que el menú recuerda, como a
+     * qué pantalla vuelve, está en sus campos y no se pierde.
+     */
+    private void ChangeLanguage()
+    {
+        GameSettings.NextLanguage();
+
+        // Destroy espera al final del frame: apagadas, no se ven ni reciben clics
+        foreach (Transform screen in transform)
+        {
+            screen.gameObject.SetActive(false);
+            Destroy(screen.gameObject);
+        }
+
+        Build();
+        Show(MenuScreen.Settings);
+
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(languageButton.gameObject);
     }
 
     // =========================
@@ -777,26 +806,23 @@ public class GameMenu : MonoBehaviour
 
     private void Build()
     {
-        AddCanvas(gameObject, SortingOrder);
-        gameObject.AddComponent<GraphicRaycaster>();
-
-        mainScreen = CreateScreen("Main", "Case Zero", "Desciende por las ruinas de Ephidra");
-        CreateButton(mainScreen, "Start", "Jugar", 0, Play);
-        CreateButton(mainScreen, "Saves", "Archivos de guardado", 1, () => Show(MenuScreen.SaveSelect));
-        CreateButton(mainScreen, "Tutorial", "Cómo jugar", 2, () => Show(MenuScreen.Tutorial));
-        CreateButton(mainScreen, "Settings", "Configuración", 3, () => Show(MenuScreen.Settings));
-        CreateBottomButton(mainScreen, "Quit", "Salir del juego", QuitGame);
+        mainScreen = CreateScreen("Main", Texts.Get("main.title"), Texts.Get("main.subtitle"));
+        CreateButton(mainScreen, "Start", Texts.Get("main.play"), 0, Play);
+        CreateButton(mainScreen, "Saves", Texts.Get("main.saves"), 1, () => Show(MenuScreen.SaveSelect));
+        CreateButton(mainScreen, "Tutorial", Texts.Get("menu.tutorial"), 2, () => Show(MenuScreen.Tutorial));
+        CreateButton(mainScreen, "Settings", Texts.Get("menu.settings"), 3, () => Show(MenuScreen.Settings));
+        CreateBottomButton(mainScreen, "Quit", Texts.Get("main.quit"), QuitGame);
         saveInfo = CreateSideText(mainScreen, 38f);
 
         BuildSaveScreen();
         BuildClassScreen();
         BuildSettingsScreen();
 
-        pauseScreen = CreateScreen("Pause", "Pausa", "La partida te espera");
-        CreateButton(pauseScreen, "Resume", "Continuar", 0, Resume);
-        CreateButton(pauseScreen, "Tutorial", "Cómo jugar", 1, () => Show(MenuScreen.Tutorial));
-        CreateButton(pauseScreen, "Settings", "Configuración", 2, () => Show(MenuScreen.Settings));
-        finishButton = CreateBottomButton(pauseScreen, "Finish", "Terminar run", FinishRun);
+        pauseScreen = CreateScreen("Pause", Texts.Get("pause.title"), Texts.Get("pause.subtitle"));
+        CreateButton(pauseScreen, "Resume", Texts.Get("pause.resume"), 0, Resume);
+        CreateButton(pauseScreen, "Tutorial", Texts.Get("menu.tutorial"), 1, () => Show(MenuScreen.Tutorial));
+        CreateButton(pauseScreen, "Settings", Texts.Get("menu.settings"), 2, () => Show(MenuScreen.Settings));
+        finishButton = CreateBottomButton(pauseScreen, "Finish", Texts.Get("menu.finishRun"), FinishRun);
         runInfo = CreateSideText(pauseScreen, 38f);
 
         // Deja sitio debajo para los objetos, y a la derecha para la Obsesión
@@ -811,44 +837,44 @@ public class GameMenu : MonoBehaviour
         deathGroup = deathScreen.gameObject.AddComponent<CanvasGroup>();
         deathTitle = deathScreen.Find("Title").GetComponent<TextMeshProUGUI>();
         deathSubtitle = deathScreen.Find("Subtitle").GetComponent<TextMeshProUGUI>();
-        CreateButton(deathScreen, "Lobby", "Volver al lobby (R)", 0, ReturnToLobby);
-        CreateButton(deathScreen, "MainMenu", "Menú principal", 1, ReturnToMainMenu);
+        CreateButton(deathScreen, "Lobby", Texts.Get("end.lobby"), 0, ReturnToLobby);
+        CreateButton(deathScreen, "MainMenu", Texts.Get("menu.mainMenu"), 1, ReturnToMainMenu);
         deathInfo = CreateSideText(deathScreen, 42f);
 
-        clueScreen = CreateScreen("ClueSelect", "Elige una pista", "Mejora una estadística hasta el final de la run");
+        clueScreen = CreateScreen("ClueSelect", Texts.Get("clues.title"), Texts.Get("clues.subtitle"));
         clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
 
-        detailsScreen = CreateScreen("ClassDetails", "", "Ficha del personaje");
+        detailsScreen = CreateScreen("ClassDetails", "", Texts.Get("sheet.subtitle"));
         classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect));
 
-        shopScreen = CreateScreen("Shop", "Vendedor", "Gasta oro para comprar objetos, munición o pistas");
+        shopScreen = CreateScreen("Shop", Texts.Get("shop.title"), Texts.Get("shop.subtitle"));
         shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
 
-        controlsScreen = CreateScreen("Controls", "Controles", "Elige qué tecla usa cada acción");
+        controlsScreen = CreateScreen("Controls", Texts.Get("menu.controls"), Texts.Get("controls.subtitle"));
         controls = ControlsScreen.Create(controlsScreen, buttonColor, () => Show(MenuScreen.Settings));
 
-        tutorialScreen = CreateScreen("Tutorial", "Cómo jugar", "Elige un apartado para leerlo");
+        tutorialScreen = CreateScreen("Tutorial", Texts.Get("menu.tutorial"), Texts.Get("tutorial.subtitle"));
         tutorial = TutorialScreen.Create(tutorialScreen, buttonColor, () => Show(homeScreen));
 
-        replaceScreen = CreateScreen("ItemReplace", "¿Qué objeto quieres cambiar?", "Tienes los huecos llenos");
+        replaceScreen = CreateScreen("ItemReplace", Texts.Get("replace.title"), Texts.Get("replace.subtitle"));
         replace = ReplaceScreen.Create(replaceScreen, buttonColor);
 
-        smithScreen = CreateScreen("Smith", "Elige una evolución", "El arma cambia hasta el final de la run");
+        smithScreen = CreateScreen("Smith", Texts.Get("smith.title"), Texts.Get("smith.subtitle"));
         smith = SmithScreen.Create(smithScreen, buttonColor, Resume);
 
-        keyClueScreen = CreateScreen("KeyClue", "", "Cambian cómo funcionan tus habilidades");
+        keyClueScreen = CreateScreen("KeyClue", "", Texts.Get("keyClues.subtitle"));
         keyClues = KeyClueScreen.Create(keyClueScreen, buttonColor, ChooseKeyClue);
 
-        factionScreen = CreateScreen("FactionSelect", "Elige facción", "Su primer jefe te espera al final del piso 2");
+        factionScreen = CreateScreen("FactionSelect", Texts.Get("faction.title"), Texts.Get("faction.subtitle"));
         FactionScreen.Build(factionScreen, buttonColor, ChooseFaction, Resume);
 
-        changeScreen = CreateScreen("FactionChange", "¿Sigues contra ellos?", "Seguir contra la misma facción da Obsesión");
+        changeScreen = CreateScreen("FactionChange", Texts.Get("obsessionChoice.title"), Texts.Get("obsessionChoice.subtitle"));
         factionChange = FactionChangeScreen.Create(changeScreen, buttonColor, DecideFaction, Resume);
     }
 
     private void BuildSettingsScreen()
     {
-        settingsScreen = CreateScreen("SettingsScreen", "Configuración", "Se guarda para todas las partidas");
+        settingsScreen = CreateScreen("SettingsScreen", Texts.Get("menu.settings"), Texts.Get("settings.subtitle"));
         fullscreenButton = CreateButton(settingsScreen, "Fullscreen", "", 0, () =>
         {
             GameSettings.ToggleFullscreen();
@@ -864,19 +890,19 @@ public class GameMenu : MonoBehaviour
             GameSettings.NextFrameLimit();
             RefreshSettings();
         });
-        CreateButton(settingsScreen, "Controls", "Controles", 3, () => Show(MenuScreen.Controls));
-        CreateBottomButton(settingsScreen, "Back", "Volver", () => Show(homeScreen));
+        languageButton = CreateButton(settingsScreen, "Language", "", 3, ChangeLanguage);
+        CreateButton(settingsScreen, "Controls", Texts.Get("menu.controls"), 4, () => Show(MenuScreen.Controls));
+        CreateBottomButton(settingsScreen, "Back", Texts.Get("menu.back"), () => Show(homeScreen));
 
         CreateSideText(settingsScreen, 30f).text =
-            $"{Highlight("Pantalla completa")}\nEl juego ocupa todo el monitor.\n\n" +
-            $"{Highlight("VSync")}\nEvita que la imagen se parta al moverte. El monitor decide los FPS.\n\n" +
-            $"{Highlight("Límite de FPS")}\nReduce el calor y el ruido del ordenador. Solo se puede cambiar sin VSync.\n\n" +
-            $"{Highlight("Controles")}\nCambia las teclas de cada acción.";
+            string.Join("\n\n", Help("fullscreen"), Help("vSync"), Help("frameLimit"), Help("language"), Help("controls"));
+
+        static string Help(string option) => $"{Highlight(Texts.Get($"settings.{option}.title"))}\n{Texts.Get($"settings.{option}.help")}";
     }
 
     private void BuildSaveScreen()
     {
-        saveScreen = CreateScreen("SaveSelect", "Elige archivo", "Cada uno guarda su propio progreso");
+        saveScreen = CreateScreen("SaveSelect", Texts.Get("saves.title"), Texts.Get("saves.subtitle"));
 
         for (int i = 0; i < saveButtons.Length; i++)
         {
@@ -889,7 +915,7 @@ public class GameMenu : MonoBehaviour
             saveButtons[i] = AddButton(card, "", 30f, buttonColor, () => ChooseSave(slot));
         }
 
-        CreateBottomButton(saveScreen, "Back", "Volver", () => Show(MenuScreen.Main));
+        CreateBottomButton(saveScreen, "Back", Texts.Get("menu.back"), () => Show(MenuScreen.Main));
     }
 
     /*
@@ -898,7 +924,7 @@ public class GameMenu : MonoBehaviour
      */
     private void BuildClassScreen()
     {
-        classScreen = CreateScreen("ClassSelect", "Elige personaje", "Pulsa uno para ver su ficha");
+        classScreen = CreateScreen("ClassSelect", Texts.Get("classes.title"), Texts.Get("classes.subtitle"));
         Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
         Classes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
 
@@ -913,19 +939,15 @@ public class GameMenu : MonoBehaviour
             AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ViewClass(playerClass));
         }
 
-        CreateBottomButton(classScreen, "Back", "Volver", CloseClassScreen);
+        CreateBottomButton(classScreen, "Back", Texts.Get("menu.back"), CloseClassScreen);
     }
 
     // Los datos salen del asset: si cambian, la tarjeta también
     private static string GetClassText(SOPlayerClass c)
     {
         return $"<size=48>{c.DisplayName}</size>\n\n" +
-               $"{c.weaponMelee.weaponName} y {c.weaponRanged.weaponName.ToLower()}\n\n" +
-               $"Vida: {c.maxHP}\n" +
-               $"Stamina: {c.maxStamina}\n" +
-               $"Velocidad: {c.moveSpeed}\n" +
-               $"Munición: {c.actualAmmo} / {c.weaponRanged.maxAmmo}\n" +
-               $"Focus: {c.active.focusCost} / {c.maxFocus}";
+               $"{Texts.Get("classes.weapons", c.weaponMelee.DisplayName, c.weaponRanged.DisplayName.ToLower())}\n\n" +
+               Texts.Get("classes.stats", c.maxHP, c.maxStamina, c.moveSpeed, c.actualAmmo, c.weaponRanged.maxAmmo, c.active.focusCost, c.maxFocus);
     }
 
     private RectTransform CreateScreen(string screenName, string title, string subtitle)

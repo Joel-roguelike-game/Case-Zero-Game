@@ -14,8 +14,7 @@ public class ChakramPassive : WeaponPassive
     public float bounceDamage = 0.5f;
 
     public override string Details =>
-        $"Golpea a un solo enemigo. Al acertar, un chakram rebota hasta {bounces} veces entre los enemigos a menos de {bounceRange:0.#} m, " +
-        $"con un {bounceDamage * 100f:0.#} % del daño.";
+        Texts.Get("weaponPassive.Chakram", bounces, bounceRange, bounceDamage * 100f);
 
     public override void PrepareHit(MeleeHit hit)
     {

@@ -21,9 +21,9 @@ public class ItemKillBoost : SOItem
     {
         get
         {
-            string gain = focus > 0f ? $"Cada enemigo que matas te da {focus:0.#} de focus fijo.\n" : "";
+            string gain = focus > 0f ? Texts.Get("itemPassive.KillBoost.focus", focus) + "\n" : "";
             string list = string.Join("\n", boosts.Select(boost => $"{GetLabel(boost.stat)}: {GetValueText(boost.stat, boost.value)}"));
-            return $"{gain}Al matar a un enemigo, durante {duration:0.#} s:\n{list}\nOtra muerte renueva el tiempo.";
+            return gain + Texts.Get("itemPassive.KillBoost", duration, list);
         }
     }
 

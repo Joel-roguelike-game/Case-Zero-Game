@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc0b741753a97e20542762d5bd9d7857, type: 3}
   m_Name: Room_CrimeScene
   m_EditorClassIdentifier: Assembly-CSharp::SORoomCrimeScene
-  roomName: Escena del crimen
   doorColor: {r: 0.15, g: 0.3, b: 0.55, a: 1}
   layouts:
   - {fileID: 11400000, guid: c08bf1b52c6fb1cbbe60b987d3f6ed8f, type: 2}

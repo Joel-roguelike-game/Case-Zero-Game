@@ -12,7 +12,7 @@ public class ItemCritOverflow : SOItem
     public float critDamagePerPoint = 2.5f;
 
     public override string PassiveText =>
-        $"Cada punto de probabilidad de crítico por encima de 100 te da {critDamagePerPoint:0.#} puntos de daño crítico.";
+        Texts.Get("itemPassive.CritOverflow", critDamagePerPoint);
 
     public override void Tick()
     {

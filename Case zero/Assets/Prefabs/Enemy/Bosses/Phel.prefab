@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ebdf027548060366bdd060531e61310, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhelAI
-  bossName: 'Primordial Ascendido: Phel'
   stopDistance: 3
   attackInterval: 1.5
   attacksInARow: 2

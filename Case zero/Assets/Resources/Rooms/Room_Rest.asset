@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6f1ff3a6d095a5e6f4d2ea293874fd8, type: 3}
   m_Name: Room_Rest
   m_EditorClassIdentifier: Assembly-CSharp::SORoomRest
-  roomName: Descanso
   doorColor: {r: 0.25, g: 0.6, b: 0.35, a: 1}
   placement: 3
   startDelay: 1.5

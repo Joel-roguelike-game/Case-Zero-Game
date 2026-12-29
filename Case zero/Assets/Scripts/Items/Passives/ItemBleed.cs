@@ -17,8 +17,7 @@ public class ItemBleed : SOItem
     public bool onlyWithoutDot;
 
     public override string PassiveText =>
-        $"Tus golpes cuerpo a cuerpo hacen sangrar{(onlyWithoutDot ? " a los enemigos que no tengan ya un daño con el tiempo" : "")}: " +
-        $"un {damagePercent:0.#} % de tu daño cuerpo a cuerpo por segundo, durante {duration:0.#} s.";
+        Texts.Get(onlyWithoutDot ? "itemPassive.Bleed.withoutDot" : "itemPassive.Bleed", damagePercent, duration);
 
     public override void OnHit(DamageContext ctx, bool hadDot)
     {

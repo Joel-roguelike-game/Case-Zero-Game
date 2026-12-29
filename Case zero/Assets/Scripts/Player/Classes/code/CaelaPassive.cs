@@ -65,24 +65,20 @@ public class CaelaPassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Tu parry cuesta solo un {parryCostPercent:0.#} % de su energía. Si bloqueas algún ataque, vuelves a tener parry y dash en {successCooldown:0.#} s.\n" +
-               $"Cada parry con éxito te da una carga de Ímpetu, hasta {maxCharges}. Es una por parry, aunque bloquees varios ataques.\n" +
-               $"Por cada carga obtienes +{parryMultiplierPerCharge:0.###} al multiplicador de parry y un {damagePercentPerCharge:0.#} % más de daño cuerpo a cuerpo y a distancia.\n" +
-               $"Con {maxCharges} cargas son +{parryMultiplierPerCharge * maxCharges:0.#} y un {damagePercentPerCharge * maxCharges:0.#} %.\n" +
-               $"Tras {chargeDuration:0.#} s sin conseguir ninguna, pierdes una carga cada {lossInterval:0.#} s. Entre combates no se pierden.";
+        return Texts.Get("CaelaPassive.details", parryCostPercent, successCooldown, maxCharges, parryMultiplierPerCharge, damagePercentPerCharge, parryMultiplierPerCharge * maxCharges, damagePercentPerCharge * maxCharges, chargeDuration, lossInterval);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Tus cargas empiezan a perderse a los {upgradedFirstLoss:0.#} s sin conseguir ninguna, en vez de a los {chargeDuration:0.#} s.",
-        $"Con todas las cargas sumas +{upgradedMultiplier * maxCharges:0.##} al multiplicador de parry y un {upgradedDamagePercent * maxCharges:0.#} % a tus dos daños, en vez de +{parryMultiplierPerCharge * maxCharges:0.##} y un {damagePercentPerCharge * maxCharges:0.#} %.",
-        $"Tras un parry con éxito vuelves a tener parry y dash en {upgradedCooldown:0.##} s, en vez de {successCooldown:0.##} s.",
-        $"Si un mismo parry bloquea varios ataques, te da hasta {upgradedGains} cargas."
+        Texts.Get("CaelaPassive.upgrade1", upgradedFirstLoss, chargeDuration),
+        Texts.Get("CaelaPassive.upgrade2", upgradedMultiplier * maxCharges, upgradedDamagePercent * maxCharges, parryMultiplierPerCharge * maxCharges, damagePercentPerCharge * maxCharges),
+        Texts.Get("CaelaPassive.upgrade3", upgradedCooldown, successCooldown),
+        Texts.Get("CaelaPassive.upgrade4", upgradedGains)
     };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
     {
-        return new ClassMeter("Ímpetu", GetCharges(stats), maxCharges, MeterColor);
+        return new ClassMeter(Texts.Get("CaelaPassive.bar"), GetCharges(stats), maxCharges, MeterColor);
     }
 
     public override void Activate(PlayerStats stats)

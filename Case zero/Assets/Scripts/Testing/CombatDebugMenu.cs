@@ -91,7 +91,7 @@ public static partial class CombatDebug
         new TestGroup("Sala de Phel y muros", CreateMapTests()),
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
-        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests())),
+        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateTextsTest()).Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests())),
         new TestGroup("Obsesión", CreateObsessionTests())
     };
 
@@ -499,8 +499,8 @@ public static partial class CombatDebug
 
             if (doorsFailed)
                 error ??= $"puertas mal tras la sala {number}";
-            else if (!RunManager.Instance.GetSummary().Contains(GetExpectedPlace(number)))
-                error ??= $"la sala {number} no se lee como {GetExpectedPlace(number).Replace("\n", " ")}";
+            else if (!RunManager.Instance.GetSummary().Contains(GetExpectedPlace(number, RunManager.Instance.Kills)))
+                error ??= $"la sala {number} no se lee como {GetExpectedPlace(number, RunManager.Instance.Kills).Replace("\n", " ")}";
 
             // Las puertas anteriores no desaparecen hasta el final del frame
             yield return null;
@@ -600,7 +600,7 @@ public static partial class CombatDebug
             RunManager.Instance.BeginRun();
         }
 
-        // El focus extra de "Aleatoria" cambiaría las cuentas de otras pruebas
+        // El conocimiento extra de "Aleatoria" cambiaría las cuentas de otras pruebas
         if (RunManager.Instance.IsRandomFaction)
         {
             RunManager.Instance.ChooseFaction(Faction.FallenAngels);

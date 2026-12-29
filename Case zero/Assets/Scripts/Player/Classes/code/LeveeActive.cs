@@ -43,18 +43,15 @@ public class LeveeActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return "Obtienes el máximo de deducción al momento, esto se salta la espera.\n" +
-               $"Después, marca durante {duration:0.#} s al enemigo más cercano al cursor. Sin enemigos vivos no se puede usar.\n" +
-               $"El enemigo marcado recibe un {damageBonus * 100f:0.#} % más de daño, y los demás enemigos, un {sharedPart * 100f:0.#} % del que reciba él.\n" +
-               "Si muere el enemigo marcado, se salta la espera para volver a ganar deducción.";
+        return Texts.Get("LeveeActive.details", duration, damageBonus * 100f, sharedPart * 100f);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Los demás enemigos reciben un {upgradedSharedPart * 100f:0.#} % del daño del marcado, en vez de un {sharedPart * 100f:0.#} %.",
-        $"Marcas hasta a {upgradedTargets} enemigos a la vez.",
-        $"Los enemigos marcados reciben un {upgradedDamageBonus * 100f:0.#} % más de daño, en vez de un {damageBonus * 100f:0.#} %.",
-        $"Marcas hasta a {maxTargets} enemigos a la vez."
+        Texts.Get("LeveeActive.upgrade1", upgradedSharedPart * 100f, sharedPart * 100f),
+        Texts.Get("LeveeActive.upgrade2", upgradedTargets),
+        Texts.Get("LeveeActive.upgrade3", upgradedDamageBonus * 100f, damageBonus * 100f),
+        Texts.Get("LeveeActive.upgrade4", maxTargets)
     };
 
     public override void Deactivate(PlayerStats stats)

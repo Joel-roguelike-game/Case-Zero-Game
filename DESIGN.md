@@ -760,6 +760,8 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 **Runs más cortas (Joel, 29-12-2026; hecho).** A Joel le parecen muy largas (29-12-2026). En su run, la sala 41 de 87 llega a los 38:49: 57 s por sala, unos 80 minutos la run entera. Ahora son 59 salas, con un solo descanso por piso, y unos 55 minutos según el cálculo de Claude. Los 8 pisos y los 4 jefes se quedan. Los enemigos dan más experiencia y oro para llegar con un nivel parecido (sección 5).
 
+**Objetivo de duración: una media hora (Joel, 29-12-2026; sin hacer).** Un tester dice que la run es muy larga. Se mantienen los 8 pisos. Con el cálculo de Claude, hoy dura algo más de una hora: al ritmo medido de 57 s por sala, en media hora caben unas 32, 4 por piso, frente a las 68 de ahora. También se puede llegar con salas más cortas. Quitar salas obliga a rehacer niveles, oro, maletines y evoluciones. Por decidir.
+
 **Los descansos no cuentan como salas de juego (Joel, 29-12-2026; hecho).** Suma una sala a los 7 primeros pisos y dos al último: son 68. De ellas, 59 tienen enemigos o son despachos; antes, 50. Según el cálculo de Claude, la run dura unos 9 minutos más y se acaba un nivel por encima de la tabla de la sección 5. Con estos sitios, la primera evolución suele llegar en el descanso del piso 4, y la segunda, en el del 7.
 
 ### Formas de las salas y grupos de enemigos (Joel, 28-12-2026)
@@ -975,7 +977,7 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 
 **Hecha.** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Solo se elige en el lobby y después de cada jefe (Joel, 29-12-2026).
 
-- **En el lobby (Joel, 29-12-2026; hecho):** la puerta "Comenzar run" abre las 6 opciones, las 5 facciones o "Aleatoria". La elegida vale para los pisos 1 y 2. "Aleatoria" da un 25 % más de focus durante toda la run, y nunca toca una bloqueada. De momento solo están abiertas Aleatoria y Ángeles Caídos. Después del piso 1 ya no se elige nada.
+- **En el lobby (Joel, 29-12-2026; hecho):** la puerta "Comenzar run" abre las 6 opciones, las 5 facciones o "Aleatoria". La elegida vale para los pisos 1 y 2. "Aleatoria" da un 25 % más de conocimiento al terminar la run (Joel, 29-12-2026; antes, focus), y nunca toca una bloqueada. De momento solo están abiertas Aleatoria y Ángeles Caídos. Después del piso 1 ya no se elige nada.
 - **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión. Se decide al usar la puerta que baja al piso siguiente (Joel, 29-12-2026).
 - **Cambiar:** quita la Obsesión y todos sus efectos. El siguiente jefe es el primero de la facción nueva, y la abandonada no vuelve a salir en esa run. La Obsesión vuelve a empezar por la I si más adelante se sigue contra la nueva.
 - **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte.
@@ -1144,6 +1146,10 @@ Desde el 40 %, el aviso del Juicio también se acorta, a 2,4 s (Joel: que se jue
 - Esbirros de los umbrales y recompensa, los mismos que Nhoi.
 
 ---
+
+### Idiomas
+
+Decidido por Joel el 29-12-2026: el juego tendrá español e inglés, y se cambia en la configuración. Primero se escribe todo en español. La traducción al inglés se hace al final del juego.
 
 ## 7. Diferencias entre el diseño y el código
 

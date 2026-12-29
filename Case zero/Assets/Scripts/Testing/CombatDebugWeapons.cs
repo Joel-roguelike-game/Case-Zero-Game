@@ -146,7 +146,7 @@ public static partial class CombatDebug
 
         weapons.Sort((a, b) => a.isEvolution != b.isEvolution
             ? a.isEvolution.CompareTo(b.isEvolution)
-            : string.CompareOrdinal(a.weaponName, b.weaponName));
+            : string.CompareOrdinal(a.DisplayName, b.DisplayName));
 
         SOWeapon current = category == WeaponCategory.Melee ? player.weaponMelee : player.weaponRanged;
         SOWeapon next = weapons[(weapons.IndexOf(current) + 1) % weapons.Count];
@@ -155,10 +155,10 @@ public static partial class CombatDebug
         if (category == WeaponCategory.Ranged)
             player.currentAmmo = next.maxAmmo;
 
-        Info($"Arma: {next.weaponName}");
+        Info($"Arma: {next.DisplayName}");
 
         if (currentTest == null)
-            testText.text = $"{player.weaponMelee.weaponName} y {player.weaponRanged.weaponName}\n<size=75%>F3: arma melee   F4: arma a distancia</size>";
+            testText.text = $"{player.weaponMelee.DisplayName} y {player.weaponRanged.DisplayName}\n<size=75%>F3: arma melee   F4: arma a distancia</size>";
     }
 
     // =========================
@@ -306,7 +306,7 @@ public static partial class CombatDebug
                 CheckHits("el de detrás", targets[4], none);
 
             if (weaponError != null)
-                error = $"{player.weaponMelee.weaponName}, {weaponError}";
+                error = $"{player.weaponMelee.DisplayName}, {weaponError}";
         }
 
         Report(CaseShapes, error, "las 5 golpean solo dentro de su forma, con su daño");
@@ -341,7 +341,7 @@ public static partial class CombatDebug
             float spent = player.maxStamina.Current - player.currentStamina;
 
             if (!Same(spent, weapon.cost))
-                error = $"{player.weaponMelee.weaponName} gasta {spent:F1} y debería gastar {weapon.cost:F1}";
+                error = $"{player.weaponMelee.DisplayName} gasta {spent:F1} y debería gastar {weapon.cost:F1}";
         }
 
         yield return new WaitForSeconds(2.2f);

@@ -1,0 +1,173 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# De cada personaje: nombre, presentación y sus dos habilidades. De cada habilidad:
+# - name: el nombre. - description: la versión resumida de la ficha.
+# - details: la versión completa. - upgrade1 a upgrade4: sus pistas clave, en orden.
+# - bar: el nombre de su barra durante la partida. Solo algunas pasivas.
+
+# ==================== Blade ====================
+class.Blade.name = Blade
+class.Blade.description = Huía de los hermanos detectives cuando cayó a Ephidra por accidente. Xeno y Levee cayeron también, y no consiguió despistarlos. Ha llegado a un acuerdo con ellos para salir de aquí.
+
+# ---------- Blade, pasiva ----------
+BladePassive.name = Fantasma de las sombras
+BladePassive.description = Al esquivar dejas un *clon* que repite tus ataques con más daño, sin gastar energía ni munición. Cuerpo a cuerpo golpea a su alrededor, y a distancia dispara más rápido que tú.
+BladePassive.details =
+| Esquivar deja un *clon* en el sitio durante {0} s, una vez cada {1} s.
+| Repite tus ataques con un {2} % más de daño y no gasta energía ni munición.
+| *Cuerpo a cuerpo*: golpea a su alrededor, en 360 grados.
+| *A distancia*: dispara un {3} % más rápido que tú.
+BladePassive.upgrade1 = La duración del *clon* y la espera para dejar otro pasan de {1} a {0} s.
+BladePassive.upgrade2 = El daño adicional del *clon* pasa del {1} al {0} %.
+BladePassive.upgrade3 = El *clon* gana {0} m de alcance cuerpo a cuerpo y dispara un {1} % más rápido que tú, en lugar de un {2} %.
+BladePassive.upgrade4 = Cada enemigo que elimina tu *clon* te devuelve un {0} % de la munición máxima y un {1} % de la energía máxima.
+BladePassive.bar = Clon
+
+# ---------- Blade, activa ----------
+BladeActive.name = Cambio de alma
+BladeActive.description = Te teletransportas a tu *clon*, que explota, daña a los enemigos cercanos y les quita mucha *estabilidad*. Al llegar eres *invulnerable* un instante y te mueves más rápido. Requiere un clon en la sala.
+BladeActive.details =
+| Te teletransportas a tu *clon*. Requiere un clon en la sala.
+| El clon *explota* y daña a los enemigos a {0} m o menos.
+| La explosión suma un {1} % de tu daño cuerpo a cuerpo y otro {1} % de tu daño a distancia, aplica el porcentaje de tus dos armas juntas ({2} %) y añade un {3} %. A nivel 1: {4:0}.
+| También quita {5} de *estabilidad*, lo mismo que tus dos armas en {6} s sin contar tus aumentos de velocidad de ataque.
+| Al llegar eres *invulnerable* durante {7} s y te mueves un {8} % más rápido durante {9} s.
+BladeActive.upgrade1 = Al teletransportarte dejas otro *clon* en tu posición anterior, con el tiempo que le quedaba al que explota.
+BladeActive.upgrade2 = Si la explosión *rompe la estabilidad* de algún enemigo, recuperas {0} de *focus*. Una vez por uso.
+BladeActive.upgrade3 = El aumento de velocidad dura {0} s en lugar de {1} s, y la *explosión* usa un {2} % de cada uno de tus dos daños.
+BladeActive.upgrade4 = Tu *focus* máximo pasa a ser {0}, suficiente para {1:0} usos.
+
+# ==================== Caela ====================
+class.Caela.name = Caela
+class.Caela.description = Te especializas en el *bloqueo*: cada ataque que detienes aumenta tu daño.
+
+# ---------- Caela, pasiva ----------
+CaelaPassive.name = Espíritu luchador
+CaelaPassive.description = Bloquear te cuesta muy poca energía y, si detienes un ataque, puedes volver a hacerlo antes. Cada *bloqueo con éxito* da una carga de *Ímpetu*, que aumenta tu daño y tu multiplicador de bloqueo. Si dejas de bloquear, las cargas se pierden poco a poco.
+CaelaPassive.details =
+| Bloquear cuesta solo un {0} % de su energía. Si detienes algún ataque, puedes volver a bloquear y esquivar en {1} s.
+| Cada *bloqueo con éxito* da una carga de *Ímpetu*, hasta {2}. Es una por bloqueo, aunque detengas varios ataques.
+| Cada carga suma +{3:0.###} al multiplicador de bloqueo y aumenta un {4} % tu daño cuerpo a cuerpo y a distancia.
+| Con {2} cargas son +{5} y un {6} %.
+| Tras {7} s sin ganar ninguna, pierdes una carga cada {8} s. Entre combates no se pierden.
+CaelaPassive.upgrade1 = Las cargas de *Ímpetu* empiezan a perderse tras {0} s sin ganar ninguna, en lugar de {1} s.
+CaelaPassive.upgrade2 = Con todas las cargas de *Ímpetu* sumas +{0} al multiplicador de bloqueo y un {1} % a tus dos daños, en lugar de +{2} y un {3} %.
+CaelaPassive.upgrade3 = Tras un *bloqueo con éxito* puedes volver a bloquear y esquivar en {0} s, en lugar de {1} s.
+CaelaPassive.upgrade4 = Un mismo bloqueo da hasta {0} cargas de *Ímpetu* si detiene varios ataques.
+CaelaPassive.bar = Ímpetu
+
+# ---------- Caela, activa ----------
+CaelaActive.name = La vigilante de Ephidra
+CaelaActive.description = Gastas todo tu *Ímpetu* para entrar en *Represalia* durante un instante. Si un enemigo te golpea, contraatacas con un golpe muy fuerte que explota y recuperas parte del Ímpetu. Si nadie te golpea, recuperas menos Ímpetu y la mitad del *focus*. Requiere al menos seis cargas.
+CaelaActive.details =
+| Requiere {0} cargas de *Ímpetu* o más. Las gastas todas y entras en *Represalia* durante {1} s. Su bonificación se mantiene hasta que termina.
+| Mientras dura, detienes los ataques igual que con un bloqueo.
+| *Contraataque*: el primer enemigo que te golpea recibe un {2} % de tu daño más alto, cuerpo a cuerpo o a distancia, con el multiplicador de bloqueo. El golpe explota y hace un {3} % a los demás enemigos a {4} m o menos.
+| Al contraatacar termina Represalia, recuperas {5} cargas y eres *invulnerable* durante {6} s.
+| Si nadie te golpea, recuperas {7} cargas y {8} de *focus*.
+CaelaActive.upgrade1 = Cuesta {0} de *focus*, en lugar de {1}.
+CaelaActive.upgrade2 = *Represalia* dura {0} s, en lugar de {1} s.
+CaelaActive.upgrade3 = Al *contraatacar* te curas un {0} % de la vida máxima.
+CaelaActive.upgrade4 = El *contraataque* hace un {0} % de la suma de tus dos daños, en lugar de un {1} % del más alto, y un {2} % de esa suma a los enemigos cercanos.
+
+# ==================== Levee ====================
+class.Levee.name = Levee
+class.Levee.description = Te especializas en los *golpes críticos* y en eliminar un solo objetivo.
+
+# ---------- Levee, pasiva ----------
+LeveePassive.name = Deductor
+LeveePassive.description = Tus críticos dan cargas de *Deducción*, que aumentan tu velocidad. Cuanto más rápido te mueves, mayor es tu probabilidad de crítico. Con todas las cargas, tu siguiente disparo es un *disparo deductor*: hace mucho más daño y, si es crítico, también daña al resto de la sala.
+LeveePassive.details =
+| Tienes de forma permanente +{0} % de probabilidad de *crítico* y +{1} % de daño crítico.
+| Cada punto de velocidad por encima de la inicial suma un {2} % de probabilidad de crítico.
+| Un crítico da una carga de *Deducción*, como máximo una cada {3} s. Cada carga aumenta tu velocidad un {4} %.
+| Tras {5} s sin ganar ninguna, pierdes una carga cada {6} s.
+| Con {7} cargas dejan de perderse y, {8} s después, tu siguiente disparo es un *disparo deductor*. Hace un {9} % de su daño y gasta todas las cargas. Si es crítico, los demás enemigos de la sala reciben un {10} % de ese daño.
+| Si no lo usas, pierdes todas las cargas a los {11} s. En los dos casos, no puedes volver a ganarlas durante {12} s.
+| Entre combates las cargas no se pierden.
+LeveePassive.upgrade1 = Lanzar el *disparo deductor* te devuelve un {0} % de la munición máxima.
+LeveePassive.upgrade2 = El *disparo deductor* hace un {0} % de su daño, en lugar de un {1} %.
+LeveePassive.upgrade3 = Los demás enemigos de la sala reciben un {0} % del daño del *disparo deductor*, en lugar de un {1} %.
+LeveePassive.upgrade4 = El *disparo deductor* siempre es *crítico*. Solo en ese disparo, toda tu probabilidad de crítico se suma a tu daño crítico.
+LeveePassive.bar = Deducción
+
+# ---------- Levee, activa ----------
+LeveeActive.name = Hiperconcentración
+LeveeActive.description = Obtienes al instante todas las cargas de *Deducción* y *marcas* al enemigo más cercano al cursor. Durante unos segundos recibe más daño, y los demás enemigos reciben una parte. Si muere marcado, puedes volver a ganar cargas sin esperar.
+LeveeActive.details =
+| Obtienes al instante todas las cargas de *Deducción*, sin tener en cuenta la espera.
+| Después *marcas* durante {0} s al enemigo más cercano al cursor. Requiere un enemigo vivo.
+| El enemigo marcado recibe un {1} % más de daño. Los demás reciben un {2} % del daño que reciba él.
+| Si muere marcado, puedes volver a ganar cargas sin esperar.
+LeveeActive.upgrade1 = Los demás enemigos reciben un {0} % del daño del *marcado*, en lugar de un {1} %.
+LeveeActive.upgrade2 = *Marcas* hasta a {0} enemigos a la vez.
+LeveeActive.upgrade3 = Los enemigos *marcados* reciben un {0} % más de daño, en lugar de un {1} %.
+LeveeActive.upgrade4 = *Marcas* hasta a {0} enemigos a la vez.
+
+# ==================== Xeno ====================
+class.Xeno.name = Xeno
+class.Xeno.description = Te especializas en resistir: conviertes el daño que recibes en *coraza*, que aumenta tu daño.
+
+# ---------- Xeno, pasiva ----------
+XenoPassive.name = El Inmortal
+XenoPassive.description = Una parte del daño que recibes se convierte en *coraza*. No reduce el daño de los golpes, pero cuanta más tienes, más daño haces cuerpo a cuerpo y a distancia. No se pierde con el tiempo: la conservas hasta que usas tu activa.
+XenoPassive.details =
+| Un {0} % del daño que recibes se convierte en *coraza*. No reduce el daño de los golpes.
+| Puedes acumular hasta un {1} % de tu vida máxima ({2} a nivel 1).
+| Un {3} % de tu coraza se suma a tu daño cuerpo a cuerpo y a tu daño a distancia (hasta +{4} a nivel 1).
+| No se pierde con el tiempo.
+XenoPassive.upgrade1 = Al usar tu activa conservas un {0} % de la *coraza* que tenías.
+XenoPassive.upgrade2 = Un {0} % del daño que recibes se convierte en *coraza*, en lugar de un {1} %.
+XenoPassive.upgrade3 = Tu máximo de *coraza* es un {0} % de tu vida máxima, en lugar de un {1} %.
+XenoPassive.upgrade4 = Un {0} % de tu *coraza* se suma a tus dos daños, en lugar de un {1} %.
+XenoPassive.bar = Coraza
+
+# ---------- Xeno, activa ----------
+XenoActive.name = Implacable
+XenoActive.description = Gastas toda tu *coraza* para curarte. Mientras dura, tienes más alcance cuerpo a cuerpo y haces más daño con las dos armas. A los pocos segundos empiezas a *perder vida*, y una parte se convierte en coraza. Termina cuando la cancelas o cuando te queda poca vida.
+XenoActive.details =
+| Gastas toda tu *coraza* y te curas {0} de vida más un {1} % de la coraza gastada. Mientras dura, los golpes que recibes no dan coraza.
+| Tienes un {2} % más de alcance cuerpo a cuerpo, un {3} % más de daño cuerpo a cuerpo y un {4} % más de daño a distancia.
+| A los {5} s empiezas a *perder* un {6} % de la vida máxima por segundo. No puede matarte, y un {7} % de lo que pierdes se convierte en coraza.
+| Termina cuando te queda un {8} % de la vida o al pulsar otra vez la habilidad, sin coste. La espera empieza entonces.
+XenoActive.upgrade1 = *Pierdes* un {0} % de la vida máxima por segundo, en lugar de un {1} %. También ganas menos *coraza* con esa pérdida.
+XenoActive.upgrade2 = La *espera* pasa de {0} a {1} s. Tu daño cuerpo a cuerpo aumenta un {2} % y tu daño a distancia un {3} %, en lugar de un {4} % y un {5} %.
+XenoActive.upgrade3 = Cuesta {0} de *focus*, en lugar de {1}.
+XenoActive.upgrade4 = Un {0} % de la vida que pierdes se convierte en *coraza*, en lugar de un {1} %.
+
+# ==================== Zhex ====================
+class.Zhex.name = Zhex
+class.Zhex.description = Te especializas en el *daño con el tiempo*: hieres a distancia, contagias las heridas cuerpo a cuerpo y las consumes para curarte.
+
+# ---------- Zhex, pasiva ----------
+ZhexPassive.name = El quinto devorador
+ZhexPassive.description = Tus disparos causan *heridas* que dañan con el tiempo, y tus golpes cuerpo a cuerpo las *contagian* a otros enemigos. Si un enemigo muere herido, su herida pasa a otro cercano. Mientras haya enemigos sufriendo daño con el tiempo acumulas *Hambre*. Al llenarse, tu siguiente golpe cuerpo a cuerpo es un *Mordisco*: consume las heridas y te cura.
+ZhexPassive.details =
+| *Herida*: cada disparo que acierta guarda en el enemigo un {0} % de su daño, sin máximo. Cada segundo gasta y hace un {1} % de lo que queda, hasta un {2} % de la suma de tus dos daños ({3} a nivel 1). Tras {4} s sin dispararle se pausa, pero no se pierde.
+| *Contagio*: si golpeas cuerpo a cuerpo a varios enemigos, los demás reciben un {5} % de la herida mayor, sin pasar de ella, y sus heridas en pausa se reactivan.
+| *Plaga*: si un enemigo muere herido, lo que quedaba pasa al más cercano a {6} m o menos.
+| *Hambre*: sube {7} por segundo con un enemigo sufriendo daño con el tiempo y {8} más por cada otro, hasta {9}. Tras {10} s sin ninguno, baja {11} por segundo.
+| *Mordisco*: con {12} de Hambre deja de bajar, y tu siguiente golpe cuerpo a cuerpo a un enemigo herido consume las heridas de todos los que golpea. Hace al instante un {13} % de lo que quedaba y te cura un {14} % de la vida máxima por cada uno, hasta un {15} %.
+ZhexPassive.upgrade1 = El *contagio* pasa a los demás un {0} % de la herida mayor, en lugar de un {1} %.
+ZhexPassive.upgrade2 = Tus disparos guardan como *herida* un {0} % de su daño, en lugar de un {1} %.
+ZhexPassive.upgrade3 = La *herida* de un enemigo muerto pasa a los {0} más cercanos. Si llega a más de uno, la de cada uno no puede superar así en más de un {1} % la del muerto.
+ZhexPassive.upgrade4 = El *Mordisco* hace el mismo daño, pero solo gasta un {0} % de cada herida y te deja con {1} de *Hambre*.
+ZhexPassive.bar = Hambre
+
+# ---------- Zhex, activa ----------
+ZhexActive.name = Ritual
+ZhexActive.description = Tras un momento sin moverte, creas en el cursor una *zona* que causa una *herida* a cada enemigo que la toca y te da *Hambre*. Dentro, los enemigos se mueven más lento y sus heridas no se pausan.
+ZhexActive.details =
+| Te quedas sin moverte {0} s y después aparece en el cursor una *zona* de {1} m de radio que dura {2} s.
+| Cada enemigo que la toca recibe, una sola vez, una *herida* del {3} % de la suma de tus dos daños ({4} a nivel 1) y te da {5} de *Hambre*, hasta {6} por ritual.
+| Dentro, los enemigos se mueven un {7} % más lento, un {8} % en el caso de los jefes, y sus heridas no se pausan.
+ZhexActive.upgrade1 = Cuesta {0} de *focus*, en lugar de {1}.
+ZhexActive.upgrade2 = La *herida* del ritual es de un {0} % de la suma de tus dos daños, en lugar de un {1} %.
+ZhexActive.upgrade3 = Los enemigos siguen *ralentizados* {0} s después de salir de la zona, y solo te quedas sin moverte {1} s al lanzarlo.
+ZhexActive.upgrade4 = Al terminar el ritual, todos los enemigos que lo tocaron reciben un *Mordisco*, sin gastar tu Hambre.

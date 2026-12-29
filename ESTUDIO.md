@@ -2009,3 +2009,97 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **El Guardian, de saltar a correr.** Antes cambiaba su posición de golpe. Ahora un bucle lo acerca un poco en cada frame, y vuelve a calcular el sitio cada vez, porque el protegido se mueve. Multiplicar por `Time.deltaTime` hace que vaya igual de rápido a 60 FPS que a 144.
 
 **Para practicar.** Haz que los torrentes salgan más cerca con `TorrentRange` a 3 y juega la prueba "Obsesión III: combate entero". Después piensa cómo separarías las desventajas por facción cuando exista la segunda. ¿Qué tendría que recibir `GetDrawbacks`?
+
+## 115. Los textos fuera del código: claves en lugar de frases
+
+**Dónde:** `Texts`, `Resources/Texts/es`, `GameSettings.NextLanguage`, `GameMenu.ChangeLanguage`.
+
+**El problema.** Había frases en unos 70 scripts y en 90 assets. Para corregir una tilde había que encontrar el archivo, y tener dos idiomas era imposible: el botón ponía "Jugar" porque el código decía "Jugar".
+
+**La idea: un nombre en medio.** Ahora el código pide `Texts.Get("main.play")`. No sabe qué pone ni en qué idioma. `main.play` es la **clave**, y el archivo dice qué texto le toca. Cambiar de idioma es cambiar de archivo, y ningún botón se entera.
+
+**Un diccionario.** `Texts` lee los archivos una vez y guarda cada pareja en un `Dictionary<string, string>`. Buscar en él cuesta lo mismo con 10 textos que con 500: no los recorre, va directo. Por eso se puede pedir un texto en cada frame.
+
+**Los huecos.** `{0}` es el primer valor que manda el código, `{1}` el segundo. Antes la frase se partía en trozos y se pegaban los números entre medias. Eso falla al traducir, porque en inglés el orden cambia. Con huecos, cada idioma los coloca donde quiera.
+
+```
+itemPassive.DodgeDamage = Tras esquivar, haces un {0} % más de daño durante {1} s.
+```
+
+**Fallar a la vista, pero sin romper.** Si falta una clave, sale `[main.play]` en pantalla y un aviso en consola. Si falta solo en inglés, sale en español. Un error al editar textos nunca debe cerrar el juego, pero tampoco esconderse.
+
+**Lo que ya estaba escrito.** Al cambiar de idioma, los textos en pantalla siguen siendo los viejos. Hay dos soluciones:
+
+| Dónde | Qué se hace | Por qué |
+|---|---|---|
+| Menú | Tirar las pantallas y construirlas otra vez | Son muchas, están en pausa y ya había una función que las hace |
+| Partida | Comparar `Texts.Version` con la última vista | No se puede tirar una puerta o un jefe a medias |
+
+`Version` es un número que sube con cada cambio. Quien guarda un texto apunta con qué versión lo escribió, y si no coincide, lo repite. Es la misma idea que ya usaban las teclas.
+
+**Pasar una función en vez de un texto.** Una puerta recibía `"Comenzar run"`, y con eso no puede saber cómo se dice en otro idioma. Ahora recibe `() => Texts.Get("door.start")`: no el resultado, sino la forma de conseguirlo, y la repite cuando haga falta.
+
+**Decisiones que dependían de una frase.** El panel de pistas clave miraba si el texto acababa en "Bloqueada" para pintarlo de gris. En inglés habría dejado de funcionar. Ahora recibe un `bool`. **Regla útil:** un texto se enseña, nunca se pregunta.
+
+**Para practicar.** En `Resources/Texts/en/Texts.txt` escribe `main.play = Play` y cambia a inglés: verás un botón en inglés y el resto en español. Después borra a propósito una clave del español y pasa la prueba "textos e idioma". Vuelve a dejarla como estaba.
+
+## 116. La primera build: lo que el editor te esconde
+
+**Dónde:** `AttackVisuals.GetMaterial`, `Resources/Materials/AttackVisual`.
+
+**El problema.** En el editor todo iba bien. En el ejecutable, el lobby daba un error en cada frame. La causa era esta línea:
+
+```
+new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"))
+```
+
+**Por qué solo fallaba fuera.** El editor tiene el proyecto entero a mano. Al hacer la build, Unity solo mete lo que se usa: parte de las escenas y de las carpetas `Resources`, y sigue las referencias de un asset a otro. Un nombre escrito entre comillas no es una referencia. Unity no lo ve, deja el shader fuera, y `Shader.Find` devuelve `null`.
+
+**Un error que causa mil.** Hubo 1 error de shader y 1798 de `NullReferenceException`. El primero cortó la creación de la puerta a la mitad, y su `Update` siguió intentando usar un dibujo que no existía. **Regla útil:** en un registro lleno de errores, lee el primero. Los demás suelen ser consecuencia suya.
+
+**La solución.** Un material en `Resources` que usa ese shader. Ahora sí hay una cadena que Unity puede seguir: `Resources`, material, shader. El código copia ese material para cada textura.
+
+**Cómo se comprobó.** Ver el menú no bastaba: ahí no se dibuja ningún golpe. En una copia del proyecto se compiló `CombatDebug` dentro del ejecutable y se lanzaron sus pruebas una tras otra. La copia usaba otro nombre de compañía, y por eso no tocó tus partidas guardadas.
+
+**Dónde mirar si falla una build.** No hay consola, pero sí un archivo: `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Case zero\Player.log`. Al volver a abrir el juego pasa a llamarse `Player-prev.log`, y a la tercera se pierde: cópialo antes.
+
+**Para practicar.** Busca en el proyecto otros textos entre comillas que nombren un asset, como los de `Resources.Load`. ¿Por qué esos sí funcionan en la build?
+
+## 117. Palabras clave: una marca sencilla que el juego traduce
+
+**Dónde:** `Texts.ReadFile`, `Texts.RemoveHighlight`, `Resources/Texts/es`.
+
+**El problema.** TextMeshPro colorea un trozo de texto con `<color=#FFD27F>clon</color>`. Escribir eso en cada palabra haría los archivos ilegibles, y cambiar el tono obligaría a tocar cientos de sitios.
+
+**La idea.** En el archivo se escribe `*clon*`. Al leerlo, el código cambia los asteriscos por la etiqueta. El archivo dice **qué** es importante y el código, **cómo** se ve. Para cambiar el color basta con una constante.
+
+**La herramienta: una expresión regular.** Es un patrón para buscar texto:
+
+```
+\*([^*]+)\*
+```
+
+Se lee así: un asterisco, uno o más caracteres que no sean asterisco, y otro asterisco. Los paréntesis guardan lo de dentro, que luego se recupera como `$1`.
+
+**Una sola vez.** El cambio se hace al leer los archivos, no cada vez que se pide un texto. Así no cuesta nada durante la partida.
+
+**Un caso especial.** Una pista clave bloqueada va en gris, y una palabra dorada parecería disponible. Por eso `KeyClueScreen` le quita el color con `RemoveHighlight`.
+
+**Cómo escribir textos de reglas.** Un nombre por concepto, siempre el mismo: si a veces es "eco" y a veces "clon", parecen dos cosas. Primero la acción y después el número. Y destacar poco: si todo brilla, nada destaca.
+
+**Para practicar.** Marca una palabra nueva en `Objetos.txt` y mírala en el juego. Después borra uno de los dos asteriscos: la consola te dirá en qué clave está el fallo.
+
+## 118. Redondear al final: el premio de "Aleatoria"
+
+**Dónde:** `RunManager.Knowledge`.
+
+El conocimiento es el oro conseguido entre 100, y "Aleatoria" da un 25 % más. El orden de las cuentas importa. Con 450 de oro:
+
+| Orden | Cuenta | Resultado |
+|---|---|---|
+| Redondear y después sumar | 450 / 100 = 4, y 4 x 1,25 = 5 | 5 |
+| Sumar y después redondear | 450 x 1,25 / 100 = 5,625 | 5 |
+
+Aquí coinciden, pero con 80 de oro la primera da 0 y la segunda, 1. **Regla útil:** redondea una sola vez y al final. Cada redondeo intermedio pierde algo.
+
+**Un solo sitio.** La pausa, la pantalla final y el guardado leen todos `Knowledge`. Por eso bastó con cambiar esa línea: si cada uno hiciera su cuenta, sería fácil olvidar una y que la pantalla prometiera algo distinto de lo que se guarda.

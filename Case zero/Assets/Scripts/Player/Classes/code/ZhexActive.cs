@@ -38,17 +38,15 @@ public class ZhexActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Te quedas quieto {castTime:0.##} s y después aparece en el cursor una zona de {radius:0.#} m de radio que dura {duration:0.#} s.\n" +
-               $"Cada enemigo que la toca recibe, una sola vez, una herida del {woundPercent:0.#} % de la suma de tus dos daños ({(c.caCDmg + c.distDmg) * woundPercent / 100f:0.#} a nivel 1) y te da {hungerPerEnemy:0.#} de Hambre, hasta {maxHunger:0.#} por ritual.\n" +
-               $"Dentro, los enemigos se mueven un {slow * 100f:0.#} % más lento, un {bossSlow * 100f:0.#} % los jefes, y sus heridas no se pausan.";
+        return Texts.Get("ZhexActive.details", castTime, radius, duration, woundPercent, (c.caCDmg + c.distDmg) * woundPercent / 100f, hungerPerEnemy, maxHunger, slow * 100f, bossSlow * 100f);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Cuesta {upgradedCost:0.#} de focus, en vez de {focusCost:0.#}.",
-        $"La herida del ritual es de un {upgradedWound:0.#} % de la suma de tus dos daños, en vez de un {woundPercent:0.#} %.",
-        $"Los enemigos siguen ralentizados {slowAfterLeaving:0.#} s después de salir de la zona, y solo te quedas quieto {upgradedCastTime:0.##} s al lanzarlo.",
-        "Al terminar el ritual, todos los enemigos que lo tocaron reciben un Mordisco, sin gastar tu Hambre."
+        Texts.Get("ZhexActive.upgrade1", upgradedCost, focusCost),
+        Texts.Get("ZhexActive.upgrade2", upgradedWound, woundPercent),
+        Texts.Get("ZhexActive.upgrade3", slowAfterLeaving, upgradedCastTime),
+        Texts.Get("ZhexActive.upgrade4")
     };
 
     public override float GetFocusCost(PlayerStats stats) => stats.ActiveUpgrades >= 1 ? upgradedCost : focusCost;

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93cd9ca3ca8915a0a465e0568fcfde15, type: 3}
   m_Name: Item_PiercingTips
   m_EditorClassIdentifier: Assembly-CSharp::SOItem
-  itemName: Puntas perforadoras
   build: 0
   rarity: 0
   stats:

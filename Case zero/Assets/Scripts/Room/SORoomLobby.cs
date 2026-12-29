@@ -9,7 +9,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "RoomLobby", menuName = "Rooms/Lobby")]
 public class SORoomLobby : SORoomSafe
 {
-    public override string ClearedText => "Comienza la run";
+    public override string ClearedText => Texts.Get("objective.lobby");
 
     protected override void CreateContent(Bounds bounds)
     {

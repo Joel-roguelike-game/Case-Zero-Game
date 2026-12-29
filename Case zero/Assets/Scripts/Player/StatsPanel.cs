@@ -43,6 +43,8 @@ public class StatsPanel : MonoBehaviour
 
     private class Row
     {
+        public TextMeshProUGUI label;
+        public string textKey;
         public Func<float> getValue;
         public string prefix;
         public string suffix;
@@ -81,6 +83,9 @@ public class StatsPanel : MonoBehaviour
         {
             shownKeyVersion = ControlBindings.Version;
             tabText.text = ControlBindings.GetKeyName(GameControl.Stats).ToUpper();
+
+            foreach (Row row in rows)
+                row.label.text = Texts.Get(row.textKey);
         }
 
         Slide();
@@ -120,41 +125,43 @@ public class StatsPanel : MonoBehaviour
         AddCanvas(gameObject, SortingOrder);
         panel = CreateRect("Panel", transform);
 
-        AddRow("MeleeDamage", "Daño cuerpo a cuerpo", () => stats.caCDmg.Current);
-        AddRow("RangedDamage", "Daño a distancia", () => stats.distDmg.Current);
-        AddRow("CritChance", "Probabilidad de crítico", () => stats.critChance.Current, "", " %");
-        AddRow("CritDamage", "Daño crítico", () => stats.critDamage.Current, "", " %");
-        AddRow("MeleeSpeed", "Vel. de ataque CaC", () => stats.atkSpeedCaC.Current * 100f, "", " %");
-        AddRow("RangedSpeed", "Vel. de ataque a distancia", () => stats.atkSpeedDist.Current * 100f, "", " %");
-        AddRow("MoveSpeed", "Velocidad de movimiento", () => stats.moveSpeed.Current);
-        AddRow("FocusGain", "Ganancia de focus", () => stats.focusGain.Current, "x");
-        AddRow("StaminaRegen", "Regeneración de energía", () => stats.StaminaPerSecond, "", " /s");
-        AddRow("ParryMultiplier", "Multiplicador de parry", () => stats.parryMultiplier.Current, "x");
-        AddRow("StabilityMultiplier", "Mult. de rotura de estabilidad", () => stats.stabilityMultiplier.Current, "x");
+        AddRow("MeleeDamage", () => stats.caCDmg.Current);
+        AddRow("RangedDamage", () => stats.distDmg.Current);
+        AddRow("CritChance", () => stats.critChance.Current, "", " %");
+        AddRow("CritDamage", () => stats.critDamage.Current, "", " %");
+        AddRow("MeleeSpeed", () => stats.atkSpeedCaC.Current * 100f, "", " %");
+        AddRow("RangedSpeed", () => stats.atkSpeedDist.Current * 100f, "", " %");
+        AddRow("MoveSpeed", () => stats.moveSpeed.Current);
+        AddRow("FocusGain", () => stats.focusGain.Current, "x");
+        AddRow("StaminaRegen", () => stats.StaminaPerSecond, "", " /s");
+        AddRow("ParryMultiplier", () => stats.parryMultiplier.Current, "x");
+        AddRow("StabilityMultiplier", () => stats.stabilityMultiplier.Current, "x");
 
         Place(panel, MiddleRight, new Vector2(Width, CenterOffset), new Vector2(Width, (rows.Count * RowHeight) + (Padding * 2f)));
         AddBackground(panel);
         BuildTab();
     }
 
-    private void AddRow(string iconName, string label, Func<float> getValue, string prefix = "", string suffix = "")
+    // statName es el de StatType: de él salen el icono y la clave del texto
+    private void AddRow(string statName, Func<float> getValue, string prefix = "", string suffix = "")
     {
-        RectTransform rect = CreateRect(label, panel);
+        RectTransform rect = CreateRect(statName, panel);
         Place(rect, TopLeft, new Vector2(Padding, -Padding - (rows.Count * RowHeight)), new Vector2(Width - (Padding * 2f), RowHeight));
 
         TextMeshProUGUI labelText = AddText(rect, FontSize, TextAlignmentOptions.Left);
-        labelText.text = label;
         labelText.margin = new Vector4(IconSize + IconGap, 0f, 0f, 0f);
 
         RectTransform icon = CreateRect("Icon", rect);
         Place(icon, MiddleLeft, Vector2.zero, new Vector2(IconSize, IconSize));
-        AddImage(icon, Color.white).sprite = Resources.Load<Sprite>(IconFolder + iconName);
+        AddImage(icon, Color.white).sprite = Resources.Load<Sprite>(IconFolder + statName);
 
         RectTransform valueRect = CreateRect("Value", rect);
         Stretch(valueRect);
 
         rows.Add(new Row
         {
+            label = labelText,
+            textKey = "stat." + statName,
             getValue = getValue,
             prefix = prefix,
             suffix = suffix,

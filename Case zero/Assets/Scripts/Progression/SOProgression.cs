@@ -31,7 +31,7 @@ public class SOProgression : ScriptableObject
     public class ClueData
     {
         public StatType stat;
-        public string label;
+        public string Label => Texts.Get("stat." + stat);
 
         [Tooltip("Suma puntos en lugar de un porcentaje. Para el crítico, que ya se mide en %.")]
         public bool addsPoints;
@@ -43,10 +43,9 @@ public class SOProgression : ScriptableObject
         [Tooltip("Valor mínimo (X) y máximo (Y) de cada rareza, de común a reliquia.")]
         public Vector2[] ranges;
 
-        public ClueData(StatType stat, string label, Vector2[] ranges)
+        public ClueData(StatType stat, Vector2[] ranges)
         {
             this.stat = stat;
-            this.label = label;
             this.ranges = ranges;
         }
     }
@@ -119,17 +118,17 @@ public class SOProgression : ScriptableObject
 
     public List<ClueData> clues = new()
     {
-        new ClueData(StatType.MaxHealth, "Vida máxima", Ranges(2.3f, 4.4f, 4.5f, 7.4f, 7.5f, 8.5f, 8.6f, 11.2f, 11.3f)),
-        new ClueData(StatType.MeleeDamage, "Daño cuerpo a cuerpo", Ranges(3f, 4.4f, 4.5f, 5.9f, 6f, 7.4f, 7.5f, 9.7f, 9.8f)),
-        new ClueData(StatType.RangedDamage, "Daño a distancia", Ranges(3.8f, 5.2f, 5.3f, 6.7f, 6.8f, 8.2f, 8.3f, 10.4f, 10.5f)),
-        new ClueData(StatType.MaxStamina, "Energía máxima", Ranges(5.3f, 7.4f, 7.5f, 9.7f, 9.8f, 11.9f, 12f, 14.9f, 15f)),
-        new ClueData(StatType.StaminaRegen, "Regeneración de energía", Ranges(3f, 4.4f, 4.5f, 5.9f, 6f, 7.4f, 7.5f, 9.7f, 9.8f)) { shownScale = 10f, shownUnit = " /s" },
-        new ClueData(StatType.MeleeSpeed, "Vel. de ataque CaC", Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
-        new ClueData(StatType.RangedSpeed, "Vel. de ataque a distancia", Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
-        new ClueData(StatType.CritChance, "Probabilidad de crítico", Ranges(2.5f, 4.1f, 4.2f, 5.7f, 5.8f, 7.4f, 7.5f, 9.9f, 10f)) { addsPoints = true, shownUnit = " %" },
-        new ClueData(StatType.CritDamage, "Daño crítico", Ranges(6.3f, 9.3f, 9.4f, 12.4f, 12.5f, 15.5f, 15.6f, 19.9f, 20f)) { addsPoints = true, shownUnit = " %" },
-        new ClueData(StatType.MoveSpeed, "Velocidad de movimiento", Ranges(1.1f, 1.8f, 1.9f, 2.5f, 2.6f, 3.3f, 3.4f, 4.4f, 4.5f)),
-        new ClueData(StatType.FocusGain, "Ganancia de focus", Ranges(2.3f, 4.4f, 4.5f, 7.4f, 7.5f, 8.5f, 8.6f, 11.2f, 11.3f))
+        new ClueData(StatType.MaxHealth, Ranges(2.3f, 4.4f, 4.5f, 7.4f, 7.5f, 8.5f, 8.6f, 11.2f, 11.3f)),
+        new ClueData(StatType.MeleeDamage, Ranges(3f, 4.4f, 4.5f, 5.9f, 6f, 7.4f, 7.5f, 9.7f, 9.8f)),
+        new ClueData(StatType.RangedDamage, Ranges(3.8f, 5.2f, 5.3f, 6.7f, 6.8f, 8.2f, 8.3f, 10.4f, 10.5f)),
+        new ClueData(StatType.MaxStamina, Ranges(5.3f, 7.4f, 7.5f, 9.7f, 9.8f, 11.9f, 12f, 14.9f, 15f)),
+        new ClueData(StatType.StaminaRegen, Ranges(3f, 4.4f, 4.5f, 5.9f, 6f, 7.4f, 7.5f, 9.7f, 9.8f)) { shownScale = 10f, shownUnit = " /s" },
+        new ClueData(StatType.MeleeSpeed, Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.RangedSpeed, Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.CritChance, Ranges(2.5f, 4.1f, 4.2f, 5.7f, 5.8f, 7.4f, 7.5f, 9.9f, 10f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(StatType.CritDamage, Ranges(6.3f, 9.3f, 9.4f, 12.4f, 12.5f, 15.5f, 15.6f, 19.9f, 20f)) { addsPoints = true, shownUnit = " %" },
+        new ClueData(StatType.MoveSpeed, Ranges(1.1f, 1.8f, 1.9f, 2.5f, 2.6f, 3.3f, 3.4f, 4.4f, 4.5f)),
+        new ClueData(StatType.FocusGain, Ranges(2.3f, 4.4f, 4.5f, 7.4f, 7.5f, 8.5f, 8.6f, 11.2f, 11.3f))
     };
 
     private static SOProgression current;

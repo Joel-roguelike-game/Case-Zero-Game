@@ -32,6 +32,7 @@ public class ObsessionHUD : MonoBehaviour
     private RectTransform panel;
     private TextMeshProUGUI details;
     private int shownLevel;
+    private int textVersion;
     private float hoverStart;
 
     // Para el comprobador
@@ -49,7 +50,7 @@ public class ObsessionHUD : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (run.Obsession != shownLevel)
+        if (run.Obsession != shownLevel || textVersion != Texts.Version)
             Refresh(run.Obsession);
 
         // Tiempo real: la cámara lenta de un parry no debe alargar la espera
@@ -68,6 +69,7 @@ public class ObsessionHUD : MonoBehaviour
     private void Refresh(int level)
     {
         shownLevel = level;
+        textVersion = Texts.Version;
         icon.gameObject.SetActive(level > 0);
         number.text = ObsessionInfo.GetRoman(level);
         details.text = ObsessionInfo.GetSummary(level);

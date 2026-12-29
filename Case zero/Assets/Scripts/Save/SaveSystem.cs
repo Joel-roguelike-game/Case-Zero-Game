@@ -27,9 +27,6 @@ public static class SaveSystem
 {
     public const int SlotCount = 3;
 
-    // Nombre visible de la moneda permanente: solo se escribe aquí
-    public const string KnowledgeName = "Conocimiento";
-
     // De 1 a SlotCount; 0 si aún no se ha elegido
     public static int CurrentSlot { get; private set; }
     public static SaveData Current { get; private set; }

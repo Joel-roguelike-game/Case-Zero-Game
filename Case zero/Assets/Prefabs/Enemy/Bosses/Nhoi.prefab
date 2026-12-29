@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3cd3cb34108ac3218d0042b64d873a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NhoiAI
-  bossName: "\xC1ngel Ca\xEDdo: Nhoi"
   stopDistance: 3
   attackInterval: 1.5
   attacksInARow: 3

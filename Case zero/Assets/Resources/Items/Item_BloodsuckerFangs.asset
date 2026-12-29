@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1977fff051c773fe5e5f132ec26dd6fc, type: 3}
   m_Name: Item_BloodsuckerFangs
   m_EditorClassIdentifier: Assembly-CSharp::ItemVampire
-  itemName: Colmillos chupasangre
   build: 4
   rarity: 3
   stats:

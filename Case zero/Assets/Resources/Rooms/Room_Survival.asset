@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3cbea81e1907937f7e6441a36e177b48, type: 3}
   m_Name: Room_Survival
   m_EditorClassIdentifier: Assembly-CSharp::SORoomSurvival
-  roomName: Supervivencia
   doorColor: {r: 0.85, g: 0.6, b: 0.15, a: 1}
   layouts:
   - {fileID: 11400000, guid: c09d0ca60556f234a55fbdfcc3c65f2c, type: 2}

@@ -90,6 +90,6 @@ public class SORoomWaves : SORoom
 
     private static void ShowWave(RoomCombat room, int number)
     {
-        room.SetStatus("Elimina a los enemigos", $"Oleada {number}   Enemigos: {EnemyCombat.Alive.Count}");
+        room.SetStatus(Texts.Get("objective.waves"), Texts.Get("objective.wave", number, EnemyCombat.Alive.Count));
     }
 }

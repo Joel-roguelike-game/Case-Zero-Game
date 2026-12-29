@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09b2d8c664dec6d0d4a6abc1bdb6ab0e, type: 3}
   m_Name: Item_WillToLive
   m_EditorClassIdentifier: Assembly-CSharp::ItemLowHealthDamage
-  itemName: Ganas de vivir
   build: 4
   rarity: 2
   stats:

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5d51ffca09da5f30a104b62b575759a, type: 3}
   m_Name: Item_CrackedMirror
   m_EditorClassIdentifier: Assembly-CSharp::ItemParryStamina
-  itemName: Espejo agrietado
   build: 5
   rarity: 2
   stats:

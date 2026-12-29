@@ -1,0 +1,129 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# ---------- Interfaz durante la partida ----------
+hud.maxLevel = Nivel máximo
+hud.oneClue = +{0} pista
+hud.clues = +{0} pistas
+hud.focus =
+| Focus:
+| {0}/{1}
+hud.stopAbility = Terminar
+# Lo que falta para usar la activa, como el Ímpetu de Caela
+hud.missing = Falta {0}
+
+# ---------- Objetivo de la sala (arriba) ----------
+objective.title = Objetivo actual:
+objective.waves = Despeja las oleadas de enemigos
+objective.wave = Oleada {0}   Enemigos: {1}
+objective.survival = Sobrevive {0} s
+objective.enemies = Enemigos: {0}
+objective.crimeScene = Limpia la sala
+objective.boss = Derrota al jefe
+objective.bossDefeated = Jefe derrotado
+objective.door = Elige una puerta
+objective.lobby = Comienza el descenso
+
+# ---------- Salas. Es lo que se lee en las puertas ----------
+room.Basic = Combate
+room.CrimeScene = Escena del crimen
+room.Lobby = Campamento
+room.Nhoi = Enfrentar a Nhoi
+room.Office = Despacho
+room.Phel = Enfrentar a Phel
+room.Rest = Descanso
+room.Rhak = Enfrentar a Rhak
+room.Start = Inicial
+room.Survival = Supervivencia
+room.SurvivalPlus = Supervivencia Extrema
+room.Whus = Enfrentar a Whus
+
+# Otras puertas
+door.closedCase = Abre el maletín
+door.finish = Terminar descenso
+door.start = Comenzar descenso
+
+# ---------- Jefes ----------
+boss.NhoiAI = El maldito: Nhoi
+boss.PhelAI = Primordial Ascendido: Phel
+boss.RhakAI = Soberano: Rhak
+boss.WhusAI = Ángel Fantasmal: Whus
+
+# ---------- Enemigos ----------
+enemy.FallenGladiator = Gladiador caído
+enemy.FallenGuardian = Guardián caído
+enemy.FallenDivinity = Divinidad
+
+# ---------- Personas y cosas de las salas ----------
+place.case = Maletín
+place.caseGold = +{0} de oro
+place.classChanger = Cambiar de personaje
+place.doctor = Doctor
+place.potionsFull = No se puede recargar
+place.potionsRefilled = Pociones recargadas
+place.smith = Herrero
+place.smithDone = Herrero
+place.vendor = Vendedor
+place.weaponEvolved = Actual: {0}
+
+# ---------- Datos de la run: pausa y pantalla final ----------
+# {0} tiempo, {1} bajas, {2} piso, {3} pisos en total, {4} sala, {5} salas del piso
+run.summary =
+| Duración: {0}
+| Bajas: {1}
+| Piso: {2} de {3}
+| Sala: {4} de {5}
+run.faction = Facción: {0}
+run.randomFaction = Aleatoria: +{0} % de Conocimiento
+run.statistics =
+| Daño total: {0}
+| Enemigos asesinados: {1}
+| Oro conseguido: {2}
+run.knowledge = Conocimiento: {0}
+run.knowledgeTotal = (total: {0})
+
+# ---------- Elegir facción ----------
+faction.title = Elige facción
+faction.subtitle = Selecciona una facción para investigar sobre ella.
+faction.random = Aleatoria
+faction.randomText =
+| Una facción al azar.
+|
+| +{0} % de Conocimiento durante todo el descenso.
+faction.openText =
+faction.locked = Siniestro
+faction.back = Volver al campamento
+
+factionName.FallenAngels = Ángeles Caídos
+factionName.Bloodsuckers = Chupasangre
+factionName.Psychopaths = Psicópatas
+factionName.BlackSect = Secta Negra
+factionName.Corrupted = Corruptos
+
+# ---------- Seguir o cambiar de facción, tras un jefe ----------
+obsessionChoice.title = Seguir investigando
+obsessionChoice.subtitle = Seguir contra la misma facción otorga Obsesión
+obsessionChoice.back = Cerrar menú
+obsessionChoice.stay = Seguir: {0}
+obsessionChoice.benefits = Bonificación:
+obsessionChoice.drawbacks = Desventajas:
+obsessionChoice.nextBoss = - El próximo jefe es el siguiente de la facción.
+obsessionChoice.change = Cambiar rumbo de la investigación
+obsessionChoice.lost = - Pierdes la {0} y todos sus efectos sobre los pisos.
+obsessionChoice.nothingLost = - Pierdes toda la Obsesión o evitas ganarla ahora.
+obsessionChoice.firstBoss = - El próximo jefe es el primero de la facción.
+obsessionChoice.locked = Las demás facciones siguen bloqueadas. De momento hacen de ellas los {0}.
+
+# ---------- Obsesión ----------
+# {0} es I, II o III
+obsession.title = Obsesión {0}
+obsession.experience = - Ganas un {0} % más de experiencia.
+obsession.slow = - Cada golpe que recibes te ralentiza un {0} % durante {1} s.
+obsession.wings = - Durante {0} s después de un golpe, esquivar gasta x{1} de energía y recorre un {2} % menos.
+obsession.torrents = - En las salas con enemigos caen torrentes a tu alrededor. Avisan {0} s antes y quitan un {1} % de tu vida máxima.
+obsession.enemies = - Aparecen enemigos especiales de la facción.

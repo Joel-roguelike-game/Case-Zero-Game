@@ -21,13 +21,13 @@ public class SORoomBoss : SORoom
     [Tooltip("Parte de la munición máxima que lleva esa caja, como mínimo (X) y como máximo (Y).")]
     public Vector2 timedAmmo = new Vector2(0.1f, 0.25f);
 
-    public override string ClearedText => "Jefe derrotado";
+    public override string ClearedText => Texts.Get("objective.bossDefeated");
 
     public override IEnumerator Run(RoomCombat room)
     {
         float nextAmmo = Time.time + ammoInterval;
-        string bossName = bossPrefab.GetComponent<Boss>().bossName;
-        room.SetStatus("Derrota al jefe", bossName);
+        Boss prefab = bossPrefab.GetComponent<Boss>();
+        room.SetStatus(Texts.Get("objective.boss"), prefab.DisplayName);
         yield return new WaitForSeconds(startDelay);
         yield return room.SpawnGroup(new List<GameObject> { bossPrefab });
 
@@ -35,6 +35,9 @@ public class SORoomBoss : SORoom
 
         while (boss != null && !boss.IsDead)
         {
+            // Otra vez, por si se cambia de idioma en plena pelea
+            room.SetStatus(Texts.Get("objective.boss"), prefab.DisplayName);
+
             // Con munición de sobra la caja espera, y sale en cuanto haga falta
             if (Time.time >= nextAmmo && room.PlayerNeedsAmmo)
             {

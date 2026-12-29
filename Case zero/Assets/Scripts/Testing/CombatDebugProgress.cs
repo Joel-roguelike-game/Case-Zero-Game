@@ -301,7 +301,7 @@ public static partial class CombatDebug
 
         // Las legendarias acaban una décima antes de la reliquia, como las demás
         return clue.Value < minimums[rarity] - 0.01f || clue.Value > max + 0.01f
-            ? $"{clue.Data.label}, rareza {clue.Rarity}, vale {clue.Value} y debería estar entre {minimums[rarity]} y {max}"
+            ? $"{clue.Data.Label}, rareza {clue.Rarity}, vale {clue.Value} y debería estar entre {minimums[rarity]} y {max}"
             : null;
     }
 
@@ -326,7 +326,7 @@ public static partial class CombatDebug
             float expected = isCrit ? before + (value * 2f) : before * (1f + (value * 2f / 100f));
 
             if (Mathf.Abs(stat.Current - expected) > 0.01f)
-                error ??= $"{data.label}: con dos de {value} pasa de {before} a {stat.Current} y debería ser {expected}";
+                error ??= $"{data.Label}: con dos de {value} pasa de {before} a {stat.Current} y debería ser {expected}";
         }
 
         if (!Same(player.currentHp, player.maxHP.Current) || !Same(player.currentStamina, player.maxStamina.Current))

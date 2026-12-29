@@ -12,13 +12,11 @@ public enum Faction { FallenAngels, Bloodsuckers, Psychopaths, BlackSect, Corrup
  */
 public static class FactionInfo
 {
-    private static readonly string[] Names = { "Ángeles Caídos", "Chupasangre", "Psicópatas", "Secta Negra", "Corruptos" };
-
     public static readonly IReadOnlyList<Faction> Open = new[] { Faction.FallenAngels };
 
-    public static int Count => Names.Length;
+    public static int Count => System.Enum.GetValues(typeof(Faction)).Length;
 
-    public static string GetName(Faction faction) => Names[(int)faction];
+    public static string GetName(Faction faction) => Texts.Get("factionName." + faction);
 
     public static bool IsOpen(Faction faction)
     {

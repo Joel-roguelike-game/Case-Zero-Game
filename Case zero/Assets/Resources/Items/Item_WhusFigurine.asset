@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a54f5c40b8f18a3c05775f02c9ae76c, type: 3}
   m_Name: Item_WhusFigurine
   m_EditorClassIdentifier: Assembly-CSharp::ItemDodgeDamage
-  itemName: Figurita de Whus
   build: 2
   rarity: 2
   stats:

@@ -10,8 +10,8 @@ public enum ItemBuild { All, Crit, Rhythm, Focus, Life, Parry, Break, Bleed, Gol
 /*
  * SOItem
  *
- * Un objeto: nombre, build, rareza y estadísticas. Los de Resources/Items salen en los
- * maletines y en el vendedor; para añadir uno basta con dejar ahí su asset.
+ * Un objeto: build, rareza y estadísticas. Los de Resources/Items salen en los maletines y en
+ * el vendedor; para añadir uno basta con dejar ahí su asset y escribir su nombre en Objetos.txt.
  *
  * Los que tienen pasiva son una clase hija, en Items/Passives: escribe su texto en
  * PassiveText y solo los métodos que necesite. PlayerItems los llama.
@@ -36,8 +36,10 @@ public class SOItem : ScriptableObject
         public float value;
     }
 
+    // El asset Item_Abyss usa la clave "item.Abyss"
+    public string DisplayName => Texts.Get("item." + name.Replace("Item_", ""));
+
     [Header("Objeto")]
-    public string itemName = "Objeto";
     public ItemBuild build;
     public Rarity rarity;
     public List<ItemStat> stats = new();
@@ -195,27 +197,18 @@ public class SOItem : ScriptableObject
         return type is StatType.CritChance or StatType.CritDamage or StatType.ParryMultiplier or StatType.StabilityMultiplier;
     }
 
-    public static string GetLabel(StatType type)
-    {
-        return type switch
-        {
-            StatType.ParryMultiplier => "Multiplicador de parry",
-            StatType.StabilityMultiplier => "Multiplicador de rotura",
-            StatType.AllDamage => "Todo el daño",
-            _ => SOProgression.Current.clues.Find(clue => clue.stat == type).label
-        };
-    }
+    public static string GetLabel(StatType type) => Texts.Get("stat." + type);
 
     public static string GetValueText(StatType type, float value)
     {
-        string unit = type switch
-        {
-            StatType.CritChance or StatType.CritDamage => " puntos",
-            StatType.ParryMultiplier or StatType.StabilityMultiplier => "",
-            _ => " %"
-        };
+        string amount = $"{(value > 0f ? "+" : "")}{value:0.##}";
 
-        return $"{(value > 0f ? "+" : "")}{value:0.##}{unit}";
+        return type switch
+        {
+            StatType.CritChance or StatType.CritDamage => Texts.Get("item.points", amount),
+            StatType.ParryMultiplier or StatType.StabilityMultiplier => amount,
+            _ => amount + " %"
+        };
     }
 
     public string StatsText => string.Join("\n", stats.Select(stat => $"- {GetLabel(stat.stat)}: {GetValueText(stat.stat, stat.value)}"));

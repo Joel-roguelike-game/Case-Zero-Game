@@ -1,0 +1,177 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# ---------- Menú principal ----------
+main.title = Case Zero
+main.subtitle = Menú principal
+main.play = Jugar
+main.saves = Espacio de guardado
+main.quit = Salir
+main.noSave = Sin archivo de guardado
+main.noSaveText = Selecciona un archivo de guardado.
+
+# ---------- Botones que salen en varias pantallas ----------
+menu.back = Volver
+menu.controls = Controles
+menu.finishRun = Terminar descenso
+menu.mainMenu = Volver al menú
+menu.settings = Configuración
+menu.tutorial = Guía
+
+# ---------- Archivos de guardado ----------
+saves.title = Elige archivo
+saves.subtitle = Selecciona en qué espacio de guardado jugar
+saves.slot = Archivo {0}
+saves.time = Tiempo: {0}
+saves.empty = Vacío
+saves.damaged = Dañado
+
+# ---------- Elegir personaje ----------
+classes.title = Personaje
+classes.subtitle = Selecciona un personaje. Dentro de cada uno podrás ver sus características.
+# {0} es el arma cuerpo a cuerpo y {1}, la de distancia
+classes.weapons = {0} y {1}
+classes.stats =
+| Vida: {0}
+| Stamina: {1}
+| Velocidad: {2}
+| Munición: {3} / {4}
+| Focus: {5} / {6}
+
+# ---------- Ficha del personaje ----------
+sheet.subtitle = Expediente del personaje
+sheet.confirm = Confirmar
+sheet.short = Resumir
+# También salen en las pistas clave
+sheet.passive = Pasiva: {0}
+sheet.active = Activa: {0}
+sheet.activeCost = {0} de focus, {1} s de espera
+
+# Estadísticas
+sheet.levelOne = Estadísticas base
+sheet.meleeWeapon = Arma cuerpo a cuerpo
+sheet.rangedWeapon = Arma a distancia
+sheet.health = Vida
+sheet.healthRegen = Curación por segundo
+sheet.stamina = Energía
+sheet.staminaRegen = Regeneración de energía
+sheet.meleeDamage = Daño cuerpo a cuerpo
+sheet.rangedDamage = Daño a distancia
+sheet.critChance = Probabilidad crítica
+sheet.critDamage = Daño crítico
+sheet.speed = Velocidad de movimiento
+sheet.ammo = Munición
+sheet.maxFocus = Focus máximo
+sheet.parryDamage = Daño tras un bloqueo
+sheet.brokenDamage = Daño con estabilidad rota
+sheet.perLevel = Suma por nivel
+sheet.damageStep = +{0} a +{1}
+
+# Armas
+sheet.hitDamage = Daño por golpe
+sheet.shotDamage = Daño por disparo
+sheet.pelletDamage = Daño por perdigón
+sheet.pellets = Perdigones
+sheet.formula = Cálculo
+sheet.hitsPerSecond = Golpes por segundo
+sheet.shotsPerSecond = Disparos por segundo
+sheet.hitStamina = Energía por golpe
+sheet.reach = Alcance
+sheet.shape = Forma
+sheet.cone = Cono de {0}°
+sheet.thrust = Estocada de {0} m
+sheet.spread = Dispersión
+sheet.spreadRange = {0}° a {1}°
+sheet.stabilityBreak = Rotura de estabilidad
+sheet.startAmmo = Munición inicial
+sheet.maxAmmo = Munición máxima
+
+# ---------- Configuración ----------
+settings.subtitle = Configuraciones básicas del juego. Se aplican a todos los archivos de guardado.
+settings.yes = sí
+settings.no = no
+settings.fullscreen = Pantalla completa: {0}
+settings.vSync = VSync: {0}
+settings.frameLimit = Límite de FPS: {0}
+settings.language = Idioma: {0}
+
+# Panel de la derecha
+settings.fullscreen.title = Pantalla completa
+settings.fullscreen.help = El juego ocupa todo el monitor.
+settings.vSync.title = VSync
+settings.vSync.help = Evita que la imagen se parta al moverte. El sistema decide los FPS por ti.
+settings.frameLimit.title = Límite de FPS
+settings.frameLimit.help = Estipula un límite de fotogramas para priorizar el rendimiento. Solo se puede cambiar sin VSync.
+settings.language.title = Idioma
+settings.language.help = Cambia el idioma del juego.
+settings.controls.title = Controles
+settings.controls.help = Configura cómo realizar cada acción en el juego.
+
+# ---------- Controles ----------
+controls.subtitle = Elige qué tecla realiza cada acción
+controls.help =
+| Pulsa una tecla de la lista para cambiarla. Si la nueva ya se usa en otra acción, se intercambian.
+| Escape siempre abre y cierra el menú y no se puede configurar.
+controls.reset = Restablecer los valores por defecto
+controls.press = Pulsa la tecla o el botón para
+controls.cancel = Escape para cancelar
+
+# Acciones. También salen en Cómo jugar
+control.Up = Mover arriba
+control.Down = Mover abajo
+control.Left = Mover a la izquierda
+control.Right = Mover a la derecha
+control.Melee = Ataque cuerpo a cuerpo
+control.Ranged = Ataque a distancia
+control.Dodge = Esquivar
+control.Parry = Bloquear
+control.Ability = Habilidad
+control.Potion = Usar poción
+control.Interact = Interactuar
+control.Stats = Ver panel de estadísticas
+
+# Nombres de las teclas. Las que no están aquí usan el de tu teclado
+key.space = Espacio
+key.tab = Tab
+key.shift = Shift
+key.ctrl = Ctrl
+key.alt = Alt
+key.enter = Enter
+key.numpadEnter = Enter num.
+key.backspace = Retroceso
+key.capsLock = Bloq Mayús
+key.upArrow = Flecha arriba
+key.downArrow = Flecha abajo
+key.leftArrow = Flecha izquierda
+key.rightArrow = Flecha derecha
+key.delete = Supr
+key.insert = Insert
+key.home = Inicio
+key.end = Fin
+key.pageUp = Re Pág
+key.pageDown = Av Pág
+key.leftButton = Clic izquierdo
+key.rightButton = Clic derecho
+key.middleButton = Clic central
+key.backButton = Ratón 4
+key.forwardButton = Ratón 5
+
+# ---------- Pausa ----------
+pause.items = Objetos
+pause.resume = Continuar
+pause.subtitle = Partida pausada
+pause.title = Pausa
+
+# ---------- Final de la run ----------
+end.complete = Fin del descenso
+end.completeSubtitle = Te sientes adormecido. Inevitablemente, pierdes el conocimiento.
+end.death = Has muerto
+end.deathSubtitle = No lograste llegar al final. Una niebla te envuelve y pierdes el conocimiento.
+end.finished = Rendición
+end.finishedSubtitle = Decides volver por donde venías para estudiar mejor las ruinas.
+end.lobby = Volver al campamento (pulsa R)

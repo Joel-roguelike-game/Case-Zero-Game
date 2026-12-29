@@ -30,8 +30,10 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         public Func<IEnumerator> run;
     }
 
+    // La clave es el nombre de su script: "boss.NhoiAI"
+    public string DisplayName => Texts.Get("boss." + GetType().Name);
+
     [Header("Jefe")]
-    public string bossName = "Jefe";
     [Tooltip("Distancia al jugador, entre centros, a la que deja de acercarse.")]
     public float stopDistance = 3f;
 

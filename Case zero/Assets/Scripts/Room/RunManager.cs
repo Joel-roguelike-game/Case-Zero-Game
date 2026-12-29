@@ -60,8 +60,8 @@ public class RunManager : MonoBehaviour
         new(0, 1), new(0, 2), new(1, 2), new(1, 3), new(1, 3), new(1, 4), new(2, 4), new(2, 4)
     };
 
-    // Parte del focus que da de más la opción "Aleatoria", hasta el final de la run
-    public const float RandomFocusBonus = 0.25f;
+    // Parte del conocimiento que da de más la opción "Aleatoria" al terminar la run
+    public const float RandomKnowledgeBonus = 0.25f;
 
     public static RunManager Instance { get; private set; }
 
@@ -107,8 +107,8 @@ public class RunManager : MonoBehaviour
     public float RunTime { get; private set; }
     public float DamageDealt { get; private set; }
 
-    // División entre enteros: 250 de oro son 2, y lo que sobra se pierde
-    public int Knowledge => stats.goldEarned / goldPerKnowledge;
+    // 250 de oro son 2, y lo que sobra se pierde. Se redondea al final, con el premio ya sumado
+    public int Knowledge => Mathf.FloorToInt(stats.goldEarned * (IsRandomFaction ? 1f + RandomKnowledgeBonus : 1f) / goldPerKnowledge);
     public RoomCombat Combat { get; private set; }
     public bool IsChangingRoom { get; private set; }
 
@@ -279,7 +279,7 @@ public class RunManager : MonoBehaviour
 
     /*
      * Sale del lobby. Volver a cargar la clase deshace lo gastado allí, como la munición, y
-     * quita los modificadores: por eso el premio de "Aleatoria" se pone después.
+     * quita los modificadores.
      */
     public void BeginRun()
     {
@@ -288,9 +288,6 @@ public class RunManager : MonoBehaviour
         Obsession = 0;
         casesFloor = 0;
         stats.LoadClass(stats.pClass);
-
-        if (IsRandomFaction)
-            stats.focusGain.SetPercent(this, RandomFocusBonus);
     }
 
     /*
@@ -330,17 +327,17 @@ public class RunManager : MonoBehaviour
     public string GetSummary()
     {
         if (!RunStarted)
-            return $"{Combat.room.roomName}\n{SaveSystem.KnowledgeName}: {(SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}";
+            return $"{Combat.room.DisplayName}\n{Texts.Get("run.knowledge", SaveSystem.HasSlot ? SaveSystem.Current.knowledge : 0)}";
 
         int floor = GetFloor(RoomNumber, out int roomInFloor);
-        return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nPiso: {floor} de {FloorSizes.Length}\n" +
-               $"Sala: {roomInFloor} de {FloorSizes[floor - 1]}\n<size=75%>{Combat.room.roomName}</size>\n{GetFactionText()}\n{SaveSystem.KnowledgeName}: +{Knowledge}";
+        return $"{Texts.Get("run.summary", FormatTime(RunTime), Kills, floor, FloorSizes.Length, roomInFloor, FloorSizes[floor - 1])}\n" +
+               $"<size=75%>{Combat.room.DisplayName}</size>\n{GetFactionText()}\n{Texts.Get("run.knowledge", "+" + Knowledge)}";
     }
 
     private string GetFactionText()
     {
-        string bonus = IsRandomFaction ? $"\n<size=75%>Aleatoria: +{RandomFocusBonus * 100f:0.#} % de focus</size>" : "";
-        return $"Facción: {FactionInfo.GetName(Faction)}{bonus}";
+        string bonus = IsRandomFaction ? $"\n<size=75%>{Texts.Get("run.randomFaction", RandomKnowledgeBonus * 100f)}</size>" : "";
+        return Texts.Get("run.faction", FactionInfo.GetName(Faction)) + bonus;
     }
 
     /*
@@ -348,9 +345,8 @@ public class RunManager : MonoBehaviour
      */
     public string GetStatistics()
     {
-        string total = SaveSystem.HasSlot ? $" (total: {SaveSystem.Current.knowledge})" : "";
-        return $"Daño total: {DamageDealt:F0}\nEnemigos asesinados: {Kills}\nOro conseguido: {stats.goldEarned}\n" +
-               $"{SaveSystem.KnowledgeName}: +{Knowledge}{total}";
+        string total = SaveSystem.HasSlot ? " " + Texts.Get("run.knowledgeTotal", SaveSystem.Current.knowledge) : "";
+        return $"{Texts.Get("run.statistics", $"{DamageDealt:F0}", Kills, stats.goldEarned)}\n{Texts.Get("run.knowledge", "+" + Knowledge)}{total}";
     }
 
     public static string FormatTime(float seconds)
@@ -586,7 +582,7 @@ public class RunManager : MonoBehaviour
 
         if (!RunStarted)
         {
-            AddDoor(firstRoom, "Comenzar run", 0.5f);
+            AddDoor(firstRoom, () => Texts.Get("door.start"), 0.5f);
             CombatDebug.DoorsOpened(this, doors);
             return;
         }
@@ -594,7 +590,7 @@ public class RunManager : MonoBehaviour
         // Una puerta, y no terminar al momento: así se puede recoger el oro del jefe
         if (IsRunComplete)
         {
-            AddDoor(lobbyRoom, "Terminar run", 0.5f);
+            AddDoor(lobbyRoom, () => Texts.Get("door.finish"), 0.5f);
             CombatDebug.DoorsOpened(this, doors);
             return;
         }
@@ -637,7 +633,7 @@ public class RunManager : MonoBehaviour
             chosen.Add(picked);
 
             // Dos salas con el mismo nombre son iguales para el jugador
-            options.RemoveAll(option => option.roomName == picked.roomName);
+            options.RemoveAll(option => option.DisplayName == picked.DisplayName);
         }
 
         // En cualquier sitio, para que no sea siempre la misma puerta
@@ -648,7 +644,10 @@ public class RunManager : MonoBehaviour
             chosen.Insert(Random.Range(0, chosen.Count + 1), crimeRoom);
 
         for (int i = 0; i < chosen.Count; i++)
-            AddDoor(chosen[i], chosen[i].roomName, (i + 1f) / (chosen.Count + 1f));
+        {
+            SORoom next = chosen[i];
+            AddDoor(next, () => next.DisplayName, (i + 1f) / (chosen.Count + 1f));
+        }
 
         CombatDebug.DoorsOpened(this, doors);
     }
@@ -669,13 +668,13 @@ public class RunManager : MonoBehaviour
     }
 
     // side va de 0, el extremo izquierdo de la pared superior, a 1, el derecho
-    private void AddDoor(SORoom next, string text, float side)
+    private void AddDoor(SORoom next, System.Func<string> getText, float side)
     {
         Bounds bounds = room.bounds;
         float width = Mathf.Min(DoorsWidth, bounds.size.x);
         float x = bounds.center.x + Mathf.Lerp(-width / 2f, width / 2f, side);
         Vector2 position = new Vector2(FindDoorSide(x), bounds.max.y + 0.9f);
-        doors.Add(RoomDoor.Create(next, text, position, EnterDoor));
+        doors.Add(RoomDoor.Create(next, getText, position, EnterDoor));
     }
 
     /*
@@ -749,7 +748,7 @@ public class RunManager : MonoBehaviour
         if (IsRunComplete)
             GameMenu.Instance.CompleteRun();
         else if (HasClosedCase)
-            door.Refuse("Abre el maletín antes de seguir");
+            door.Refuse(Texts.Get("door.closedCase"));
         else if (!RunStarted)
             GameMenu.Instance.OpenFactions(choice => LeaveLobby(choice, door.Room));
         else if (GetPlacement(RoomNumber) == RoomPlacement.EndOfEvenFloor)

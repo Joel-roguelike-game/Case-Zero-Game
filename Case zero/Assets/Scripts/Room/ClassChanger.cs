@@ -12,7 +12,7 @@ public class ClassChanger : Interactable
 
     public static void Create(Vector2 position)
     {
-        Create<ClassChanger>(position, Size, BodyColor, "Cambiar de personaje");
+        Create<ClassChanger>(position, Size, BodyColor, () => Texts.Get("place.classChanger"));
     }
 
     protected override void Interact()

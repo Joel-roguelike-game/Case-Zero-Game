@@ -1,0 +1,2 @@
+# Aquí irá el inglés. Mientras una clave no esté, o esté vacía, el juego usa la española.
+# Se escribe igual que en la carpeta es, con las mismas claves. Puede haber varios archivos.

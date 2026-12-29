@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ecad65dce38aa93493200ba461403708, type: 3}
   m_Name: Item_RhakFigurine
   m_EditorClassIdentifier: Assembly-CSharp::ItemBreakExplosion
-  itemName: Figurita de Rhak
   build: 6
   rarity: 3
   stats:

@@ -317,7 +317,8 @@ public static partial class CombatDebug
     private static IEnumerator TestMeter()
     {
         (string className, string label)[] expected =
-            { ("Levee", "Deducción"), ("Xeno", "Coraza"), ("Blade", "Eco"), ("Caela", "Ímpetu"), ("Zhex", "Hambre") };
+            { ("Levee", Texts.Get("LeveePassive.bar")), ("Xeno", Texts.Get("XenoPassive.bar")), ("Blade", Texts.Get("BladePassive.bar")),
+              ("Caela", Texts.Get("CaelaPassive.bar")), ("Zhex", Texts.Get("ZhexPassive.bar")) };
         PassiveMeter meter = Object.FindFirstObjectByType<PassiveMeter>(FindObjectsInactive.Include);
         string error = null;
 

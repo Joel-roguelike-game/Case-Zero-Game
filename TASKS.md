@@ -17,16 +17,24 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. **Pendiente de probar, retoques de la Obsesión:** los torrentes avisan 1 s, tienen 1,5 de radio y sale uno cada 2 s. Al decidir si seguir, ninguna tarjeta sale marcada. Repetir "Obsesión: torrente" y "Obsesión: cuándo caen torrentes".
-2. **Repaso de los textos del juego:** lo hace Joel.
-3. **Movimiento de Squishy, Shooter y Bruiser,** y algún enemigo base más. Mantener la distancia y quedarse quietos al fallar (DESIGN.md, sección 6).
+1. **Pendiente de probar, textos en archivos e idioma:** todos los textos están en `Case zero/Assets/Resources/Texts/es`. Prueba "textos e idioma" (grupo "Lobby, run y guardado"), y a mano: cambiar el idioma desde el menú y desde la pausa, con una run a medias. Joel cambió los básicos, y Claude ha reescrito personajes, armas, objetos y guía con palabras clave en dorado: falta su visto bueno. "Aleatoria" da ahora un 25 % más de conocimiento, no de focus: prueba "Aleatoria: facción abierta y más conocimiento".
+2. **Pendiente de probar, retoques de la Obsesión:** los torrentes avisan 1 s, tienen 1,5 de radio y sale uno cada 2 s. Al decidir si seguir, ninguna tarjeta sale marcada. Repetir "Obsesión: torrente" y "Obsesión: cuándo caen torrentes".
+3. **Repaso de los textos del juego:** lo hace Joel, en esos archivos.
+
+### Notas del tester y de Joel (29-12-2026)
+
+Sin programar. Falta decidir cómo se resuelve cada una.
+
+- [ ] **La run es muy larga** (tester). Joel quiere que dure **una media hora**, no una hora, y **mantener los 8 pisos**, porque ya está montado así. Objetivo y cuentas en DESIGN.md, sección 6, "Runs más cortas".
+- [ ] **El combate cuerpo a cuerpo se repite** (tester): a veces todo es pegar y echarse para atrás. Joel cree que en principio lo arreglará la IA enemiga (punto 3 de "Siguiente"), pero no está seguro. Volver a preguntarlo cuando esté hecha.
+- [ ] **El conocimiento necesita un uso** (Joel): probablemente el árbol de ventajas del lobby, y más cosas. Ahora se gana y no se puede gastar.
 
 ## 3. Siguiente
 
 **Orden aprobado por Joel el 28-12-2026.** Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
 1. **Portales del lobby y Obsesión.** Hecho.
 2. **Los 3 enemigos de los Ángeles Caídos.** Hechos.
-3. **Movimiento de Squishy, Shooter y Bruiser,** y algún enemigo base más. En "Ahora".
+3. **Movimiento de Squishy, Shooter y Bruiser,** y algún enemigo base más. Mantener la distancia y quedarse quietos al fallar.
 4. **Segunda facción con sus 4 jefes.**
 5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces.
 
@@ -54,11 +62,16 @@ Otras:
 - Estadísticas por personaje en el archivo de guardado (DESIGN.md, sección 5). Claude propone adelantar solo el recuento. Por decidir.
 - Misiones de los 5 personajes actuales. Las de los otros 7, después de las 5 facciones.
 
+**Al final del juego**
+- Traducir los textos al inglés, en `Resources/Texts/en` (Joel, 29-12-2026). Mientras tanto, lo que falta sale en español.
+
 **Sin fase asignada**
 - Árbol de ventajas permanentes en el lobby, donde se gasta el conocimiento (DESIGN.md, sección 5).
 - Desafíos y misiones, que dan conocimiento y desbloquean personajes, con 3 misiones la mayoría, y objetos (DESIGN.md, sección 5).
 - Fijar el nombre de la compañía en Unity antes de repartir el juego: ahora es `DefaultCompany` y forma parte de la ruta de los guardados. Cambiarlo después dejaría de encontrarlos.
 - Borrar un archivo de guardado desde el menú.
+- La build para testers con el menú F1 (`CaseZero_prueba_F1_2026-12-29.zip`) sale de una copia temporal del proyecto. Desde Unity, el menú F1 sigue siendo solo del editor. Si se van a hacer más, conviene dejarlo como opción del proyecto.
+- La prueba "subir de nivel" da un `MAL` falso: espera el daño a distancia de Levee de cuando era 15, y ahora es 12. Hay que cambiar 17,168 por 13,735 en `CombatDebugProgress.cs`.
 - Las balas que quedan en la sala siguen haciendo daño después de morir todos los enemigos. Propuesta de Claude: quitarlas al completar la sala.
 - Señal visual en las invocaciones del Necromancer.
 - Explosión de Blade: daño fijo. Joel cambió la rotura instantánea por el doble de estabilidad.
@@ -103,10 +116,10 @@ Otras:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-29
-- **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Después, 68 salas con el descanso al principio, cambios del Guardian y la Obsesión entera. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.
-- **Probado:** Joel juega una run hasta el piso 6 y después da todo por bien, también las oleadas, el focus y las 59 salas. También la elección de facción y los 3 enemigos. Las 68 salas, el Guardian nuevo y la Obsesión, bien, salvo los torrentes, demasiado frustrantes: rebajados, sin probar.
-- **Commits:** "feature: runs de 59 salas, oleadas grandes y focus por sala" y "feature: facción en el lobby y enemigos de los Ángeles Caídos" y "feature: Obsesión, 68 salas y cambios del Guardian", sin subir.
-- **Siguiente paso:** probar los torrentes rebajados y seguir con el movimiento de Squishy, Shooter y Bruiser.
+- **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Después, 68 salas con el descanso al principio, cambios del Guardian y la Obsesión entera. Después, todos los textos a archivos por idioma, con selector en la configuración. Textos de personajes, armas, objetos y guía reescritos, con palabras clave en dorado. También, build para testers, con los textos nuevos y el menú F1; la primera, sin ellos (`Case zero/Builds`), con un fallo corregido: el material de los dibujos no existía fuera del editor. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.
+- **Probado:** Joel juega una run hasta el piso 6 y después da todo por bien, también las oleadas, el focus y las 59 salas. También la elección de facción y los 3 enemigos. Las 68 salas, el Guardian nuevo y la Obsesión, bien, salvo los torrentes, demasiado frustrantes: rebajados, sin probar. Los textos en archivos, sin probar por Joel. La build, probada solo por Claude: las 211 pruebas preparadas dentro de ella, sin excepciones; las largas o manuales, solo arrancadas.
+- **Commits:** "feature: runs de 59 salas, oleadas grandes y focus por sala" y "feature: facción en el lobby y enemigos de los Ángeles Caídos" y "feature: Obsesión, 68 salas y cambios del Guardian", sin subir. "feature: textos por idioma y build para testers", sin subir.
+- **Siguiente paso:** probar los textos y los torrentes rebajados, repaso de textos de Joel y seguir con el movimiento de Squishy, Shooter y Bruiser.
 
 ### 2026-12-28
 - **Hecho:** tercer jefe, Rhak, con sus 5 ataques y 9 pruebas, y después más difícil. Dash libre tras un parry con éxito. Forma de la sala de Phel, con muros que respetan jugador, enemigos y balas, y 8 pruebas. Cuarto jefe, Phel, con sus 7 ataques y 11 pruebas. Antes, Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.

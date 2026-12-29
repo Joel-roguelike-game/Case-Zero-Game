@@ -70,10 +70,10 @@ public class KeyClueScreen : MonoBehaviour
 
     public void Open(PlayerStats player)
     {
-        title.text = $"Pistas clave: {player.pClass.DisplayName}";
-        passiveHeader.text = $"<color={PassiveColor}>Pasiva: {player.classPassive.abilityName}</color>";
-        activeHeader.text = $"<color={ActiveColor}>Activa: {player.classActive.abilityName}</color>";
-        info.text = $"Elige la siguiente mejora de una de las dos   ({player.PassiveUpgrades + player.ActiveUpgrades + 1} de {ChoicesPerRun})";
+        title.text = Texts.Get("keyClues.title", player.pClass.DisplayName);
+        passiveHeader.text = $"<color={PassiveColor}>{Texts.Get("sheet.passive", player.classPassive.DisplayName)}</color>";
+        activeHeader.text = $"<color={ActiveColor}>{Texts.Get("sheet.active", player.classActive.DisplayName)}</color>";
+        info.text = Texts.Get("keyClues.info", player.PassiveUpgrades + player.ActiveUpgrades + 1, ChoicesPerRun);
 
         available.Clear();
         Fill(passiveRows, player.classPassive.GetUpgrades(), player.PassiveUpgrades);
@@ -126,25 +126,24 @@ public class KeyClueScreen : MonoBehaviour
     {
         for (int i = 0; i < rows.Length; i++)
         {
-            string effect = upgrades[i] ?? "Por diseñar.";
+            string effect = upgrades[i] ?? Texts.Get("keyClues.undesigned");
             rows[i].button.interactable = false;
 
             if (i < obtained)
-                SetRow(rows[i], $"<color={ObtainedColor}>{i + 1}   Conseguida</color>", effect, ObtainedBackground);
+                SetRow(rows[i], $"<color={ObtainedColor}>{i + 1}   {Texts.Get("keyClues.obtained")}</color>", effect, ObtainedBackground);
             else if (i == obtained && upgrades[i] != null)
             {
-                SetRow(rows[i], $"<color=white>{i + 1}   Disponible</color>", effect, AvailableBackground);
+                SetRow(rows[i], $"<color=white>{i + 1}   {Texts.Get("keyClues.available")}</color>", effect, AvailableBackground);
                 available.Add(rows[i].button);
             }
             else
-                SetRow(rows[i], $"{i + 1}   Bloqueada", effect, lockedBackground);
+                SetRow(rows[i], $"{i + 1}   {Texts.Get("keyClues.locked")}", effect, lockedBackground, true);
         }
     }
 
-    private static void SetRow(Row row, string state, string effect, Color background)
+    private static void SetRow(Row row, string state, string effect, Color background, bool isLocked = false)
     {
-        bool isLocked = state.EndsWith("Bloqueada");
-        row.text.text = isLocked ? $"<color={LockedColor}>{state}\n{effect}</color>" : $"{state}\n{effect}";
+        row.text.text = isLocked ? $"<color={LockedColor}>{state}\n{Texts.RemoveHighlight(effect)}</color>" : $"{state}\n{effect}";
 
         // Apagado se ve igual que encendido: el color ya dice cuál se puede elegir
         ColorBlock colors = row.button.colors;

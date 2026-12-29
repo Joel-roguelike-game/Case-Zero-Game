@@ -17,9 +17,8 @@ public class ItemVampire : SOItem
     {
         get
         {
-            string now = owner != null ? $"\n<b>Ahora: +{Damage} %</b>" : "";
-            return $"Cada enemigo que matas te cura un {healPercent:0.#} % de la vida máxima.\n" +
-                   $"Tu daño cuerpo a cuerpo y a distancia aumenta un 1 % por cada {healthPerPercent:0.#} de vida máxima.{now}";
+            string now = owner != null ? $"\n<b>{Texts.Get("itemPassive.now", Damage)}</b>" : "";
+            return Texts.Get("itemPassive.Vampire", healPercent, healthPerPercent) + now;
         }
     }
 

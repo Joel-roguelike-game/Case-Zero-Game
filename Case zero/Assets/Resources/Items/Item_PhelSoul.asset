@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccc9c9a8a1f9b39f6561e3b5f2930333, type: 3}
   m_Name: Item_PhelSoul
   m_EditorClassIdentifier: Assembly-CSharp::ItemBleed
-  itemName: Alma de Phel
   build: 7
   rarity: 4
   stats:

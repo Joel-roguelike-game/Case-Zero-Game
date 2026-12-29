@@ -14,7 +14,7 @@ public class ItemParryStamina : SOItem
     private bool used;
 
     public override string PassiveText =>
-        $"Un parry acertado te devuelve un {staminaPercent:0.#} % de la energía máxima. Una vez por parry, aunque bloquees varios ataques.";
+        Texts.Get("itemPassive.ParryStamina", staminaPercent);
 
     public override void OnParry()
     {

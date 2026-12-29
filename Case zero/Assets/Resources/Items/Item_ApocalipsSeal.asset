@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b8bda2acdb16eedada33d6e4b2b4e56, type: 3}
   m_Name: Item_ApocalipsSeal
   m_EditorClassIdentifier: Assembly-CSharp::ItemActiveBoost
-  itemName: Sello de Apocalips
   build: 3
   rarity: 3
   stats:

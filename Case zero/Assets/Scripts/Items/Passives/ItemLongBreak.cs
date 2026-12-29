@@ -11,7 +11,7 @@ public class ItemLongBreak : SOItem
     [Header("Pasiva")]
     public float extraSeconds = 2.5f;
 
-    public override string PassiveText => $"La estabilidad de los enemigos sigue rota {extraSeconds:0.#} s más.";
+    public override string PassiveText => Texts.Get("itemPassive.LongBreak", extraSeconds);
 
     public override float ExtraBrokenTime => extraSeconds;
 }

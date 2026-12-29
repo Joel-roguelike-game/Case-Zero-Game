@@ -12,19 +12,19 @@ public class Doctor : Interactable
 
     public static void Create(Vector2 position)
     {
-        Create<Doctor>(position, Size, BodyColor, "Doctor: recargar pociones");
+        Create<Doctor>(position, Size, BodyColor, () => Texts.Get("place.doctor"));
     }
 
     protected override void Interact()
     {
         if (player.Potions.IsFull)
         {
-            ShowMessage("Ya tienes todas");
+            ShowMessage(Texts.Get("place.potionsFull"));
             return;
         }
 
         player.Potions.Refill();
-        ShowMessage("Pociones recargadas");
+        ShowMessage(Texts.Get("place.potionsRefilled"));
         CombatDebug.PotionsRefilled(player);
     }
 }

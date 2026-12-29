@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f612b6ec7e76f6236d8fc3cca388ff5, type: 3}
   m_Name: Item_EliasBirth
   m_EditorClassIdentifier: Assembly-CSharp::ItemFocusToDamage
-  itemName: El nacimiento de Elias
   build: 3
   rarity: 4
   stats:

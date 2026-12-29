@@ -63,7 +63,7 @@ public static partial class CombatDebug
         string error = null;
 
         if (run.Combat.room is not SORoomRest || run.Floor != 3)
-            error = $"la puerta lleva a {run.Combat.room.roomName}, en el piso {run.Floor}";
+            error = $"la puerta lleva a {run.Combat.room.DisplayName}, en el piso {run.Floor}";
         else if (hud.Number != ObsessionInfo.GetRoman(run.Obsession))
             error = $"el icono dice {hud.Number} y la Obsesión es {run.Obsession}";
 
@@ -125,7 +125,7 @@ public static partial class CombatDebug
             else if (run.GetBossRoom().name != boss)
                 error ??= $"con Obsesión {obsession} toca {run.GetBossRoom().name} y debería tocar {boss}";
             else if (run.Combat.room is not SORoomRest)
-                error ??= $"el piso {floor + 1} empieza en {run.Combat.room.roomName}";
+                error ??= $"el piso {floor + 1} empieza en {run.Combat.room.DisplayName}";
         }
 
         // En una sala que no es de jefe no pregunta nada

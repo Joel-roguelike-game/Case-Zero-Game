@@ -188,12 +188,12 @@ public class PlayerHUD : MonoBehaviour
         cluesText.enabled = clues > 0;
 
         if (clues > 0)
-            cluesText.SetText(clues == 1 ? "+{0} pista" : "+{0} pistas", clues);
+            cluesText.SetText(clues == 1 ? Texts.Get("hud.oneClue") : Texts.Get("hud.clues"), clues);
 
         if (needed <= 0f)
         {
             experienceFill.Ratio = 1f;
-            experienceText.SetText("Nivel máximo");
+            experienceText.SetText(Texts.Get("hud.maxLevel"));
             return;
         }
 
@@ -298,12 +298,12 @@ public class PlayerHUD : MonoBehaviour
         if (cooldown > 0f)
             cooldownText.SetText("{0} s", Mathf.Ceil(cooldown));
         else if (canStop)
-            cooldownText.text = "Terminar";
+            cooldownText.text = Texts.Get("hud.stopAbility");
         else if (missing != null)
-            cooldownText.text = $"<size=65%>Falta {missing}</size>";
+            cooldownText.text = $"<size=65%>{Texts.Get("hud.missing", missing)}</size>";
 
         // Focus actual / coste de la habilidad: puede superarlo, como 80/60
-        focusText.SetText("Focus:\n{0}/{1}", Mathf.Floor(stats.currentFocus), cost);
+        focusText.SetText(Texts.Get("hud.focus"), Mathf.Floor(stats.currentFocus), cost);
     }
 
     private static float Ratio(float current, float max)

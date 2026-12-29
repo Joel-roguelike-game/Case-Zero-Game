@@ -16,7 +16,7 @@ public class ItemSilverRounds : SOItem
     private float readyAt;
 
     public override string PassiveText =>
-        $"Matar a un enemigo con un crítico de tu arma a distancia te devuelve un {ammoPercent:0.#} % de la munición máxima, una vez cada {cooldown:0.#} s.";
+        Texts.Get("itemPassive.SilverRounds", ammoPercent, cooldown);
 
     public override void OnHit(DamageContext ctx, bool hadDot)
     {

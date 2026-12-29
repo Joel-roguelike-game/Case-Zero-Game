@@ -1,0 +1,50 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# ---------- Armas y sus evoluciones: nombres ----------
+weapon.AutoRifle = Fusil automático
+weapon.AutoShotgun = Escopeta automática
+weapon.Chakram = Chakrams
+weapon.Claymore = Claymore
+weapon.Crossbow = Ballesta
+weapon.Dagger = Daga
+weapon.Halberd = Alabarda
+weapon.Katana = Katana
+weapon.Magnum = Magnum
+weapon.Maze = Maza
+weapon.Pistol = Pistola
+weapon.Rifle = Rifle
+weapon.SMG = Subfusil
+weapon.Scythe = Guadaña
+weapon.Shotgun = Escopeta
+weapon.Shredder = Destrozadora
+weapon.Sickle = Hoz
+weapon.Sniper = Francotirador
+weapon.Spear = Lanza
+weapon.Sword = Espada
+
+# ---------- Pasivas de las evoluciones. Se leen en el herrero ----------
+weaponPassive.AutoRifle = Disparar seguido mejora el arma cada segundo: del {0} al {1} % de *daño*, de {2} a {3} *disparos por segundo* y del {4} al {5} % de *precisión*. Se pierde tras {6} s sin disparar.
+weaponPassive.AutoShotgun = Tiene una apertura de {0} grados. Si {1} perdigones o más alcanzan al mismo enemigo, le causan una *quemadura*: un {2} % del daño a distancia por segundo durante {3} s.
+weaponPassive.Chakram = Golpea a un solo enemigo. Al acertar, un chakram *rebota* hasta {0} veces entre los enemigos a menos de {1} m, con un {2} % del daño.
+weaponPassive.Claymore = Mantén el ataque entre {0} y {1} s para *cargar* una estocada. Mientras cargas te mueves un {2} % más lento. Con la carga completa hace un {3} % de daño y tiene x{4} de alcance. Esquivar o bloquear la cancela.
+weaponPassive.Halberd = Tiene un {0} % más de *alcance*. Los golpes con la *punta* hacen un {1} % de daño.
+weaponPassive.Katana = El primer ataque es una *embestida* de {0} m hacia el cursor. Hace un {1} % de daño a los enemigos que atraviesa y no recibes daño durante ella. Vuelve a estar lista tras {2} s sin atacar cuerpo a cuerpo.
+weaponPassive.Magnum = *Recarga* durante {1} s cada {0} balas. La última es una *bala dorada*: hace un {2} % de daño, siempre es crítica y tiene un {3} % más de daño crítico. Las demás pueden ser doradas, con tu probabilidad de crítico dividida entre {4}.
+weaponPassive.Scythe = Esquivar a través de un enemigo le causa *sangrado*: un {0} % del daño cuerpo a cuerpo por segundo durante {1} s. Después, tu siguiente ataque es un *giro completo*.
+weaponPassive.Shredder = Cada disparo que acierta clava un *virote* durante {1} s, hasta {0} por enemigo. Cada uno lo *ralentiza* un {2} % y aumenta un {3} % el daño que recibe.
+weaponPassive.Sniper = Los disparos *atraviesan* a los enemigos. Los que están detrás del primero reciben un {0} % del daño.
+
+# ---------- Herrero ----------
+smith.title = Elige una evolución
+smith.subtitle = El arma cambia hasta el final del descenso
+smith.leave = Ahora no
+smith.from = Evoluciona: {0}
+smith.damage = Daño: {0} -> {1}
+smith.attackSpeed = Ataques por segundo: {0} -> {1}
+smith.maxAmmo = Munición máxima: {0} -> {1}

@@ -12,11 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fad75e049751af4fb12c00b6a5ba210, type: 3}
   m_Name: Zhex Passive
   m_EditorClassIdentifier: Assembly-CSharp::ZhexPassive
-  abilityName: El quinto devorador
-  description: "Tus disparos abren heridas que siguen da\xF1ando con el tiempo, y
-    tus golpes de cerca las contagian a los dem\xE1s. Si un enemigo muere herido,
-    su herida pasa a otro cercano. Mientras tus enemigos sufren, crece tu Hambre.
-    Cuando se llena, tu siguiente golpe de cerca devora las heridas y te cura."
   woundPercent: 75
   tickPercent: 25
   maxTickPercent: 150

@@ -12,7 +12,7 @@ public class ItemDodgeDamage : SOItem
     public float damage = 20f;
     public float duration = 1f;
 
-    public override string PassiveText => $"Tras esquivar, haces un {damage:0.#} % más de daño durante {duration:0.#} s.";
+    public override string PassiveText => Texts.Get("itemPassive.DodgeDamage", damage, duration);
 
     // OnDash llega al empezar la esquiva: se suma lo que tarda, para que el tiempo cuente después
     public override void OnDash()

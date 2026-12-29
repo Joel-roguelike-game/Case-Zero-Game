@@ -187,7 +187,7 @@ Métodos:
 
 ScriptableObject abstracto para activas.
 - focusCost.
-- abilityName y description: textos de la ficha. La pasiva tiene los mismos.
+- DisplayName y Description: textos de la ficha, por clave (Texts). La pasiva tiene los mismos.
 - cooldown: segundos desde que se usa. Cada activa comprueba IsActiveReady() y, tras gastar el focus, llama a SetActiveCooldown(this, cooldown).
 - Activar(PlayerStats stats).
 - Deactivate(PlayerStats stats): opcional. Lo usan LeveeActive, XenoActive, CaelaActive y ZhexActive.
@@ -204,7 +204,7 @@ Las habilidades concretas se describen en la sección 12.
 
 ### ControlBindings
 
-Clase estática con las teclas del jugador. Las de fábrica están en PlayerInput.inputactions; los cambios se guardan en PlayerPrefs ("Controls.X") y se aplican encima con ApplyBindingOverride. PlayerInputController la llama en Awake (Register), porque cada recarga de la escena crea controles nuevos. Set() intercambia las teclas si la nueva ya se usa. GetKeyName() da el nombre para la interfaz, y Version sube con cada cambio para que PlayerHUD, StatsPanel e Interactable vuelvan a escribirlo.
+Clase estática con las teclas del jugador. Las de fábrica están en PlayerInput.inputactions; los cambios se guardan en PlayerPrefs ("Controls.X") y se aplican encima con ApplyBindingOverride. PlayerInputController la llama en Awake (Register), porque cada recarga de la escena crea controles nuevos. Set() intercambia las teclas si la nueva ya se usa. GetKeyName() da el nombre para la interfaz, y Version sube con cada cambio, también de idioma, para que PlayerHUD, StatsPanel e Interactable vuelvan a escribirlo.
 
 ### PlayerInputController
 
@@ -359,7 +359,7 @@ Precisión (accuracyLoss, de 0 a 1):
 ScriptableObject de armas.
 
 Contiene:
-- weaponName
+- DisplayName (por clave, Texts)
 - category
 - isEvolution
 - damagePercent
@@ -616,6 +616,7 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 ### AttackVisuals
 
 Clase estática (carpeta Damage) que crea por código los dibujos de los golpes: el sector (golpes del jugador y de los enemigos), la estrella de aviso y rectángulos. RoomCombat e Interactable usan sus rectángulos.
+- GetMaterial() copia el material Resources/Materials/AttackVisual. No usar Shader.Find: funciona en el editor, pero en la build el shader no existe si ningún asset lo usa.
 
 ### EnemyBars
 
@@ -849,7 +850,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Al salir del lobby, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero y, al final de un piso impar, una pista clave (sección 3). Tras el último jefe no se eligen.
-- Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual (salvo combate, SORoom.CanRepeat) y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
+- Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual (salvo combate, SORoom.CanRepeat) y de tipos distintos entre sí. El tipo es DisplayName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.
 - Pisos: FloorSizes tiene las salas de cada uno. Solo se guarda RoomNumber, el número en toda la run; GetFloor() calcula de él el piso y la sala.
 - Tras el último jefe (IsRunComplete), la única puerta llama a GameMenu.CompleteRun(). La pantalla es RunEnd con el título "Run completada".
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
@@ -922,7 +923,7 @@ Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y d
 
 ### StatsPanel
 
-Panel derecho con 11 estadísticas de PlayerStats, que la acción Stats del mapa Gameplay (TAB) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build() y un icono en Resources/StatIcons (32 x 32 píxeles).
+Panel derecho con 11 estadísticas de PlayerStats, que la acción Stats del mapa Gameplay (TAB) saca y guarda. Lo crea PlayerStats en Start, con su propio Canvas. Compara los valores en cada frame y solo reescribe los que cambian. Una estadística nueva es una línea AddRow() en Build(), su texto "stat.X" y un icono en Resources/StatIcons (32 x 32 píxeles).
 
 PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale 1 en todas las clases y lo suben las pistas.
 
@@ -931,7 +932,7 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith, KeyClue y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - OpenKeyClue() muestra KeyClue para una sola elección y después llama a la función que recibe. Escape tampoco la cierra.
@@ -940,7 +941,8 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - **MenuLayout** da a todas el fondo opaco, el marco, el título, la descripción y la línea (CreateScreen), y coloca los botones de la columna izquierda, los de abajo y el panel de datos. El contenido va de -HalfWidth a HalfWidth y de Top hacia abajo. Una pantalla nueva debe usarlo en lugar de colocar su propio título.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
-- TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections.
+- TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections y sus textos en Tutorial.txt.
+- ChangeLanguage() cambia de idioma, destruye todas las pantallas y las construye otra vez: sus textos fijos se escriben en Build(). Lo que el menú recuerda está en sus campos y no se pierde.
 - ControlsScreen cambia las teclas con ControlBindings. Mientras espera una (IsListening), GameMenu no hace caso a Escape.
 - Escape pausa la partida, la reanuda desde la pausa y vuelve atrás desde la configuración, los controles, el tutorial, la elección de archivo y de personaje, la ficha, la tienda y el herrero. Con la pantalla de muerte no hace nada.
 - Pausar cancela la cámara lenta: funciona en tiempo real y, al terminar, quitaría la pausa.
@@ -948,7 +950,18 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
-GameSettings guarda en PlayerPrefs pantalla completa, VSync y límite de FPS. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD. Todos los botones de AddButton() llevan las esquinas redondas y un hijo "Border". AddRow(), AddRowText() y AddRowIcon() hacen filas de textos e iconos que Unity coloca solas.
+GameSettings guarda en PlayerPrefs pantalla completa, VSync, límite de FPS e idioma. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD. Todos los botones de AddButton() llevan las esquinas redondas y un hijo "Border". AddRow(), AddRowText() y AddRowIcon() hacen filas de textos e iconos que Unity coloca solas.
+
+### Texts
+
+Clase estática (carpeta UI) con todos los textos que lee el jugador. Lee de una vez los archivos .txt de Resources/Texts/es o Resources/Texts/en, y da igual en cuál esté cada clave: Menus, Partida, Personajes, Armas, Objetos y Tutorial.
+- Get(clave, valores) devuelve el texto con sus huecos {0}, {1}... rellenos. Los float salen con dos decimales como mucho, salvo que el hueco diga otro formato, como {0:0}.
+- Una clave que falta en inglés, o está vacía, sale en español. Si tampoco está ahí, se ve [la.clave] en pantalla y avisa en la consola. También avisa de claves repetidas, líneas mal escritas y huecos que no existen.
+- *Entre asteriscos* va una palabra clave, que sale en dorado. Se cambia por la etiqueta de color al leer el archivo. RemoveHighlight() la quita donde el texto va apagado, como en las pistas clave bloqueadas.
+- GameSettings.NextLanguage() guarda el idioma y llama a Reload(), que sube Version. GameMenu se reconstruye; Interactable, StatsPanel, PlayerHUD, BossBar y ObsessionHUD comparan Version. Lo demás se escribe de nuevo al abrirse o en cada frame.
+- Los nombres de los assets salen de su archivo: Item_Abyss usa "item.Abyss", Weapons_Sword "weapon.Sword", Room_Basic "room.Basic" y Class_Blade "class.Blade.name". Las habilidades y los jefes usan el nombre de su script: "BladeActive.name" y "boss.NhoiAI". Cambiar esos nombres obliga a cambiar la clave.
+- Con contenido nuevo hay que añadir su clave. La prueba "textos e idioma" dice cuáles faltan.
+- Un idioma nuevo es un valor en Language, su carpeta y su nombre en Texts.
 
 ### DamageTextSpawner
 

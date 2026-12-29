@@ -28,22 +28,22 @@ public class FactionChangeScreen : MonoBehaviour
         FactionChangeScreen change = screen.gameObject.AddComponent<FactionChangeScreen>();
         change.stayText = AddCard(screen, "Stay", -0.5f, buttonColor, () => onDecide(true));
         change.changeText = AddCard(screen, "Change", 0.5f, buttonColor, () => onDecide(false));
-        MenuLayout.AddBottomButton(screen, "Back", "Volver a la sala", false, buttonColor, onClose);
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("obsessionChoice.back"), false, buttonColor, onClose);
         return change;
     }
 
     public void Open(RunManager run)
     {
         int next = Mathf.Min(run.Obsession + 1, ObsessionInfo.Max);
-        string faction = FactionInfo.GetName(run.Faction);
+        string bosses = FactionInfo.GetName(run.Faction);
 
-        stayText.text = $"{Title("Seguir: " + faction)}\n<size=130%>{ObsessionInfo.GetTitle(next)}</size>\n\n" +
-                        $"{Heading("A tu favor")}\n{ObsessionInfo.GetBenefits(next)}\n\n" +
-                        $"{Heading("En tu contra")}\n{ObsessionInfo.GetDrawbacks(next)}\n- El próximo jefe es el siguiente de la facción, más duro que el anterior.";
+        stayText.text = $"{Title(Texts.Get("obsessionChoice.stay", bosses))}\n<size=130%>{ObsessionInfo.GetTitle(next)}</size>\n\n" +
+                        $"{Heading(Texts.Get("obsessionChoice.benefits"))}\n{ObsessionInfo.GetBenefits(next)}\n\n" +
+                        $"{Heading(Texts.Get("obsessionChoice.drawbacks"))}\n{ObsessionInfo.GetDrawbacks(next)}\n{Texts.Get("obsessionChoice.nextBoss")}";
 
-        string lost = run.Obsession > 0 ? $"- Pierdes la {ObsessionInfo.GetTitle(run.Obsession)} y todos sus efectos." : "- Sigues sin Obsesión.";
-        changeText.text = $"{Title("Cambiar de facción")}\n\n{lost}\n- Vuelves a empezar por el primer jefe.\n\n" +
-                          $"<color=#A0A0AA>Las demás facciones siguen bloqueadas. De momento hacen de ellas los {faction}.</color>";
+        string lost = run.Obsession > 0 ? Texts.Get("obsessionChoice.lost", ObsessionInfo.GetTitle(run.Obsession)) : Texts.Get("obsessionChoice.nothingLost");
+        changeText.text = $"{Title(Texts.Get("obsessionChoice.change"))}\n\n{lost}\n{Texts.Get("obsessionChoice.firstBoss")}\n\n" +
+                          $"<color=#A0A0AA>{Texts.Get("obsessionChoice.locked", bosses)}</color>";
     }
 
     private static string Title(string text) => $"<size=150%>{Heading(text)}</size>";

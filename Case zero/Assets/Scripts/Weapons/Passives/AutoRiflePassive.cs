@@ -29,9 +29,7 @@ public class AutoRiflePassive : WeaponPassive
     private int level;
 
     public override string Details =>
-        $"Al disparar seguido mejora cada segundo: del {levels[0].damagePercent:0.#} al {levels[^1].damagePercent:0.#} % de daño, " +
-        $"de {levels[0].attackSpeed:0.#} a {levels[^1].attackSpeed:0.#} disparos por segundo y del {levels[0].accuracy:0.#} al {levels[^1].accuracy:0.#} % de precisión. " +
-        $"Lo pierde tras {resetTime:0.#} s sin disparar.";
+        Texts.Get("weaponPassive.AutoRifle", levels[0].damagePercent, levels[^1].damagePercent, levels[0].attackSpeed, levels[^1].attackSpeed, levels[0].accuracy, levels[^1].accuracy, resetTime);
 
     public override float AttackSpeed => levels[level].attackSpeed;
 

@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 438a5b8b5913868b5d144034add3ccc8, type: 3}
   m_Name: Item_Frenzy
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpeedToAttack
-  itemName: Frenetismo
   build: 2
   rarity: 4
   stats:

@@ -15,8 +15,8 @@ public class ItemActiveBoost : SOItem
 
     public override string PassiveText =>
         boostedStat == StatType.AllDamage
-            ? $"Al usar tu activa, haces un {boost:0.#} % más de daño durante {duration:0.#} s."
-            : $"Al usar tu activa: {GetLabel(boostedStat)} {GetValueText(boostedStat, boost)} durante {duration:0.#} s.";
+            ? Texts.Get("itemPassive.ActiveBoost.allDamage", boost, duration)
+            : Texts.Get("itemPassive.ActiveBoost", GetLabel(boostedStat), GetValueText(boostedStat, boost), duration);
 
     public override void OnActiveUsed(float focus)
     {

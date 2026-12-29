@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18b4cf41f670902f97df8e8f59450710, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RhakAI
-  bossName: 'Soberano: Rhak'
   stopDistance: 3
   attackInterval: 1.5
   attacksInARow: 2

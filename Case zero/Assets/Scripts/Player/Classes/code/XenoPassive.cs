@@ -47,18 +47,15 @@ public class XenoPassive : SOClassPassive
     {
         float max = c.maxHP * maxArmorPart;
 
-        return $"Al recibir daño, obtienes un {armorPerDamage * 100f:0.#} % como coraza. No reduce el daño recibido.\n" +
-               $"El máximo de coraza es un {maxArmorPart * 100f:0.#} % de la vida máxima ({max:0.#} a nivel 1).\n" +
-               $"Suma un {damagePerArmor * 100f:0.#} % de la coraza al daño cuerpo a cuerpo y al daño a distancia (hasta +{max * damagePerArmor:0.##} a nivel 1).\n" +
-               "La coraza no se pierde con el tiempo.";
+        return Texts.Get("XenoPassive.details", armorPerDamage * 100f, maxArmorPart * 100f, max, damagePerArmor * 100f, max * damagePerArmor);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Al usar tu activa conservas un {keptArmorPart * 100f:0.#} % de la coraza que tenías.",
-        $"Obtienes como coraza un {upgradedArmorPerDamage * 100f:0.#} % del daño recibido, en vez de un {armorPerDamage * 100f:0.#} %.",
-        $"Tu máximo de coraza es un {upgradedMaxArmorPart * 100f:0.#} % de tu vida máxima, en vez de un {maxArmorPart * 100f:0.#} %.",
-        $"Suma un {upgradedDamagePerArmor * 100f:0.#} % de la coraza a tus dos daños, en vez de un {damagePerArmor * 100f:0.#} %."
+        Texts.Get("XenoPassive.upgrade1", keptArmorPart * 100f),
+        Texts.Get("XenoPassive.upgrade2", upgradedArmorPerDamage * 100f, armorPerDamage * 100f),
+        Texts.Get("XenoPassive.upgrade3", upgradedMaxArmorPart * 100f, maxArmorPart * 100f),
+        Texts.Get("XenoPassive.upgrade4", upgradedDamagePerArmor * 100f, damagePerArmor * 100f)
     };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
@@ -66,7 +63,7 @@ public class XenoPassive : SOClassPassive
         if (!states.TryGetValue(stats, out State state))
             return null;
 
-        return new ClassMeter("Coraza", state.armor, GetMaxArmor(stats), MeterColor);
+        return new ClassMeter(Texts.Get("XenoPassive.bar"), state.armor, GetMaxArmor(stats), MeterColor);
     }
 
     public override void Activate(PlayerStats stats)

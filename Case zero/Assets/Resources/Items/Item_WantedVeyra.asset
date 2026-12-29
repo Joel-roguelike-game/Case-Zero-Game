@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b984b3f5b804e0d5f54e59dd826ffc46, type: 3}
   m_Name: Item_WantedVeyra
   m_EditorClassIdentifier: Assembly-CSharp::ItemStrongestTarget
-  itemName: "Cartel de se busca: Veyra"
   build: 6
   rarity: 2
   stats:

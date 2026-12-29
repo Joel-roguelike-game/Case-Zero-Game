@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -34,9 +35,10 @@ public abstract class Interactable : MonoBehaviour
     private SpriteRenderer visual;
     private TextMeshPro label;
     private Vector2 size;
+    private Func<string> getText;
     private string farText;
     private string nearText;
-    private int keyVersion = -1;
+    private int textVersion = -1;
     private string message;
     private float messageUntil = -1f;
     private float age;
@@ -56,7 +58,7 @@ public abstract class Interactable : MonoBehaviour
         all.Remove(this);
     }
 
-    protected static T Create<T>(Vector2 position, Vector2 size, Color color, string text) where T : Interactable
+    protected static T Create<T>(Vector2 position, Vector2 size, Color color, Func<string> getText) where T : Interactable
     {
         GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
         T item = new GameObject(typeof(T).Name).AddComponent<T>();
@@ -65,7 +67,7 @@ public abstract class Interactable : MonoBehaviour
         item.input = playerObject.GetComponent<PlayerInputController>();
         item.playerCollider = playerObject.GetComponent<Collider2D>();
         item.size = size;
-        item.farText = text;
+        item.getText = getText;
         item.Build(color);
         return item;
     }
@@ -86,7 +88,6 @@ public abstract class Interactable : MonoBehaviour
         label.alignment = TextAlignmentOptions.Top;
         label.fontSize = 6f;
         label.sortingOrder = LabelOrder;
-        label.text = farText;
 
         SetAlpha(0f);
     }
@@ -100,12 +101,13 @@ public abstract class Interactable : MonoBehaviour
         age += Time.deltaTime;
         SetAlpha(Mathf.Clamp01(age / AppearTime));
 
+        RefreshText();
         bool near = IsReachable && !all.Exists(IsCloser);
 
         if (Time.time < messageUntil)
             label.text = message;
         else
-            label.text = near ? GetNearText() : farText;
+            label.text = near ? nearText : farText;
 
         // La tecla no responde con los controles bloqueados, como en los menús
         if (near && input.InteractPressed)
@@ -129,16 +131,15 @@ public abstract class Interactable : MonoBehaviour
         return other != this && other.IsReachable && other.Distance < Distance;
     }
 
-    // Con la tecla que use el jugador: puede cambiarla en plena partida, desde la pausa
-    private string GetNearText()
+    // El jugador puede cambiar la tecla y el idioma en plena partida, desde la pausa
+    private void RefreshText()
     {
-        if (keyVersion != ControlBindings.Version)
-        {
-            keyVersion = ControlBindings.Version;
-            nearText = $"{farText}\n<size=70%>[{ControlBindings.GetKeyName(GameControl.Interact)}]</size>";
-        }
+        if (textVersion == ControlBindings.Version)
+            return;
 
-        return nearText;
+        textVersion = ControlBindings.Version;
+        farText = getText();
+        nearText = $"{farText}\n<size=70%>[{ControlBindings.GetKeyName(GameControl.Interact)}]</size>";
     }
 
     // Cambia el texto un momento, para responder al jugador
@@ -148,10 +149,10 @@ public abstract class Interactable : MonoBehaviour
         messageUntil = Time.time + MessageTime;
     }
 
-    protected void SetLook(string text, Color color)
+    protected void SetLook(Func<string> newText, Color color)
     {
-        farText = text;
-        keyVersion = -1;
+        getText = newText;
+        textVersion = -1;
         visual.color = color;
     }
 

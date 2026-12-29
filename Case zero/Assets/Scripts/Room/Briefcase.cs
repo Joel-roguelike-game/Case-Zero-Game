@@ -23,7 +23,7 @@ public class Briefcase : Interactable
 
     public static Briefcase Create(Vector2 position, Vector2Int goldRange)
     {
-        Briefcase briefcase = Create<Briefcase>(position, Size, ClosedColor, "Maletín");
+        Briefcase briefcase = Create<Briefcase>(position, Size, ClosedColor, () => Texts.Get("place.case"));
         briefcase.GoldRange = goldRange;
         return briefcase;
     }
@@ -48,8 +48,8 @@ public class Briefcase : Interactable
         if (item != null)
             ItemPickup.Create(item, (Vector2)transform.position + ItemOffset);
 
-        SetLook("", OpenedColor);
-        ShowMessage($"+{gold} de oro");
+        SetLook(() => "", OpenedColor);
+        ShowMessage(Texts.Get("place.caseGold", gold));
         CombatDebug.CaseOpened(this, gold, item);
     }
 }

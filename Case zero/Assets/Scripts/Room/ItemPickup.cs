@@ -28,7 +28,7 @@ public class ItemPickup : Interactable
     public static ItemPickup Create(SOItem item, Vector2 position)
     {
         Vector2 inside = RoomMap.Current.PushOut(RunManager.Instance.Combat.ClampInside(position, WallMargin), WallMargin);
-        ItemPickup pickup = Create<ItemPickup>(inside, Vector2.one * Side, RarityInfo.GetColor(item.rarity), RarityInfo.Paint(item.itemName, item.rarity));
+        ItemPickup pickup = Create<ItemPickup>(inside, Vector2.one * Side, RarityInfo.GetColor(item.rarity), () => RarityInfo.Paint(item.DisplayName, item.rarity));
         pickup.Item = item;
         pickup.BuildIcon();
         return pickup;
@@ -60,7 +60,7 @@ public class ItemPickup : Interactable
     public void Take()
     {
         if (player.Items.Has(Item))
-            ShowMessage("Ya lo llevas");
+            ShowMessage(Texts.Get("shop.owned"));
         else if (player.Items.TryAdd(Item))
             Destroy(gameObject);
         else

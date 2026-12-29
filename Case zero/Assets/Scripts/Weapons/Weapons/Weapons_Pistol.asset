@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fa5ccaf009eaec4b950255429287cc8, type: 3}
   m_Name: Weapons_Pistol
   m_EditorClassIdentifier: Assembly-CSharp::SOWeapon
-  weaponName: Pistola
   category: 1
   isEvolution: 0
   damagePercent: 40

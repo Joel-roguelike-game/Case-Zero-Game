@@ -47,7 +47,7 @@ public class SORoomCrimeScene : SORoom
             else
                 CombatClock.Pause();
 
-            room.SetStatus("Elimina a todos", $"Enemigos: {EnemyCombat.Alive.Count}");
+            room.SetStatus(Texts.Get("objective.crimeScene"), Texts.Get("objective.enemies", EnemyCombat.Alive.Count));
             yield return null;
         }
     }

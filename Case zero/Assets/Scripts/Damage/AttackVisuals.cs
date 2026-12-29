@@ -132,13 +132,16 @@ public static class AttackVisuals
      *
      * Usa el shader de URP y no el antiguo Sprites/Default. Con ese, y un material para
      * todos, Unity puede dibujar sprites distintos con la misma textura.
+     *
+     * Se copia de un material de Resources: buscarlo con Shader.Find falla en la build,
+     * que solo incluye los shaders que usa algún asset.
      */
     public static Material GetMaterial(Texture texture)
     {
         if (materials.TryGetValue(texture, out Material material) && material != null)
             return material;
 
-        material = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+        material = new Material(Resources.Load<Material>("Materials/AttackVisual"));
         material.mainTexture = texture;
         materials[texture] = material;
         return material;

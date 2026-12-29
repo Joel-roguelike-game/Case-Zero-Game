@@ -1,0 +1,154 @@
+# Textos en español. Se puede cambiar todo lo que hay a la derecha del =.
+# - No toques la clave, lo de la izquierda: es como el juego encuentra el texto.
+# - {0}, {1}... son huecos donde el juego pone un número o un nombre. Muévelos, repítelos o quítalos,
+#   pero no inventes otros.
+# - Para seguir en otro renglón, empieza la línea siguiente con |. Con | sola se deja una línea vacía.
+# - *Entre asteriscos* va una palabra clave: sale en dorado. Los asteriscos no se ven.
+# - Las líneas que empiezan por # son notas: el juego no las lee.
+
+# La pantalla Cómo jugar. <t>Así</t> se escribe un título y <k>así</k>, una tecla.
+tutorial.subtitle = Selecciona un apartado
+
+# ---------- Controles ----------
+tutorial.controls = Controles
+# {0} a {3} son las teclas de moverse y {4}, la lista de las demás
+tutorial.controls.text =
+| <t>Controles</t>
+| Moverse: {0}, {1}, {2}, {3}
+| Apuntar: <k>Ratón</k>
+| {4}
+| Pausa: <k>Escape</k>
+|
+| Puedes cambiar las teclas en Configuración, Controles.
+
+# ---------- Combate ----------
+tutorial.combat = Combate
+# {0} tecla de disparar, {1} de golpear, {2} multiplicador, {3} tecla de las estadísticas
+tutorial.combat.text =
+| <t>Ataques</t>
+| - {0}: ataque *a distancia*. Gasta *munición*. Disparar seguido reduce la precisión, que se recupera al parar.
+| - {1}: ataque *cuerpo a cuerpo*. Gasta *energía* y golpea a todos los enemigos de la zona.
+| - Los dos se dirigen hacia el ratón y se repiten si mantienes el botón pulsado.
+| - La *energía* se recupera sola mientras no atacas, esquivas ni bloqueas.
+|
+| <t>Estabilidad</t>
+| - Es la barra situada bajo la vida de cada enemigo. Tus golpes la reducen según el arma.
+| - Al vaciarse queda *rota* durante 5 s, y el enemigo recibe x{2} de daño.
+| - También interrumpe su ataque y lo deja *aturdido* 2 s. Los jefes no se aturden.
+|
+| <t>Golpes críticos</t>
+| Cada ataque tiene una probabilidad de ser *crítico* y hacer más daño. Consulta tus valores en el panel de estadísticas ({3}).
+
+# ---------- Defensa ----------
+tutorial.defense = Defensa
+# {0} tecla de esquivar, {2} tecla de parry
+tutorial.defense.text =
+| <t>Esquivar</t>
+| - {0} mientras te mueves: avanzas rápido en esa dirección.
+| - Cuesta 20 de *energía* y te hace *invulnerable* durante {1} s.
+|
+| <t>Bloquear</t>
+| - {2} justo antes de recibir un golpe: detienes los ataques durante {3} s. Cuesta {4} de *energía*.
+| - Un *bloqueo con éxito* deja al enemigo *aturdido* 1 s. Los jefes no se aturden.
+| - Tu siguiente golpe a ese enemigo hace x{5} de daño y quita x{6} de *estabilidad*.
+| - Mientras dura la cámara lenta puedes esquivar una vez sin espera, gastando la energía habitual.
+|
+| <t>A tener en cuenta</t>
+| - Esquivar y bloquear comparten la *espera*: tras usar uno, ninguno está disponible durante unos {7} s.
+| - Un *destello amarillo* sobre un enemigo indica que va a atacar.
+| - El contacto con un enemigo también hace daño.
+| - Los multiplicadores de bloqueo y de estabilidad rota no se suman: se aplica el mayor.
+
+# ---------- Habilidades y focus ----------
+tutorial.skills = Habilidades y focus
+# {0} tecla de la activa
+tutorial.skills.text =
+| <t>Habilidades</t>
+| - *Pasiva*: funciona siempre, sin pulsar nada.
+| - *Activa*: se usa con {0}. Cuesta *focus* y tiene un tiempo de espera entre usos.
+| - Cada personaje tiene las suyas. Puedes leerlas en su expediente.
+|
+| <t>Focus</t>
+| - Se muestra en el círculo de abajo a la derecha, que se ilumina cuando la activa está disponible.
+| - Lo obtienes al *dañar* y *eliminar* enemigos. Los más peligrosos dan más.
+| - Los jefes dan focus por cada 1 % de vida que pierden.
+| - Cuantos más enemigos hay en la sala, menos focus da cada uno.
+| - Los enemigos invocados no dan focus.
+
+# ---------- Pociones y munición ----------
+tutorial.supplies = Pociones y munición
+# {0} tecla de beber
+tutorial.supplies.text =
+| <t>Pociones</t>
+| - {0}: usa una poción. Tarda {3} s y después *cura* {1} de vida en {2} s.
+| - Mientras la usas te mueves un {4} % más lento y solo puedes esquivar.
+| - Llevas {5} como máximo. El *doctor* de las salas de descanso las rellena gratis.
+|
+| <t>Munición</t>
+| - No se recarga sola. Si te quedas sin munición, solo puedes atacar cuerpo a cuerpo.
+| - La obtienes al romper *cajas* y, a veces, al eliminar enemigos.
+| - También la vende el *vendedor*. Su precio sube con cada compra.
+|
+| <t>Oro</t>
+| - Lo obtienes de cajas, maletines y algunos enemigos.
+| - Sirve para comprar al vendedor y para cambiar las cartas de una pista.
+| - Se pierde al terminar el descenso, pero una parte se convierte en *conocimiento*, que es permanente.
+
+# ---------- La run y las salas ----------
+tutorial.run = Descenso y salas
+# {0} pisos, {1} tecla de interactuar, {2} a {5} pisos y niveles de las evoluciones
+tutorial.run.text =
+| <t>El descenso</t>
+| - Consta de {0} pisos, cada uno con enemigos más fuertes. Si mueres, empiezas de nuevo.
+| - Al limpiar una sala se abren *puertas*, que indican la sala siguiente. Usa {1} para entrar.
+| - Al salir del campamento eliges una *facción*. Sus jefes están al final de los pisos pares.
+| - Tras cada jefe puedes seguir contra ella y ganar *Obsesión*: más experiencia a cambio de desventajas y enemigos nuevos. Si cambias de facción, la pierdes.
+|
+| <t>Tipos de sala</t>
+| - *Combate*: elimina todas las oleadas. Una marca en el suelo indica dónde aparece cada enemigo.
+| - *Supervivencia*: resiste hasta que acabe el tiempo. Eliminar a todos los enemigos lo acorta.
+| - *Descanso*: tiene un doctor y un vendedor. Hay una al empezar cada piso, desde el 2, y otra antes del último jefe.
+| - *Herrero*: está en los descansos cuando puedes evolucionar un arma. La primera, desde el piso {2} y el nivel {3}; la segunda, desde el piso {4} y el nivel {5}.
+| - *Final de piso*: supervivencia extrema en los impares y jefe en los pares.
+|
+| <t>Jefes</t>
+| Al bajar del 80, 60, 40 y 20 % de vida *cambian de fase*: invocan enemigos, mejoran sus ataques o se vuelven más rápidos.
+
+# ---------- Niveles y pistas ----------
+tutorial.progress = Niveles y pistas
+# {6} tecla de las estadísticas
+tutorial.progress.text =
+| <t>Niveles</t>
+| - Eliminar enemigos da *experiencia*. Tu nivel se muestra junto a tus barras.
+| - Cada nivel suma un {0} % de tu vida y tu daño iniciales. El nivel máximo es el {1}.
+| - El daño que suma cada nivel aumenta poco a poco, hasta x{3} desde el nivel {2}.
+| - Los niveles se pierden al terminar el descenso.
+|
+| <t>Pistas</t>
+| - Al limpiar una sala eliges una *pista* entre {4} por cada nivel que hayas subido. Cada una mejora una estadística.
+| - Tienen cinco *rarezas*. Cuanto mayor es tu nivel, más probables son las mejores.
+| - Puedes *cambiar las cartas* por {5} de oro. El precio sube con cada cambio y se restablece al elegir.
+| - El vendedor también vende pistas. Su precio sube con cada compra hasta que sales de la sala.
+|
+| <t>Estadísticas</t>
+| {6} abre un panel con tus valores actuales, con todas las mejoras aplicadas.
+
+# ---------- Objetos y maletines ----------
+tutorial.items = Objetos y maletines
+# {0} tecla de interactuar, {1} huecos, {2} lista de rarezas: una línea de tutorial.items.chance por cada una
+tutorial.items.text =
+| <t>Maletines</t>
+| - Contienen oro y un objeto. Se abren con {0}.
+| - Hay uno en cada sala de descanso, uno tras cada jefe y otros repartidos por el piso.
+| - Los *despachos* son salas sin enemigos, con cajas y un maletín.
+|
+| <t>Objetos</t>
+| - Puedes llevar {1}, sin repetir. Se pierden al terminar el descenso.
+| - Se recogen con {0}. Si no tienes *huecos*, eliges cuál cambiar: el anterior queda en el suelo y se pierde al salir de la sala.
+| - El vendedor ofrece tres. El precio depende de la *rareza*.
+| - Pon el ratón encima de un objeto, sin atacar, para ver su efecto.
+|
+| <t>Rarezas</t>
+| {2}
+# {0} rareza, {1} probabilidad en el piso {2}, {3} probabilidad en el último
+tutorial.items.chance = - {0}: {1} % en el piso {2} y {3} % en el último.

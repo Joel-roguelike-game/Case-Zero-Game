@@ -15,8 +15,7 @@ public class ItemFocusToDamage : SOItem
     public float duration = 5f;
 
     public override string PassiveText =>
-        $"Al usar tu activa, recuperas un {refundPercent:0.#} % del focus gastado y, por cada punto gastado, " +
-        $"tu daño cuerpo a cuerpo y a distancia aumenta un {damagePerFocus:0.##} % durante {duration:0.#} s.";
+        Texts.Get("itemPassive.FocusToDamage", refundPercent, damagePerFocus, duration);
 
     public override void OnActiveUsed(float focus)
     {

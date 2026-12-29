@@ -21,7 +21,7 @@ public class PauseItems : MonoBehaviour
         PauseItems items = screen.gameObject.AddComponent<PauseItems>();
         RectTransform label = CreateRect("ItemsLabel", screen);
         Place(label, Center, new Vector2(MenuLayout.SidePanel.x, -175f), new Vector2(480f, 40f));
-        AddText(label, 28f, TextAlignmentOptions.Center).text = "Objetos";
+        AddText(label, 28f, TextAlignmentOptions.Center).text = Texts.Get("pause.items");
         items.bar = ItemBar.Create(screen, Center, new Vector2(MenuLayout.SidePanel.x, -255f), 100f, 112f);
         items.panel = ItemPanel.Create(screen);
         return items;

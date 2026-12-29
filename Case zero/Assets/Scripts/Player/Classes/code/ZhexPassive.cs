@@ -81,20 +81,15 @@ public class ZhexPassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Cada disparo que acierta guarda en el enemigo un {woundPercent:0.#} % de su daño como herida, sin máximo.\n" +
-               $"Cada segundo, la herida hace un {tickPercent:0.#} % de lo que queda y lo gasta. Como mucho hace un {maxTickPercent:0.#} % de la suma de tus dos daños ({(c.caCDmg + c.distDmg) * maxTickPercent / 100f:0.#} a nivel 1). Tras {pauseTime:0.#} s sin que le dispares se pausa, pero no se pierde.\n" +
-               $"Si golpeas cuerpo a cuerpo a varios enemigos, los demás reciben un {spreadPercent:0.#} % de la herida mayor, sin pasar de ella, y sus heridas en pausa se reactivan.\n" +
-               $"Si un enemigo muere herido, lo que quedaba pasa al más cercano a {plagueRange:0.#} m o menos.\n" +
-               $"Tu Hambre sube {hungerPerSecond:0.#} por segundo con un enemigo sufriendo daño con el tiempo y {hungerPerExtraEnemy:0.#} más por cada otro, hasta {maxHungerPerSecond:0.#}. Tras {hungerLossDelay:0.#} s sin ninguno, baja {hungerLossPerSecond:0.#} por segundo.\n" +
-               $"Con {maxHunger:0.#} de Hambre ya no baja, y tu siguiente golpe cuerpo a cuerpo a un enemigo herido es un Mordisco. Devoras las heridas de todos los que golpeas, haces de golpe un {bitePercent:0.#} % de lo que quedaba y te curas un {healPerEnemy * 100f:0.#} % de la vida máxima por cada uno, hasta un {maxHeal * 100f:0.#} %.";
+        return Texts.Get("ZhexPassive.details", woundPercent, tickPercent, maxTickPercent, (c.caCDmg + c.distDmg) * maxTickPercent / 100f, pauseTime, spreadPercent, plagueRange, hungerPerSecond, hungerPerExtraEnemy, maxHungerPerSecond, hungerLossDelay, hungerLossPerSecond, maxHunger, bitePercent, healPerEnemy * 100f, maxHeal * 100f);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"El contagio pasa a los demás un {upgradedSpread:0.#} % de la herida mayor, en vez de un {spreadPercent:0.#} %.",
-        $"Tus disparos guardan como herida un {upgradedWound:0.#} % de su daño, en vez de un {woundPercent:0.#} %.",
-        $"La herida de un enemigo muerto pasa a los {upgradedPlagueTargets} enemigos más cercanos. Si llega a más de uno, la herida de cada uno no puede superar así en más de un {(upgradedPlagueLimit - 1f) * 100f:0.#} % la del muerto.",
-        $"El Mordisco hace el mismo daño, pero gasta solo un {upgradedBiteCost * 100f:0.#} % de cada herida, y te deja con {hungerAfterBite:0.#} de Hambre."
+        Texts.Get("ZhexPassive.upgrade1", upgradedSpread, spreadPercent),
+        Texts.Get("ZhexPassive.upgrade2", upgradedWound, woundPercent),
+        Texts.Get("ZhexPassive.upgrade3", upgradedPlagueTargets, (upgradedPlagueLimit - 1f) * 100f),
+        Texts.Get("ZhexPassive.upgrade4", upgradedBiteCost * 100f, hungerAfterBite)
     };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
@@ -104,7 +99,7 @@ public class ZhexPassive : SOClassPassive
 
         bool full = state.hunger >= maxHunger;
 
-        return new ClassMeter("Hambre", state.hunger, maxHunger, full ? Color.white : HungerColor)
+        return new ClassMeter(Texts.Get("ZhexPassive.bar"), state.hunger, maxHunger, full ? Color.white : HungerColor)
         {
             textColor = full ? Color.white : HungerTextColor
         };

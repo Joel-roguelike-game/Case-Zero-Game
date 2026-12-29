@@ -84,28 +84,28 @@ public class ClassDetails : MonoBehaviour
 
     private static string GetAbilities(SOPlayerClass c, bool summary)
     {
-        string passive = summary ? c.passive.description : c.passive.GetDetails(c);
-        string active = summary ? c.active.description : c.active.GetDetails(c);
+        string passive = summary ? c.passive.Description : c.passive.GetDetails(c);
+        string active = summary ? c.active.Description : c.active.GetDetails(c);
 
-        return $"{c.description}\n\n" +
-               $"<size=125%><color={TitleColor}>Pasiva: {c.passive.abilityName}</color></size>\n{passive}\n\n" +
-               $"<size=125%><color={ActiveColor}>Activa: {c.active.abilityName}</color></size>\n" +
-               $"<color={ActiveColor}>{c.active.focusCost:0.#} de focus, {c.active.cooldown:0.#} s de cooldown</color>\n{active}";
+        return $"{c.Description}\n\n" +
+               $"<size=125%><color={TitleColor}>{Texts.Get("sheet.passive", c.passive.DisplayName)}</color></size>\n{passive}\n\n" +
+               $"<size=125%><color={ActiveColor}>{Texts.Get("sheet.active", c.active.DisplayName)}</color></size>\n" +
+               $"<color={ActiveColor}>{Texts.Get("sheet.activeCost", c.active.focusCost, c.active.cooldown)}</color>\n{active}";
     }
 
     // Dos textos con las mismas líneas: nombres a la izquierda y valores a la derecha
     private void ShowSummaryStats(SOPlayerClass c)
     {
         Clear(statNames, statValues);
-        AddStat("Arma melee", c.weaponMelee.weaponName);
-        AddStat("Arma a distancia", c.weaponRanged.weaponName);
+        AddStat(Texts.Get("sheet.meleeWeapon"), c.weaponMelee.DisplayName);
+        AddStat(Texts.Get("sheet.rangedWeapon"), c.weaponRanged.DisplayName);
         AddStat("", "");
-        AddStat("Vida", $"{c.maxHP:0.#}");
-        AddStat("Energía", $"{c.maxStamina:0.#}");
-        AddStat("Daño cuerpo a cuerpo", $"{c.caCDmg:0.#}");
-        AddStat("Daño a distancia", $"{c.distDmg:0.#}");
-        AddStat("Velocidad", $"{c.moveSpeed:0.#}");
-        AddStat("Munición", $"{c.actualAmmo} / {c.weaponRanged.maxAmmo}");
+        AddStat(Texts.Get("sheet.health"), $"{c.maxHP:0.#}");
+        AddStat(Texts.Get("sheet.stamina"), $"{c.maxStamina:0.#}");
+        AddStat(Texts.Get("sheet.meleeDamage"), $"{c.caCDmg:0.#}");
+        AddStat(Texts.Get("sheet.rangedDamage"), $"{c.distDmg:0.#}");
+        AddStat(Texts.Get("sheet.speed"), $"{c.moveSpeed:0.#}");
+        AddStat(Texts.Get("sheet.ammo"), $"{c.actualAmmo} / {c.weaponRanged.maxAmmo}");
     }
 
     private void ShowStats(SOPlayerClass c)
@@ -114,28 +114,28 @@ public class ClassDetails : MonoBehaviour
         float growth = progression.statsPerLevel;
 
         Clear(statNames, statValues);
-        AddHeader(statNames, statValues, "Estadísticas a nivel 1");
-        AddStat("Vida", $"{c.maxHP:0.#}");
-        AddStat("Vida por segundo", $"{c.hpRegen:0.#}");
-        AddStat("Energía", $"{c.maxStamina:0.#}");
-        AddStat("Energía por segundo", $"{c.staminaRegen / PlayerStats.StaminaRegenInterval:0.#}");
-        AddStat("Daño cuerpo a cuerpo", $"{c.caCDmg:0.##}");
-        AddStat("Daño a distancia", $"{c.distDmg:0.##}");
-        AddStat("Probabilidad de crítico", $"{c.critChance:0.#} %");
-        AddStat("Daño crítico", $"{c.critDamage:0.#} %");
-        AddStat("Velocidad", $"{c.moveSpeed:0.#}");
-        AddStat("Focus máximo", $"{c.maxFocus:0.#}");
-        AddStat("Daño tras un parry", $"x{c.parryMultiplier:0.##}");
-        AddStat("Daño con estabilidad rota", $"x{c.stabilityMultiplier:0.##}");
+        AddHeader(statNames, statValues, Texts.Get("sheet.levelOne"));
+        AddStat(Texts.Get("sheet.health"), $"{c.maxHP:0.#}");
+        AddStat(Texts.Get("sheet.healthRegen"), $"{c.hpRegen:0.#}");
+        AddStat(Texts.Get("sheet.stamina"), $"{c.maxStamina:0.#}");
+        AddStat(Texts.Get("sheet.staminaRegen"), $"{c.staminaRegen / PlayerStats.StaminaRegenInterval:0.#}");
+        AddStat(Texts.Get("sheet.meleeDamage"), $"{c.caCDmg:0.##}");
+        AddStat(Texts.Get("sheet.rangedDamage"), $"{c.distDmg:0.##}");
+        AddStat(Texts.Get("sheet.critChance"), $"{c.critChance:0.#} %");
+        AddStat(Texts.Get("sheet.critDamage"), $"{c.critDamage:0.#} %");
+        AddStat(Texts.Get("sheet.speed"), $"{c.moveSpeed:0.#}");
+        AddStat(Texts.Get("sheet.maxFocus"), $"{c.maxFocus:0.#}");
+        AddStat(Texts.Get("sheet.parryDamage"), $"x{c.parryMultiplier:0.##}");
+        AddStat(Texts.Get("sheet.brokenDamage"), $"x{c.stabilityMultiplier:0.##}");
 
         AddStat("", "");
-        AddHeader(statNames, statValues, "Suma por nivel");
-        AddStat("Vida", $"+{c.maxHP * growth:0.##}");
-        AddStat("Daño cuerpo a cuerpo", GetDamageStep(c.caCDmg));
-        AddStat("Daño a distancia", GetDamageStep(c.distDmg));
+        AddHeader(statNames, statValues, Texts.Get("sheet.perLevel"));
+        AddStat(Texts.Get("sheet.health"), $"+{c.maxHP * growth:0.##}");
+        AddStat(Texts.Get("sheet.meleeDamage"), GetDamageStep(c.caCDmg));
+        AddStat(Texts.Get("sheet.rangedDamage"), GetDamageStep(c.distDmg));
 
         // Del primer nivel que sumas al que ya da el máximo
-        string GetDamageStep(float damage) => $"+{damage * growth:0.##} a +{damage * growth * progression.damageStepGrowth:0.##}";
+        string GetDamageStep(float damage) => Texts.Get("sheet.damageStep", damage * growth, damage * growth * progression.damageStepGrowth);
     }
 
     /*
@@ -148,28 +148,28 @@ public class ClassDetails : MonoBehaviour
         SOWeapon ranged = c.weaponRanged;
 
         Clear(weaponNames, weaponValues);
-        AddHeader(weaponNames, weaponValues, melee.weaponName);
-        AddWeapon("Daño por golpe", GetDamage(melee, c.caCDmg));
-        AddWeapon("Cálculo", $"{melee.flatDamage:0.#} + {melee.damagePercent:0.#} %");
-        AddWeapon("Golpes por segundo", $"{melee.attackSpeed * c.atkSpeedCaC:0.##}");
-        AddWeapon("Energía por golpe", $"{WeaponHandler.GetMeleeStaminaCost(melee):0.#}");
-        AddWeapon("Alcance", $"{melee.meleeReach * c.caCRange:0.##} m");
-        AddWeapon("Forma", melee.meleeShape == MeleeShape.Cone ? $"Cono de {melee.meleeAngle:0.#}°" : $"Estocada de {melee.meleeWidth:0.#} m");
-        AddWeapon("Rotura de estabilidad", $"{melee.stabilityBreak:0.#}");
+        AddHeader(weaponNames, weaponValues, melee.DisplayName);
+        AddWeapon(Texts.Get("sheet.hitDamage"), GetDamage(melee, c.caCDmg));
+        AddWeapon(Texts.Get("sheet.formula"), $"{melee.flatDamage:0.#} + {melee.damagePercent:0.#} %");
+        AddWeapon(Texts.Get("sheet.hitsPerSecond"), $"{melee.attackSpeed * c.atkSpeedCaC:0.##}");
+        AddWeapon(Texts.Get("sheet.hitStamina"), $"{WeaponHandler.GetMeleeStaminaCost(melee):0.#}");
+        AddWeapon(Texts.Get("sheet.reach"), $"{melee.meleeReach * c.caCRange:0.##} m");
+        AddWeapon(Texts.Get("sheet.shape"), melee.meleeShape == MeleeShape.Cone ? Texts.Get("sheet.cone", melee.meleeAngle) : Texts.Get("sheet.thrust", melee.meleeWidth));
+        AddWeapon(Texts.Get("sheet.stabilityBreak"), $"{melee.stabilityBreak:0.#}");
 
         AddWeapon("", "");
-        AddHeader(weaponNames, weaponValues, ranged.weaponName);
-        AddWeapon(ranged.pellets > 1 ? "Daño por perdigón" : "Daño por disparo", GetDamage(ranged, c.distDmg));
-        AddWeapon("Cálculo", $"{ranged.flatDamage:0.#} + {ranged.damagePercent:0.#} %");
+        AddHeader(weaponNames, weaponValues, ranged.DisplayName);
+        AddWeapon(ranged.pellets > 1 ? Texts.Get("sheet.pelletDamage") : Texts.Get("sheet.shotDamage"), GetDamage(ranged, c.distDmg));
+        AddWeapon(Texts.Get("sheet.formula"), $"{ranged.flatDamage:0.#} + {ranged.damagePercent:0.#} %");
 
         if (ranged.pellets > 1)
-            AddWeapon("Perdigones", $"{ranged.pellets}");
+            AddWeapon(Texts.Get("sheet.pellets"), $"{ranged.pellets}");
 
-        AddWeapon("Disparos por segundo", $"{ranged.attackSpeed * c.atkSpeedDist:0.##}");
-        AddWeapon("Apertura", $"{ranged.minSpread:0.#}° a {ranged.maxSpread:0.#}°");
-        AddWeapon("Rotura de estabilidad", $"{ranged.stabilityBreak:0.#}");
-        AddWeapon("Munición inicial", $"{c.actualAmmo}");
-        AddWeapon("Munición máxima", $"{ranged.maxAmmo}");
+        AddWeapon(Texts.Get("sheet.shotsPerSecond"), $"{ranged.attackSpeed * c.atkSpeedDist:0.##}");
+        AddWeapon(Texts.Get("sheet.spread"), Texts.Get("sheet.spreadRange", ranged.minSpread, ranged.maxSpread));
+        AddWeapon(Texts.Get("sheet.stabilityBreak"), $"{ranged.stabilityBreak:0.#}");
+        AddWeapon(Texts.Get("sheet.startAmmo"), $"{c.actualAmmo}");
+        AddWeapon(Texts.Get("sheet.maxAmmo"), $"{ranged.maxAmmo}");
     }
 
     private static string GetDamage(SOWeapon weapon, float classDamage) =>
@@ -217,8 +217,8 @@ public class ClassDetails : MonoBehaviour
         abilities.fontSizeMax = 28f;
 
         // Confirmar, el primero: es el que queda seleccionado para el teclado
-        MenuLayout.AddBottomButton(screen, "Confirm", "Confirmar", true, buttonColor, onConfirm);
-        MenuLayout.AddBottomButton(screen, "Back", "Volver", false, buttonColor, onBack);
+        MenuLayout.AddBottomButton(screen, "Confirm", Texts.Get("sheet.confirm"), true, buttonColor, onConfirm);
+        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("menu.back"), false, buttonColor, onBack);
         CreateCheckbox(screen, buttonColor);
     }
 
@@ -227,7 +227,7 @@ public class ClassDetails : MonoBehaviour
     {
         RectTransform rect = CreateRect("Summary", screen);
         Place(rect, Center, new Vector2(0f, MenuLayout.BottomButtonY), new Vector2(360f, 52f));
-        AddButton(rect, "Versión resumida", 26f, buttonColor, ToggleSummary);
+        AddButton(rect, Texts.Get("sheet.short"), 26f, buttonColor, ToggleSummary);
 
         // El texto, a la derecha del cuadro
         ((RectTransform)rect.Find("Text")).offsetMin = new Vector2(50f, 0f);

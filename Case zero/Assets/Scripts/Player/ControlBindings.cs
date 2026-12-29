@@ -25,24 +25,13 @@ public static class ControlBindings
     // Las que no se pueden usar: Escape abre el menú y las de Windows salen del juego
     private static readonly HashSet<string> forbiddenKeys = new() { "escape", "leftMeta", "rightMeta", "printScreen" };
 
-    // Las que no están aquí usan el nombre que les da el teclado del jugador
-    private static readonly Dictionary<string, string> keyNames = new()
-    {
-        { "space", "Espacio" }, { "tab", "Tab" }, { "shift", "Shift" }, { "ctrl", "Ctrl" }, { "alt", "Alt" },
-        { "enter", "Enter" }, { "numpadEnter", "Enter num." }, { "backspace", "Retroceso" }, { "capsLock", "Bloq Mayús" },
-        { "upArrow", "Flecha arriba" }, { "downArrow", "Flecha abajo" },
-        { "leftArrow", "Flecha izquierda" }, { "rightArrow", "Flecha derecha" },
-        { "delete", "Supr" }, { "insert", "Insert" }, { "home", "Inicio" }, { "end", "Fin" },
-        { "pageUp", "Re Pág" }, { "pageDown", "Av Pág" },
-        { "leftButton", "Clic izquierdo" }, { "rightButton", "Clic derecho" }, { "middleButton", "Clic central" },
-        { "backButton", "Ratón 4" }, { "forwardButton", "Ratón 5" }
-    };
-
     // Los controles del jugador de la escena: cambian en cada recarga
     private static PlayerInputActions actions;
 
-    // Sube con cada cambio: quien muestra una tecla sabe así cuándo volver a escribirla
-    public static int Version { get; private set; }
+    // Sube con cada cambio, también de idioma: quien muestra una tecla sabe así cuándo volver a
+    // escribirla
+    public static int Version => changes + Texts.Version;
+    private static int changes;
 
     /*
      * Aplica las teclas guardadas a unos controles recién creados.
@@ -59,7 +48,7 @@ public static class ControlBindings
                 Apply(control, saved);
         }
 
-        Version++;
+        changes++;
     }
 
     /*
@@ -76,7 +65,7 @@ public static class ControlBindings
 
         Save(control, path);
         PlayerPrefs.Save();
-        Version++;
+        changes++;
     }
 
     public static void Reset()
@@ -85,7 +74,7 @@ public static class ControlBindings
             Clear(control);
 
         PlayerPrefs.Save();
-        Version++;
+        changes++;
     }
 
     // Volver a la de fábrica no deja nada guardado
@@ -147,29 +136,16 @@ public static class ControlBindings
     // NOMBRES
     // =========================
 
-    public static string GetLabel(GameControl control) => control switch
-    {
-        GameControl.Up => "Mover arriba",
-        GameControl.Down => "Mover abajo",
-        GameControl.Left => "Mover a la izquierda",
-        GameControl.Right => "Mover a la derecha",
-        GameControl.Melee => "Ataque cuerpo a cuerpo",
-        GameControl.Ranged => "Ataque a distancia",
-        GameControl.Dodge => "Esquivar",
-        GameControl.Parry => "Parry",
-        GameControl.Ability => "Habilidad",
-        GameControl.Potion => "Beber poción",
-        GameControl.Interact => "Interactuar",
-        _ => "Ver estadísticas"
-    };
+    public static string GetLabel(GameControl control) => Texts.Get("control." + control);
 
     public static string GetKeyName(GameControl control)
     {
         string path = GetPath(control);
         string key = path.Substring(path.IndexOf('/') + 1);
 
-        if (keyNames.TryGetValue(key, out string keyName))
-            return keyName;
+        // Las que no están en Menus.txt usan el nombre que les da el teclado del jugador
+        if (Texts.Has("key." + key))
+            return Texts.Get("key." + key);
 
         // El nombre interno es el de un teclado inglés: la Ñ, por ejemplo, es "semicolon"
         InputControl keyControl = path.StartsWith(KeyboardPath) ? Keyboard.current?.TryGetChildControl(key) : null;

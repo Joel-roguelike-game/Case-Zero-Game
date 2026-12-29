@@ -45,6 +45,8 @@ public class BossBar : MonoBehaviour
     private SlantedBar healthBorder;
     private SlantedBar stability;
     private TextMeshProUGUI levelText;
+    private TextMeshProUGUI nameText;
+    private int textVersion = -1;
     private readonly SlantedBar[] gates = new SlantedBar[Boss.Gates.Length];
 
     public static BossBar Create(Boss boss)
@@ -72,6 +74,12 @@ public class BossBar : MonoBehaviour
         stability.Ratio = Mathf.Clamp01(stats.currentStability / stats.baseStability);
         stability.color = stats.stabilityBroken ? stabilityBrokenColor : stabilityColor;
         levelText.SetText("{0}", stats.level);
+
+        if (textVersion != Texts.Version)
+        {
+            textVersion = Texts.Version;
+            nameText.text = boss.DisplayName;
+        }
 
         for (int i = 0; i < gates.Length; i++)
             gates[i].color = new Color(1f, 1f, 1f, i < boss.Phase ? 0.25f : 1f);
@@ -113,7 +121,7 @@ public class BossBar : MonoBehaviour
 
         RectTransform bossName = CreateRect("Name", transform);
         Place(bossName, TopLeft, new Vector2(230f, -84f), new Vector2(1000f, 52f));
-        AddText(bossName, 40f, TextAlignmentOptions.Left).text = boss.bossName;
+        nameText = AddText(bossName, 40f, TextAlignmentOptions.Left);
     }
 
     /*

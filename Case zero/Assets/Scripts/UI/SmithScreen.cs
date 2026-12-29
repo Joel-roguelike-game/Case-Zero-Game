@@ -106,12 +106,12 @@ public class SmithScreen : MonoBehaviour
         float speed = isMelee ? player.atkSpeedCaC.Current : player.atkSpeedDist.Current;
         string passive = next.evolutionPassivePrefab.GetComponent<WeaponPassive>().Details;
 
-        string text = $"<align=center><size=150%><color={TitleColor}>{next.weaponName}</color></size>\nEvoluciona: {now.weaponName}</align>\n\n" +
-            $"Daño: {GetDamage(now, damage)} -> {GetDamage(next, damage)}\n" +
-            $"Ataques por segundo: {now.attackSpeed * speed:0.##} -> {next.attackSpeed * speed:0.##}\n";
+        string text = $"<align=center><size=150%><color={TitleColor}>{next.DisplayName}</color></size>\n{Texts.Get("smith.from", now.DisplayName)}</align>\n\n" +
+            Texts.Get("smith.damage", GetDamage(now, damage), GetDamage(next, damage)) + "\n" +
+            Texts.Get("smith.attackSpeed", now.attackSpeed * speed, next.attackSpeed * speed) + "\n";
 
         if (!isMelee)
-            text += $"Munición máxima: {now.maxAmmo} -> {next.maxAmmo}\n";
+            text += Texts.Get("smith.maxAmmo", now.maxAmmo, next.maxAmmo) + "\n";
 
         return text + $"\n<color={PassiveColor}>{passive}</color>";
     }
@@ -131,7 +131,7 @@ public class SmithScreen : MonoBehaviour
         for (int i = 0; i < MaxOptions; i++)
             BuildCard(screen, i, buttonColor);
 
-        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", "Ahora no", false, buttonColor, onClose);
+        leaveButton = MenuLayout.AddBottomButton(screen, "Leave", Texts.Get("smith.leave"), false, buttonColor, onClose);
     }
 
     private void BuildCard(RectTransform screen, int index, Color buttonColor)

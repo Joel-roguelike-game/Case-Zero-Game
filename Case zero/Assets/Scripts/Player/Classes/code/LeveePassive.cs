@@ -80,21 +80,15 @@ public class LeveePassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Obtienes {critChanceBonus:0.#} % de probabilidad de crítico y +{critDamageBonus:0.#} % de daño crítico permanentes.\n" +
-               $"Cada punto de velocidad por encima de la inicial da un {critPerExtraSpeed:0.#} % de probabilidad de crítico.\n" +
-               $"Un crítico da 1 de deducción cada {stackInterval:0.#} s. Cada una aumenta la velocidad en un {speedPerStack * 100f:0.#} %.\n" +
-               $"Tras {lossDelay:0.#} s sin ganar deducción, pierde una carga cada {lossInterval:0.#} s.\n" +
-               $"Con {maxStacks} dejan de perderse y {finisherDelay:0.#} s después, tu siguiente disparo es un disparo deductor. Este hace un {finisherPercent:0.#} % de su daño y pierdes todas las cargas. Si es crítico, los demás enemigos en la sala reciben un {roomDamagePart * 100f:0.#} % de ese daño.\n" +
-               $"Si no usas el disparo deductor, Deducción se vacía a los {fullDuration:0.#} s. En los dos casos, no se puede llenar durante {emptyWait:0.#} s.\n" +
-               "Entre combates, Deducción no se pierde ni se vacía sola.";
+        return Texts.Get("LeveePassive.details", critChanceBonus, critDamageBonus, critPerExtraSpeed, stackInterval, speedPerStack * 100f, lossDelay, lossInterval, maxStacks, finisherDelay, finisherPercent, roomDamagePart * 100f, fullDuration, emptyWait);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Al lanzar el disparo deductor recuperas un {finisherAmmoPart * 100f:0.#} % de tu munición máxima.",
-        $"El disparo deductor hace un {upgradedFinisherPercent:0.#} % de su daño, en vez de un {finisherPercent:0.#} %.",
-        $"Los demás enemigos de la sala reciben un {upgradedRoomPart * 100f:0.#} % del daño del disparo deductor, en vez de un {roomDamagePart * 100f:0.#} %.",
-        "El disparo deductor siempre es crítico. Solo en ese disparo, toda tu probabilidad de crítico se suma a tu daño crítico."
+        Texts.Get("LeveePassive.upgrade1", finisherAmmoPart * 100f),
+        Texts.Get("LeveePassive.upgrade2", upgradedFinisherPercent, finisherPercent),
+        Texts.Get("LeveePassive.upgrade3", upgradedRoomPart * 100f, roomDamagePart * 100f),
+        Texts.Get("LeveePassive.upgrade4")
     };
 
     public override ClassMeter? GetMeter(PlayerStats stats)
@@ -103,7 +97,7 @@ public class LeveePassive : SOClassPassive
             return null;
 
         float wait = state.lockedUntil - Time.time;
-        ClassMeter meter = new ClassMeter("Deducción", state.stacks, maxStacks, state.full ? FullColor : MeterColor);
+        ClassMeter meter = new ClassMeter(Texts.Get("LeveePassive.bar"), state.stacks, maxStacks, state.full ? FullColor : MeterColor);
 
         if (wait > 0f)
             meter.seconds = wait;

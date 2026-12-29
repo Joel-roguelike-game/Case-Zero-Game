@@ -17,7 +17,7 @@ public class ItemBreakExplosion : SOItem
     public float diameter = 3f;
 
     public override string PassiveText =>
-        $"Al romper la estabilidad de un enemigo, explota: un {damagePercent:0.#} % de tu daño más alto en una zona de {diameter:0.#} m de diámetro.";
+        Texts.Get("itemPassive.BreakExplosion", damagePercent, diameter);
 
     public override void OnStabilityBroken(EnemyCombat enemy)
     {

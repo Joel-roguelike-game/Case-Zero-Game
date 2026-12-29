@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0e1fdbaf2d14bf0c249b2c255c5a948, type: 3}
   m_Name: Item_FatigueTouch
   m_EditorClassIdentifier: Assembly-CSharp::ItemLongBreak
-  itemName: Fatiga al contacto
   build: 6
   rarity: 4
   stats:

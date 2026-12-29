@@ -10,8 +10,10 @@ public enum WeaponCategory { Melee, Ranged }
 [CreateAssetMenu(fileName = "SOWeapon", menuName = "Weapons/Weapon")]
 public class SOWeapon : ScriptableObject
 {
+    // El asset Weapons_Sword usa la clave "weapon.Sword"
+    public string DisplayName => Texts.Get("weapon." + name.Replace("Weapons_", ""));
+
     [Header("Identidad del arma")]
-    public string weaponName;
     public WeaponCategory category;
     public bool isEvolution;
 

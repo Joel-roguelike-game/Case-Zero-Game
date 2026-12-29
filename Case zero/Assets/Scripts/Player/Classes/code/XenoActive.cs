@@ -60,18 +60,15 @@ public class XenoActive : SOClassActive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return $"Gasta toda la coraza y te cura {heal:0.#} de vida más un {healPerArmor * 100f:0.#} % de la coraza. Mientras dura, los golpes recibidos no otorgan coraza.\n" +
-               $"Obtienes {meleeRangeBonus * 100f:0.#} % de alcance cuerpo a cuerpo, {meleeDamageBonus * 100f:0.#} % de daño cuerpo a cuerpo y {rangedDamageBonus * 100f:0.#} % de daño a distancia.\n" +
-               $"A los {freeTime:0.#} s empiezas a perder un {drainPerSecond * 100f:0.#} % de la vida máxima por segundo. Esa pérdida no puede matarte, y un {armorPerDrain * 100f:0.#} % se convierte en coraza.\n" +
-               $"Termina al quedarte con un {minHealth * 100f:0.#} % de la vida, o al pulsar otra vez la habilidad, sin coste. El cooldown empieza entonces.";
+        return Texts.Get("XenoActive.details", heal, healPerArmor * 100f, meleeRangeBonus * 100f, meleeDamageBonus * 100f, rangedDamageBonus * 100f, freeTime, drainPerSecond * 100f, armorPerDrain * 100f, minHealth * 100f);
     }
 
     public override string[] GetUpgrades() => new[]
     {
-        $"Pierdes un {upgradedDrain * 100f:0.#} % de la vida máxima por segundo, en vez de un {drainPerSecond * 100f:0.#} %. También ganas menos coraza con esa pérdida.",
-        $"El cooldown baja de {cooldown:0.#} a {upgradedCooldown:0.#} s. Tu daño cuerpo a cuerpo aumenta un {upgradedMeleeBonus * 100f:0.#} % y tu daño a distancia un {upgradedRangedBonus * 100f:0.#} %, en vez de un {meleeDamageBonus * 100f:0.#} % y un {rangedDamageBonus * 100f:0.#} %.",
-        $"Cuesta {upgradedCost:0.#} de focus, en vez de {focusCost:0.#}.",
-        $"Se convierte en coraza un {upgradedArmorPerDrain * 100f:0.#} % de la vida que pierdes, en vez de un {armorPerDrain * 100f:0.#} %."
+        Texts.Get("XenoActive.upgrade1", upgradedDrain * 100f, drainPerSecond * 100f),
+        Texts.Get("XenoActive.upgrade2", cooldown, upgradedCooldown, upgradedMeleeBonus * 100f, upgradedRangedBonus * 100f, meleeDamageBonus * 100f, rangedDamageBonus * 100f),
+        Texts.Get("XenoActive.upgrade3", upgradedCost, focusCost),
+        Texts.Get("XenoActive.upgrade4", upgradedArmorPerDrain * 100f, armorPerDrain * 100f)
     };
 
     public override float GetFocusCost(PlayerStats stats) => stats.ActiveUpgrades >= 3 ? upgradedCost : focusCost;

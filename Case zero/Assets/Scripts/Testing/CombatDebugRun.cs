@@ -176,12 +176,12 @@ public static partial class CombatDebug
             foreach (SOWeapon option in new[] { weapon.evolveOptionA, weapon.evolveOptionB })
             {
                 if (option == null || !option.isEvolution || option.category != weapon.category)
-                    return $"a {weapon.weaponName} le falta una evolución, o no es de su tipo";
+                    return $"a {weapon.DisplayName} le falta una evolución, o no es de su tipo";
 
                 WeaponPassive passive = option.evolutionPassivePrefab != null ? option.evolutionPassivePrefab.GetComponent<WeaponPassive>() : null;
 
                 if (passive == null || string.IsNullOrWhiteSpace(passive.Details))
-                    return $"{option.weaponName} no explica su pasiva";
+                    return $"{option.DisplayName} no explica su pasiva";
             }
         }
 
@@ -203,13 +203,13 @@ public static partial class CombatDebug
         SOWeapon before = evolution.category == WeaponCategory.Melee ? owner.pClass.weaponMelee : owner.pClass.weaponRanged;
 
         if (equipped != evolution)
-            Fail($"Herrero: lleva {equipped.weaponName} y debería llevar {evolution.weaponName}");
+            Fail($"Herrero: lleva {equipped.DisplayName} y debería llevar {evolution.DisplayName}");
         else if (before.evolveOptionA != evolution && before.evolveOptionB != evolution)
-            Fail($"Herrero: {evolution.weaponName} no es una evolución de {before.weaponName}");
+            Fail($"Herrero: {evolution.DisplayName} no es una evolución de {before.DisplayName}");
         else if (owner.GetComponentsInChildren<WeaponPassive>().Length == 0)
-            Fail($"Herrero: {evolution.weaponName} no tiene su pasiva");
+            Fail($"Herrero: {evolution.DisplayName} no tiene su pasiva");
         else
-            PassCase(CaseSmith, $"{before.weaponName} pasa a ser {evolution.weaponName}");
+            PassCase(CaseSmith, $"{before.DisplayName} pasa a ser {evolution.DisplayName}");
     }
 
     // =========================
