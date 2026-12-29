@@ -4,7 +4,8 @@ using UnityEngine;
 /*
  * BossVolley
  *
- * Grupo de cuchillas de un jefe. Aparecen quietas, y Launch las lanza todas a la vez.
+ * Grupo de cuchillas de un jefe o de la Fallen Divinity. Aparecen quietas, y Launch las lanza
+ * todas a la vez. Con LaunchAfter avanzan despacio un momento y se lanzan solas.
  * - Dañan desde que aparecen.
  * - Cada una desaparece al recorrer su distancia, al salir de la sala, al hacer daño o
  *   con un parry.
@@ -40,6 +41,13 @@ public class BossVolley : MonoBehaviour
     private float speed;
     private Vector2? returnPoint;
     private float returnPause;
+
+    // Solo con LaunchAfter
+    private float launchAt = float.PositiveInfinity;
+    private float slowSpeed;
+
+    // Las salas de los jefes que las usan no tienen muros
+    [HideInInspector] public bool stopsAtWalls;
 
     // size.x es el largo de cada cuchilla, y size.y, su ancho
     public static BossVolley Create(EnemyCombat source, float damage, Vector2 size, float speed)
@@ -87,6 +95,12 @@ public class BossVolley : MonoBehaviour
         Draw(blades[index]);
     }
 
+    public void LaunchAfter(float seconds, float speedBefore)
+    {
+        launchAt = Time.time + seconds;
+        slowSpeed = speedBefore;
+    }
+
     public void Launch()
     {
         Launched = true;
@@ -94,12 +108,17 @@ public class BossVolley : MonoBehaviour
 
     private void Update()
     {
+        if (!Launched && Time.time >= launchAt)
+            Launch();
+
         for (int i = blades.Count - 1; i >= 0; i--)
         {
             Blade blade = blades[i];
 
             if (Launched)
-                Move(blade);
+                Move(blade, speed);
+            else if (slowSpeed > 0f)
+                Move(blade, slowSpeed);
 
             if (blade.distance > 0f && !HitsPlayer(blade))
                 continue;
@@ -112,7 +131,7 @@ public class BossVolley : MonoBehaviour
             Destroy(gameObject);
     }
 
-    private void Move(Blade blade)
+    private void Move(Blade blade, float currentSpeed)
     {
         if (returnPoint.HasValue && !blade.returning)
         {
@@ -120,7 +139,14 @@ public class BossVolley : MonoBehaviour
             return;
         }
 
-        float step = Mathf.Min(speed * Time.deltaTime, blade.distance);
+        float step = Mathf.Min(currentSpeed * Time.deltaTime, blade.distance);
+
+        if (stopsAtWalls && RoomMap.Current.GetFreeDistance(blade.position, blade.direction, step, 0f) < step)
+        {
+            blade.distance = 0f;
+            return;
+        }
+
         blade.position += blade.direction * step;
         blade.distance -= step;
         Draw(blade);
@@ -170,7 +196,7 @@ public class BossVolley : MonoBehaviour
     {
         foreach (Collider2D hit in Physics2D.OverlapBoxAll(blade.position, size, GetAngle(blade)))
         {
-            if (!hit.CompareTag("Player"))
+            if (!hit.CompareTag("Player") || (stopsAtWalls && !RoomMap.Current.CanReach(blade.position, hit.bounds)))
                 continue;
 
             PlayerHealth health = hit.GetComponent<PlayerHealth>();

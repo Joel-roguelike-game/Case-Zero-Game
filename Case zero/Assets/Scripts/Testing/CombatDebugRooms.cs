@@ -380,7 +380,7 @@ public static partial class CombatDebug
 
         foreach (EnemyCombat enemy in groups.SelectMany(group => group))
         {
-            size += enemy.name is "Abomination" or "Necromancer" or "Kamikaze" ? 2 : 1;
+            size += GetExpectedCost(enemy.name);
 
             bool isAwake = enemy.name == "Necromancer";
 

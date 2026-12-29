@@ -234,6 +234,24 @@ public class RoomMap : MonoBehaviour
         return free;
     }
 
+    // Cuánto puede avanzar un cuerpo antes de llegar al borde de la sala, sin contar los muros
+    public float GetRoomDistance(Vector2 from, Vector2 direction, float half)
+    {
+        Bounds bounds = area.bounds;
+        float distance = float.PositiveInfinity;
+
+        for (int axis = 0; axis < 2; axis++)
+        {
+            if (Mathf.Abs(direction[axis]) < 0.00001f)
+                continue;
+
+            float edge = direction[axis] > 0f ? bounds.max[axis] - half : bounds.min[axis] + half;
+            distance = Mathf.Min(distance, (edge - from[axis]) / direction[axis]);
+        }
+
+        return Mathf.Max(0f, distance);
+    }
+
     /*
      * Si un cuerpo que embiste en línea recta toca al objetivo antes que a un muro. No es lo mismo
      * que verlo: por la esquina de un muro se ve, pero el cuerpo puede no caber.
@@ -506,6 +524,14 @@ public class RoomMap : MonoBehaviour
         Vector2 position = body.position;
         position = Vector2.MoveTowards(position, GetNextPoint(position, target, GetHalf(body)), step);
         body.position = new Vector3(position.x, position.y, body.position.z);
+    }
+
+    // Mueve a un enemigo sin buscar camino. Contra una pared o un muro se desliza por él
+    public void Slide(Transform body, Vector2 move)
+    {
+        float half = GetHalf(body);
+        Vector2 target = PushOut(RunManager.Instance.Combat.ClampInside((Vector2)body.position + move, half), half);
+        body.position = new Vector3(target.x, target.y, body.position.z);
     }
 
     /*

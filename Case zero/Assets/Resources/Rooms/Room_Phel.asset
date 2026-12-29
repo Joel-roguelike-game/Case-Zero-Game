@@ -24,6 +24,7 @@ MonoBehaviour:
   bossPrefab: {fileID: 7483944699652285861, guid: 974d25467ebecce74c7ca4a289168f77, type: 3}
   ammoInterval: 60
   timedAmmo: {x: 0.1, y: 0.25}
+  faction: 0
   bossOrder: 4
   alwaysHasCase: 1
   caseGold: {x: 100, y: 300}

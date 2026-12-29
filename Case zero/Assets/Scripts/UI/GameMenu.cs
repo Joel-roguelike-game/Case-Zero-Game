@@ -18,6 +18,7 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
  *   su ficha, donde se confirma o se vuelve atrás.
+ * - Elección de la primera facción, en la puerta del lobby.
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
@@ -35,7 +36,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect }
 
     public static GameMenu Instance { get; private set; }
 
@@ -97,6 +98,7 @@ public class GameMenu : MonoBehaviour
     private SmithScreen smith;
     private RectTransform keyClueScreen;
     private KeyClueScreen keyClues;
+    private RectTransform factionScreen;
     private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
     private TextMeshProUGUI saveInfo;
@@ -133,6 +135,9 @@ public class GameMenu : MonoBehaviour
     private PlayerStats cluePlayer;
     private Action cluesFinished;
     private Action keyClueFinished;
+
+    // Qué hacer con la facción elegida
+    private Action<Faction?> factionChosen;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Init()
@@ -193,6 +198,7 @@ public class GameMenu : MonoBehaviour
 
             case MenuScreen.Shop:
             case MenuScreen.Smith:
+            case MenuScreen.FactionSelect:
                 Resume();
                 break;
 
@@ -309,6 +315,23 @@ public class GameMenu : MonoBehaviour
         StopGame();
         smith.Open(blacksmith);
         Show(MenuScreen.Smith);
+    }
+
+    /*
+     * La abre la puerta del lobby. onChosen recibe null con "Aleatoria". Cerrarla sin elegir
+     * vuelve al lobby.
+     */
+    public void OpenFactions(Action<Faction?> onChosen)
+    {
+        factionChosen = onChosen;
+        StopGame();
+        Show(MenuScreen.FactionSelect);
+    }
+
+    private void ChooseFaction(Faction? choice)
+    {
+        Resume();
+        factionChosen(choice);
     }
 
     // Al coger un objeto sin huecos libres. Cerrarla sin elegir lo deja en el suelo
@@ -590,6 +613,7 @@ public class GameMenu : MonoBehaviour
         replaceScreen.gameObject.SetActive(screen == MenuScreen.ItemReplace);
         smithScreen.gameObject.SetActive(screen == MenuScreen.Smith);
         keyClueScreen.gameObject.SetActive(screen == MenuScreen.KeyClue);
+        factionScreen.gameObject.SetActive(screen == MenuScreen.FactionSelect);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -620,6 +644,8 @@ public class GameMenu : MonoBehaviour
             SelectFirstButton(detailsScreen);
         else if (screen == MenuScreen.Shop)
             SelectFirstButton(shopScreen);
+        else if (screen == MenuScreen.FactionSelect)
+            SelectFirstButton(factionScreen);
         else if (screen == MenuScreen.Controls)
             SelectFirstButton(controlsScreen);
         else if (screen == MenuScreen.Tutorial)
@@ -775,6 +801,9 @@ public class GameMenu : MonoBehaviour
 
         keyClueScreen = CreateScreen("KeyClue", "", "Cambian cómo funcionan tus habilidades");
         keyClues = KeyClueScreen.Create(keyClueScreen, buttonColor, ChooseKeyClue);
+
+        factionScreen = CreateScreen("FactionSelect", "Elige facción", "Su primer jefe te espera al final del piso 2");
+        FactionScreen.Build(factionScreen, buttonColor, ChooseFaction, Resume);
     }
 
     private void BuildSettingsScreen()

@@ -147,6 +147,7 @@ public class TutorialScreen : MonoBehaviour
     private static string GetRun() =>
         Title("La run") +
         $"- Baja {SOProgression.Current.floorLevels.Length} pisos. Si mueres, empiezas otra desde el principio.\n" +
+        "- Al salir del lobby eliges contra qué facción vas. Sus jefes esperan al final de los pisos pares.\n" +
         $"- Al limpiar una sala se abren puertas. Acércate a una y pulsa {Key(GameControl.Interact)}. Cada puerta dice qué sala hay detrás.\n" +
         "- Los enemigos son más fuertes en cada piso.\n\n" +
         Title("Salas") +

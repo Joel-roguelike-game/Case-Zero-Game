@@ -250,6 +250,10 @@ public class EnemyCombat : MonoBehaviour
         if (health == null || health.isDead || IsInvulnerable)
             return;
 
+        // La barrera de un Guardian, suya o de otro
+        if (EnemyGuardianAI.TryBlockHit(this, ctx))
+            return;
+
         bool broken = HandleStability(stabilityBreak, ctx.source);
         float damageMultiplier = ctx.isExact ? 1f : GetDamageTakenMultiplier();
 

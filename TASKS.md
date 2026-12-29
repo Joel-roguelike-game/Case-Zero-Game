@@ -17,13 +17,15 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-1. **Portales del lobby:** elegir la primera facción al cruzar la puerta del lobby (DESIGN.md, sección 6).
+1. **Pendiente de probar, facción en el lobby:** la puerta "Comenzar run" abre 6 opciones, con Aleatoria y Ángeles Caídos abiertos. Pruebas nuevas en "Lobby, run y guardado": "elegir la primera facción" y "Aleatoria: facción abierta y más focus". Repetir "comenzar la run desde el lobby", "orden de los jefes" y los datos de la pausa.
+2. **Pendiente de probar, los 3 enemigos de los Ángeles Caídos:** Gladiator, Guardian y Divinity. Pruebas nuevas en "Enemigos nuevos". Joel los probará a fondo en una run entera, cuando la Obsesión los haga salir. Repetir "Kamikaze: fases y explosión", "grupos y cantidades", Nhoi y Whus: se ha tocado código que usan.
+3. **Obsesión de los Ángeles Caídos:** portales tras cada jefe con aviso y facción simulada, experiencia extra, desventajas e icono rojo. Falta que Joel elija la desventaja de la II y el daño de los torrentes (DESIGN.md, sección 6).
 
 ## 3. Siguiente
 
 **Orden aprobado por Joel el 28-12-2026.** Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
-1. **Portales del lobby y Obsesión, juntos.** Primera facción o "Aleatoria". De momento, solo Aleatoria y Ángeles Caídos, y las demás bloqueadas (Joel, 28-12-2026). Falta que Joel diseñe las 3 desventajas de los Ángeles Caídos.
-2. **Los 3 enemigos de los Ángeles Caídos,** uno por nivel de Obsesión. El Fallen Guardian, para la II, ya está diseñado. Faltan los de la I y la III.
+1. **Portales del lobby y Obsesión.** En "Ahora", por partes.
+2. **Los 3 enemigos de los Ángeles Caídos.** En "Ahora".
 3. **Movimiento de Squishy, Shooter y Bruiser,** y algún enemigo base más. Mantener la distancia y quedarse quietos al fallar.
 4. **Segunda facción con sus 4 jefes.**
 5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces.
@@ -100,10 +102,10 @@ Otras:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-29
-- **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.
-- **Probado:** Joel juega una run hasta el piso 6 y después da todo por bien, también las oleadas, el focus y las 59 salas.
+- **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Obsesión, apuntada. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.
+- **Probado:** Joel juega una run hasta el piso 6 y después da todo por bien, también las oleadas, el focus y las 59 salas. La elección de facción y los 3 enemigos compilan, sin probar.
 - **Commits:** "feature: runs de 59 salas, oleadas grandes y focus por sala", sin subir.
-- **Siguiente paso:** portales del lobby y después la Obsesión.
+- **Siguiente paso:** probar la facción y los enemigos, y programar la Obsesión.
 
 ### 2026-12-28
 - **Hecho:** tercer jefe, Rhak, con sus 5 ataques y 9 pruebas, y después más difícil. Dash libre tras un parry con éxito. Forma de la sala de Phel, con muros que respetan jugador, enemigos y balas, y 8 pruebas. Cuarto jefe, Phel, con sus 7 ataques y 11 pruebas. Antes, Katana del 90 al 100 % y su dash del 270 al 300 %. Chakrams del 210 al 175 %. Corregido el `MAL` de "efecto de cada pista": la prueba esperaba los 80 de vida que tenía Caela antes de su rework, y ahora tiene 70.

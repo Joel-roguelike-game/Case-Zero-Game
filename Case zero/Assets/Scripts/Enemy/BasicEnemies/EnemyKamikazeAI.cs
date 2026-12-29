@@ -105,13 +105,7 @@ public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
     private void Flee()
     {
         Vector2 away = ((Vector2)(transform.position - player.position)).normalized;
-        Vector2 target = (Vector2)transform.position + (away * (fleeSpeed * stats.SpeedMultiplier * Time.deltaTime));
-        float half = RoomMap.GetHalf(transform);
-
-        // Contra una pared o un muro se desliza por él
-        target = RunManager.Instance.Combat.ClampInside(target, half);
-        target = RoomMap.Current.PushOut(target, half);
-        transform.position = new Vector3(target.x, target.y, transform.position.z);
+        RoomMap.Current.Slide(transform, away * (fleeSpeed * stats.SpeedMultiplier * Time.deltaTime));
 
         bool isHot = Mathf.FloorToInt(elapsed / BlinkTime) % 2 == 0;
         sr.color = isHot ? HotColor : baseColor;

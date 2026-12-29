@@ -19,7 +19,7 @@ Roguelike de mazmorras top-down. Un detective noir o victoriano desciende por la
 **Core: la evolución de armas a mitad de run.** El jugador lleva un arma melee y otra a distancia. Al evolucionar una, cambia su comportamiento, gana una pasiva única y se modifica el conjunto de objetos que puede aparecer.
 
 Bucle de una run:
-1. Elegir clase.
+1. Elegir clase y la primera facción.
 2. Limpiar salas y ganar oro, experiencia y munición.
 3. Elegir una pista por cada nivel ganado, al terminar la sala.
 4. Evolucionar armas en el herrero.
@@ -662,7 +662,7 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 
 Decidido por Joel el 23-12-2026:
 - Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
-- Tiene una sola puerta, "Comenzar run", que lleva a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
+- Tiene una sola puerta, "Comenzar run". Al usarla se elige la primera facción (sección 6) y se pasa a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
 - Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa, armas y estadísticas base, y se confirma o se vuelve atrás. Una casilla cambia entre la versión completa, con todos los números, y una resumida (Joel, 25-12-2026).
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
@@ -773,6 +773,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 **Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination, Necromancer y Kamikaze cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
 - 36 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 4 grupos lleva Abomination, Necromancer o Kamikaze (antes, uno de cada 6): así los dos primeros salen lo mismo que antes de añadir el Kamikaze.
+- 21 más con los enemigos de los Ángeles Caídos, que solo salen con su Obsesión: 9 con la I, 6 con la II y 6 con la III. Si puede salir alguna de ese tamaño, sale el 40 % de las veces (Claude, por confirmar).
 - En supervivencia, los enemigos se reparten por igual entre los grupos, y los que sobran van a los últimos. Las oleadas de combate tienen su propio reparto (siguiente apartado).
 
 **Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
@@ -836,20 +837,37 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 - Los enemigos que mate dan su recompensa normal. Si explota por su cuenta, él no da la suya.
 - La explosión se evita con dash o con parry, y los muros la tapan. Si en 4 s no alcanza al jugador, explota donde esté.
 
+### Fallen Gladiator (Joel, 29-12-2026)
+
+**Hecho, sin probar.** De los Ángeles Caídos, desde Obsesión I: después de derrotar a Nhoi y seguir contra ellos. Que siga saliendo en la II y la III es de Claude, por confirmar. Ocupa 1 unidad.
+- **Estocada:** carga un destello y se lanza muy rápido hacia el jugador, hasta quedar 2 unidades detrás de él si hay sitio. Después se recoloca a 5 o menos.
+- **Disparo:** si el jugador se aleja mucho, 3 proyectiles en arco.
+
+**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 90, daño 10, firmeza 50 y velocidad 7. Destello de 0,6 s, con la dirección fija en los últimos 0,15 s. Estocada a 35 de velocidad, desde 10 o menos. 1,5 s de pausa al recolocarse, que es cuando se le castiga. A más de 12, los 3 proyectiles abiertos 40 grados, cada 3 s. No cargan más de 2 a la vez. Da la experiencia de un Bruiser.
+
+### Fallen Divinity (Joel, 29-12-2026)
+
+**Hecho, sin probar.** De los Ángeles Caídos, con Obsesión III. Pequeña, como el Squishy, y ocupa 2 unidades. Se acerca guardando la distancia.
+- **Cuchillas:** 5 oleadas seguidas de unas 8 cuchillas a su alrededor. Van muy despacio durante 0,5 s y después a 30 de velocidad. 3 o 4 van más o menos hacia el jugador, sin que sea descarado, y las demás, en direcciones al azar.
+- **Cuerpo a cuerpo:** si el jugador se acerca demasiado.
+
+**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 60, daño 9 y firmeza 40. Se queda entre 7 y 9 del jugador. Quieta mientras invoca, una oleada cada 0,6 s, y después 3 s de descanso. Las dirigidas, dentro de un abanico de 50 grados. Cada oleada cuenta como un solo ataque, y romperle la firmeza corta las que falten. Golpe cercano a 2,5 o menos, con 0,5 s de aviso. Una por oleada de la sala como mucho. Experiencia: 30 + 12n.
+
 ### Fallen Guardian (Joel, 28-12-2026)
 
-**Sin hacer.** Exclusivo de los Ángeles Caídos: solo sale con Obsesión II o más contra ellos. Lleva escudo y guja, tiene mucha vida, anda despacio hacia el jugador y ocupa 3 unidades (Joel; antes, 4).
+**Hecho, sin probar.** Exclusivo de los Ángeles Caídos: solo sale con Obsesión II o más contra ellos. Lleva escudo y guja, tiene mucha vida, anda despacio hacia el jugador y ocupa 3 unidades (Joel; antes, 4).
 - **Proteger:** si hay otro enemigo cerca, avisa y se teletransporta delante de él, con una barrera hacia el jugador. Dura unos 2 s y se queda quieto; el protegido sigue moviéndose. Mientras protege no se le puede dañar.
 - **Estocada:** si se le ataca mientras protege, 0,25 s después lanza una estocada recta, del ancho de su cuerpo, que cruza todo el mapa. Los muros la paran.
 - **Estocada corta:** cuando no protege a nadie. Hacia el frente, de alcance limitado y con 0,5 s de aviso.
 
-**Propuestas de Claude, por confirmar:**
+**Valores de Claude, aprobados por Joel el 29-12-2026:**
 - Vida 300, daño 20, firmeza 100, y velocidad 3.
-- La barrera solo cubre su frente: por detrás sí recibe daño. Así hay una forma de ganarle que no es esperar.
+- La barrera solo cubre su frente, un arco de 140 grados: por los lados y por detrás sí recibe daño. Para a las balas, y tampoco daña a quien esté detrás. Así hay una forma de ganarle que no es esperar.
 - 5 s entre una protección y la siguiente, 0,5 s de aviso y una estocada por protección. La estocada solo la provocan los golpes y las balas, no el sangrado ni el daño repartido.
 - Busca a un enemigo a 10 o menos. No protege a otro Guardian.
-- Hasta que exista la Obsesión solo se podrá ver en el menú de pruebas.
-- Mejor después de las oleadas grandes: hoy son de 2 o 3 unidades y saldría casi siempre solo, sin nadie a quien proteger.
+- No protege a un Kamikaze, que tiene que explotar, ni a uno dormido, y dos no protegen al mismo.
+- Lo que cuenta es dónde está el jugador: los ecos de Blade y los rebotes tampoco pasan si él está de frente.
+- Experiencia: 60 + 22n.
 
 ### Escena del crimen (Joel, 28-12-2026)
 
@@ -952,10 +970,9 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 
 ### Cambio de facción y Obsesión (Joel, 28-12-2026)
 
-**Lo siguiente que se hará, junto con los portales del lobby (Joel, 28-12-2026).** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Sustituye al plan del 27-12-2026, que elegía al terminar los pisos 1, 3, 5 y 7. Ahora se elige después de cada jefe.
+**Hecha la elección del lobby. La Obsesión, sin hacer: es lo siguiente.** Hasta que haya segunda facción solo se puede seguir contra los Ángeles Caídos. Solo se elige en el lobby y después de cada jefe (Joel, 29-12-2026).
 
-- El piso 1 es de la facción elegida en el lobby, o de una al azar con "Aleatoria" (más abajo).
-- **Al terminar el piso 1:** tres portales para elegir la facción del piso 2, sin coste ni bonificación. Claude propone quitarlos, por confirmar (más abajo).
+- **En el lobby (Joel, 29-12-2026; hecho):** la puerta "Comenzar run" abre las 6 opciones, las 5 facciones o "Aleatoria". La elegida vale para los pisos 1 y 2. "Aleatoria" da un 25 % más de focus durante toda la run, y nunca toca una bloqueada. De momento solo están abiertas Aleatoria y Ángeles Caídos. Después del piso 1 ya no se elige nada.
 - **Al terminar los pisos 2, 4 y 6:** cambiar a una de otras dos facciones o seguir contra la misma, que da un nivel de Obsesión.
 - **Cambiar:** quita la Obsesión y todos sus efectos. El siguiente jefe es el primero de la facción nueva, y la abandonada no vuelve a salir en esa run. La Obsesión vuelve a empezar por la I si más adelante se sigue contra la nueva.
 - **Seguir:** el siguiente jefe es el siguiente de esa facción, más fuerte.
@@ -966,11 +983,30 @@ Vida base de los cuatro jefes de los Ángeles Caídos (Joel, 27-12-2026). Se aju
 | 4 | II | +50 %, en vez del 25 | 2 | El tercero, en el piso 6 |
 | 6 | III | +100 %, en vez del 50 | 3 | El cuarto, en el piso 8 |
 
-- Las desventajas son propias de cada facción y duran hasta cambiar. Faltan por diseñar.
-- **Enemigos propios de cada facción:** aparecen mientras se tenga cierta Obsesión con ella. El primero de los Ángeles Caídos es el Fallen Guardian, desde la II (más abajo).
+- Las desventajas son propias de cada facción y duran hasta cambiar. Las de los Ángeles Caídos, más abajo.
+- **Aviso (Joel, 29-12-2026):** antes de elegir seguir contra la misma facción sale un aviso con lo que da y lo que quita.
+- **Icono (Joel, 29-12-2026):** debajo del panel de misiones, un cuadrado rojo con el número romano de la Obsesión. Con el ratón encima 1 s, o en la pausa, se leen sus efectos en una lista con guiones.
+- **Enemigos propios de cada facción:** aparecen mientras se tenga cierta Obsesión con ella. Los de los Ángeles Caídos: Fallen Gladiator con la I, Fallen Guardian desde la II y Fallen Divinity con la III.
 - **Es injusta a propósito** (Joel, 28-12-2026): jugársela hasta la III es lo que desbloquea algunos personajes y objetos (sección 5, Desafíos). La experiencia no pretende compensar toda la dificultad.
 - **Por qué:** más variedad, misiones desbloqueables y más riesgo a cambio de una build mejor. Más experiencia es más daño base, que es lo que multiplican objetos, pistas y armas. Por eso los últimos jefes de cada facción tienen a propósito mucha más vida y daño.
-- **La primera facción se elige en el lobby (Joel, 28-12-2026):** 6 portales, las 5 facciones o "Aleatoria". Así no conviene reiniciar hasta que toque la que se quiere. De momento solo estarán abiertos Aleatoria y Ángeles Caídos. Propuestas de Claude, por confirmar: la elegida vale para los pisos 1 y 2, desaparecen los tres portales del final del piso 1, y la aleatoria da un premio pequeño, como más conocimiento al terminar la run.
+
+**Desventajas de los Ángeles Caídos (Joel, 29-12-2026; sin hacer).** Se acumulan: la III las tiene todas.
+- **I:** cada golpe que recibes te ralentiza un 30 % durante 0,5 s.
+- **II:** por decidir. Joel descarta el 25 % más de daño, por pobre, y quiere un estado propio de la facción al recibir un golpe, como el sangrado en los Chupasangre. Opciones de Claude, más abajo.
+- **III:** en las salas activas aparece un torrente circular cada segundo, al azar, a 8 o menos del jugador. Dura 2 s, tiene 2 de radio y daña. No salen en descansos y despachos, ni entre que se completa una sala y empieza la siguiente.
+
+Joel rechaza los ajustes que propuso Claude a la I y a la III: se quedan como están arriba (29-12-2026).
+
+**Opciones de Claude para la II, por decidir:**
+- **Sentencia (la que recomienda):** cada golpe te marca. Un círculo de 2 de radio te sigue 0,5 s, se queda fijo, y 0,6 s después cae una cuchilla de luz que hace la mitad del daño de ese golpe. Se evita moviéndote, con dash o con parry. La cuchilla no vuelve a marcarte.
+- **Alas rotas:** durante 3 s después de un golpe, el dash cuesta el doble de energía y recorre la mitad.
+- **Sin gracia:** durante 4 s después de un golpe no te curas ni ganas focus.
+
+En las demás facciones, la II también será un estado propio de cada una al recibir un golpe (Joel, 29-12-2026).
+
+**Facción simulada (Joel, 29-12-2026):** mientras no haya otra, tras cada jefe se podrá elegir una segunda opción de prueba que hace de otra facción. Quita la Obsesión, y el siguiente jefe vuelve a ser Nhoi.
+
+Con la tabla de nivel esperado (sección 5), seguir siempre lleva del nivel 24 al 28 al acabar la run, sin llegar al máximo: un 19 % más de daño base, según el cálculo de Claude.
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 

@@ -746,13 +746,20 @@ public static partial class CombatDebug
             Info($"Oleada {wave}: {string.Join(", ", prefabs.ConvertAll(prefab => prefab.name))}");
     }
 
-    // Abomination, Necromancer y Kamikaze cuentan como 2
+    // Por cuántos cuenta cada uno al repartir una sala
+    private static int GetExpectedCost(string enemyName) => enemyName switch
+    {
+        "Abomination" or "Necromancer" or "Kamikaze" or "FallenDivinity" => 2,
+        "FallenGuardian" => 3,
+        _ => 1
+    };
+
     private static int GetSize(List<GameObject> prefabs)
     {
         int size = 0;
 
         foreach (GameObject prefab in prefabs)
-            size += prefab.name is "Abomination" or "Necromancer" or "Kamikaze" ? 2 : 1;
+            size += GetExpectedCost(prefab.name);
 
         return size;
     }
@@ -1122,7 +1129,10 @@ public static partial class CombatDebug
         if (error != null)
             Fail($"Cambio de sala: {error}");
         else if (begins)
+        {
             CheckInitialValues(CaseBeginRun);
+            CheckFactionChosen(run);
+        }
         else if (run.RoomNumber == floorEnds[1] && run.Combat.room is SORoomBoss)
             PassCase(CaseBossDoor, "la última sala del piso 2 es la del jefe");
         else
@@ -1380,6 +1390,7 @@ public static partial class CombatDebug
 
             case GameMenu.MenuScreen.ClueSelect:
             case GameMenu.MenuScreen.KeyClue:
+            case GameMenu.MenuScreen.FactionSelect:
             case GameMenu.MenuScreen.ClassDetails:
             case GameMenu.MenuScreen.Shop:
             case GameMenu.MenuScreen.Controls:
@@ -2015,14 +2026,16 @@ public static partial class CombatDebug
 
     /*
      * Un muerto no puede golpear, pero sus balas y charcos siguen en la sala. Solo los
-     * dejan el Shooter, el Trapper y los árboles de Phel. El Kamikaze explota al morir en rojo.
+     * dejan el Shooter, el Trapper, los árboles de Phel, el Gladiator y la Divinity. El Kamikaze
+     * explota al morir en rojo.
      */
     private static void CheckDamageSource(EnemyCombat enemy)
     {
         if (!enemy.health.isDead)
             return;
 
-        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null || enemy.GetComponent<EnemyTurretAI>() != null || enemy.GetComponent<EnemyKamikazeAI>() != null)
+        if (enemy.GetComponent<EnemyShooterAI>() != null || enemy.GetComponent<EnemyTrapperAI>() != null || enemy.GetComponent<EnemyTurretAI>() != null || enemy.GetComponent<EnemyKamikazeAI>() != null ||
+            enemy.GetComponent<EnemyGladiatorAI>() != null || enemy.GetComponent<EnemyDivinityAI>() != null)
             Info($"Te ha dado una bala, un charco o la explosión de {enemy.name}, que ya había muerto");
         else
             Fail($"{enemy.name} hace daño al jugador después de morir");

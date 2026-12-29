@@ -13,6 +13,7 @@ public class SORoomBoss : SORoom
 {
     [Header("Jefe")]
     public GameObject bossPrefab;
+    public Faction faction;
     [Tooltip("Puesto en su facción: el 1 sale en el piso 2, el 2 en el 4...")]
     public int bossOrder = 1;
     [Tooltip("Segundos mínimos entre una caja con munición y la siguiente. Solo sale si al jugador le queda poca.")]

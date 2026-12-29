@@ -11,6 +11,8 @@ using Random = UnityEngine.Random;
  *
  * El tamaño no es cuántos son, sino lo que cuentan: Abomination, Necromancer y Kamikaze
  * valen por 2 (EnemyStats.roomCost). Los grupos que llevan alguno son los pesados, y salen menos.
+ *
+ * Los que llevan un enemigo propio de una facción solo salen contra ella y con cierta Obsesión.
  */
 [CreateAssetMenu(fileName = "EnemyGroups", menuName = "Rooms/Enemy Groups")]
 public class SOEnemyGroups : ScriptableObject
@@ -30,6 +32,15 @@ public class SOEnemyGroups : ScriptableObject
     {
         public List<Entry> enemies = new();
 
+        [Tooltip("Con 0 sale siempre. Con más, solo contra su facción y desde ese nivel de Obsesión.")]
+        public int minObsession;
+        public Faction faction;
+        [Tooltip("En una oleada grande se juntan varios grupos: de todos los que lo tienen puesto, solo uno.")]
+        public bool oncePerWave;
+
+        public bool IsFromFaction => minObsession > 0;
+        public bool IsAvailable => !IsFromFaction || (RunManager.Instance.Faction == faction && RunManager.Instance.Obsession >= minObsession);
+
         public int Size
         {
             get
@@ -48,6 +59,8 @@ public class SOEnemyGroups : ScriptableObject
 
     [Tooltip("Probabilidad de que un grupo lleve alguno de los que cuentan como 2.")]
     [Range(0f, 1f)] public float heavyChance = 0.25f;
+    [Tooltip("Probabilidad de que un grupo lleve enemigos propios de la facción, si la Obsesión lo permite.")]
+    [Range(0f, 1f)] public float factionChance = 0.4f;
     public List<Group> groups = new();
 
     private static SOEnemyGroups current;
@@ -89,6 +102,7 @@ public class SOEnemyGroups : ScriptableObject
     public List<GameObject> Pick(int size)
     {
         List<GameObject> picked = new();
+        HashSet<Group> used = new();
         int largest = 0;
 
         foreach (Group group in groups)
@@ -98,13 +112,15 @@ public class SOEnemyGroups : ScriptableObject
         {
             // El máximo de Random.Range no entra. Al resto también le queda al menos MinPart
             int part = size > largest ? Random.Range(MinPart, Mathf.Min(largest, size - MinPart) + 1) : size;
-            Group group = PickGroup(part);
+            Group group = PickGroup(part, used);
 
             if (group == null)
             {
                 Debug.LogError($"[SOEnemyGroups] No hay ningún grupo de tamaño {part}");
                 break;
             }
+
+            used.Add(group);
 
             foreach (Entry entry in group.enemies)
                 for (int i = 0; i < entry.count; i++)
@@ -116,11 +132,22 @@ public class SOEnemyGroups : ScriptableObject
         return picked;
     }
 
-    // Primero se sortea si es pesado y después cuál: añadir grupos no cambia lo raros que son
-    private Group PickGroup(int size)
+    // Primero se sortea si es de la facción o pesado y después cuál: añadir grupos no cambia lo raros que son
+    private Group PickGroup(int size, HashSet<Group> used)
     {
-        List<Group> heavy = groups.FindAll(group => group.Size == size && group.IsHeavy);
-        List<Group> light = groups.FindAll(group => group.Size == size && !group.IsHeavy);
+        bool onceUsed = false;
+
+        foreach (Group group in used)
+            onceUsed |= group.oncePerWave;
+
+        List<Group> possible = groups.FindAll(group => group.Size == size && group.IsAvailable && !(group.oncePerWave && onceUsed));
+        List<Group> special = possible.FindAll(group => group.IsFromFaction);
+
+        if (special.Count > 0 && Random.value < factionChance)
+            return special[Random.Range(0, special.Count)];
+
+        List<Group> heavy = possible.FindAll(group => !group.IsFromFaction && group.IsHeavy);
+        List<Group> light = possible.FindAll(group => !group.IsFromFaction && !group.IsHeavy);
         List<Group> options = heavy.Count > 0 && (light.Count == 0 || Random.value < heavyChance) ? heavy : light;
         return options.Count > 0 ? options[Random.Range(0, options.Count)] : null;
     }

@@ -9,8 +9,8 @@ using static UIBuilder;
  * RunManager
  *
  * Lleva al jugador del lobby a la run, y de sala en sala, con sus datos:
- * - En el lobby hay una sola puerta. Al cruzarla empieza la run: hasta entonces no
- *   cuenta el tiempo ni hay nada que guardar.
+ * - En el lobby hay una sola puerta. Al usarla se elige la primera facción y empieza la
+ *   run: hasta entonces no cuenta el tiempo ni hay nada que guardar.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
  *   mejorada en los pisos impares y jefe en los pares. También la de descanso, a mitad
@@ -58,6 +58,9 @@ public class RunManager : MonoBehaviour
         new(0, 1), new(0, 2), new(1, 2), new(1, 3), new(1, 3), new(1, 4), new(2, 4), new(2, 4)
     };
 
+    // Parte del focus que da de más la opción "Aleatoria", hasta el final de la run
+    public const float RandomFocusBonus = 0.25f;
+
     public static RunManager Instance { get; private set; }
 
     public int maxDoors = 3;
@@ -83,6 +86,13 @@ public class RunManager : MonoBehaviour
 
     // false en el lobby
     public bool RunStarted { get; private set; }
+
+    // Contra la que se va, y si ha tocado con "Aleatoria"
+    public Faction Faction { get; private set; }
+    public bool IsRandomFaction { get; private set; }
+
+    // De 0 a 3: cuántas veces se ha seguido contra ella. Aún no sube jugando
+    public int Obsession { get; private set; }
 
     // Contando las de todos los pisos. 0 en el lobby
     public int RoomNumber { get; private set; }
@@ -240,15 +250,27 @@ public class RunManager : MonoBehaviour
         DamageDealt += ctx.damage;
     }
 
+    // null es "Aleatoria". Se elige antes de BeginRun
+    public void ChooseFaction(Faction? choice)
+    {
+        IsRandomFaction = choice == null;
+        Faction = choice ?? FactionInfo.Roll();
+    }
+
     /*
-     * Sale del lobby. Volver a cargar la clase deshace lo gastado allí, como la munición.
+     * Sale del lobby. Volver a cargar la clase deshace lo gastado allí, como la munición, y
+     * quita los modificadores: por eso el premio de "Aleatoria" se pone después.
      */
     public void BeginRun()
     {
         RunStarted = true;
         RoomNumber = 1;
+        Obsession = 0;
         casesFloor = 0;
         stats.LoadClass(stats.pClass);
+
+        if (IsRandomFaction)
+            stats.focusGain.SetPercent(this, RandomFocusBonus);
     }
 
     /*
@@ -292,7 +314,13 @@ public class RunManager : MonoBehaviour
 
         int floor = GetFloor(RoomNumber, out int roomInFloor);
         return $"Tiempo: {FormatTime(RunTime)}\nBajas: {Kills}\nPiso: {floor} de {FloorSizes.Length}\n" +
-               $"Sala: {roomInFloor} de {FloorSizes[floor - 1]}\n<size=75%>{Combat.room.roomName}</size>\n{SaveSystem.KnowledgeName}: +{Knowledge}";
+               $"Sala: {roomInFloor} de {FloorSizes[floor - 1]}\n<size=75%>{Combat.room.roomName}</size>\n{GetFactionText()}\n{SaveSystem.KnowledgeName}: +{Knowledge}";
+    }
+
+    private string GetFactionText()
+    {
+        string bonus = IsRandomFaction ? $"\n<size=75%>Aleatoria: +{RandomFocusBonus * 100f:0.#} % de focus</size>" : "";
+        return $"Facción: {FactionInfo.GetName(Faction)}{bonus}";
     }
 
     /*
@@ -371,6 +399,11 @@ public class RunManager : MonoBehaviour
     {
         RoomNumber = roomNumber;
         keyClueFloor = keyClue ? 0 : Floor;
+    }
+
+    public void SetObsession(int obsession)
+    {
+        Obsession = obsession;
     }
 #endif
 
@@ -599,15 +632,15 @@ public class RunManager : MonoBehaviour
     }
 
     /*
-     * Los jefes salen en orden: el primero en el piso 2, el segundo en el 4... Mientras falten
-     * jefes, los últimos pisos repiten el último que haya.
+     * Los de la facción actual salen en orden: el primero en el piso 2, el segundo en el 4...
+     * Mientras falten jefes, los últimos pisos repiten el último que haya.
      */
     public SORoomBoss GetBossRoom(int floor)
     {
         SORoomBoss chosen = null;
 
         foreach (SORoom option in rooms)
-            if (option is SORoomBoss boss && boss.bossOrder <= floor / 2 && (chosen == null || boss.bossOrder > chosen.bossOrder))
+            if (option is SORoomBoss boss && boss.faction == Faction && boss.bossOrder <= floor / 2 && (chosen == null || boss.bossOrder > chosen.bossOrder))
                 chosen = boss;
 
         return chosen;
@@ -695,6 +728,8 @@ public class RunManager : MonoBehaviour
             GameMenu.Instance.CompleteRun();
         else if (HasClosedCase)
             door.Refuse("Abre el maletín antes de seguir");
+        else if (!RunStarted)
+            GameMenu.Instance.OpenFactions(choice => LeaveLobby(choice, door.Room));
         else
             StartCoroutine(ChangeRoom(door.Room));
     }
@@ -702,6 +737,12 @@ public class RunManager : MonoBehaviour
     // =========================
     // CAMBIO DE SALA
     // =========================
+
+    private void LeaveLobby(Faction? choice, SORoom next)
+    {
+        ChooseFaction(choice);
+        StartCoroutine(ChangeRoom(next));
+    }
 
     private IEnumerator ChangeRoom(SORoom next)
     {

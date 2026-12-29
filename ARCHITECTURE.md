@@ -682,6 +682,15 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Genera charcos tóxicos periódicamente.
 - Transfiere baseDamage al charco.
 
+### FallenAI — Enemigos de los Ángeles Caídos
+
+En Enemy/FallenAngels. FallenAI guarda los componentes y mide la distancia al jugador; de ella heredan los tres:
+- **EnemyGladiatorAI:** ChargeRoutine() carga y fija la dirección, y FixedUpdate() hace la embestida con la velocidad del Rigidbody, como el Squishy. Attacking cuenta los que atacan, para que no pasen de maxAttacking.
+- **EnemyGuardianAI:** Shields tiene los que protegen. EnemyCombat.ReceiveHit() pregunta a TryBlockHit() y Projectile, a TryBlockShot(). La barrera no tiene collider: es una cuenta de una recta contra un arco. Un ataque nuevo del jugador que pase por ReceiveHit() ya la respeta.
+- **EnemyDivinityAI:** cada oleada es un BossVolley con LaunchAfter() y stopsAtWalls.
+
+RunManager.Obsession dice qué grupos de enemigos pueden salir. Aún no sube jugando: solo lo cambia SetObsession(), de las pruebas.
+
 ### EnemyKamikazeAI — Kamikaze
 
 - Fases: Walk, Wait, Flee, Run y Lit. Las mide sumando los frames, sin corrutinas: un aturdimiento las pausa y después siguen.
@@ -751,7 +760,7 @@ Carpeta Enemy/Bosses. Boss (abstracta) tiene lo común a todos los jefes, y cada
 
 BossVolley es un grupo de cuchillas: Add() las crea, Aim() las recoloca antes de salir y Launch() las lanza. Dañan desde que aparecen, y el grupo entero cuenta como un solo ataque para el parry. Ya lanzadas, siguen aunque se interrumpa el ataque; BossVolley.Clear() las quita al morir el jefe o cambiar de sala.
 
-Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso.
+Para añadir un jefe: una clase que herede de Boss, su prefab y un asset de SORoomBoss en Resources/Rooms, con su facción en faction y su puesto en bossOrder. RunManager.GetBossRoom() elige la del piso, solo entre las de la facción actual.
 
 ### Salas: SORoom y RoomCombat
 
@@ -789,7 +798,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Grupos de enemigos: SOEnemyGroups y EnemySleep
 
-- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. Si el tamaño pasa del mayor de la lista, junta varios, partidos al azar en trozos de 3 (MinPart) o más. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo.
+- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. Si el tamaño pasa del mayor de la lista, junta varios, partidos al azar en trozos de 3 (MinPart) o más. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo. Un grupo con minObsession mayor que 0 solo sale contra su faction y desde ese nivel, con probabilidad factionChance. De los que tienen oncePerWave, solo uno en cada Pick().
 - **CrimeDarkness:** la oscuridad de la escena del crimen. Un dibujo con un agujero sigue al jugador, en el orden 1 (el suelo es el 0) y recortado al suelo con un SpriteMask. A los enemigos lejanos les pone forceRenderingOff en todos sus Renderer. Algo nuevo que deba verse a oscuras necesita un orden mayor que 1. Se quita sola al completar la sala o cambiar de sala.
 - **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (9, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, dice a SORoomCrimeScene si hay combate. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
 
@@ -835,7 +844,8 @@ Para añadir otro basta con heredar de Interactable y crearlo en CreateContent()
 
 RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena. Se crea solo al cargarla: volver al lobby la recarga y deja los datos a cero.
 - Empieza en Resources/Rooms/Room_Lobby, con RunStarted a false y RoomNumber a 0. No cuenta el tiempo, así que EndRun() no guarda nada.
-- El lobby tiene una sola puerta, a Room_Start. Al cruzarla, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
+- El lobby tiene una sola puerta, a Room_Start. Al usarla, GameMenu.OpenFactions() muestra FactionScreen, que devuelve la facción o null con "Aleatoria". ChooseFaction() la guarda en Faction e IsRandomFaction. Para abrir una facción nueva: añadirla a FactionInfo.Open y poner su faction en sus SORoomBoss.
+- Al salir del lobby, BeginRun() pone RunStarted a true y vuelve a cargar la clase, para deshacer lo gastado allí.
 - Las salas de la run son los otros SORoom de esa carpeta: para añadir una sala basta con crear su asset.
 - Al recibir Cleared, si hay pistas pendientes se eligen primero y, al final de un piso impar, una pista clave (sección 3). Tras el último jefe no se eligen.
 - Después crea de 1 a 3 puertas (RoomDoor) en la pared superior, a salas distintas de la actual (salvo combate, SORoom.CanRepeat) y de tipos distintos entre sí. El tipo es roomName: al elegir una sala, quita de las opciones las que se llaman igual. Si la siguiente es la última del piso o de descanso, crea una sola, a una sala con ese placement. Si hubiera varias, como más jefes, elige una al azar.

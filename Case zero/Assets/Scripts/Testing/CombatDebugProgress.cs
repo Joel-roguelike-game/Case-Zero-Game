@@ -191,7 +191,8 @@ public static partial class CombatDebug
         // A nivel 5
         Dictionary<string, float> expected = new()
         {
-            ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f, ["Kamikaze"] = 68f
+            ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f, ["Kamikaze"] = 68f,
+            ["FallenGladiator"] = 36f, ["FallenGuardian"] = 170f, ["FallenDivinity"] = 90f
         };
         string error = null;
 

@@ -1935,3 +1935,42 @@ GameMenu.Instance.OpenKeyClue(stats, OpenDoors);
 **Las pruebas también tenían números escritos.** Varias decían "sala 16" queriendo decir "la última del piso 2". Al cambiar los pisos habrían fallado sin que el juego estuviera mal. Ahora dicen `floorEnds[1]`. Un número con significado merece un nombre.
 
 **Para practicar.** Con 10 de base, +100 % en porcentajes y un objeto que da 5 fijos, ¿cuánto daño haces? ¿Y si el objeto diera +50 % en lugar de los 5? Hazlo otra vez con +300 %.
+
+## 111. Elegir facción: opciones, nulos y pantallas que devuelven algo
+
+**Dónde:** `FactionInfo`, `FactionScreen`, `GameMenu.OpenFactions`, `RunManager.ChooseFaction`.
+
+**El recorrido.** Pulsas Espacio en la puerta. `RoomDoor` avisa a `RunManager.EnterDoor`, que ve que la run no ha empezado y, en vez de cambiar de sala, pide a `GameMenu` que abra la pantalla. Al elegir una tarjeta, la respuesta vuelve a `RunManager`, que la guarda y entonces sí cambia de sala.
+
+**Un `enum` para las facciones.** Es una lista cerrada de nombres. Con textos, escribir "Angeles" sin tilde compilaría y fallaría jugando. Con `Faction.FallenAngels`, el error sale al escribirlo. Por dentro cada nombre es un número, desde 0, y por eso `Names[(int)faction]` encuentra el suyo.
+
+**`Faction?` con interrogación.** Un `enum` siempre vale algo: no puede estar vacío. Con `?` admite además `null`, y aquí `null` significa "Aleatoria". Así no hace falta una sexta facción inventada que luego habría que excluir de los jefes y del texto de la pausa.
+
+**`choice ?? FactionInfo.Roll()`.** El operador `??` significa "esto o, si es `null`, lo otro". Es el mismo `if` en una línea.
+
+**Una pantalla que devuelve una respuesta.** `FactionScreen` no sabe qué es una run. Recibe un `Action<Faction?>`, que es una función guardada en una variable, y la llama con lo elegido. Así, cuando después de un jefe haya que elegir otra vez, la misma idea sirve con otra función.
+
+**El orden importa.** El +25 % de focus se pone *después* de `LoadClass`. Esa función crea las estadísticas de cero: si se pusiera antes, desaparecería sin dar ningún error. Es un fallo muy difícil de ver jugando, y por eso hay una prueba que compara el focus ganado.
+
+**Una lista decide qué está abierto.** `FactionInfo.Open` la usan la pantalla, para apagar tarjetas, y el sorteo, para no elegir una bloqueada. Al abrir una facción se toca un solo sitio. Con dos listas, tarde o temprano dirían cosas distintas.
+
+**Para practicar.** Añade `Faction.Corrupted` a `Open` y empieza una run contra ellos. Antes de probarlo, lee `GetBossRoom` y piensa qué devuelve en el piso 2 y qué pasa después. Al terminar, quítala.
+## 112. Tres enemigos: herencia, una barrera sin collider y azar repartido
+
+**Dónde:** `FallenAI`, `EnemyGladiatorAI`, `EnemyGuardianAI`, `EnemyDivinityAI`, `BossVolley`.
+
+**Una clase madre para lo repetido.** Los tres necesitan sus componentes, al jugador y la distancia hasta él. Eso está en `FallenAI`, que es `abstract`: no se puede poner en un enemigo, solo heredar de ella. Cada hija escribe únicamente lo que la hace distinta.
+
+**Gladiator: `Update` decide y `FixedUpdate` mueve.** La embestida usa la velocidad del Rigidbody, y la física avanza a su propio ritmo, 50 veces por segundo. A 35 de velocidad recorre 0,7 en cada paso y podría saltarse al jugador. Por eso `Touches` arrastra una caja por todo el tramo antes de moverse, igual que hacen tus balas.
+
+**Una lista compartida para esperar turno.** `Attacking` es `static`: hay una sola para todos los Gladiators, no una por cada uno. Quien ataca se apunta y al terminar se borra. Si se olvidara borrarse al morir, los demás esperarían para siempre: por eso lo hace también `OnDisable`.
+
+**Guardian: un sitio por el que pasa todo.** Hay más de diez formas de dañar a un enemigo, y ninguna sabe que existe la barrera. No hace falta: todas acaban en `EnemyCombat.ReceiveHit`, y ahí se pregunta una sola vez. Es la ventaja de tener una única puerta de entrada.
+
+**La barrera es una cuenta.** Se mira si la línea entre tú y el objetivo corta un círculo, y si el punto de corte cae en el arco del frente. Con un collider habría que decidir qué hace cada arma al tocarlo. Así solo hay un sí o un no.
+
+**Divinity: azar que parece azar.** Con 8 direcciones al azar de verdad, muchas veces saldrían 4 juntas y un hueco enorme. `AddBlades` corta el arco en partes iguales y elige un punto al azar *dentro* de cada una. Se ve irregular, pero siempre está repartido.
+
+**Reutilizar en lugar de copiar.** Las cuchillas son las de Nhoi. Solo se ha añadido a `BossVolley` ir despacio al principio y chocar con los muros. Los dos cambios están apagados si nadie los pide, así que los jefes siguen igual.
+
+**Para practicar.** En el prefab `FallenGuardian`, pon `shieldAngle` a 60 y pelea contra él. Después cambia `aimedAngle` de la Divinity a 10. ¿Cuál de los dos cambios se nota más, y por qué?

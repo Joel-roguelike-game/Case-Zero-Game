@@ -51,11 +51,11 @@ public static partial class CombatDebug
     // Por debajo del menú del juego (100) y por encima del HUD
     private const int TestMenuOrder = 90;
     private const float SpawnDistance = 7f;
-    private const float RowHeight = 34f;
+    private const float RowHeight = 32f;
 
     // Las de apartados y pruebas son más grandes: solo se ve un apartado a la vez
     private const float TestRowHeight = 46f;
-    private const float ButtonHeight = 34f;
+    private const float ButtonHeight = 31f;
 
     // Los apartados son muchos: más juntos, para que quepan con los dos botones de debajo
     private const float GroupRowHeight = 38f;
@@ -67,7 +67,7 @@ public static partial class CombatDebug
     private static readonly Vector2 MenuCenter = new Vector2(0.5f, 0.5f);
     private static readonly Color MenuButtonColor = new Color(0.2f, 0.2f, 0.26f);
     private static readonly string[] enemyNames =
-        { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination", "Kamikaze" };
+        { "Bruiser", "Trapper", "Necromancer", "Squishy", "Shooter", "Abomination", "Kamikaze", "FallenGladiator", "FallenGuardian", "FallenDivinity" };
 
     // Cada apartado del menú. F2 sigue este mismo orden
     private static readonly List<TestGroup> testGroups = new()
@@ -81,7 +81,7 @@ public static partial class CombatDebug
         new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
         new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateParryStabilityTest()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
-        new TestGroup("Enemigos nuevos", CreateKamikazeTests()),
+        new TestGroup("Enemigos nuevos", CreateKamikazeTests().Concat(CreateFallenTests())),
         new TestGroup("Whus", CreateWhusTests()),
         new TestGroup("Rhak", CreateRhakTests()),
         new TestGroup("Phel", CreatePhelTests()),
@@ -91,7 +91,7 @@ public static partial class CombatDebug
         new TestGroup("Sala de Phel y muros", CreateMapTests()),
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
-        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()))
+        new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests()))
     };
 
     private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();
@@ -318,7 +318,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseChangeClass, prepare = PrepareLobby,
             help = "Acércate al cubo morado, pulsa Espacio, elige otro personaje, mira su ficha y pulsa Confirmar." },
         new MenuTest { name = CaseBeginRun, prepare = PrepareLobby,
-            help = "Ve a la puerta Comenzar run y pulsa Espacio. La moneda pasa de gris a dorada." },
+            help = "Ve a la puerta Comenzar run, pulsa Espacio y elige una facción. La moneda pasa de gris a dorada." },
         new MenuTest { name = CaseRunInfo, prepare = PrepareWaves,
             help = "Elimina al menos a un enemigo y pulsa Escape." },
         new MenuTest { name = CaseRunStats, prepare = PrepareRunStats,
@@ -596,6 +596,13 @@ public static partial class CombatDebug
         // Desde el lobby la run empieza aquí, sin pasar por la puerta
         if (!InRun)
         {
+            RunManager.Instance.BeginRun();
+        }
+
+        // El focus extra de "Aleatoria" cambiaría las cuentas de otras pruebas
+        if (RunManager.Instance.IsRandomFaction)
+        {
+            RunManager.Instance.ChooseFaction(Faction.FallenAngels);
             RunManager.Instance.BeginRun();
         }
 
