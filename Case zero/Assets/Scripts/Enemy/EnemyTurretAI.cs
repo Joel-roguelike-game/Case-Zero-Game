@@ -32,6 +32,8 @@ public class EnemyTurretAI : MonoBehaviour, IEnemyBehaviour
         combat = GetComponent<EnemyCombat>();
         flash = AttackFlash.Get(gameObject);
         combat.dealsContactDamage = false;
+        DangerInfo.Quicken(ref shootInterval);
+        DangerInfo.Quicken(ref warningTime);
         nextShootTime = Time.time + shootInterval;
     }
 

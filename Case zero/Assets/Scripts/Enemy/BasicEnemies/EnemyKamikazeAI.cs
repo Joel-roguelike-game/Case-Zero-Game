@@ -54,6 +54,9 @@ public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerSize = player.GetComponent<Collider2D>().bounds.size;
         combat.dealsContactDamage = false;
+        DangerInfo.Quicken(ref waitTime);
+        DangerInfo.Quicken(ref fleeTime);
+        DangerInfo.Quicken(ref fuseTime);
 
         // OnDisable no serviría: si muere aturdido, este script ya estaba apagado
         GetComponent<EnemyHealth>().Died += OnDied;

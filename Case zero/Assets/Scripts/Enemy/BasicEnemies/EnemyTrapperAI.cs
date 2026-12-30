@@ -22,6 +22,7 @@ public class EnemyTrapperAI : MonoBehaviour, IEnemyBehaviour
     {
         stats = GetComponent<EnemyStats>();
         melee = GetComponent<EnemyMeleeAttack>();
+        DangerInfo.Quicken(ref puddleInterval);
     }
 
     /*

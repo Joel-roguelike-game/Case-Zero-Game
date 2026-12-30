@@ -112,7 +112,7 @@ public class TutorialScreen : MonoBehaviour
     {
         SOProgression progression = SOProgression.Current;
 
-        return Texts.Get("tutorial.run.text", progression.floorLevels.Length, Key(GameControl.Interact),
+        return Texts.Get("tutorial.run.text", RunManager.FloorCount, Key(GameControl.Interact),
             progression.evolutionFloors[0], progression.evolutionLevels[0], progression.evolutionFloors[1], progression.evolutionLevels[1]);
     }
 
@@ -133,7 +133,7 @@ public class TutorialScreen : MonoBehaviour
         {
             int from = progression.firstItemFloors[(int)rarity];
             float first = progression.GetItemChance(rarity, from);
-            float last = progression.GetItemChance(rarity, progression.floorLevels.Length);
+            float last = progression.GetItemChance(rarity, RunManager.FloorCount);
             chances += Texts.Get("tutorial.items.chance", RarityInfo.Paint(RarityInfo.GetItemName(rarity), rarity), first, from, last) + "\n";
         }
 

@@ -71,6 +71,8 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         sr = GetComponent<SpriteRenderer>();
         baseColor = sr.color;
         flash = AttackFlash.Get(gameObject);
+        DangerInfo.Quicken(ref chargeTime);
+        DangerInfo.Quicken(ref attackCooldown);
     }
 
     /*

@@ -41,7 +41,7 @@ public class BossAntlers : MonoBehaviour
         group.source = source;
         group.damage = damage;
         group.size = size;
-        group.speed = speed;
+        group.speed = speed * (1f + DangerInfo.Current.projectileSpeed);
         group.launchAt = Time.time + charge;
         group.endsAt = group.launchAt + seconds;
         group.player = GameObject.FindGameObjectWithTag("Player").GetComponent<Collider2D>();

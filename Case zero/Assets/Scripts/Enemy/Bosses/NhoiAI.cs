@@ -84,6 +84,13 @@ public class NhoiAI : Boss
     protected override void Awake()
     {
         base.Awake();
+        fallSpeed = GetDashSpeed(fallSpeed);
+        DangerInfo.Quicken(ref pullCharge);
+        DangerInfo.Quicken(ref pullLockTime);
+        DangerInfo.Quicken(ref cageCharge);
+        DangerInfo.Quicken(ref crossCharge);
+        DangerInfo.Quicken(ref fallCharge);
+        DangerInfo.Quicken(ref arcCharge);
 
         AddAttack(Pull, (distance, last) => distance <= pullDistance, PullRoutine);
         AddAttack(Cage, (distance, last) => last == Pull || distance >= cageDistance, CageRoutine);

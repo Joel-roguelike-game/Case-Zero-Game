@@ -44,7 +44,7 @@ public class EnemyStats : MonoBehaviour
     public float currentHealth;
     public float currentStability;
 
-    // Parte de la velocidad que quita cada origen, de 0 a 1. moveSpeed no cambia
+    // Parte de la velocidad que quita cada origen, de 0 a 1. moveSpeed no cambia, ni aquí ni con el Peligro
     private readonly Dictionary<object, float> slows = new();
 
     // Las que se quitan solas, con su hora
@@ -78,6 +78,7 @@ public class EnemyStats : MonoBehaviour
         firstDamage = baseDamage;
         firstStability = baseStability;
         InitializeFromLevel(level);
+        UpdateSpeed();
     }
 
     /*
@@ -119,23 +120,25 @@ public class EnemyStats : MonoBehaviour
         UpdateSpeed();
     }
 
+    // Se parte de lo que añade el Peligro
     private void UpdateSpeed()
     {
-        SpeedMultiplier = 1f;
+        SpeedMultiplier = 1f + DangerInfo.Current.speed;
 
         foreach (float slow in slows.Values)
             SpeedMultiplier *= 1f - slow;
     }
 
     /*
-     * Escala las estadísticas base según el nivel del enemigo. Los números están en
-     * SOProgression.
+     * Escala las estadísticas base según el nivel del enemigo y el Peligro de la run. Los números
+     * están en SOProgression y en DangerInfo.
      */
     private void ApplyLevelScaling()
     {
         SOProgression progression = SOProgression.Current;
-        baseHealth = Mathf.Round(firstHealth * progression.GetHealthMultiplier(level));
-        baseDamage = firstDamage * (1f + ((level - 1) * progression.enemyDamagePerLevel));
+        DangerInfo.Level danger = DangerInfo.Current;
+        baseHealth = Mathf.Round(firstHealth * progression.GetHealthMultiplier(level) * (1f + danger.health));
+        baseDamage = firstDamage * (1f + ((level - 1) * progression.enemyDamagePerLevel)) * (1f + danger.damage);
         baseStability = firstStability * (1f + ((level - 1) * progression.enemyStabilityPerLevel));
     }
     

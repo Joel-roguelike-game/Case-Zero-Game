@@ -52,6 +52,16 @@ public class EnemyDivinityAI : FallenAI
     private float nextStrike;
     private SpriteRenderer circle;
 
+    protected override void Awake()
+    {
+        base.Awake();
+        DangerInfo.Quicken(ref waveInterval);
+        DangerInfo.Quicken(ref castWarning);
+        DangerInfo.Quicken(ref castCooldown);
+        DangerInfo.Quicken(ref strikeWarning);
+        DangerInfo.Quicken(ref strikeCooldown);
+    }
+
     private void Update()
     {
         if (busy)

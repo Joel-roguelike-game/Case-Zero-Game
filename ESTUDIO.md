@@ -787,7 +787,7 @@ Cada `Clue` es un objeto nuevo, y dos objetos distintos son dos orígenes, aunqu
 
 ## 41. Variar sin mover la media
 
-**Dónde:** `SOProgression.RollEnemyLevel`.
+**Dónde:** `RunManager.RollEnemyLevel`. Desde el apartado 134 el margen es 1 y se corta en los niveles del piso.
 
 **Simétrico.** `Random.Range(-2, 3)` da -2, -1, 0, 1 o 2: con enteros, el máximo no entra. Las cinco salen igual, así que la media sigue siendo el nivel de la sala.
 
@@ -2453,3 +2453,72 @@ La IA enseña lo que hace, pero no sabe que hay dibujos. Si quitas el animador, 
 1. Añade una prueba de arte para ver a Caela en la sala común. Pista: `CreateArtRoom` y `UseClass`.
 2. Haz que las pruebas de enemigos saquen dos a la vez, uno a cada lado. Pista: `SpawnAt`.
 3. Explica qué pasaría si `IsBossReady` devolviera `false` con el jefe muerto.
+
+## 133. El Peligro: un número que lo cambia todo
+
+**Dónde:** `DangerInfo`, `CaseBoard`, `DangerScreen`, `RunManager.ChooseDanger` y `SaveData`. Empieza por `DangerInfo`: lo demás solo le pregunta.
+
+**El problema.** La dificultad toca vida, daño, velocidad, balas, ataques y conocimiento, en 10 enemigos y 4 jefes. Si cada uno llevara sus porcentajes, cambiar un número sería tocar 14 archivos.
+
+**1. Una tabla y muchos lectores.** `DangerInfo` tiene los 5 niveles en una lista. Nadie copia sus números: todos piden `DangerInfo.Current`. Para ajustar el Peligro III se cambia una línea, y la tarjeta del tablón también cambia, porque escribe esos mismos números.
+
+**2. Buscar el sitio por donde pasa todo.**
+- **Vida y daño:** `EnemyStats.ApplyLevelScaling`, que ya los calculaba para cada enemigo.
+- **Velocidad:** `SpeedMultiplier`, que antes empezaba en 1 y ahora empieza en 1 más lo del Peligro. Las ralentizaciones se siguen multiplicando encima.
+- **Balas:** los enemigos normales comparten `EnemyProjectile`. Lo de los jefes nace en 5 `Create`.
+
+**3. Atacar más rápido.** No hay un sitio común: cada enemigo tiene sus tiempos. `Quicken(ref float seconds)` los acorta. `ref` significa que el método recibe la variable de verdad y no una copia, así que puede cambiarla. Se llama en `Awake`, y los dibujos salen bien solos porque leen esos mismos campos.
+
+**4. Un 25 % más rápido no es un 25 % menos de tiempo.** Si algo tarda 1 s y va a 1,25 veces la velocidad, tarda 1 / 1,25 = 0,8 s: un 20 % menos. Por eso se divide y no se resta.
+
+**5. El 0 significa "sin elegir".** `Danger` empieza en 0, y `EnterDoor` lo mira para no abrir. Los enemigos no necesitan saberlo: `Get` convierte cualquier número menor que 1 en el primer nivel.
+
+**6. Un valor que puede faltar.** `Medal?`, con la interrogación, es una medalla o `null`. Mejor que inventar una medalla "Ninguna", que habría que saltarse en colores, dibujos y textos. `JsonUtility` no sabe guardarlo: en el archivo va un número, con 0 para ninguna.
+
+**7. Los archivos de guardado antiguos.** No tienen la lista `classes`. Al leerlos, `JsonUtility` crea el objeto, con su lista vacía, y solo cambia lo que encuentra escrito. No se pierde nada.
+
+**8. Dos puertas para lo mismo.** El jugador usa `ChooseDanger` y las pruebas `SetDanger`. La diferencia es `dangerChosen`: sin él, terminar la run con F1 te regalaría una medalla en tu archivo de verdad.
+
+**9. Una pantalla que se crea antes de saber.** La elección de personaje se construye al abrir el juego, cuando aún no has elegido archivo. Por eso `Build` devuelve los huecos de las medallas, y `GameMenu` los rellena cada vez que se abre.
+
+## 134. Los niveles de cada Peligro: una tabla dentro de otra
+
+**Dónde:** `DangerInfo.Level`, y en `RunManager`, `EnemyLevel`, `BossLevel` y `RollEnemyLevel`.
+
+**El problema.** Antes había una sola lista con el nivel al acabar cada piso, y el jefe era "ese más 2". En tus tablas la distancia del jefe cambia (de 1 a 4 niveles) y cada piso tiene un ancho distinto. Una fórmula ya no sirve: hace falta la tabla.
+
+**1. Los niveles van con el resto del Peligro.** Podían quedarse en `SOProgression`, pero entonces un Peligro estaría repartido en dos archivos. En `DangerInfo` cada nivel es un bloque con sus porcentajes, sus 8 pisos y sus 4 jefes.
+
+**2. `Vector2Int` como "desde y hasta".** Es una pareja de números enteros. Suele ser una posición, pero aquí `x` es el primer nivel del piso, e `y`, el último.
+
+**3. De la primera sala a la última.** La sala 1 de cada piso no tiene enemigos, así que la cuenta empieza en la 2. `progress` va de 0 en la sala 2 a 1 en la última sin jefe, y `Lerp` busca el punto intermedio entre los dos niveles. El final cambia: los pisos pares acaban en jefe, y el 8 tiene además un descanso antes. Si se usara el tamaño del piso sin más, los pisos pares no llegarían a su último nivel hasta el jefe.
+
+**4. Redondear sin sorpresas.** `Mathf.RoundToInt(2.5f)` da 2, y `RoundToInt(3.5f)` da 4: en los empates va al número par. Sumar 0,5 y quitar los decimales redondea siempre hacia arriba, y los niveles suben igual en todos los pisos.
+
+**5. Límites de verdad.** Un enemigo puede tener 1 nivel más o menos que su sala. En un piso 7-9, la última sala podía dar enemigos de nivel 10. Ahora `Max` y `Min` cortan el sorteo en los bordes de la tabla. Lo que cambia es la media: en la primera sala de un piso es algo más alta que su nivel, y en la última, algo más baja.
+
+**6. De piso a jefe.** Solo hay 4 jefes, en los pisos 2, 4, 6 y 8, y las listas empiezan en 0. `piso / 2 - 1` da 0, 1, 2 y 3.
+
+**7. Dos porcentajes que se multiplican.** Nhoi en Peligro V es de nivel 12, no 6, y además tiene el doble de vida. El nivel da el triple y el Peligro el doble: x6. Con Phel el nivel solo da x1,8, porque la curva de vida se frena en los niveles altos, y se queda en x3,6. Por eso el mismo Peligro aprieta más al principio que al final.
+
+**8. Una prueba que no copia el código.** Tus tablas están escritas otra vez en `FindLevelError`, como texto. Si la prueba leyera `DangerInfo`, un número mal copiado saldría siempre `BIEN`. Recorre las 55 salas en los 5 Peligros y sortea 100 enemigos en cada una.
+
+## 135. Siete ajustes: cambiar un número o cambiar una regla
+
+**Dónde:** `SOEnemyGroups.PickWave`, `RunIcon`, `PlayerAttack.IsInRadius` y `EnemyMeleeAttack.missRestTime`.
+
+**El problema.** Tres de los siete eran solo números: la firmeza, el parry y las pistas de velocidad. Los otros cuatro piden algo que el código no sabía hacer.
+
+**1. El número guardado manda.** `parryMultiplier = 3f` está en `SOPlayerClass`, pero cada personaje tiene el suyo en su asset. Cambiar solo el código no haría nada. Con la firmeza pasa igual: vive en cada prefab.
+
+**2. Tramos que no se pisan.** Un 25 % más de "1,5 a 2,5" y "2,6 a 3,7" da decimales que dejan huecos. Primero se redondea el mínimo de cada rareza, y su máximo es una décima menos que el mínimo siguiente. Una única nunca puede ser peor que una rara.
+
+**3. Arreglar el resultado en vez del sorteo.** Lo primero que se ocurre es sortear solo grupos ya mezclados. Pero casi ningún grupo del Gladiator lo está, y desde el piso 4 habría desaparecido. `PickWave` sortea como siempre y solo mira el resultado: si todos cuentan 1, cambia dos por uno que cuenta 2. El total es el mismo, y el focus de la sala también.
+
+**4. Ordenar por dos cosas.** `OrderByDescending(...).ThenByDescending(...)` elige a quién quitar: primero los comunes y, entre ellos, los más repetidos. Un `bool` también se ordena: `false` va antes que `true`, y con `Descending`, al revés.
+
+**5. Un icono que no sabe qué enseña.** El de la Obsesión preguntaba a `run.Obsession`. Para el del Peligro se podía copiar el archivo entero. En su lugar, `RunIcon` recibe tres funciones: qué nivel hay, qué número poner y qué texto. `Func<int>` es un método que no recibe nada y devuelve un entero. Un tercer icono serían 4 líneas.
+
+**6. De un número a dos.** `missRestTime` pasa de `float` a `Vector2`: mínimo y máximo. Unity no convierte lo guardado, así que los prefabs con el valor antiguo se cambian a mano. Si no, el Bruiser se quedaría con 0 y nunca descansaría.
+
+**7. Sacar una cuenta repetida.** `Explode` ya sabía si un enemigo está a cierta distancia, midiendo hasta su borde. El disparo deductor necesitaba lo mismo. Ahora es `IsInRadius` y la usan los dos: 4 unidades significan lo mismo en todas partes.

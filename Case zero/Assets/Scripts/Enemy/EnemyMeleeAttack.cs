@@ -8,7 +8,7 @@ using UnityEngine;
  * - Persecución: se paran antes de meterse dentro del jugador (Chase).
  * - Aviso: destello de estrella, hitbox visible y enemigo ralentizado.
  * - Golpe: al terminar la canalización daña al jugador si sigue dentro del ángulo.
- * - Fallo: si no hace daño se queda quieto missRestTime, en los enemigos que lo tengan.
+ * - Fallo: si no hace daño se queda quieto un rato al azar entre los dos de missRestTime.
  *
  * La hitbox sigue al jugador hasta el golpe: se evita alejándose, con dash o con parry.
  * No atraviesa los muros: solo empieza si alcanza a ver al jugador, y daña lo que no tapen.
@@ -32,8 +32,8 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     [Range(0f, 1f)] public float windupSpeed = 0.25f;
     [Tooltip("Espera mínima entre dos golpes, aunque falle.")]
     public float recoveryTime = 0.5f;
-    [Tooltip("Segundos quieto si el golpe no hace daño. 0 para que siga como si nada.")]
-    public float missRestTime = 0f;
+    [Tooltip("Segundos quieto si el golpe no hace daño: al azar entre los dos. 0 y 0 para que siga como si nada.")]
+    public Vector2 missRestTime;
     [Tooltip("Parte del daño del enemigo que hace este golpe.")]
     public float damageMultiplier = 1f;
     [Tooltip("Ángulo que cubre el golpe, en grados.")]
@@ -87,6 +87,9 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
         flash = AttackFlash.Get(gameObject);
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerCollider = player.GetComponent<Collider2D>();
+        DangerInfo.Quicken(ref windupTime);
+        DangerInfo.Quicken(ref recoveryTime);
+        DangerInfo.Quicken(ref missRestTime);
     }
 
     // En Start: en Awake el collider del jugador aún podría no tener medidas
@@ -194,7 +197,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
         // Atravesarlo con el dash también cuenta como fallo
         if (!hurt)
-            restUntil = Time.time + missRestTime;
+            restUntil = Time.time + Random.Range(missRestTime.x, missRestTime.y);
 
         CombatDebug.EnemyStrike(this, playerInside);
     }

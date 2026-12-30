@@ -266,6 +266,41 @@ public static partial class CombatDebug
         return null;
     }
 
+    /*
+     * Desde el piso 4, ninguna oleada de combate lleva a todos del mismo coste, con cualquier
+     * Obsesión. En el 3 todavía puede pasar.
+     */
+    private static string FindMixedWaveError()
+    {
+        RunManager run = RunManager.Instance;
+        int equalBefore = 0;
+        string error = null;
+
+        for (int obsession = 0; obsession <= 3; obsession++)
+        {
+            run.SetObsession(obsession);
+
+            for (int size = 3; size <= 13; size++)
+                for (int i = 0; i < 300; i++)
+                {
+                    SetRoomNumber(floorEnds[2]);
+                    equalBefore += HasOneCost(SOEnemyGroups.Current.PickWave(size)) ? 1 : 0;
+
+                    SetRoomNumber(floorEnds[2] + 1);
+                    List<GameObject> wave = SOEnemyGroups.Current.PickWave(size);
+
+                    if (HasOneCost(wave) || GetSize(wave) != size)
+                        error ??= $"en el piso 4, una oleada de {size} lleva {string.Join(", ", wave.Select(prefab => prefab.name))}";
+                }
+        }
+
+        run.SetObsession(0);
+        SetRoomNumber(1);
+        return error ?? (equalBefore == 0 ? "en el piso 3 también se mezclan siempre" : null);
+    }
+
+    private static bool HasOneCost(List<GameObject> wave) => wave.Select(SOEnemyGroups.GetCost).Distinct().Count() < 2;
+
     private static IEnumerator TestGroups()
     {
         const int rolls = 2000;
@@ -308,6 +343,8 @@ public static partial class CombatDebug
                 error ??= $"el {percent:F1} % de los grupos de {size} son pesados y debería ser el 25";
         }
 
+        error ??= FindMixedWaveError();
+
         foreach (string roomName in new[] { "Room_Survival", "Room_SurvivalPlus" })
         {
             SORoomSurvival room = Resources.Load<SORoomSurvival>("Rooms/" + roomName);
@@ -321,7 +358,7 @@ public static partial class CombatDebug
                     error ??= $"{roomName}: en {option.duration:F0} s solo caben {room.GetGroupCount(option)} grupos";
         }
 
-        Report(CaseGroups, error, "todos cuentan lo que deben, y uno de cada 4 es pesado");
+        Report(CaseGroups, error, "todos cuentan lo que deben, uno de cada 4 es pesado y, desde el piso 4, las oleadas mezclan costes");
         yield break;
     }
 
@@ -578,9 +615,9 @@ public static partial class CombatDebug
         RemoveEnemies();
         yield return null;
 
-        // Dormidos de verdad, a más de 12 del jugador y fuera de la línea de tiro
+        // Dormidos de verdad: a más de 12 del jugador, fuera de la línea de tiro y a menos de 4 del golpeado
         MovePlayer(-10f, 0f);
-        targets = SpawnMeleeTargets(Vector2.right * 4f, new Vector2(4f, -6f), new Vector2(14f, 5f), new Vector2(14f, -5f));
+        targets = SpawnMeleeTargets(Vector2.right * 10f, new Vector2(8f, 3f), new Vector2(12.3f, 2.9f), new Vector2(12.3f, -2.9f));
         EnemySleep.Sleep(targets.GetRange(2, 2));
         SetCrit(100f);
         ((LeveePassive)player.classPassive).Fill(player);

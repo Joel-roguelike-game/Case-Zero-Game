@@ -29,11 +29,19 @@ public static class Medals
 
     public static Sprite GetSprite(Medal medal) => Resources.Load<Sprite>(Folder + medal);
 
-    /*
-     * TEMPORAL: una distinta por personaje, para ver cómo quedan los cinco colores. Las de verdad
-     * saldrán del archivo de guardado, cuando existan las dificultades.
-     */
-    public static Medal GetTest(int classIndex) => (Medal)(classIndex % colors.Length);
+    public static string GetName(Medal medal) => Texts.Get("medal." + medal);
+
+    // La mejor de ese personaje en el archivo en uso. null si no tiene ninguna
+    public static Medal? Get(SOPlayerClass c) => SaveSystem.HasSlot ? SaveSystem.Current.GetMedal(c.name) : null;
+
+    // Sin medalla no se ve nada
+    public static void Show(Image icon, Medal? medal)
+    {
+        icon.enabled = medal != null;
+
+        if (medal != null)
+            icon.sprite = GetSprite(medal.Value);
+    }
 
     public static Image AddIcon(Transform parent, Vector2 corner, Vector2 position, Vector2 size)
     {

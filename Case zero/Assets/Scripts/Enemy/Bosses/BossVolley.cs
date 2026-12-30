@@ -56,7 +56,7 @@ public class BossVolley : MonoBehaviour
         volley.source = source;
         volley.damage = damage;
         volley.size = size;
-        volley.speed = speed;
+        volley.speed = speed * (1f + DangerInfo.Current.projectileSpeed);
         volley.room = RunManager.Instance.Combat.area.bounds;
         return volley;
     }

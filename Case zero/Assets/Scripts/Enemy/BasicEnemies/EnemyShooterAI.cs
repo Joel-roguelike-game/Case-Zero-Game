@@ -46,6 +46,8 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
         source = GetComponent<EnemyCombat>();
         flash = AttackFlash.Get(gameObject);
         melee = GetComponent<EnemyMeleeAttack>();
+        DangerInfo.Quicken(ref shootCooldown);
+        DangerInfo.Quicken(ref warningTime);
     }
 
     /*

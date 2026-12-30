@@ -27,7 +27,7 @@ MonoBehaviour:
   actualAmmo: 50
   maxFocus: 400
   focusRegen: 0
-  parryMultiplier: 3
+  parryMultiplier: 2
   stabilityMultiplier: 1.5
   dodgeSpeed: 1
   staminaRegen: 1

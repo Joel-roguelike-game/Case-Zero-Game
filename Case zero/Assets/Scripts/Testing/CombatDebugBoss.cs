@@ -30,7 +30,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateBossTests() => new()
     {
         new MenuTest { name = CaseBossFight, prepare = () => PrepareBossFight(2, 7, "Room_Nhoi"),
-            help = "Como al final del piso 2: jefe de nivel 7, y tú de nivel 7 con 6 pistas al azar." },
+            help = "Como al final del piso 2: jefe de nivel 6, y tú de nivel 7 con 6 pistas al azar." },
         new MenuTest { name = CaseBossPull, prepare = () => PrepareBoss(5f, TestBossPull),
             help = "Automática: no te muevas. Te golpea en línea recta y te acerca." },
         new MenuTest { name = CaseBossCage, prepare = () => PrepareBoss(12f, TestBossCage),

@@ -28,7 +28,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateRhakTests() => new()
     {
         new MenuTest { name = CaseRhakFight, prepare = () => PrepareBossFight(6, 20, "Room_Rhak", 6, 25, 1, 3),
-            help = "Como al final del piso 6: jefe de nivel 15, y tú de nivel 20 con 25 pistas al azar y 6 objetos: 1 legendario, 3 únicos y 2 al azar." },
+            help = "Como al final del piso 6: jefe de nivel 14, y tú de nivel 20 con 25 pistas al azar y 6 objetos: 1 legendario, 3 únicos y 2 al azar." },
         new MenuTest { name = CaseRhakChains, prepare = () => PrepareBoss(7f, TestRhakChains, RhakPath),
             help = "Automática (10 s): 4 cadenas en vertical y 4 en horizontal. Avisan 1 s y duran 8. Te pone encima de una." },
         new MenuTest { name = CaseRhakLasers, prepare = () => PrepareBoss(8f, TestRhakLasers, RhakPath),

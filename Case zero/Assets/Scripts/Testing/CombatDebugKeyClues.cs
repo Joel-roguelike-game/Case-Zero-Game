@@ -204,7 +204,7 @@ public static partial class CombatDebug
     private static IEnumerator TestKeyLeveePassive()
     {
         Upgrade(4, 0);
-        List<EnemyCombat> targets = SpawnMeleeTargets(Vector2.right * 4f, Vector2.left * 6f);
+        List<EnemyCombat> targets = SpawnMeleeTargets(Vector2.right * 4f, new Vector2(4f, 3f));
         SetCrit(30f);
         ((LeveePassive)player.classPassive).Fill(player);
         yield return new WaitForSeconds(1.2f);
@@ -222,7 +222,7 @@ public static partial class CombatDebug
         else if (player.currentAmmo != 119)
             error ??= $"queda con {player.currentAmmo} balas y deberían ser 119";
 
-        Report(CaseKeyLeveePassive, error, $"{expected:F1} siempre crítico, un 40 % a la sala y 20 balas");
+        Report(CaseKeyLeveePassive, error, $"{expected:F1} siempre crítico, un 40 % a los cercanos y 20 balas");
     }
 
     private static IEnumerator TestKeyLeveeActive()
@@ -483,16 +483,16 @@ public static partial class CombatDebug
         int left = Caela.GetCharges(player);
         string error = null;
 
-        if (first != 2 || !Same(damage, 15f) || !Same(multiplier, 3.375f))
-            error = $"un parry a tres ataques da {first} cargas, daño {damage:F1} y x{multiplier:F3}. Deberían ser 2, 15 y x3,375";
+        if (first != 2 || !Same(damage, 15f) || !Same(multiplier, 2.875f))
+            error = $"un parry a tres ataques da {first} cargas, daño {damage:F1} y x{multiplier:F3}. Deberían ser 2, 15 y x2,875";
         else if (Mathf.Abs(waits[0] - 0.65f) > 0.1f)
             error = $"tarda {waits[0]:F2} s en poder hacer otro y deberían ser 0,65";
-        else if (!Same(mostDamage, 24f) || !Same(mostMultiplier, 4.5f))
-            error = $"con 8 cargas tiene {mostDamage:F1} de daño y x{mostMultiplier:F1}, y deberían ser 24 y x4,5";
+        else if (!Same(mostDamage, 24f) || !Same(mostMultiplier, 4f))
+            error = $"con 8 cargas tiene {mostDamage:F1} de daño y x{mostMultiplier:F1}, y deberían ser 24 y x4";
         else if (kept != 8 || left != 7)
             error = $"antes de los 12 s tiene {kept} cargas y después {left}, y deberían ser 8 y 7";
 
-        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,5 s de espera, x4,5 y el doble de daño con 8, y 12 s hasta perder la primera");
+        Report(CaseKeyCaelaPassive, error, "2 cargas por parry, 0,5 s de espera, x4 y el doble de daño con 8, y 12 s hasta perder la primera");
     }
 
     /*

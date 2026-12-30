@@ -85,18 +85,18 @@ class.Levee.description = Detective maestro, muy analítico y profesional en su 
 
 # ---------- Levee, pasiva ----------
 LeveePassive.name = Deductor
-LeveePassive.description = Tus críticos dan cargas de *Deducción*, que aumentan tu velocidad. Cuanto más rápido te mueves, mayor es tu probabilidad de crítico. Con todas las cargas, tu siguiente disparo es un *disparo deductor*: hace mucho más daño y, si es crítico, también daña al resto de la sala.
+LeveePassive.description = Tus críticos dan cargas de *Deducción*, que aumentan tu velocidad. Cuanto más rápido te mueves, mayor es tu probabilidad de crítico. Con todas las cargas, tu siguiente disparo es un *disparo deductor*: hace mucho más daño y, si es crítico, también daña a los enemigos cercanos al golpeado.
 LeveePassive.details =
 | Tienes de forma permanente +{0} % de probabilidad de *crítico* y +{1} % de daño crítico.
 | Cada punto de velocidad por encima de la inicial suma un {2} % de probabilidad de crítico.
 | Un crítico da una carga de *Deducción*, como máximo una cada {3} s. Cada carga aumenta tu velocidad un {4} %.
 | Tras {5} s sin ganar ninguna, pierdes una carga cada {6} s.
-| Con {7} cargas dejan de perderse y, {8} s después, tu siguiente disparo es un *disparo deductor*. Hace un {9} % de su daño y gasta todas las cargas. Si es crítico, los demás enemigos de la sala reciben un {10} % de ese daño.
+| Con {7} cargas dejan de perderse y, {8} s después, tu siguiente disparo es un *disparo deductor*. Hace un {9} % de su daño y gasta todas las cargas. Si es crítico, los enemigos a {13} o menos del golpeado reciben un {10} % de ese daño.
 | Si no lo usas, pierdes todas las cargas a los {11} s. En los dos casos, no puedes volver a ganarlas durante {12} s.
 | Entre combates las cargas no se pierden.
 LeveePassive.upgrade1 = Lanzar el *disparo deductor* te devuelve un {0} % de la munición máxima.
 LeveePassive.upgrade2 = El *disparo deductor* hace un {0} % de su daño, en lugar de un {1} %.
-LeveePassive.upgrade3 = Los demás enemigos de la sala reciben un {0} % del daño del *disparo deductor*, en lugar de un {1} %.
+LeveePassive.upgrade3 = Los enemigos cercanos al golpeado reciben un {0} % del daño del *disparo deductor*, en lugar de un {1} %.
 LeveePassive.upgrade4 = El *disparo deductor* siempre es *crítico*. Solo en ese disparo, toda tu probabilidad de crítico se suma a tu daño crítico.
 LeveePassive.bar = Deducción
 

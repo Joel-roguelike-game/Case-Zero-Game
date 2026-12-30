@@ -64,7 +64,7 @@ public class EnemyProjectile : MonoBehaviour
      */
     private void Update()
     {
-        Vector2 step = direction * speed * Time.deltaTime;
+        Vector2 step = direction * (speed * (1f + DangerInfo.Current.projectileSpeed) * Time.deltaTime);
 
         if (HitsWall(step))
         {

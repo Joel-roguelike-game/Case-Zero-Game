@@ -28,7 +28,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseDeduction, prepare = () => PrepareWeapon("Class_Levee", null, TestDeduction),
             help = "Automática (18 s): dos críticos dan 2 cargas. A los 10 s se pierde una, a los 15, la otra, y no hay espera." },
         new MenuTest { name = CaseFinisher, prepare = () => PrepareWeapon("Class_Levee", null, TestFinisher),
-            help = "Automática (3 s): barra roja, un disparo normal y otro rojo que daña también al de la izquierda." },
+            help = "Automática (3 s): barra roja, un disparo normal y otro rojo que daña también al que está cerca, y no al lejano." },
         new MenuTest { name = CaseMark, prepare = () => PrepareWeapon("Class_Levee", null, TestMark),
             help = "Automática (8 s): el marcado recibe un 50 % más, el otro, un 10 % de eso, y su muerte quita la espera." },
         new MenuTest { name = CaseArmor, prepare = () => PrepareWeapon("Class_Xeno", null, TestArmor),
@@ -106,9 +106,10 @@ public static partial class CombatDebug
         Report(CaseDeduction, error, "1 por segundo, 3 % de velocidad, y se pierden una a una desde los 10 s, sin espera");
     }
 
+    // El segundo está a 3 del primero, y el tercero, a 7: el daño compartido llega a 4
     private static IEnumerator TestFinisher()
     {
-        List<EnemyCombat> targets = SpawnMeleeTargets(Vector2.right * 4f, Vector2.left * 6f);
+        List<EnemyCombat> targets = SpawnMeleeTargets(Vector2.right * 4f, new Vector2(4f, 3f), new Vector2(4f, -7f));
         LeveePassive passive = (LeveePassive)player.classPassive;
         SetCrit(100f);
         passive.Fill(player);
@@ -131,10 +132,12 @@ public static partial class CombatDebug
 
         if (shared.Count != 1 || !Same(shared[0].damage, finisher * 0.25f))
             error ??= $"el otro enemigo recibe [{string.Join(", ", shared.Select(hit => hit.damage))}] y debería recibir {finisher * 0.25f:F1}";
+        else if (weaponHits.Exists(hit => hit.target == targets[2]))
+            error ??= "el daño compartido llega a un enemigo a 7";
 
         error ??= CheckStacks("tras el disparo definitivo", 0, true);
         RemoveEnemies();
-        Report(CaseFinisher, error, $"{finisher:F1} al primero y {finisher * 0.25f:F1} al resto");
+        Report(CaseFinisher, error, $"{finisher:F1} al primero y {finisher * 0.25f:F1} a los que están a 4 o menos");
     }
 
     private static IEnumerator TestMark()

@@ -42,7 +42,7 @@ public class BossWaves : MonoBehaviour
         group.transform.position = center;
         group.source = source;
         group.damage = damage;
-        group.speed = speed;
+        group.speed = speed * (1f + DangerInfo.Current.projectileSpeed);
         group.width = width;
         group.player = GameObject.FindGameObjectWithTag("Player").GetComponent<Collider2D>();
 

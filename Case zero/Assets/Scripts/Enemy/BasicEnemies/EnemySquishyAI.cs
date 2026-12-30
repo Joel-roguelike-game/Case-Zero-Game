@@ -65,6 +65,9 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
         source = GetComponent<EnemyCombat>();
         rb = GetComponent<Rigidbody2D>();
         flash = AttackFlash.Get(gameObject);
+        DangerInfo.Quicken(ref chargeTime);
+        DangerInfo.Quicken(ref missRestTime);
+        DangerInfo.Quicken(ref hitRestTime);
     }
 
     /*

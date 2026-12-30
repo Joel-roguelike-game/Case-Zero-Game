@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -12,6 +13,51 @@ public class SaveData
     // Segundos jugados en runs, sin contar pausas ni menús
     public float playTime;
     public int knowledge;
+
+    // Una entrada por personaje que haya conseguido algo
+    public List<ClassRecord> classes = new();
+
+    // La mejor de ese personaje. null si no tiene. id es el nombre de su asset, que no cambia nunca
+    public Medal? GetMedal(string id)
+    {
+        ClassRecord record = classes.Find(c => c.id == id);
+        return record == null || record.medal == 0 ? null : (Medal)(record.medal - 1);
+    }
+
+    // Solo si es mejor que la que tiene. Devuelve true si la cambia
+    public bool RaiseMedal(string id, Medal medal)
+    {
+        Medal? best = GetMedal(id);
+
+        if (best != null && best >= medal)
+            return false;
+
+        SetMedal(id, medal);
+        return true;
+    }
+
+    public void SetMedal(string id, Medal? medal)
+    {
+        ClassRecord record = classes.Find(c => c.id == id);
+
+        if (record == null)
+        {
+            record = new ClassRecord { id = id };
+            classes.Add(record);
+        }
+
+        record.medal = medal == null ? 0 : (int)medal.Value + 1;
+    }
+}
+
+// Lo que ha conseguido un personaje
+[Serializable]
+public class ClassRecord
+{
+    public string id;
+
+    // 0, ninguna. Desde 1, en el orden de Medal. JsonUtility no sabe guardar un valor vacío
+    public int medal;
 }
 
 /*

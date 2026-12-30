@@ -470,10 +470,9 @@ public class RoomCombat : MonoBehaviour
     {
         EnemyCombat enemy = Instantiate(prefab, position, Quaternion.identity).GetComponent<EnemyCombat>();
         enemy.name = prefab.name;
-        int level = RunManager.Instance.GetEnemyLevel(enemy.IsBoss);
         EnemyStats stats = enemy.GetComponent<EnemyStats>();
         enemy.FocusReward = stats.roomCost * focusPerUnit;
-        stats.InitializeFromLevel(enemy.IsBoss ? level : SOProgression.Current.RollEnemyLevel(level));
+        stats.InitializeFromLevel(enemy.IsBoss ? RunManager.Instance.BossLevel : RunManager.Instance.RollEnemyLevel());
         return enemy;
     }
 

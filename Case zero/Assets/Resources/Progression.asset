@@ -76,21 +76,21 @@ MonoBehaviour:
     shownScale: 100
     shownUnit: ' %'
     ranges:
-    - {x: 1.5, y: 2.5}
-    - {x: 2.6, y: 3.7}
-    - {x: 3.8, y: 4.8}
-    - {x: 4.9, y: 6.7}
-    - {x: 6.8, y: 6.8}
+    - {x: 1.9, y: 3.2}
+    - {x: 3.3, y: 4.7}
+    - {x: 4.8, y: 6}
+    - {x: 6.1, y: 8.4}
+    - {x: 8.5, y: 8.5}
   - stat: 6
     addsPoints: 0
     shownScale: 100
     shownUnit: ' %'
     ranges:
-    - {x: 1.5, y: 2.5}
-    - {x: 2.6, y: 3.7}
-    - {x: 3.8, y: 4.8}
-    - {x: 4.9, y: 6.7}
-    - {x: 6.8, y: 6.8}
+    - {x: 1.9, y: 3.2}
+    - {x: 3.3, y: 4.7}
+    - {x: 4.8, y: 6}
+    - {x: 6.1, y: 8.4}
+    - {x: 8.5, y: 8.5}
   - stat: 7
     addsPoints: 1
     shownScale: 1

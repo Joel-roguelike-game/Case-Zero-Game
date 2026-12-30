@@ -53,7 +53,7 @@ En el código, la energía se llama `stamina`.
 ### Daño
 
 - El crítico se aplica al daño base del ataque.
-- Parry: x3 en el siguiente golpe, escalable.
+- Parry: x2 en el siguiente golpe, y x2,5 con Caela, escalable (Joel, 30-12-2026; antes, x3).
 - Rotura de estabilidad: x1,5, escalable.
 - **Parry y rotura nunca se acumulan: se aplica solo el mayor.** Es una decisión de diseño, no un error.
 - El golpe posterior a un parry hace el doble de daño a la estabilidad.
@@ -135,7 +135,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 
 **Levee: crítico en área** (rework V.2 de Joel, 26-12-2026). Su daño a distancia baja de 15 a 12 (Joel, 29-12-2026).
 - Pasiva, Deductor: la velocidad por encima de la base da un 500 % de ella como probabilidad de crítico: 5 puntos por cada punto. Un crítico da 1 de deducción, como mucho 1 por segundo. Cada una da un 3 % de velocidad. Máximo, 6. Tras 10 s sin ganar ninguna, se pierde una cada 5 s, sin espera para volver a llenarla.
-- Con 6 dejan de perderse y la barra, morada, se pone roja. 1 s después, el siguiente disparo hace un 250 % de su propio daño al enemigo que impacte. Si es crítico, los demás enemigos de la sala reciben un 25 % de ese daño. Acierte o no, la barra se vacía. Sin gastarla, se vacía a los 6 s.
+- Con 6 dejan de perderse y la barra, morada, se pone roja. 1 s después, el siguiente disparo hace un 250 % de su propio daño al enemigo que impacte. Si es crítico, los enemigos a 4 o menos del golpeado reciben un 25 % de ese daño (Joel, 30-12-2026; antes, toda la sala: la limpiaba entera). Acierte o no, la barra se vacía. Sin gastarla, se vacía a los 6 s.
 - Al vaciarse la barra roja, gastada o no, no se puede llenar durante 12 s, salvo con la activa.
 - Activa, Hiperconcentración: da las 6 de deducción y marca 5 s al enemigo más cercano al cursor. El marcado recibe un 50 % más de daño, y los demás, un 10 % del que reciba él. Si muere marcado, no hay espera para volver a llenar la barra.
 - Reglas de Claude, por confirmar:
@@ -205,7 +205,7 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 
 | Clase | | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| Levee | Pasiva | Lanzar el disparo deductor da un 5 % de la munición máxima | Disparo deductor al 350 % | La sala recibe un 40 % | Siempre crítico, y toda la probabilidad de crítico se suma al daño crítico, solo en ese disparo |
+| Levee | Pasiva | Lanzar el disparo deductor da un 5 % de la munición máxima | Disparo deductor al 350 % | Los cercanos reciben un 40 % | Siempre crítico, y toda la probabilidad de crítico se suma al daño crítico, solo en ese disparo |
 | Levee | Activa | Los demás reciben un 15 % | Marca hasta a 2 | Los marcados reciben un 65 % más | Marca hasta a 3 |
 | Xeno | Pasiva | Al usar la activa conserva un 25 % de la coraza | Un 75 % del daño recibido es coraza | Coraza máxima, el 100 % de la vida máxima | Un 10 % de la coraza a los dos daños |
 | Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 400 | Un 50 % de lo que pierde es coraza |
@@ -394,7 +394,7 @@ La probabilidad de cada rareza cambia de forma lineal según el nivel desde el q
 | 25 | 19,3 % | 28,3 % | 35 % | 13,1 % | 4,4 % |
 | 29 | 10 % | 30 % | 40 % | 15 % | 5 % |
 
-El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia es fija. Joel las baja el 27-12-2026: todas al 75 %, menos el crítico, con reliquias de 10 (antes, 12) y 20 (antes, 32). Valen también para las del vendedor. Los objetos no cambian.
+El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia es fija. Joel las baja el 27-12-2026: todas al 75 %, menos el crítico, con reliquias de 10 (antes, 12) y 20 (antes, 32). Valen también para las del vendedor. Los objetos no cambian. Las dos velocidades de ataque suben un 25 % el 30-12-2026 (Joel).
 
 | Estadística | Común | Rara | Única | Legendaria | Reliquia |
 |---|---|---|---|---|---|
@@ -403,8 +403,8 @@ El valor sale al azar dentro del tramo de su rareza, con un decimal. La reliquia
 | Daño a distancia (%) | 3,8-5,2 | 5,3-6,7 | 6,8-8,2 | 8,3-10,4 | 10,5 |
 | Energía máxima (%) | 5,3-7,4 | 7,5-9,7 | 9,8-11,9 | 12-14,9 | 15 |
 | Regeneración de energía (%) | 3-4,4 | 4,5-5,9 | 6-7,4 | 7,5-9,7 | 9,8 |
-| Velocidad de ataque CaC (%) | 1,5-2,5 | 2,6-3,7 | 3,8-4,8 | 4,9-6,7 | 6,8 |
-| Velocidad de ataque a distancia (%) | 1,5-2,5 | 2,6-3,7 | 3,8-4,8 | 4,9-6,7 | 6,8 |
+| Velocidad de ataque CaC (%) | 1,9-3,2 | 3,3-4,7 | 4,8-6 | 6,1-8,4 | 8,5 |
+| Velocidad de ataque a distancia (%) | 1,9-3,2 | 3,3-4,7 | 4,8-6 | 6,1-8,4 | 8,5 |
 | Probabilidad de crítico (puntos) | 2,5-4,1 | 4,2-5,7 | 5,8-7,4 | 7,5-9,9 | 10 |
 | Daño crítico (puntos) | 6,3-9,3 | 9,4-12,4 | 12,5-15,5 | 15,6-19,9 | 20 |
 | Velocidad de movimiento (%) | 1,1-1,8 | 1,9-2,5 | 2,6-3,3 | 3,4-4,4 | 4,5 |
@@ -650,7 +650,7 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 
 ### Arte del juego (prueba del 30-12-2026)
 
-**Es arte provisional generado con IA (Claude),** para ver cómo quedaría. Hechos Levee con sus 4 evoluciones, los 10 enemigos, los 4 jefes, las salas, las puertas y los portales. Los demás personajes y los árboles de Phel siguen siendo cuadrados. Joel ha aprobado los dibujos en una página de muestra; en el juego, sin probar.
+**Es arte provisional generado con IA (Claude),** para ver cómo quedaría. Hechos Levee con sus 4 evoluciones, los 10 enemigos, los 4 jefes, las salas, las puertas y los portales. Los demás personajes y los árboles de Phel siguen siendo cuadrados. Joel los ha aprobado también en el juego (30-12-2026).
 
 **Estilo (Joel, 30-12-2026):** muy poco detalle. Colores planos, sin texturas ni sombras, y figuras que se reconozcan por la silueta. Las dos primeras versiones tenían demasiado.
 
@@ -661,7 +661,7 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 - **Puertas** simples, y **portales** para entrar en la run y bajar de piso: un borde dorado con el centro vacío, como los de Deadlock. Lo que gira apenas se ve.
 - **Salas** oscuras, con antorchas en la pared: arriba, a los lados y junto a la entrada.
 - **Los otros 9 enemigos, sin jefes:** diseños de Claude, aprobados por Joel y ya en el juego. Joel pidió el Squishy sin boca y los puños del Abomination sin dedos. Las balas del Shooter y del Gladiator son flechas de luz.
-- **Jefes,** con la estética de Azazel, de The Binding of Isaac, y **más negro que blanco** (Joel, 30-12-2026). Sin animación de recibir daño: solo la de aturdido, en los umbrales y al romperse su estabilidad. Ya están en el juego, sin probar. Las referencias son inspiración, no copia:
+- **Jefes,** con la estética de Azazel, de The Binding of Isaac, y **más negro que blanco** (Joel, 30-12-2026). Sin animación de recibir daño: solo la de aturdido, en los umbrales y al romperse su estabilidad. Ya están en el juego. Las referencias son inspiración, no copia:
   - **Nhoi:** un guerrero viejo y enorme, de pie y encapuchado, con barba, guja, cuernos dorados y alas granates. Inspirado en Zaahen, de League of Legends.
   - **Whus:** un fantasma con forma de cubo y tentáculos, inspirado en el ghast de Minecraft. Anda con los ojos cerrados y llorando. Los abre, rojos, al cargar.
   - **Rhak:** una gárgola de seis alas, con dos cabezas de bestia y las costillas al aire. El pecho le brilla al atacar. Idea de Claude, porque la primera parecía inofensiva.
@@ -754,6 +754,7 @@ Decidido por Joel el 23-12-2026:
 - **Elección de personaje (boceto de Joel, 30-12-2026; hecha).** 12 huecos, en 3 filas de 4. Orden: Levee, Xeno, Blade, Caela y Zhex. Cada tarjeta lleva nombre, investigación, medalla, foto y cómo se juega en pocas palabras (textos de Joel). Mientras no haya foto sale la inicial. Los huecos sin personaje dicen "Desconocido". Abajo: Volver, Cambiar archivo de guardado y Salir del juego, que pide confirmación.
 - **Personajes bloqueados (Joel, 30-12-2026; sin hacer).** La tarjeta dice "Bloqueado" en rojo y muestra sus 3 misiones, cada una con su barra y su cuenta. Al pasar el ratón se ve la tarjeta normal, con el fondo rojo. Su ficha también se puede abrir.
 - **Investigación (Joel, 30-12-2026; sin hacer ni pensar todavía).** Es el nivel del personaje en el árbol del lobby, de 0 a 40, y se sube con conocimiento. La tarjeta ya enseña "0/40", sin nada detrás.
+- **Qué dará el árbol (Joel, 30-12-2026; sin hacer).** Sube las estadísticas base del personaje hasta x3 o x4: vida, energía, daños, daño crítico, multiplicadores... No da habilidades nuevas. También puede dejar empezar la run con la primera pista clave de la pasiva y de la activa. Es lo que compensa los Peligros altos.
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
@@ -789,31 +790,31 @@ Reglas:
 
 ### Dificultades y medallas (Joel, 27-12-2026)
 
-**Idea a futuro: no hacerla todavía.**
+La dificultad se llama **Peligro** y va de I a V. **Primera versión hecha (Joel, 30-12-2026), provisional y sin probar.** Se añade a lo que ya hacen el piso, el nivel y la Obsesión. También cambia los niveles de enemigos y jefes: tablas en la sección 6, "Nivel de los enemigos".
 
-- La dificultad se llama **Peligro** (Joel, 30-12-2026). La base es Peligro I, se sube en el lobby y es como se consiguen las medallas. Llega hasta Peligro V, uno por medalla (Joel, 30-12-2026).
+| Peligro | Vida | Daño base | Velocidad | Proyectiles | Vel. de ataque | Conocimiento | Pide al personaje | Da |
+|---|---|---|---|---|---|---|---|---|
+| I | - | - | - | - | - | - | Nada | Bronce |
+| II | +20 % | +15 % | - | - | - | +25 % | Bronce | Plata |
+| III | +50 % | +30 % | +15 % | - | - | +50 % | Plata | Oro |
+| IV | +75 % | +50 % | +25 % | +30 % | - | +75 % | Oro | Diamante |
+| V | +100 % | +70 % | +35 % | +50 % | +25 % | +100 % | Diamante | Rubí |
 
-- En el lobby se podrá subir la dificultad de los enemigos. En la más alta, el último jefe será de nivel 30. Por eso la curva de vida (sección 6) está pensada hasta ese nivel, aunque hoy solo se llega al 19.
-- Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.
-- Para jugar en una dificultad hacen falta las dos cosas: que ese personaje tenga la medalla de la anterior y un número de medallas de esa anterior entre todos los personajes.
-- Las medallas van en el archivo de guardado, y se ven en la selección de personaje, como las marcas de The Binding of Isaac (Joel, 28-12-2026).
-- La ficha enseña las marcas del personaje: una por completar una run y una por matar al último jefe de cada facción, del color de la dificultad (Joel, 30-12-2026). Claude ha entendido 6 huecos, cada uno con la medalla más alta conseguida.
-- **Ya se ve el dibujo, sin sistema detrás:** cada personaje lleva una medalla de prueba de un color distinto, en su tarjeta y en su ficha. El boceto es de Joel.
-- No piden Obsesión: solo cuenta la dificultad elegida en el lobby (Joel, 28-12-2026).
+- Vale para todos los enemigos, también los jefes y los invocados.
+- **Se elige en el tablón del caso,** en la sala inicial, ya con la run empezada. Es obligatorio: sin elegir, las puertas no dejan pasar. Se puede cambiar hasta salir de esa sala.
+- Completar la run da al personaje la medalla de ese Peligro. Cada medalla abre el siguiente, solo para ese personaje.
+- Se guardan en el archivo, y se ven en la elección de personaje y en su ficha, como las marcas de The Binding of Isaac (Joel, 28-12-2026). No piden Obsesión.
+- La ficha enseña las marcas del personaje: una por completar una run y una por matar al último jefe de cada facción, del color de la dificultad (Joel, 30-12-2026). Funciona la primera; las de las facciones, sin hacer.
 
-| Dificultad | Medalla que da | Medalla que necesita el personaje | Medallas de ese tipo en total |
-|---|---|---|---|
-| 1 | Bronce | - | - |
-| 2 | Plata | Bronce | 2 |
-| 3 | Oro | Plata | 3 |
-| 4 | Diamante | Oro | 4 |
-| 5 | Rubí | Diamante | 5 |
+Reglas de Claude, por confirmar:
+- **Velocidad de ataque:** un 25 % más rápido es que los avisos y las esperas entre ataques duran un 20 % menos. También en los jefes. No cambia lo que dura un golpe ya lanzado, como un láser, ni las esperas largas de los jefes (30 y 60 s).
+- **Velocidad:** cuenta también al embestir.
+- **Conocimiento:** el 25 % de "Aleatoria" y el del Peligro se suman. Con el V son +125 %, no +150 %.
+- Un Peligro más bajo no quita la medalla mejor. Morir después del último jefe, antes de usar la puerta, no la da. Salir desde la pausa en ese momento, sí.
+- La firmeza, la experiencia y el oro no cambian.
+- **Icono (Joel, 30-12-2026):** del II en adelante, un cuadrado morado con su número junto al de la Obsesión. Con el ratón encima 1 s se leen sus efectos.
 
-**Así lo ha entendido Claude, por confirmar:**
-- Son 5 dificultades contando la normal, una por medalla. Joel habló de subirla "hasta 5 veces".
-- Joel dijo "el jefe en el cuarto piso" a nivel 30. Con 8 pisos, se entiende el cuarto jefe, el del piso 8.
-- Con 5 personajes, la última dificultad exige tener el diamante con todos.
-- Falta decidir cuántos niveles sube cada dificultad.
+**Sustituido por lo anterior (Joel, 27-12-2026):** subirla en el lobby, pedir también un número de medallas entre todos los personajes (2, 3, 4 y 5) y que la más alta llevara al último jefe al nivel 30.
 
 ### Estadísticas por personaje
 
@@ -879,6 +880,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 **Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination, Necromancer y Kamikaze cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
 - 36 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 4 grupos lleva Abomination, Necromancer o Kamikaze (antes, uno de cada 6): así los dos primeros salen lo mismo que antes de añadir el Kamikaze.
 - 21 más con los enemigos de los Ángeles Caídos, que solo salen con su Obsesión: 9 con la I, 6 con la II y 6 con la III. Si puede salir alguna de ese tamaño, sale el 40 % de las veces (Claude, por confirmar).
+- **Desde el piso 4, los enemigos de una oleada de combate no pueden contar todos lo mismo (Joel, 30-12-2026).** Si salen todos de 1, un Abomination, Necromancer o Kamikaze ocupa el sitio de dos. Los de facción se quedan. Matiz de Claude: no se aplica a los grupos de supervivencia ni a la escena del crimen.
 - En supervivencia, los enemigos se reparten por igual entre los grupos, y los que sobran van a los últimos. Las oleadas de combate tienen su propio reparto (siguiente apartado).
 
 **Ideas de Joel, sin hacer (28-12-2026):** más tipos de salas, entre ellos las salas de pacto, y más variantes de las que ya hay. Falta decidir cuáles y qué hace cada una.
@@ -910,10 +912,10 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 Es normal que Xeno tarde más, porque su kit le da mucha supervivencia (Joel, 28-12-2026). El 30-12-2026 Joel baja su coste de 650 a 500.
 
-**Movimiento. Hecho lo de Squishy, Shooter y Bruiser.** Antes, casi todos caminaban en línea recta hacia el jugador. Valores de Claude: el Squishy se acerca hasta 11; el Shooter se aleja 1 s después del golpe; el Bruiser se queda quieto 1 s.
+**Movimiento. Hecho lo de Squishy, Shooter y Bruiser.** Antes, casi todos caminaban en línea recta hacia el jugador. Valores de Claude: el Squishy se acerca hasta 11; el Shooter se aleja 1 s después del golpe.
 - **Squishy:** a menos de 7 del jugador se aleja, y embiste desde 7 o más (Joel pidió más lejos el 30-12-2026; antes, 5). Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 13 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala. Joel pidió además "que se detenga". Claude lo ha entendido así, por confirmar: se para 0,5 s antes de lanzarse, y otros 0,5 s si acierta, antes de alejarse.
 - **Shooter:** de cerca intenta un golpe cuerpo a cuerpo, con la mitad de daño. Matiz de Claude: después del golpe se aleja. Dispara desde 10, y su bala va a 22 (Joel pidió más lejos y casi el doble de rápido el 30-12-2026; antes, 8 y 12).
-- **Bruiser:** si falla un golpe, se queda quieto 1 o 2 s. Claude propone 1.
+- **Bruiser:** si falla un golpe, se queda quieto entre 1 y 2,5 s, al azar (Joel, 30-12-2026; antes, 1).
 - Propuesta de Claude para los que persiguen, sin hacer: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
 
 **Enemigos nuevos.** Joel está preparando los diseños. Primeras ideas, en el orden que propone Claude:
@@ -936,7 +938,7 @@ Es normal que Xeno tarde más, porque su kit le da mucha supervivencia (Joel, 28
 El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a nivel 1, 893 a nivel 5 y 5963 a nivel 17.
 
 **Reglas de Claude, por confirmar:**
-- Vida 35 (antes, 60), firmeza 40 y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
+- Vida 35 (antes, 60), firmeza 20 (antes, 40) y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
 - Tocarlo no daña: solo hace daño al explotar. Si no, rozarlo quitaría 30.
 - Aturdido en rojo no corre ni explota, y después sigue. Si lo mata el final de una supervivencia, no explota.
 - La explosión alcanza a los enemigos dormidos, y los despierta.
@@ -1022,18 +1024,33 @@ Reglas de Claude, por confirmar:
 
 ### Nivel de los enemigos (aprobado por Joel el 25-12-2026)
 
-Suben poco a poco dentro de cada piso, sala a sala, desde el nivel 1. El jefe tiene 2 niveles más que los enemigos de su piso, y sus esbirros, el del jefe.
+Suben poco a poco dentro de cada piso, sala a sala, desde el primer nivel del piso hasta el último. Los niveles dependen del Peligro (tablas de Joel, 30-12-2026; sin probar). Los esbirros de un jefe tienen el nivel del jefe.
 
-Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (Joel, 26-12-2026; antes, 2). En una sala de nivel 1 no varía. El jefe y sus esbirros no varían.
+Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (Joel, 26-12-2026; antes, 2), sin salirse nunca de los niveles de su piso. El jefe y sus esbirros no varían.
 
-| Al acabar el piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| Enemigos en el piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Enemigos | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
-| Jefe | - | 7 | - | 11 | - | 15 | - | 19 |
+| Peligro I | 1-3 | 3-5 | 5-7 | 7-9 | 9-11 | 11-13 | 13-15 | 15-17 |
+| Peligro II | 2-4 | 4-6 | 6-8 | 8-10 | 10-12 | 12-14 | 14-16 | 16-18 |
+| Peligro III | 3-5 | 5-7 | 7-9 | 9-11 | 11-13 | 13-16 | 16-19 | 19-21 |
+| Peligro IV | 4-6 | 6-8 | 8-10 | 10-13 | 13-15 | 15-18 | 18-20 | 21-23 |
+| Peligro V | 5-7 | 7-10 | 10-13 | 13-16 | 16-20 | 20-23 | 23-26 | 26-28 |
 
-- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,375. El 6, x1,255, y desde ahí 0,015 menos por nivel hasta x1,05, que se mantiene desde el 20 (Joel, 27-12-2026). Está calculada para que Nhoi tenga unos 5000 de vida en el piso 2, y Whus, entre 11000 y 14000 en el 4.
+| Jefe del piso | 2 | 4 | 6 | 8 |
+|---|---|---|---|---|
+| Peligro I | 6 | 10 | 14 | 18 |
+| Peligro II | 8 | 12 | 16 | 20 |
+| Peligro III | 9 | 13 | 18 | 22 |
+| Peligro IV | 10 | 15 | 20 | 25 |
+| Peligro V | 12 | 18 | 25 | 30 |
+
+- La vida y el daño del Peligro (sección 5) se multiplican encima. Vida del jefe entre el I y el V: Nhoi pasa de unos 4000 a 24400 (x6), y Phel, de 51300 a 186000 (x3,6).
+- **Aviso de Claude:** el principio sube más que el final, porque la vida crece más deprisa en los primeros niveles. Si los Peligros altos se atascan, mirar primero los pisos 1 y 2.
+- Es así de duro a propósito: lo compensará el árbol del lobby (Joel; sección 5, "Lobby").
+
+- **Vida:** cada nivel multiplica la del anterior. Del 2 al 5, x1,375. El 6, x1,255, y desde ahí 0,015 menos por nivel hasta x1,05, que se mantiene desde el 20 (Joel, 27-12-2026). Se calculó para que Nhoi tuviera unos 5000 de vida en el piso 2, y Whus, entre 11000 y 14000 en el 4. Con un nivel menos en Peligro I, se quedan en unos 4000 y 10800.
 - **Daño:** 12 % de la base por nivel (Joel, 26-12-2026; ese día probó el 7 % y se quedaba corto).
-- **Firmeza:** 3 % de la base por nivel.
+- **Firmeza:** 3 % de la base por nivel. Los 7 enemigos base bajan a la mitad (Joel, 30-12-2026): Necromancer, 10; Squishy, 15; Shooter y Kamikaze, 20; Bruiser y Abomination, 25; Trapper, 30. Los de facción y los jefes no cambian.
 
 **Vida a la mitad (Joel, 30-12-2026).** Bajan todos menos los jefes. Primero se quedaron fuera Abomination, Guardian y Necromancer; el mismo día Joel pide también la mitad para los tanques y los Necromancers, que deben ser más frágiles: Abomination, de 200 a 100; Guardian, de 300 a 150; Necromancer, de 20 a 10. A nivel 1 caen con 2 a 4 golpes de Espada (Levee); antes, con 3 a 8. Los números son de Claude. También bajan los esbirros de los jefes, que son los mismos enemigos.
 
@@ -1118,14 +1135,14 @@ Con la tabla de nivel esperado (sección 5) y las 68 salas de entonces, seguir s
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
-Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 900 de vida y 150 de firmeza, y hace 18 de daño con las cuchillas y 15 con el cuerpo (Joel lo bajó el 26-12-2026; antes, 1500, 300, 30 y 25). En cada piso, antes del 50 % más de daño del último umbral:
+Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide encapuchado, blanco y negro, con una guja. En nivel 1 tiene 900 de vida y 150 de firmeza, y hace 18 de daño con las cuchillas y 15 con el cuerpo (Joel lo bajó el 26-12-2026; antes, 1500, 300, 30 y 25). En cada piso, en Peligro I y antes del 50 % más de daño del último umbral:
 
 | Piso | Nivel | Vida | Cuchilla | Cuerpo | Firmeza |
 |---|---|---|---|---|---|
-| 2 | 7 | 5006 | 31 | 26 | 177 |
-| 4 | 11 | 10464 | 40 | 33 | 195 |
-| 6 | 15 | 17821 | 48 | 40 | 213 |
-| 8 | 19 | 24459 | 57 | 47 | 231 |
+| 2 | 6 | 4040 | 29 | 24 | 173 |
+| 4 | 10 | 8870 | 37 | 31 | 191 |
+| 6 | 14 | 15900 | 46 | 38 | 209 |
+| 8 | 18 | 23100 | 55 | 46 | 227 |
 
 | Ataque | Cuándo | Qué hace |
 |---|---|---|
@@ -1146,11 +1163,11 @@ Primer jefe. Sus dos mejoras del 60 % sustituyen al ataque nuevo. Humanoide enca
 
 ### Ángel Fantasmal: Whus (Joel, 27-12-2026)
 
-Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todos sus golpes hacen 17,5 de daño (Joel, 27-12-2026; antes, 25), salvo el rayo, 15,75, y el fuego blanco, 10,5. En el piso 4 es de nivel 11:
+Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todos sus golpes hacen 17,5 de daño (Joel, 27-12-2026; antes, 25), salvo el rayo, 15,75, y el fuego blanco, 10,5. En el piso 4, en Peligro I, es de nivel 10:
 
 | Nivel | Vida | Firmeza | Golpes | Rayo | Fuego | Golpes con el 20 % de vida o menos |
 |---|---|---|---|---|---|---|
-| 11 | 12789 | 260 | 38,5 | 34,65 | 23,1 | 57,75 |
+| 10 | 10800 | 254 | 36,4 | 32,8 | 21,8 | 54,6 |
 
 | Ataque | Qué hace |
 |---|---|
@@ -1177,11 +1194,11 @@ Segundo jefe. En nivel 1 tiene 1100 de vida (antes, 1200) y 200 de firmeza. Todo
 
 ### Soberano: Rhak (Joel, 28-12-2026)
 
-Tercer jefe. En nivel 1 tiene 1500 de vida, 20 de daño y 250 de firmeza. Encadena 2 ataques y descansa de 3 a 5 s, siempre quieto. Un segundo después de las Cadenas lanza una de sus dos embestidas (Láseres o Explosión). Todos sus golpes hacen el daño base, salvo las cadenas y los orbes, que hacen la mitad. En el piso 6 es de nivel 15:
+Tercer jefe. En nivel 1 tiene 1500 de vida, 20 de daño y 250 de firmeza. Encadena 2 ataques y descansa de 3 a 5 s, siempre quieto. Un segundo después de las Cadenas lanza una de sus dos embestidas (Láseres o Explosión). Todos sus golpes hacen el daño base, salvo las cadenas y los orbes, que hacen la mitad. En el piso 6, en Peligro I, es de nivel 14:
 
 | Nivel | Vida | Firmeza | Golpes | Cadenas y orbes | Golpes con el 20 % de vida o menos |
 |---|---|---|---|---|---|
-| 15 | 29700 | 355 | 53,6 | 26,8 | 80,4 |
+| 14 | 26500 | 348 | 51,2 | 25,6 | 76,8 |
 
 | Ataque | Qué hace |
 |---|---|
@@ -1215,11 +1232,11 @@ Los nombres de los ataques son provisionales, de Claude.
 
 ### Primordial Ascendido: Phel (Joel, 28-12-2026)
 
-Cuarto y último jefe. En nivel 1 tiene 2000 de vida, 22,5 de daño y 300 de firmeza. Sigue al jugador a 6 unidades por segundo, también entre un ataque y otro. Encadena 2 ataques y descansa quieto de 3 a 5 s. En el piso 8 es de nivel 19:
+Cuarto y último jefe. En nivel 1 tiene 2000 de vida, 22,5 de daño y 300 de firmeza. Sigue al jugador a 6 unidades por segundo, también entre un ataque y otro. Encadena 2 ataques y descansa quieto de 3 a 5 s. En el piso 8, en Peligro I, es de nivel 18:
 
 | Nivel | Vida | Firmeza | Golpes | Círculos y árboles | Golpes con el 20 % de vida o menos |
 |---|---|---|---|---|---|
-| 19 | 54000 | 462 | 71 | 35,5 | 107 |
+| 18 | 51300 | 453 | 68,4 | 34,2 | 102,6 |
 
 En cada umbral destruye uno de los 4 muros de su sala, al azar. Al 20 % no queda ninguno y pierde el Juicio.
 

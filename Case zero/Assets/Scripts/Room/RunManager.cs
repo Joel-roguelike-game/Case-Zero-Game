@@ -11,6 +11,7 @@ using static UIBuilder;
  * Lleva al jugador del lobby a la run, y de sala en sala, con sus datos:
  * - En el lobby hay una sola puerta. Al usarla se elige la primera facción y empieza la
  *   run: hasta entonces no cuenta el tiempo ni hay nada que guardar.
+ * - En la sala inicial hay que elegir el Peligro antes de salir. Completar la run da su medalla.
  * - Al completar una sala abre varias puertas en la pared superior.
  * - La última sala de cada piso es obligatoria, con una sola puerta: supervivencia
  *   mejorada en los pisos impares y jefe en los pares. También las de descanso: la primera
@@ -52,6 +53,7 @@ public class RunManager : MonoBehaviour
 
     // Salas de cada piso. La primera del piso 1 es la inicial
     private static readonly int[] FloorSizes = { 6, 6, 7, 7, 7, 7, 7, 8 };
+    public static int FloorCount => FloorSizes.Length;
 
     // Mínimo (X) y máximo (Y) de maletines de cada piso. Aparte van los fijos: descanso, jefe y
     // supervivencia mejorada del final
@@ -94,6 +96,18 @@ public class RunManager : MonoBehaviour
     // se han derrotado desde que se empezó con ella
     public int Obsession { get; private set; }
 
+    // De 1 a DangerInfo.Max. 0 hasta elegirlo en la sala inicial
+    public int Danger { get; private set; }
+
+    public RunIcon DangerIcon { get; private set; }
+    public RunIcon ObsessionIcon { get; private set; }
+
+    // La que se acaba de ganar al terminar la run, si es mejor que la que tenía
+    public Medal? NewMedal { get; private set; }
+
+    // false si el Peligro lo ha puesto una prueba y no el jugador
+    private bool dangerChosen;
+
     // Contando las de todos los pisos. 0 en el lobby
     public int RoomNumber { get; private set; }
 
@@ -104,8 +118,9 @@ public class RunManager : MonoBehaviour
     public float RunTime { get; private set; }
     public float DamageDealt { get; private set; }
 
-    // 250 de oro son 2, y lo que sobra se pierde. Se redondea al final, con el premio ya sumado
-    public int Knowledge => Mathf.FloorToInt(stats.goldEarned * (IsRandomFaction ? 1f + RandomKnowledgeBonus : 1f) / goldPerKnowledge);
+    // 250 de oro son 2, y lo que sobra se pierde. Se redondea al final, con los premios ya sumados.
+    // El de "Aleatoria" y el del Peligro se suman entre sí, no se multiplican
+    public int Knowledge => Mathf.FloorToInt(stats.goldEarned * (1f + (IsRandomFaction ? RandomKnowledgeBonus : 0f) + DangerInfo.Current.knowledge) / goldPerKnowledge);
     public RoomCombat Combat { get; private set; }
     public bool IsChangingRoom { get; private set; }
 
@@ -189,7 +204,8 @@ public class RunManager : MonoBehaviour
         run.Combat.Cleared += run.OnRoomCleared;
         run.gameObject.AddComponent<EnemySeparation>();
         run.gameObject.AddComponent<ObsessionEffects>();
-        ObsessionHUD.Create(run);
+        run.DangerIcon = RunIcon.CreateDanger(run);
+        run.ObsessionIcon = RunIcon.CreateObsession(run, run.DangerIcon);
 
         // El lobby y la sala inicial no salen en las puertas de la run. El despacho y la escena del
         // crimen van aparte
@@ -259,6 +275,13 @@ public class RunManager : MonoBehaviour
         Faction = choice ?? FactionInfo.Roll();
     }
 
+    // La llama el tablón. Los enemigos lo leen al crearse, y en la sala inicial no hay ninguno
+    public void ChooseDanger(int danger)
+    {
+        Danger = danger;
+        dangerChosen = true;
+    }
+
     // Tras un jefe: el siguiente será el siguiente de la misma facción
     public void ContinueFaction()
     {
@@ -283,6 +306,8 @@ public class RunManager : MonoBehaviour
         RunStarted = true;
         RoomNumber = 1;
         Obsession = 0;
+        Danger = 0;
+        dangerChosen = false;
         casesFloor = 0;
         stats.LoadClass(stats.pClass);
     }
@@ -299,6 +324,16 @@ public class RunManager : MonoBehaviour
         saved = true;
         float timeBefore = SaveSystem.Current.playTime;
         int knowledgeBefore = SaveSystem.Current.knowledge;
+
+        // Muerto por un charco tras el último jefe no cuenta como completada
+        if (IsRunComplete && dangerChosen && !player.IsDead)
+        {
+            Medal medal = DangerInfo.GetMedal(Danger);
+
+            if (SaveSystem.Current.RaiseMedal(stats.pClass.name, medal))
+                NewMedal = medal;
+        }
+
         SaveSystem.AddRun(RunTime, Knowledge);
         CombatDebug.RunSaved(timeBefore + RunTime, knowledgeBefore + Knowledge);
     }
@@ -328,7 +363,7 @@ public class RunManager : MonoBehaviour
 
         int floor = GetFloor(RoomNumber, out int roomInFloor);
         return $"{Texts.Get("run.summary", FormatTime(RunTime), Kills, floor, FloorSizes.Length, roomInFloor, FloorSizes[floor - 1])}\n" +
-               $"<size=75%>{Combat.room.DisplayName}</size>\n{GetFactionText()}\n{Texts.Get("run.knowledge", "+" + Knowledge)}";
+               $"<size=75%>{Combat.room.DisplayName}</size>\n{GetFactionText()}{GetDangerText()}\n{Texts.Get("run.knowledge", "+" + Knowledge)}";
     }
 
     private string GetFactionText()
@@ -337,13 +372,16 @@ public class RunManager : MonoBehaviour
         return Texts.Get("run.faction", FactionInfo.GetName(Faction)) + bonus;
     }
 
+    private string GetDangerText() => Danger == 0 ? "" : "\n" + DangerInfo.GetTitle(Danger);
+
     /*
      * Resultado de la run, para la pantalla final.
      */
     public string GetStatistics()
     {
         string total = SaveSystem.HasSlot ? " " + Texts.Get("run.knowledgeTotal", SaveSystem.Current.knowledge) : "";
-        return $"{Texts.Get("run.statistics", $"{DamageDealt:F0}", Kills, stats.goldEarned)}\n{Texts.Get("run.knowledge", "+" + Knowledge)}{total}";
+        string medal = NewMedal == null ? "" : "\n\n" + Texts.Get("run.newMedal", Medals.GetName(NewMedal.Value));
+        return $"{Texts.Get("run.statistics", $"{DamageDealt:F0}", Kills, stats.goldEarned)}\n{Texts.Get("run.knowledge", "+" + Knowledge)}{total}{medal}";
     }
 
     public static string FormatTime(float seconds)
@@ -400,11 +438,43 @@ public class RunManager : MonoBehaviour
         return floor % 2 == 0 ? RoomPlacement.EndOfEvenFloor : RoomPlacement.EndOfOddFloor;
     }
 
-    // El de los enemigos de la sala actual
-    public int GetEnemyLevel(bool isBoss)
+    /*
+     * El de los enemigos de la sala actual. Sube poco a poco desde el primero de su piso, en la
+     * segunda sala, hasta el último, en la última sin jefe. Los del piso dependen del Peligro.
+     */
+    public int EnemyLevel
     {
-        int floor = GetFloor(RoomNumber, out int roomInFloor);
-        return SOProgression.Current.GetEnemyLevel(floor, (float)roomInFloor / FloorSizes[floor - 1], isBoss);
+        get
+        {
+            if (!SOProgression.Current.scaleEnemies)
+                return 1;
+
+            int floor = GetFloor(RoomNumber, out int roomInFloor);
+            int last = FloorSizes[floor - 1];
+
+            // Los pares acaban en un jefe, y antes del último hay además un descanso
+            if (floor % 2 == 0)
+                last -= floor == FloorCount ? 2 : 1;
+
+            Vector2Int range = DangerInfo.Current.enemyLevels[floor - 1];
+            float progress = Mathf.Clamp01((roomInFloor - 2f) / (last - 2f));
+            return Mathf.FloorToInt(Mathf.Lerp(range.x, range.y, progress) + 0.5f);
+        }
+    }
+
+    // Solo hay jefe en los pisos pares
+    public int BossLevel => SOProgression.Current.scaleEnemies ? DangerInfo.Current.bossLevels[Mathf.Max(0, (Floor / 2) - 1)] : 1;
+
+    // El de un enemigo suelto: cerca del de su sala, y nunca fuera de los de su piso
+    public int RollEnemyLevel()
+    {
+        if (!SOProgression.Current.scaleEnemies)
+            return 1;
+
+        int level = EnemyLevel;
+        int spread = SOProgression.Current.levelSpread;
+        Vector2Int range = DangerInfo.Current.enemyLevels[Floor - 1];
+        return Random.Range(Mathf.Max(range.x, level - spread), Mathf.Min(range.y, level + spread) + 1);
     }
 
 #if UNITY_EDITOR
@@ -414,6 +484,13 @@ public class RunManager : MonoBehaviour
     {
         RoomNumber = roomNumber;
         keyClueFloor = keyClue ? 0 : Floor;
+    }
+
+    // Con 0, sin elegir. No da medalla: así las pruebas no la regalan
+    public void SetDanger(int danger)
+    {
+        Danger = danger;
+        dangerChosen = false;
     }
 
     public void SetObsession(int obsession)
@@ -750,6 +827,8 @@ public class RunManager : MonoBehaviour
             door.Refuse(Texts.Get("door.closedCase"));
         else if (!RunStarted)
             GameMenu.Instance.OpenFactions(choice => LeaveLobby(choice, door.Room));
+        else if (Danger == 0)
+            door.Refuse(Texts.Get("door.noDanger"));
         else if (GetPlacement(RoomNumber) == RoomPlacement.EndOfEvenFloor)
             GameMenu.Instance.OpenFactionChange(stays => LeaveBoss(stays, door.Room));
         else

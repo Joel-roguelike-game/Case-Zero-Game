@@ -59,6 +59,11 @@ public class EnemyGladiatorAI : FallenAI
     {
         base.Awake();
         rb = GetComponent<Rigidbody2D>();
+        DangerInfo.Quicken(ref chargeTime);
+        DangerInfo.Quicken(ref lockTime);
+        DangerInfo.Quicken(ref restTime);
+        DangerInfo.Quicken(ref shootCooldown);
+        DangerInfo.Quicken(ref shootWarning);
     }
 
     private void Update()

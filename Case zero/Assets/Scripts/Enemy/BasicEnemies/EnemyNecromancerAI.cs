@@ -32,6 +32,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
         melee = GetComponent<EnemyMeleeAttack>();
         stats = GetComponent<EnemyStats>();
         health = GetComponent<EnemyHealth>();
+        DangerInfo.Quicken(ref summonTime);
     }
 
     /*

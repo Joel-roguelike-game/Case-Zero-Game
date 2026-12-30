@@ -121,6 +121,17 @@ public class WhusAI : Boss
     {
         base.Awake();
         flash = AttackFlash.Get(gameObject);
+        huntSpeed = GetDashSpeed(huntSpeed);
+        DangerInfo.Quicken(ref warningTime);
+        DangerInfo.Quicken(ref bladeCharge);
+        DangerInfo.Quicken(ref bladePause);
+        DangerInfo.Quicken(ref summonTime);
+        DangerInfo.Quicken(ref burstTime);
+        DangerInfo.Quicken(ref burstFlashTime);
+        DangerInfo.Quicken(ref beamCharge);
+        DangerInfo.Quicken(ref huntInterval);
+        DangerInfo.Quicken(ref huntParriedInterval);
+        DangerInfo.Quicken(ref huntWarning);
 
         AddAttack(Blades, (distance, last) => true, BladesRoutine);
         AddAttack(Summon, (distance, last) => !waitingForDeaths && Time.time >= nextSummon, SummonRoutine);

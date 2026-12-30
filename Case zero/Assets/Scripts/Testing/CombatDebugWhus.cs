@@ -34,7 +34,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateWhusTests() => new()
     {
         new MenuTest { name = CaseWhusFight, prepare = () => PrepareBossFight(4, 13, "Room_Whus", 6),
-            help = "Como al final del piso 4: jefe de nivel 11, y tú de nivel 13 con 12 pistas y 6 objetos al azar." },
+            help = "Como al final del piso 4: jefe de nivel 10, y tú de nivel 13 con 12 pistas y 6 objetos al azar." },
         new MenuTest { name = CaseWhusBlades, prepare = () => PrepareBoss(7f, TestWhusBlades, WhusPath),
             help = "Automática (4 s): no te muevas. Tras el destello, 7 cuchillas se abren, se frenan y vuelven." },
         new MenuTest { name = CaseWhusSummon, prepare = () => PrepareBoss(7f, TestWhusSummon, WhusPath),

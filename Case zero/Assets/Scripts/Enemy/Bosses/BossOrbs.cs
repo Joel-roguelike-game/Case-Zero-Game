@@ -38,7 +38,7 @@ public class BossOrbs : MonoBehaviour
         group.source = source;
         group.damage = damage;
         group.radius = radius;
-        group.speed = speed;
+        group.speed = speed * (1f + DangerInfo.Current.projectileSpeed);
         group.room = RunManager.Instance.Combat.area.bounds;
         group.player = GameObject.FindGameObjectWithTag("Player").GetComponent<Collider2D>();
         return group;

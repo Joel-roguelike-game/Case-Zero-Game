@@ -33,7 +33,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreatePhelTests() => new()
     {
         new MenuTest { name = CasePhelFight, prepare = () => PrepareBossFight(8, 24, "Room_Phel", 6, 32, 2, 3),
-            help = "Como al final del piso 8: jefe de nivel 19, y tú de nivel 24 con 32 pistas al azar y 6 objetos: 2 legendarios, 3 únicos y 1 al azar." },
+            help = "Como al final del piso 8: jefe de nivel 18, y tú de nivel 24 con 32 pistas al azar y 6 objetos: 2 legendarios, 3 únicos y 1 al azar." },
         new MenuTest { name = CasePhelJudgment, prepare = () => PreparePhel(new Vector2(6f, 5f), Vector2.zero, TestPhelJudgment),
             help = "Automática (7 s): avisa 3 s y ataca 3. Detrás del muro no te daña, y al salir sí." },
         new MenuTest { name = CasePhelRoots, prepare = () => PreparePhel(new Vector2(-6f, -5f), new Vector2(3f, 3f), TestPhelRoots),

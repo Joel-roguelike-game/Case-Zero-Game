@@ -254,26 +254,25 @@ public static partial class CombatDebug
         const int rolls = 5000;
         string error = null;
 
-        // Nivel de la sala y cuánto puede variar
-        foreach ((int level, int spread) in new[] { (1, 0), (2, 1), (3, 1), (9, 1), (17, 1) })
+        // Sala y niveles que pueden salir en Peligro I. En los extremos de un piso no se sale de él
+        foreach ((int room, int lowest, int highest) in new[] { (2, 1, 2), (4, 1, 3), (6, 2, 3), (22, 7, 9), (26, 8, 9) })
         {
+            SetRoomNumber(room);
             int min = int.MaxValue;
             int max = int.MinValue;
-            float average = 0f;
 
             for (int i = 0; i < rolls; i++)
             {
-                int rolled = SOProgression.Current.RollEnemyLevel(level);
+                int rolled = RunManager.Instance.RollEnemyLevel();
                 min = Mathf.Min(min, rolled);
                 max = Mathf.Max(max, rolled);
-                average += (float)rolled / rolls;
             }
 
-            if (min != level - spread || max != level + spread || Mathf.Abs(average - level) > 0.1f)
-                error ??= $"en una sala de nivel {level} salen del {min} al {max}, con media {average:F1}. Deberían ser del {level - spread} al {level + spread}";
+            if (min != lowest || max != highest)
+                error ??= $"en la sala {room} salen del {min} al {max}. Deberían ser del {lowest} al {highest}";
         }
 
-        // Los de verdad, creados como en una sala. La última del piso 4 es de nivel 9
+        // Los de verdad, creados como en una sala. La última del piso 4 es la 25, de nivel 9: el jefe es la 26
         SetRoomNumber(floorEnds[3]);
         GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"{EnemyFolder}Squishy.prefab");
         yield return RunManager.Instance.Combat.SpawnGroup(new List<GameObject> { prefab, prefab, prefab, prefab, prefab, prefab });
@@ -282,7 +281,7 @@ public static partial class CombatDebug
         foreach (EnemyCombat enemy in EnemyCombat.Alive)
             levels.Add(enemy.GetComponent<EnemyStats>().level);
 
-        if (levels.Count != 6 || levels.Exists(level => level < 8 || level > 10))
+        if (levels.Count != 6 || levels.Exists(level => level < 8 || level > 9))
             error ??= $"aparecen con niveles {ToText(levels)}";
 
         SetRoomNumber(1);

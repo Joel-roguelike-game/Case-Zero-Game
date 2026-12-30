@@ -95,7 +95,7 @@ public static partial class CombatDebug
         new TestGroup("Herrero", CreateSmithTests()),
         new TestGroup("Cajas y oro", CreateBlockTests()),
         new TestGroup("Lobby, run y guardado", CreateRunTests().Prepend(CreateTextsTest()).Prepend(CreateBindingTest()).Prepend(CreateClassInfoTest()).Concat(CreateFactionTests())),
-        new TestGroup("Obsesión", CreateObsessionTests())
+        new TestGroup("Obsesión y Peligro", CreateObsessionTests().Concat(CreateDangerTests()))
     };
 
     private static readonly List<MenuTest> menuTests = testGroups.SelectMany(group => group.tests).ToList();
@@ -612,6 +612,7 @@ public static partial class CombatDebug
 
         // Sus desventajas cambiarían las demás pruebas
         RunManager.Instance.SetObsession(0);
+        RunManager.Instance.SetDanger(1);
 
         // Otra prueba puede haberlo dejado en el último piso
         SetRoomNumber(1);
@@ -1030,6 +1031,7 @@ public static partial class CombatDebug
         AddAction(screen, "Vaciar los objetos", ref y, () => player.Items.Clear());
         AddAction(screen, "Subir un nivel", ref y, () => player.GainXp(player.XpToNextLevel - player.xP));
         AddAction(screen, "Cambiar de clase (F6)", ref y, NextClass);
+        AddAction(screen, "Siguiente medalla del personaje (se guarda)", ref y, NextMedal);
         AddAction(screen, "Siguiente arma melee (F3)", ref y, () => NextWeapon(WeaponCategory.Melee));
         AddAction(screen, "Siguiente arma a distancia (F4)", ref y, () => NextWeapon(WeaponCategory.Ranged));
         AddAction(screen, "Empezar la sala de nuevo", ref y, () =>

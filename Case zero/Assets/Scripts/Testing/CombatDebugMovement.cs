@@ -27,7 +27,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseShooterMelee, prepare = () => PrepareWeapon("Class_Levee", null, TestShooterMelee),
             help = "Automática (3 s): pegado a ti golpea con la mitad de daño, sin disparar, y después se aleja." },
         new MenuTest { name = CaseBruiserMiss, prepare = () => PrepareWeapon("Class_Levee", null, TestBruiserMiss),
-            help = "Automática (5 s): si falla el golpe está 1 s quieto. Si acierta, sigue persiguiendo." }
+            help = "Automática (5 s): si falla el golpe está de 1 a 2,5 s quieto. Si acierta, sigue persiguiendo." }
     };
 
     private static void PrepareMovementFight()
@@ -183,7 +183,7 @@ public static partial class CombatDebug
         float rest = 0f;
         yield return WatchStill(bruiser, 3f, time => rest = time);
         string error = LostHealth > 0f ? "te da aunque te hayas alejado"
-            : Mathf.Abs(rest - 1f) > 0.15f ? $"está quieto {rest:F2} s y debería ser 1" : null;
+            : rest < 0.85f || rest > 2.65f ? $"está quieto {rest:F2} s y debería ser de 1 a 2,5" : null;
 
         yield return WaitUntil(() => LostHealth > 0f, 4f);
 

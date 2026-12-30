@@ -73,7 +73,7 @@ public class ClassDetails : MonoBehaviour
         return details;
     }
 
-    public void Open(SOPlayerClass c, Medal medal)
+    public void Open(SOPlayerClass c, Medal? medal)
     {
         shown = c;
         title.text = c.DisplayName;
@@ -504,11 +504,8 @@ public class ClassDetails : MonoBehaviour
 
         public void Show(Medal? medal)
         {
-            icon.enabled = medal != null;
+            Medals.Show(icon, medal);
             border.color = medal != null ? Medals.GetColor(medal.Value) : MenuLayout.LineColor;
-
-            if (medal != null)
-                icon.sprite = Medals.GetSprite(medal.Value);
         }
     }
 

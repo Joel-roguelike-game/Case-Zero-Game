@@ -1,17 +1,17 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UIBuilder;
 
 /*
- * ObsessionHUD
+ * RunIcon
  *
- * Cuadrado rojo con el número romano de la Obsesión, debajo del objetivo de la sala. Con el ratón
- * encima 1 s, y sin atacar, se leen sus efectos. Sin Obsesión no se ve.
- *
- * Lo crea RunManager.
+ * Cuadrado con un número romano, debajo del objetivo de la sala. Con el ratón encima 1 s, y sin
+ * atacar, se leen sus efectos. Hay dos, y los crea RunManager: el morado del Peligro, que no sale en
+ * el I, y el rojo de la Obsesión, que no sale sin ella y se pone a la izquierda del otro.
  */
-public class ObsessionHUD : MonoBehaviour
+public class RunIcon : MonoBehaviour
 {
     // La del panel de los objetos: por encima del texto de la sala y por debajo de los menús
     private const int SortingOrder = 55;
@@ -21,11 +21,20 @@ public class ObsessionHUD : MonoBehaviour
     private const float Right = 30f;
     private const float Top = 170f;
     private const float IconSize = 64f;
+    private const float IconGap = 12f;
     private const float PanelWidth = 640f;
     private const float PanelMargin = 24f;
     private static readonly Color PanelColor = new Color(0.07f, 0.07f, 0.1f, 0.96f);
 
-    private RunManager run;
+    // De dónde salen el nivel que toca, su número y su texto. Con nivel 0 no se ve
+    private Func<int> getLevel;
+    private Func<int, string> getNumber;
+    private Func<int, string> getSummary;
+    private Color color;
+
+    // El que tiene a la derecha, o null
+    private RunIcon neighbour;
+
     private WeaponHandler weapons;
     private RectTransform icon;
     private TextMeshProUGUI number;
@@ -39,10 +48,24 @@ public class ObsessionHUD : MonoBehaviour
     public string Number => icon.gameObject.activeSelf ? number.text : "";
     public string Details => details.text;
 
-    public static ObsessionHUD Create(RunManager run)
+    public static RunIcon CreateDanger(RunManager run)
     {
-        ObsessionHUD hud = new GameObject("ObsessionHUD").AddComponent<ObsessionHUD>();
-        hud.run = run;
+        return Create("DangerIcon", DangerInfo.MainColor, null, () => run.Danger > 1 ? run.Danger : 0, DangerInfo.GetRoman, DangerInfo.GetSummary);
+    }
+
+    public static RunIcon CreateObsession(RunManager run, RunIcon neighbour)
+    {
+        return Create("ObsessionIcon", ObsessionInfo.MainColor, neighbour, () => run.Obsession, ObsessionInfo.GetRoman, ObsessionInfo.GetSummary);
+    }
+
+    private static RunIcon Create(string name, Color color, RunIcon neighbour, Func<int> getLevel, Func<int, string> getNumber, Func<int, string> getSummary)
+    {
+        RunIcon hud = new GameObject(name).AddComponent<RunIcon>();
+        hud.color = color;
+        hud.neighbour = neighbour;
+        hud.getLevel = getLevel;
+        hud.getNumber = getNumber;
+        hud.getSummary = getSummary;
         hud.weapons = GameObject.FindGameObjectWithTag("Player").GetComponent<WeaponHandler>();
         hud.Build();
         return hud;
@@ -50,8 +73,14 @@ public class ObsessionHUD : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (run.Obsession != shownLevel || textVersion != Texts.Version)
-            Refresh(run.Obsession);
+        int level = getLevel();
+
+        if (level != shownLevel || textVersion != Texts.Version)
+            Refresh(level);
+
+        // Sin el de al lado, ocupa su sitio
+        float shift = neighbour != null && neighbour.getLevel() > 0 ? IconSize + IconGap : 0f;
+        icon.anchoredPosition = new Vector2(-Right - shift, -Top);
 
         // Tiempo real: la cámara lenta de un parry no debe alargar la espera
         if (!IsHovered())
@@ -71,8 +100,8 @@ public class ObsessionHUD : MonoBehaviour
         shownLevel = level;
         textVersion = Texts.Version;
         icon.gameObject.SetActive(level > 0);
-        number.text = ObsessionInfo.GetRoman(level);
-        details.text = ObsessionInfo.GetSummary(level);
+        number.text = level > 0 ? getNumber(level) : "";
+        details.text = level > 0 ? getSummary(level) : "";
 
         // La altura, según lo que ocupa el texto
         float height = details.GetPreferredValues(details.text, PanelWidth - (PanelMargin * 2f), 0f).y;
@@ -85,7 +114,7 @@ public class ObsessionHUD : MonoBehaviour
 
         icon = CreateRect("Icon", transform);
         Place(icon, Vector2.one, new Vector2(-Right, -Top), Vector2.one * IconSize);
-        AddImage(icon, ObsessionInfo.MainColor);
+        AddImage(icon, color);
         AddBorder(icon);
 
         RectTransform label = CreateRect("Number", icon);
@@ -93,9 +122,9 @@ public class ObsessionHUD : MonoBehaviour
         number = AddText(label, 38f, TextAlignmentOptions.Center);
 
         panel = CreateRect("Panel", transform);
-        Place(panel, Vector2.one, new Vector2(-Right, -Top - IconSize - 12f), new Vector2(PanelWidth, 100f));
+        Place(panel, Vector2.one, new Vector2(-Right, -Top - IconSize - IconGap), new Vector2(PanelWidth, 100f));
         SetRounded(AddImage(panel, PanelColor));
-        AddBorder(panel).color = ObsessionInfo.MainColor;
+        AddBorder(panel).color = color;
 
         RectTransform text = CreateRect("Details", panel);
         Stretch(text);

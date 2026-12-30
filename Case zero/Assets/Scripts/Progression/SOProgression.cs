@@ -53,11 +53,7 @@ public class SOProgression : ScriptableObject
     [Header("Enemigos")]
     [Tooltip("Desactivado, todos son de nivel 1. Para comparar.")]
     public bool scaleEnemies = true;
-    [Tooltip("Nivel de los enemigos al acabar cada piso. Suben poco a poco, sala a sala.")]
-    public int[] floorLevels = { 3, 5, 7, 9, 11, 13, 15, 17 };
-    [Tooltip("Niveles del jefe por encima de los enemigos de su piso.")]
-    public int bossExtraLevels = 2;
-    [Tooltip("Cada enemigo puede tener hasta estos niveles más o menos que los de su sala.")]
+    [Tooltip("Cada enemigo puede tener hasta estos niveles más o menos que los de su sala, sin salirse de los de su piso (DangerInfo).")]
     public int levelSpread = 1;
     [Tooltip("Por cuánto se multiplica la experiencia de los enemigos que no son jefes. Con menos salas, más.")]
     [Min(0f)] public float normalEnemyXp = 1.2f;
@@ -123,8 +119,8 @@ public class SOProgression : ScriptableObject
         new ClueData(StatType.RangedDamage, Ranges(3.8f, 5.2f, 5.3f, 6.7f, 6.8f, 8.2f, 8.3f, 10.4f, 10.5f)),
         new ClueData(StatType.MaxStamina, Ranges(5.3f, 7.4f, 7.5f, 9.7f, 9.8f, 11.9f, 12f, 14.9f, 15f)),
         new ClueData(StatType.StaminaRegen, Ranges(3f, 4.4f, 4.5f, 5.9f, 6f, 7.4f, 7.5f, 9.7f, 9.8f)) { shownScale = 10f, shownUnit = " /s" },
-        new ClueData(StatType.MeleeSpeed, Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
-        new ClueData(StatType.RangedSpeed, Ranges(1.5f, 2.5f, 2.6f, 3.7f, 3.8f, 4.8f, 4.9f, 6.7f, 6.8f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.MeleeSpeed, Ranges(1.9f, 3.2f, 3.3f, 4.7f, 4.8f, 6f, 6.1f, 8.4f, 8.5f)) { shownScale = 100f, shownUnit = " %" },
+        new ClueData(StatType.RangedSpeed, Ranges(1.9f, 3.2f, 3.3f, 4.7f, 4.8f, 6f, 6.1f, 8.4f, 8.5f)) { shownScale = 100f, shownUnit = " %" },
         new ClueData(StatType.CritChance, Ranges(2.5f, 4.1f, 4.2f, 5.7f, 5.8f, 7.4f, 7.5f, 9.9f, 10f)) { addsPoints = true, shownUnit = " %" },
         new ClueData(StatType.CritDamage, Ranges(6.3f, 9.3f, 9.4f, 12.4f, 12.5f, 15.5f, 15.6f, 19.9f, 20f)) { addsPoints = true, shownUnit = " %" },
         new ClueData(StatType.MoveSpeed, Ranges(1.1f, 1.8f, 1.9f, 2.5f, 2.6f, 3.3f, 3.4f, 4.4f, 4.5f)),
@@ -158,30 +154,6 @@ public class SOProgression : ScriptableObject
     // =========================
     // ENEMIGOS
     // =========================
-
-    /*
-     * progress va de 0, al empezar el piso, a 1, en su última sala.
-     */
-    public int GetEnemyLevel(int floor, float progress, bool isBoss)
-    {
-        if (!scaleEnemies)
-            return 1;
-
-        int start = floor > 1 ? floorLevels[floor - 2] : 1;
-        int end = floorLevels[floor - 1];
-        int level = Mathf.FloorToInt(Mathf.Lerp(start, end, progress) + 0.5f);
-        return isBoss ? level + bossExtraLevels : level;
-    }
-
-    /*
-     * Nivel de un enemigo suelto a partir del de su sala. Cerca del nivel 1 varía menos, lo
-     * mismo hacia arriba que hacia abajo: así la media sigue siendo la de la sala.
-     */
-    public int RollEnemyLevel(int roomLevel)
-    {
-        int spread = Mathf.Min(levelSpread, roomLevel - 1);
-        return roomLevel + UnityEngine.Random.Range(-spread, spread + 1);
-    }
 
     // Por cuánto se multiplica la vida de nivel 1
     public float GetHealthMultiplier(int level)
@@ -283,7 +255,7 @@ public class SOProgression : ScriptableObject
         if (floor < firstItemFloors[(int)rarity])
             return 0f;
 
-        float progress = (floor - 1f) / (floorLevels.Length - 1f);
+        float progress = (floor - 1f) / (RunManager.FloorCount - 1f);
         return Mathf.Lerp(firstItemChances[(int)rarity], lastItemChances[(int)rarity], progress);
     }
 

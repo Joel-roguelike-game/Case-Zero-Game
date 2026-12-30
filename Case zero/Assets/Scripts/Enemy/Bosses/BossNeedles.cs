@@ -54,7 +54,7 @@ public class BossNeedles : MonoBehaviour
         group.source = source;
         group.damage = damage;
         group.size = size;
-        group.speed = speed;
+        group.speed = speed * (1f + DangerInfo.Current.projectileSpeed);
         group.firstLaunch = Time.time + charge;
         return group;
     }

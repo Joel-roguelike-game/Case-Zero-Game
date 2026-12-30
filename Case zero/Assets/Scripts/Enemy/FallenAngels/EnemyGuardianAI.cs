@@ -71,6 +71,16 @@ public class EnemyGuardianAI : FallenAI
     private SpriteRenderer shield;
     private SpriteRenderer strip;
 
+    protected override void Awake()
+    {
+        base.Awake();
+        DangerInfo.Quicken(ref protectWarning);
+        DangerInfo.Quicken(ref protectCooldown);
+        DangerInfo.Quicken(ref counterDelay);
+        DangerInfo.Quicken(ref thrustWarning);
+        DangerInfo.Quicken(ref thrustCooldown);
+    }
+
     private void Update()
     {
         if (busy)

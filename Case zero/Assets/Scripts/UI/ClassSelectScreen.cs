@@ -11,8 +11,7 @@ using static UIBuilder;
  *
  * Elección de personaje, según el boceto de Joel: 12 huecos en 3 filas. Los que aún no tienen
  * personaje salen como desconocidos y no se pueden pulsar. GameMenu la abre y la cierra.
- * TEMPORAL: la medalla es de prueba (Medals.GetTest), y la investigación sale siempre a cero
- * porque todavía no existe.
+ * TEMPORAL: la investigación sale siempre a cero porque todavía no existe.
  */
 public static class ClassSelectScreen
 {
@@ -34,9 +33,14 @@ public static class ClassSelectScreen
     private static readonly Color UnknownColor = new Color(0.09f, 0.09f, 0.12f);
     private static readonly Color DimColor = new Color(0.48f, 0.48f, 0.54f);
 
-    // screen ya tiene el fondo y el título
-    public static void Build(RectTransform screen, List<SOPlayerClass> classes, Color buttonColor, Action<SOPlayerClass> onView, UnityAction onBack, UnityAction onSaves, UnityAction onQuit)
+    /*
+     * screen ya tiene el fondo y el título. Devuelve el hueco de la medalla de cada personaje, en el
+     * orden de classes: dependen del archivo de guardado, que aún no se ha elegido.
+     */
+    public static List<Image> Build(RectTransform screen, List<SOPlayerClass> classes, Color buttonColor, Action<SOPlayerClass> onView, UnityAction onBack, UnityAction onSaves, UnityAction onQuit)
     {
+        List<Image> medals = new();
+
         for (int i = 0; i < Columns * Rows; i++)
         {
             RectTransform card = CreateRect(i < classes.Count ? classes[i].name : "Unknown" + i, screen);
@@ -45,7 +49,7 @@ public static class ClassSelectScreen
             Place(card, Center, new Vector2(x, y), CardSize);
 
             if (i < classes.Count)
-                FillCard(card, classes[i], Medals.GetTest(i), buttonColor, onView);
+                medals.Add(FillCard(card, classes[i], buttonColor, onView));
             else
                 FillUnknown(card);
         }
@@ -54,9 +58,10 @@ public static class ClassSelectScreen
         AddBottomButton(screen, "Saves", Texts.Get("classes.changeSave"), 0, buttonColor, onSaves);
         AddBottomButton(screen, "Quit", Texts.Get("classes.quit"), 1, buttonColor, onQuit);
         AddKey(screen.Find("Back"), new Vector2(1f, 0.5f), new Vector2(-16f, 0f), Texts.Get("key.escape"));
+        return medals;
     }
 
-    private static void FillCard(RectTransform card, SOPlayerClass c, Medal medal, Color buttonColor, Action<SOPlayerClass> onView)
+    private static Image FillCard(RectTransform card, SOPlayerClass c, Color buttonColor, Action<SOPlayerClass> onView)
     {
         AddButton(card, "", 20f, buttonColor, () => onView(c));
         TextMeshProUGUI title = AddLabel(card, "Name", new Rect(Padding, 12f, 130f, 42f), 38f, TextAlignmentOptions.Left);
@@ -67,7 +72,7 @@ public static class ClassSelectScreen
         FitInOneLine(research, 18f);
         research.text = Texts.Get("classes.research", 0, MaxResearch);
 
-        Medals.AddIcon(card, Vector2.one, new Vector2(-14f, -12f), new Vector2(60f, 44f)).sprite = Medals.GetSprite(medal);
+        Image medal = Medals.AddIcon(card, Vector2.one, new Vector2(-14f, -12f), new Vector2(60f, 44f));
 
         // Mientras no tenga foto, su inicial
         RectTransform photo = AddPhoto(card);
@@ -92,6 +97,7 @@ public static class ClassSelectScreen
         style.fontSizeMin = 18f;
         style.fontSizeMax = 29f;
         style.text = c.Style;
+        return medal;
     }
 
     private static void FillUnknown(RectTransform card)

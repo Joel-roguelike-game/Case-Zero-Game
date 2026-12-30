@@ -32,8 +32,8 @@ public static partial class CombatDebug
         [StatType.RangedDamage] = new[] { 3.8f, 5.3f, 6.8f, 8.3f, 10.5f },
         [StatType.MaxStamina] = new[] { 5.3f, 7.5f, 9.8f, 12f, 15f },
         [StatType.StaminaRegen] = new[] { 3f, 4.5f, 6f, 7.5f, 9.8f },
-        [StatType.MeleeSpeed] = new[] { 1.5f, 2.6f, 3.8f, 4.9f, 6.8f },
-        [StatType.RangedSpeed] = new[] { 1.5f, 2.6f, 3.8f, 4.9f, 6.8f },
+        [StatType.MeleeSpeed] = new[] { 1.9f, 3.3f, 4.8f, 6.1f, 8.5f },
+        [StatType.RangedSpeed] = new[] { 1.9f, 3.3f, 4.8f, 6.1f, 8.5f },
         [StatType.CritChance] = new[] { 2.5f, 4.2f, 5.8f, 7.5f, 10f },
         [StatType.CritDamage] = new[] { 6.3f, 9.4f, 12.5f, 15.6f, 20f },
         [StatType.MoveSpeed] = new[] { 1.1f, 1.9f, 2.6f, 3.4f, 4.5f },
@@ -49,7 +49,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseLevels, prepare = PrepareLevels,
             help = "Automática: sube a Levee al nivel 3 y después al 30. Mira la barra de experiencia." },
         new MenuTest { name = CaseEnemyLevels, prepare = PrepareEnemyLevels,
-            help = "Automática: nivel, vida, daño y firmeza en los 8 pisos." },
+            help = "Automática: nivel en los 8 pisos con cada Peligro, y vida, daño y firmeza en el I." },
         new MenuTest { name = CaseEnemyXp, prepare = PrepareEnemyXp,
             help = "Automática (4 s): mata a un enemigo de cada tipo a nivel 5, y a un invocado." },
         new MenuTest { name = CaseClueChances, prepare = PrepareClueChances,
@@ -124,43 +124,35 @@ public static partial class CombatDebug
 
     private static void PrepareEnemyLevels()
     {
-        // Al acabar cada piso
+        // Al acabar cada piso, en Peligro I
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
         float[] bruiserHealth = { 75.6f, 143f, 222.6f, 329.9f, 465.1f, 623.1f, 792.1f, 954.1f };
         Dictionary<int, float> bossHealth = new() { [7] = 5006f, [11] = 10464f, [15] = 17821f, [19] = 24459f };
 
         PrepareRoom();
         RunManager run = RunManager.Instance;
-        string error = run.GetEnemyLevel(false) != 1 ? $"la run empieza con enemigos de nivel {run.GetEnemyLevel(false)}" : null;
+        string error = null;
 
-        int previous = 1;
-
-        for (int number = 1; number <= floorEnds[^1]; number++)
+        for (int danger = 1; danger <= DangerInfo.Max; danger++)
         {
-            SetRoomNumber(number);
-            int level = run.GetEnemyLevel(false);
-
-            if (level < previous || level > previous + 1)
-                error ??= $"de la sala {number - 1} a la {number} pasan del nivel {previous} al {level}";
-
-            previous = level;
+            run.SetDanger(danger);
+            error ??= FindLevelError(danger);
         }
+
+        run.SetDanger(1);
 
         EnemyStats bruiser = SpawnStillEnemy("Bruiser").GetComponent<EnemyStats>();
 
         for (int i = 0; i < levels.Length; i++)
         {
-            SetRoomNumber(floorEnds[i]);
-            int level = run.GetEnemyLevel(false);
+            int level = levels[i];
             bruiser.InitializeFromLevel(level);
 
-            // 7,5 de daño y 50 de firmeza a nivel 1
+            // 7,5 de daño y 25 de firmeza a nivel 1
             float damage = 7.5f * (1f + (0.12f * (level - 1)));
-            float stability = 50f * (1f + (0.03f * (level - 1)));
+            float stability = 25f * (1f + (0.03f * (level - 1)));
 
-            if (level != levels[i] || run.GetEnemyLevel(true) != level + 2)
-                error ??= $"al acabar el piso {i + 1} son de nivel {level} y el jefe, {run.GetEnemyLevel(true)}. Deberían ser {levels[i]} y {levels[i] + 2}";
-            else if (Mathf.Abs(bruiser.baseHealth - bruiserHealth[i]) > 1f)
+            if (Mathf.Abs(bruiser.baseHealth - bruiserHealth[i]) > 1f)
                 error ??= $"el Bruiser de nivel {level} tiene {bruiser.baseHealth:F0} de vida y debería tener {bruiserHealth[i]:F0}";
             else if (!Same(bruiser.baseDamage, damage) || !Same(bruiser.baseStability, stability))
                 error ??= $"el Bruiser de nivel {level} tiene {bruiser.baseDamage:F1} de daño y {bruiser.baseStability:F1} de firmeza, y deberían ser {damage:F1} y {stability:F1}";
@@ -176,7 +168,71 @@ public static partial class CombatDebug
 
         SetRoomNumber(1);
         RemoveEnemies();
-        Report(CaseEnemyLevels, error, "de nivel 1 a 17, y los jefes, 2 más");
+        Report(CaseEnemyLevels, error, "los 8 pisos y los 4 jefes, bien en los 5 Peligros");
+    }
+
+    /*
+     * Las tablas de Joel, escritas otra vez. De cada piso, el primer nivel y el último; aparte, los
+     * jefes. Entre una sala y la siguiente nunca bajan, y ningún enemigo se sale de su piso.
+     */
+    private static string FindLevelError(int danger)
+    {
+        string floors = danger switch
+        {
+            1 => "1-3 3-5 5-7 7-9 9-11 11-13 13-15 15-17",
+            2 => "2-4 4-6 6-8 8-10 10-12 12-14 14-16 16-18",
+            3 => "3-5 5-7 7-9 9-11 11-13 13-16 16-19 19-21",
+            4 => "4-6 6-8 8-10 10-13 13-15 15-18 18-20 21-23",
+            _ => "5-7 7-10 10-13 13-16 16-20 20-23 23-26 26-28"
+        };
+        int[] bosses = danger switch
+        {
+            1 => new[] { 6, 10, 14, 18 },
+            2 => new[] { 8, 12, 16, 20 },
+            3 => new[] { 9, 13, 18, 22 },
+            4 => new[] { 10, 15, 20, 25 },
+            _ => new[] { 12, 18, 25, 30 }
+        };
+        RunManager run = RunManager.Instance;
+        string[] ranges = floors.Split(' ');
+        int previous = 0;
+
+        for (int i = 0; i < ranges.Length; i++)
+        {
+            int first = i == 0 ? 1 : floorEnds[i - 1] + 1;
+            int min = int.MaxValue;
+            int max = 0;
+            int rolledMin = int.MaxValue;
+            int rolledMax = 0;
+
+            for (int number = first; number <= floorEnds[i]; number++)
+            {
+                SetRoomNumber(number);
+                int level = run.EnemyLevel;
+
+                if (level < previous)
+                    return $"Peligro {danger}: de la sala {number - 1} a la {number} bajan del nivel {previous} al {level}";
+
+                previous = level;
+                min = Mathf.Min(min, level);
+                max = Mathf.Max(max, level);
+
+                for (int roll = 0; roll < 100; roll++)
+                {
+                    int rolled = run.RollEnemyLevel();
+                    rolledMin = Mathf.Min(rolledMin, rolled);
+                    rolledMax = Mathf.Max(rolledMax, rolled);
+                }
+            }
+
+            if ($"{min}-{max}" != ranges[i] || $"{rolledMin}-{rolledMax}" != ranges[i])
+                return $"Peligro {danger}, piso {i + 1}: salas de nivel {min}-{max} y enemigos de {rolledMin}-{rolledMax}. Deberían ser {ranges[i]}";
+
+            if (i % 2 == 1 && run.BossLevel != bosses[i / 2])
+                return $"Peligro {danger}, piso {i + 1}: el jefe es de nivel {run.BossLevel} y debería ser {bosses[i / 2]}";
+        }
+
+        return null;
     }
 
     private static void PrepareEnemyXp()

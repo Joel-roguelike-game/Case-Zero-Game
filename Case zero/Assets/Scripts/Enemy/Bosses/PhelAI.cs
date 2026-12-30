@@ -130,6 +130,18 @@ public class PhelAI : Boss
     {
         base.Awake();
         flash = AttackFlash.Get(gameObject);
+        chargeSpeed = GetDashSpeed(chargeSpeed);
+        DangerInfo.Quicken(ref judgmentCharge);
+        DangerInfo.Quicken(ref rootInterval);
+        DangerInfo.Quicken(ref rootWarning);
+        DangerInfo.Quicken(ref rootPause);
+        DangerInfo.Quicken(ref antlerCharge);
+        DangerInfo.Quicken(ref treeWarning);
+        DangerInfo.Quicken(ref chargeWarning);
+        DangerInfo.Quicken(ref arcWarning);
+        DangerInfo.Quicken(ref waveCharge);
+        DangerInfo.Quicken(ref waveShortGap);
+        DangerInfo.Quicken(ref waveLongGap);
 
         // Sin muros no habría dónde cubrirse
         AddAttack(Judgment, (distance, last) => Phase < Gates.Length && RoomMap.Current.Obstacles.Count > 0, JudgmentRoutine);

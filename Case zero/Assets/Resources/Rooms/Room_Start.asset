@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f43c6ac64d0b8e25a234a6ddbac848a5, type: 3}
+  m_Script: {fileID: 11500000, guid: 2d99ad71384145c9afb42de755d8ba58, type: 3}
   m_Name: Room_Start
-  m_EditorClassIdentifier: Assembly-CSharp::SORoomSafe
+  m_EditorClassIdentifier: Assembly-CSharp::SORoomStart
   doorColor: {r: 0.5, g: 0.5, b: 0.55, a: 1}
   startDelay: 1.5
   warningTime: 1.3

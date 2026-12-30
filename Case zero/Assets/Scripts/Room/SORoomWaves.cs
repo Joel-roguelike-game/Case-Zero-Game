@@ -53,7 +53,7 @@ public class SORoomWaves : SORoom
             if (i > 0)
                 yield return new WaitForSeconds(timeBetweenWaves);
 
-            List<GameObject> enemies = SOEnemyGroups.Current.Pick(sizes[i]);
+            List<GameObject> enemies = SOEnemyGroups.Current.PickWave(sizes[i]);
             CombatDebug.WaveStarted(i + 1);
             yield return room.SpawnGroup(enemies);
             CombatDebug.WaveSpawned(i + 1, sizes[i], enemies);

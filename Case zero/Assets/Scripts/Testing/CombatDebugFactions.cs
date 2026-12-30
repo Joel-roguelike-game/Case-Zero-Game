@@ -50,6 +50,7 @@ public static partial class CombatDebug
     private static (int knowledge, float focus) StartTestRun()
     {
         RunManager.Instance.BeginRun();
+        RunManager.Instance.SetDanger(1);
         player.currentFocus = 0f;
         player.GainFocus(20f);
 
@@ -62,7 +63,7 @@ public static partial class CombatDebug
 
     private static int GetExpectedKnowledge(int gold)
     {
-        return (int)(gold * (RunManager.Instance.IsRandomFaction ? 1.25f : 1f) / 100f);
+        return (int)(gold * (1f + (RunManager.Instance.IsRandomFaction ? 0.25f : 0f) + DangerInfo.Current.knowledge) / 100f);
     }
 
     // Al entrar en la sala inicial desde el lobby

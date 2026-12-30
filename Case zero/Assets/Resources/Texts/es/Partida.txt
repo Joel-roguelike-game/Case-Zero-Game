@@ -28,6 +28,7 @@ objective.boss = Derrota al jefe
 objective.bossDefeated = Jefe derrotado
 objective.door = Elige una puerta
 objective.lobby = Comienza el descenso
+objective.danger = Elige el peligro en el tablón
 
 # ---------- Salas. Es lo que se lee en las puertas ----------
 room.Basic = Combate
@@ -45,6 +46,7 @@ room.Whus = Enfrentar a Whus
 
 # Otras puertas
 door.closedCase = Abre el maletín
+door.noDanger = Elige antes el peligro
 door.finish = Terminar descenso
 door.start = Comenzar descenso
 
@@ -60,6 +62,7 @@ enemy.FallenGuardian = Guardián caído
 enemy.FallenDivinity = Divinidad
 
 # ---------- Personas y cosas de las salas ----------
+place.board = Tablón del caso
 place.case = Maletín
 place.caseGold = +{0} de oro
 place.classChanger = Cambiar de personaje
@@ -86,6 +89,32 @@ run.statistics =
 | Oro conseguido: {2}
 run.knowledge = Conocimiento: {0}
 run.knowledgeTotal = (total: {0})
+# {0} es bronce, plata...
+run.newMedal = Has conseguido la medalla de {0}
+
+# ---------- Peligro: la dificultad, que se elige en el tablón ----------
+danger.screen = Tablón del caso
+danger.subtitle = Elige el peligro de este descenso. Al completarlo ganas su medalla.
+# {0} es I, II, III, IV o V
+danger.title = Peligro {0}
+danger.normal = Las ruinas, tal como las conoces.
+# {0} y {1}, los niveles del principio y del final. {2}, el del último jefe
+danger.levels = - Los enemigos van del nivel {0} al {1}. El último jefe es de nivel {2}.
+danger.stats = - Los enemigos tienen un {0} % más de vida y un {1} % más de daño.
+danger.speed = - Se mueven un {0} % más rápido.
+danger.projectiles = - Sus proyectiles van un {0} % más rápido.
+danger.attackSpeed = - Atacan un {0} % más rápido.
+danger.knowledge = Ganas un {0} % más de *Conocimiento*.
+# {0} es la medalla y {1}, el personaje
+danger.locked = Bloqueado. Consigue la medalla de {0} con {1}.
+danger.chosen = Elegido
+danger.back = Cerrar
+
+medal.Bronze = bronce
+medal.Silver = plata
+medal.Gold = oro
+medal.Diamond = diamante
+medal.Ruby = rubí
 
 # ---------- Elegir facción ----------
 faction.title = Elige facción

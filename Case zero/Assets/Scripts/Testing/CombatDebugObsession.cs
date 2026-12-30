@@ -59,7 +59,7 @@ public static partial class CombatDebug
         while (run.IsChangingRoom)
             yield return null;
 
-        ObsessionHUD hud = Object.FindFirstObjectByType<ObsessionHUD>();
+        RunIcon hud = run.ObsessionIcon;
         string error = null;
 
         if (run.Combat.room is not SORoomRest || run.Floor != 3)

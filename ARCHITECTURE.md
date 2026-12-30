@@ -609,7 +609,7 @@ Golpe canalizado de Bruiser, Trapper, Necromancer y Shooter. Ataca por su cuenta
 - Al terminar, daña al jugador si alguna parte de él está dentro: se comprueban su centro, sus esquinas y su punto más cercano.
 - Si hace daño por contacto mientras canaliza, pierde el golpe.
 - Entre dos golpes espera al menos recoveryTime (0,5 s), aunque falle.
-- Si no hace daño, por distancia, dash o invulnerabilidad, IsResting vale true durante missRestTime y no se mueve ni golpea. 1 s en el Bruiser y 0 en los demás.
+- Si no hace daño, por distancia, dash o invulnerabilidad, IsResting vale true durante un rato al azar entre los dos valores de missRestTime, y no se mueve ni golpea. De 1 a 2,5 s en el Bruiser y 0 en los demás.
 - damageMultiplier es la parte del daño que hace: 0,5 en el Shooter y 1 en los demás.
 - IsBlocked lo pone la IA para que no empiece un golpe, como el Shooter mientras apunta o se aleja.
 
@@ -773,7 +773,7 @@ SORoom (ScriptableObject abstracto) tiene los datos comunes de una sala: nombre 
 - **SORoomWaves (combate):** sortea cuántos enemigos (enemyCount, o upgradedCount con HasExtraCase) y una forma (shapes, o upgradedShapes), que es una lista de pesos con uno por oleada. Su propio Split() reparte los enemigos según esos pesos. Para cambiar cuántas oleadas hay o su tamaño basta con el asset Room_Basic. Marca y crea una oleada, espera a que EnemyCombat.Alive quede vacío, descansa timeBetweenWaves y sigue con la siguiente. Es la única sala con CanRepeat: puede salir después de sí misma.
 - **SORoomSurvival (supervivencia):** elige al azar una Option (duración e intervalo), reparte enemyCount entre los grupos que caben en ese tiempo (GetGroupCount), lanza uno en cada intervalo y, al acabar el tiempo, llama a KillAll(). Sin enemigos vivos ni grupos por aparecer (RoomCombat.IsSpawning), el contador salta al siguiente grupo o al final. Con HasExtraCase ejecuta la sala de upgraded, sin cambiar de nombre.
 - **SORoomCrimeScene (escena del crimen):** crea un grupo en cada zona (Zone) de su forma con RoomCombat.CreateEnemy() y lo duerme con EnemySleep.Sleep(), menos a los Necromancer. Crea también CrimeDarkness. Si en el centro de la zona hay un sitio de caja, se colocan en corro. Termina cuando EnemyCombat.Alive queda vacío.
-- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. Tal cual es la sala inicial. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
+- **SORoomSafe (sin enemigos):** coloca sus objetos con CreateContent() y termina al momento, así que las puertas se abren al entrar. SORoomStart, la inicial, añade el tablón del Peligro. SORoomLobby añade el cubo de cambiar de personaje y SORoomRest, el vendedor, el doctor y, si Blacksmith.CanEvolve(), el herrero. SORoomOffice (despacho) coloca de minBlocks a maxBlocks cajas.
 - **SORoomBoss (jefe):** crea bossPrefab y termina cuando muere. KillAll() mata a los esbirros que queden.
 
 placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOddFloor y EndOfEvenFloor, solo como última sala de un piso impar o par; Rest, solo donde toca descanso. RunManager.GetPlacement() dice cuál toca.
@@ -781,7 +781,7 @@ placement dice en qué parte de un piso puede salir: Anywhere, al azar; EndOfOdd
 ClearedText es el texto que se lee con las puertas abiertas.
 
 RoomCombat (carpeta Room) ejecuta la sala actual y ofrece lo que necesitan todas:
-- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. SOProgression.RollEnemyLevel() varía el nivel de cada uno hasta levelSpread (1) alrededor de RunManager.GetEnemyLevel(); los jefes tienen justo ese. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
+- SpawnGroup(): elige las posiciones, dentro de la sala y a 7 o más del jugador, las marca en el suelo durante warningTime (1,3 s) y crea los enemigos. RunManager.RollEnemyLevel() da el nivel de cada uno, y RunManager.BossLevel, el de un jefe. Con summonedLevel, los de un jefe: con ese nivel y sin recompensa.
 - ShareFocus(unidades): sortea el focus de la sala (SORoom.focusRange, o caseFocusRange con HasExtraCase) y lo divide entre las unidades de todos los que van a salir. Lo llaman SORoomWaves, SORoomSurvival y SORoomCrimeScene antes de crear a nadie: una sala nueva con enemigos debe hacerlo también. Sin reparto, cada unidad vale DefaultFocusPerUnit.
 - SetStatus(): texto de arriba a la derecha.
 - SetRoom(): cambia de sala y elige su forma con SORoom.PickLayout(): una de largeLayouts si da maletín, o a veces sin él (largeChance), y si no, una de layouts. Por eso HasExtraCase se pone antes. Siempre antes de colocar al jugador y de StartRoom().
@@ -803,7 +803,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 
 ### Grupos de enemigos: SOEnemyGroups y EnemySleep
 
-- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. Si el tamaño pasa del mayor de la lista, junta varios, partidos al azar en trozos de 3 (MinPart) o más. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo. Un grupo con minObsession mayor que 0 solo sale contra su faction y desde ese nivel, con probabilidad factionChance. De los que tienen oncePerWave, solo uno en cada Pick().
+- **SOEnemyGroups** (Resources/EnemyGroups): la lista de grupos que pueden salir juntos. Pick(tamaño) devuelve los prefabs de uno al azar. Si el tamaño pasa del mayor de la lista, junta varios, partidos al azar en trozos de 3 (MinPart) o más. El tamaño suma EnemyStats.roomCost: 1, o 2 en Abomination, Necromancer y Kamikaze. Los grupos con alguno de 2 son pesados y salen con heavyChance. Para añadir una combinación basta con el asset. Split() reparte un total en partes casi iguales, de 2 como mínimo. Un grupo con minObsession mayor que 0 solo sale contra su faction y desde ese nivel, con probabilidad factionChance. De los que tienen oncePerWave, solo uno en cada Pick(). PickWave(), la de SORoomWaves, hace lo mismo y, desde el piso mixedFromFloor (4), cambia dos enemigos de 1 por uno de 2 si todos cuentan 1.
 - **CrimeDarkness:** la oscuridad de la escena del crimen. Un dibujo con un agujero sigue al jugador, en el orden 1 (el suelo es el 0) y recortado al suelo con un SpriteMask. A los enemigos lejanos les pone forceRenderingOff en todos sus Renderer. Algo nuevo que deba verse a oscuras necesita un orden mayor que 1. Se quita sola al completar la sala o cambiar de sala.
 - **EnemySleep:** apaga los IEnemyBehaviour de un enemigo y pone EnemyCombat.IsAsleep. Despierta a todo su grupo si ve al jugador a WakeDistance (9, con RoomMap.CanReach), si pierde vida o estabilidad, o si muere. EnemyCombat.AwakeCount, los que no duermen, dice a SORoomCrimeScene si hay combate. El daño que se reparte se salta a los dormidos en FindNearest, PlayerAttack.Explode, LeveePassive y LeveeActive: uno nuevo que recorra EnemyCombat.Alive debe mirar IsAsleep.
 
@@ -863,7 +863,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Supervivencia: PlaceSurvivals() elige en qué salas del piso se ofrece (survivalsPerFloor).
 - Las puertas se reparten en los 39,2 centrales, y FindDoorSide() las aparta de los muros y de otras puertas.
 - Despacho: si la siguiente sala tiene maletín, con officeChance (35 %) una de las puertas lleva a officeRoom. Si el jugador elige otra, el maletín pasa a otra sala del piso (AddCaseAfter).
-- GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.
+- EnemyLevel: nivel de los enemigos de la sala actual. Va del primero al último de su piso (DangerInfo.Current.enemyLevels), desde la segunda sala hasta la última sin jefe. BossLevel: el del jefe del piso (bossLevels). RollEnemyLevel(): el de un enemigo suelto, hasta SOProgression.levelSpread (1) por encima o por debajo de EnemyLevel, sin salirse de los de su piso. Con scaleEnemies apagado, los tres dan 1.
 - Experiencia: OnEnemyKilled da XpReward, más el extra de ObsessionInfo.GetXpBonus(), al jugador, salvo si es un invocado.
 - Oro: al morir, un enemigo puede soltar un GoldPickup según goldDropChance y RollGold() de su EnemyStats. Los invocados no (EnemyCombat.givesRewards). Con ammoDropChance suelta además un AmmoPickup, con la cantidad de BreakableBlock.RollAmmo().
 - PlayerStats separa gold, lo que se tiene, de goldEarned, todo lo conseguido en la run. Knowledge es goldEarned / goldPerKnowledge (100), sin decimales.
@@ -876,11 +876,19 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - **ObsessionInfo:** números y textos de cada nivel. Los textos usan los mismos números que el juego. Las desventajas son las de los Ángeles Caídos: con otra facción habrá que separarlas por facción.
 - **ObsessionEffects:** en el objeto de RunManager. Con OnPlayerDamaged pone la lentitud (un modificador de moveSpeed que quita PlayerEffects) y llama a PlayerMovement.BreakWings(). Con la III crea un ObsessionTorrent cada TorrentInterval si la sala tiene enemigos y no está completada.
 - **ObsessionTorrent:** llama a TakeDamage() en cada frame que toca al jugador. La invulnerabilidad de PlayerHealth decide cuántos golpes son.
-- **ObsessionHUD:** el icono bajo el objetivo de la sala y el panel con los efectos. En la pausa los escribe GameMenu (obsessionInfo).
+- **RunIcon:** un icono bajo el objetivo de la sala y su panel con los efectos. RunManager crea dos: DangerIcon (desde el Peligro II) y ObsessionIcon, a su izquierda. Cada uno recibe de dónde leer su nivel, su número y su texto. En la pausa los escribe GameMenu (obsessionInfo).
+
+### Peligro: DangerInfo, CaseBoard y DangerScreen
+
+- **DangerInfo:** los números de cada nivel, los niveles de enemigos y jefes por piso, sus textos y las medallas que pide y da. Current es el de la run. RunManager.Danger vale 0 hasta que se elige, y cuenta como el I.
+- **Quién lo aplica:** EnemyStats, al escalar vida y daño y en SpeedMultiplier; EnemyProjectile y los Create() de BossVolley, BossAntlers, BossNeedles, BossOrbs y BossWaves, la velocidad de lo que vuela; RunManager.Knowledge, el conocimiento.
+- **Velocidad de ataque:** cada enemigo acorta sus tiempos en Awake con DangerInfo.Quicken(ref campo). **Un enemigo nuevo tiene que hacer lo mismo** con sus avisos y esperas. Un jefe, además, su velocidad de embestida con GetDashSpeed().
+- **CaseBoard** (lo coloca SORoomStart) abre GameMenu.OpenDanger(), y RunManager.ChooseDanger() lo guarda. EnterDoor() no deja salir con Danger a 0.
+- **Medallas:** RunManager.EndRun() llama a SaveData.RaiseMedal(). Las pruebas ponen el Peligro con SetDanger(), que no da medalla.
 
 ### Guardado: SaveSystem y SaveData
 
-SaveData es lo que contiene un archivo: playTime (segundos de run) y knowledge. SaveSystem (estático, carpeta Save) lo lee y lo escribe:
+SaveData es lo que contiene un archivo: playTime (segundos de run), knowledge y classes, con la mejor medalla de cada personaje (ClassRecord). Su id es el nombre del asset de la clase: no se puede cambiar. SaveSystem (estático, carpeta Save) lo lee y lo escribe:
 - 3 archivos JSON, save_1 a save_3, en Application.persistentDataPath. El 0 lo usa solo el comprobador.
 - Select() pone uno en uso hasta cerrar el juego; AddRun() le suma una run y lo escribe.
 - Write() escribe en un archivo temporal y después lo sustituye, para no perder el anterior si se corta.
@@ -937,7 +945,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
 - Después, "Jugar" abre ClassSelect: 12 huecos que monta ClassSelectScreen, los primeros con las clases de Resources/Classes y el resto como desconocidos. La foto es SOPlayerClass.portrait. Pulsar una abre ClassDetails, la ficha. Extendida, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La versión se guarda en GameSettings.ClassSummary. Las flechas y A y D llaman a StepClass(), que abre la ficha del siguiente. AbilityBox es el recuadro de una habilidad, con sus 4 pistas clave, y MarkSlot, el hueco de una marca. Al pulsar Jugar, ChooseClass() llama a LoadClass() y se entra en el lobby.
-- Medals tiene el color y el dibujo (Resources/Medals) de cada medalla. GetTest() es temporal: da una a cada personaje hasta que existan las dificultades y se guarden.
+- Medals tiene el color y el dibujo (Resources/Medals) de cada medalla. Get() da la mejor de un personaje en el archivo en uso, o null.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - OpenKeyClue() muestra KeyClue para una sola elección y después llama a la función que recibe. Escape tampoco la cierra.
@@ -965,7 +973,7 @@ Clase estática (carpeta UI) con todos los textos que lee el jugador. Lee de una
 - Get(clave, valores) devuelve el texto con sus huecos {0}, {1}... rellenos. Los float salen con dos decimales como mucho, salvo que el hueco diga otro formato, como {0:0}.
 - Una clave que falta en inglés, o está vacía, sale en español. Si tampoco está ahí, se ve [la.clave] en pantalla y avisa en la consola. También avisa de claves repetidas, líneas mal escritas y huecos que no existen.
 - *Entre asteriscos* va una palabra clave, que sale en dorado. Se cambia por la etiqueta de color al leer el archivo. RemoveHighlight() la quita donde el texto va apagado, como en las pistas clave bloqueadas.
-- GameSettings.NextLanguage() guarda el idioma y llama a Reload(), que sube Version. GameMenu se reconstruye; Interactable, StatsPanel, PlayerHUD, BossBar y ObsessionHUD comparan Version. Lo demás se escribe de nuevo al abrirse o en cada frame.
+- GameSettings.NextLanguage() guarda el idioma y llama a Reload(), que sube Version. GameMenu se reconstruye; Interactable, StatsPanel, PlayerHUD, BossBar y RunIcon comparan Version. Lo demás se escribe de nuevo al abrirse o en cada frame.
 - Los nombres de los assets salen de su archivo: Item_Abyss usa "item.Abyss", Weapons_Sword "weapon.Sword", Room_Basic "room.Basic" y Class_Blade "class.Blade.name". Las habilidades y los jefes usan el nombre de su script: "BladeActive.name" y "boss.NhoiAI". Cambiar esos nombres obliga a cambiar la clave.
 - Con contenido nuevo hay que añadir su clave. La prueba "textos e idioma" dice cuáles faltan.
 - Un idioma nuevo es un valor en Language, su carpeta y su nombre en Texts.

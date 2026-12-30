@@ -127,6 +127,15 @@ public class RhakAI : Boss
     {
         base.Awake();
         flash = AttackFlash.Get(gameObject);
+        chargeSpeed = GetDashSpeed(chargeSpeed);
+        DangerInfo.Quicken(ref chainWarning);
+        DangerInfo.Quicken(ref pauseAfterChains);
+        DangerInfo.Quicken(ref chargeWarning);
+        DangerInfo.Quicken(ref chargeDelay);
+        DangerInfo.Quicken(ref laserWarning);
+        DangerInfo.Quicken(ref needleCharge);
+        DangerInfo.Quicken(ref arcDelay);
+        DangerInfo.Quicken(ref spiralCharge);
 
         AddAttack(Chains, (distance, last) => !mustCharge && AttacksDone == 0 && chains == null && Time.time >= nextChains, ChainsRoutine);
         AddAttack(Lasers, (distance, last) => true, LasersRoutine);

@@ -17,11 +17,13 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 ## 2. Ahora
 
-Joel da por buenas todas las pruebas anteriores el 30-12-2026. El balance a fondo, cuando el juego esté más completo.
+Joel da por buenas todas las pruebas el 30-12-2026, también las del arte provisional, el fondo de los menús y las 4 peleas de jefe. El balance a fondo, cuando el juego esté más completo.
 
-1. **Medir una run entera:** cuánto dura, a qué nivel se acaba y cuántos objetos salen.
-2. **Pendiente de probar, arte y animaciones provisionales (IA):** Levee con sus 4 evoluciones, los 10 enemigos con sus ataques, los 4 jefes con los suyos, salas oscuras con antorchas, puertas y portales. Joel aprobó los dibujos fuera del juego. Añadido después: antorchas a los lados y en la entrada, y un hueco al principio de la sala de las dos L. Los 4 jefes se han rediseñado como pidió Joel y están en el juego, también el último Phel, aprobado por Joel. Se prueba con los dos primeros apartados del menú F1, "Arte": 26 pruebas que decide Joel a ojo. Las 4 peleas completas de los jefes vuelven a estar pendientes.
-3. **Pendiente de probar, fondo de los menús:** mesa de investigación, arte provisional generado con IA. Sale en el menú principal, los personajes, la ficha y la configuración. Los datos del archivo pasan a una franja abajo.
+1. **Pendiente de probar, ajustes del 30-12-2026:** oleadas mezcladas desde el piso 4, mitad de firmeza en los 7 enemigos base, parry x2 (Caela, x2,5), disparo deductor con 4 de alcance, un 25 % más de velocidad de ataque en las pistas, Bruiser quieto de 1 a 2,5 s e icono morado del Peligro.
+2. **Decidir la curva de vida enemiga:** Joel quiere menos vida al principio y la misma desde el nivel 10 a 12. Propuesta de Claude, por aprobar: x1,278 por nivel hasta el 11, y desde ahí los de ahora.
+3. **Medir una run entera:** Joel llegó a Rhak (piso 6) en unos 25 minutos, y le parece bien. Falta saber cuánto dura completa, a qué nivel se acaba y cuántos objetos salen.
+
+**Ejercicio de los sábados (Joel, 30-12-2026).** Cada sábado, lo primero, antes de empezar nada nuevo: un ejercicio que toque un poco todo lo hecho desde el sábado anterior. Sale de los apartados nuevos de ESTUDIO.md. **Siguiente: sábado 2-1-2027.**
 
 ### Notas del tester y de Joel (29-12-2026)
 
@@ -41,11 +43,12 @@ Sin programar. Falta decidir cómo se resuelve cada una.
 2. **Los 3 enemigos de los Ángeles Caídos.** Hechos.
 3. **Movimiento de Squishy, Shooter y Bruiser,** hecho. Falta algún enemigo base más, que diseña Joel.
 4. **Segunda facción con sus 4 jefes.**
-5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces. La dificultad se llama Peligro.
+5. **Dificultades y medallas.** Primera versión, adelantada por Joel el 30-12-2026. Al final se ajustarán los números.
 
 **Del boceto de personajes de Joel (30-12-2026).** Detalle en DESIGN.md, sección 5, "Lobby" y "Desafíos":
-- [ ] **Peligro:** de I a V, subirlo en el lobby y dar medallas de verdad. Las de ahora son de prueba (`Medals.GetTest`).
-- [ ] **Investigación,** de 0 a 40: el nivel del árbol del lobby, que se sube con conocimiento. Sin pensar.
+- [ ] **Marcas de cada facción en la ficha:** una por matar a su último jefe, del color del Peligro. La de completar la run ya funciona.
+- [ ] **Dibujo del tablón del Peligro.** Ahora es un rectángulo, como el vendedor y el herrero.
+- [ ] **Investigación,** de 0 a 40: el nivel del árbol del lobby, que se sube con conocimiento. Joel ya ha dicho qué dará; faltan las ventajas concretas y sus precios.
 - [ ] **Personajes bloqueados:** "Bloqueado" en rojo, 3 misiones con barra, tarjeta con fondo rojo al señalarla y ficha que se puede abrir.
 - [ ] **Cuentas para las misiones,** en el archivo de guardado: daño total, jefes derrotados por personaje y Peligro, y descensos terminados con un objeto.
 - [ ] **Objeto "Figurita de Phel".** Falta su diseño.
@@ -121,7 +124,7 @@ Otras:
 | Reglas que puso Claude en Levee y Xeno | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en las pistas clave, y si el límite de la plaga de Zhex la hace peor en grupos heridos | Nada | DESIGN.md, sección 3 |
 | Reglas que puso Claude en el herrero, los avisos, la separación de enemigos, el focus y las puertas | Nada | DESIGN.md, secciones 2, 4, 5 y 6 |
-| Si la vida del jefe del piso 8 está bien: con la última curva del 27-12-2026, unos 54000 (Phel) | Nada | DESIGN.md, sección 6 |
+| Si la vida del jefe del piso 8 está bien: con la última curva del 27-12-2026, unos 51300 en Peligro I (Phel) | Nada | DESIGN.md, sección 6 |
 | Reglas que puso Claude en Whus, Rhak y Phel | Nada | DESIGN.md, sección 6 |
 | Reglas que puso Claude en las salas nuevas: 30 % de salas grandes sin maletín, 1 de cada 6 grupos pesados y escena del crimen ofrecida justo una vez por piso | Nada | DESIGN.md, secciones 5 y 6 |
 | Medidas de la sala de Phel y reglas que puso Claude en los muros, como que las explosiones los atraviesan | Nada | DESIGN.md, sección 6 |
@@ -133,10 +136,10 @@ Otras:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-30
-- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba. Al final: interfaz de píxeles, elección de personaje nueva y tanques y Necromancer con la mitad de vida. Prueba de arte y animaciones provisionales (IA): Levee y sus evoluciones, Bruiser, salas, puertas y portales. Los dibujos, aprobados por Joel. Más antorchas, un hueco en la sala de las dos L y los otros 9 enemigos animados, aprobados por Joel. Los 4 jefes rediseñados y animados en el juego, con el Phel final. 26 pruebas de arte y las 4 peleas de jefe reiniciadas.
-- **Probado:** Joel lo da todo por bueno, también la ficha y los ajustes. Lo del final, visto y aprobado por Joel; el orden de los personajes y el arte provisional solo compilan.
-- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje", "feature: fondo provisional de los menús (arte generado con IA)", subidos, y "Arte genérido provisional para testear animaciones", de Joel y sin subir. Los 9 enemigos, los 4 jefes y las pruebas de arte, sin commit.
-- **Siguiente paso:** Joel pasa las pruebas de "Arte" y las 4 peleas completas.
+- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba. Al final: interfaz de píxeles, elección de personaje nueva y tanques y Necromancer con la mitad de vida. Prueba de arte y animaciones provisionales (IA): Levee y sus evoluciones, Bruiser, salas, puertas y portales. Los dibujos, aprobados por Joel. Más antorchas, un hueco en la sala de las dos L y los otros 9 enemigos animados, aprobados por Joel. Los 4 jefes rediseñados y animados en el juego, con el Phel final. 26 pruebas de arte y las 4 peleas de jefe reiniciadas. Después, primera versión del Peligro, con medallas guardadas y las tablas de niveles de Joel. Al final, 7 ajustes de Joel tras jugar una run.
+- **Probado:** Joel lo da todo por bueno, también la ficha y los ajustes. Al final, también el arte provisional en el juego y las peleas de jefe. El Peligro y sus niveles, dados por buenos. Los 7 ajustes finales solo compilan.
+- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje", "feature: fondo provisional de los menús (arte generado con IA)", subidos, y "Arte genérido provisional para testear animaciones", y "arte conceptual", de Joel, subidos. "feature: Peligro, medallas y ajustes de combate", sin subir.
+- **Siguiente paso:** probar los ajustes y decidir la curva de vida de los enemigos. El sábado 2-1-2027, primero el ejercicio.
 
 ### 2026-12-29
 - **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Después, 68 salas con el descanso al principio, cambios del Guardian y la Obsesión entera. Después, todos los textos a archivos por idioma, con selector en la configuración. Textos de personajes, armas, objetos y guía reescritos, con palabras clave en dorado. También, build para testers, con los textos nuevos y el menú F1; la primera, sin ellos (`Case zero/Builds`), con un fallo corregido: el material de los dibujos no existía fuera del editor. Movimiento nuevo de Squishy, Shooter y Bruiser. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.

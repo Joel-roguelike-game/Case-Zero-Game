@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -11,6 +12,8 @@ using Random = UnityEngine.Random;
  *
  * El tamaño no es cuántos son, sino lo que cuentan: Abomination, Necromancer y Kamikaze
  * valen por 2 (EnemyStats.roomCost). Los grupos que llevan alguno son los pesados, y salen menos.
+ *
+ * Desde el piso mixedFromFloor, en una oleada de combate no pueden contar todos lo mismo (PickWave).
  *
  * Los que llevan un enemigo propio de una facción solo salen contra ella y con cierta Obsesión.
  */
@@ -61,6 +64,8 @@ public class SOEnemyGroups : ScriptableObject
     [Range(0f, 1f)] public float heavyChance = 0.25f;
     [Tooltip("Probabilidad de que un grupo lleve enemigos propios de la facción, si la Obsesión lo permite.")]
     [Range(0f, 1f)] public float factionChance = 0.4f;
+    [Tooltip("Desde este piso, los enemigos de una oleada de combate no pueden contar todos lo mismo.")]
+    public int mixedFromFloor = 4;
     public List<Group> groups = new();
 
     private static SOEnemyGroups current;
@@ -129,6 +134,28 @@ public class SOEnemyGroups : ScriptableObject
             size -= part;
         }
 
+        return picked;
+    }
+
+    /*
+     * Lo mismo, para una oleada de combate. Si todos cuentan 1 y ya toca mezclar, uno pesado al azar
+     * ocupa el sitio de dos: sigue contando lo mismo. Se van primero los comunes y, de esos, los más
+     * repetidos, para no quitar a los propios de la facción. Con menos de 3 no se puede mezclar.
+     */
+    public List<GameObject> PickWave(int size)
+    {
+        List<GameObject> picked = Pick(size);
+
+        if (RunManager.Instance.Floor < mixedFromFloor || size < 3 || picked.Exists(prefab => GetCost(prefab) > 1))
+            return picked;
+
+        List<GameObject> common = groups.Where(group => !group.IsFromFaction).SelectMany(group => group.enemies).Select(entry => entry.prefab).Distinct().ToList();
+        List<GameObject> heavy = common.FindAll(prefab => GetCost(prefab) == 2);
+
+        for (int i = 0; i < 2; i++)
+            picked.Remove(picked.OrderByDescending(common.Contains).ThenByDescending(prefab => picked.Count(other => other == prefab)).First());
+
+        picked.Add(heavy[Random.Range(0, heavy.Count)]);
         return picked;
     }
 

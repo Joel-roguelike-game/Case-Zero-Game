@@ -21,7 +21,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseCaelaCharges, prepare = () => PrepareWeapon("Class_Caela", null, TestCaelaCharges),
             help = "Automática (15 s): parries de verdad. Mira la barra roja: se llena con 8 y después pierde dos cargas." },
         new MenuTest { name = CaseCaelaCounter, prepare = () => PrepareWeapon("Class_Caela", null, TestCaelaCounter),
-            help = "Automática (2 s): el primer enemigo recibe 432 y el de al lado, 43,2." },
+            help = "Automática (2 s): el primer enemigo recibe 378 y el de al lado, 43,2." },
         new MenuTest { name = CaseCaelaMiss, prepare = () => PrepareWeapon("Class_Caela", null, TestCaelaMiss),
             help = "Automática (2 s): con 5 cargas no deja usarla. Con 6, nadie golpea y recupera 2." },
         new MenuTest { name = CaseChargePause, prepare = () => PrepareWeapon("Class_Caela", null, TestChargePause),
@@ -93,12 +93,12 @@ public static partial class CombatDebug
 
         if (!Same(cost, 7.5f))
             error = $"el parry cuesta {cost:F1} de energía y debería costar 7,5";
-        else if (first != 1 || !Same(damage, 13.2f) || !Same(multiplier, 3.125f))
-            error = $"un parry a dos ataques da {first} cargas, daño {damage:F1} y multiplicador x{multiplier:F3}. Deberían ser 1, 13,2 y x3,125";
+        else if (first != 1 || !Same(damage, 13.2f) || !Same(multiplier, 2.625f))
+            error = $"un parry a dos ataques da {first} cargas, daño {damage:F1} y multiplicador x{multiplier:F3}. Deberían ser 1, 13,2 y x2,625";
         else if (Mathf.Abs(waits[0] - 0.85f) > 0.1f || Mathf.Abs(waits[1] - 1.15f) > 0.1f)
             error = $"tarda {waits[0]:F2} s tras un éxito y {waits[1]:F2} s tras un fallo, y deberían ser 0,85 y 1,15";
-        else if (most != 8 || !Same(mostMelee, 21.6f) || !Same(mostRanged, 21.6f) || !Same(mostMultiplier, 4f))
-            error = $"el máximo es de {most} cargas, daño {mostMelee:F1} y {mostRanged:F1} y x{mostMultiplier:F1}. Deberían ser 8, 21,6 y x4";
+        else if (most != 8 || !Same(mostMelee, 21.6f) || !Same(mostRanged, 21.6f) || !Same(mostMultiplier, 3.5f))
+            error = $"el máximo es de {most} cargas, daño {mostMelee:F1} y {mostRanged:F1} y x{mostMultiplier:F1}. Deberían ser 8, 21,6 y x3,5";
         else if (kept != 8 || left != 7 || last != 6)
             error = $"antes de los 8 s tiene {kept} cargas, después {left} y a los 12 s {last}. Deberían ser 8, 7 y 6";
 
@@ -106,7 +106,7 @@ public static partial class CombatDebug
     }
 
     /*
-     * Con 8 cargas: daño 21,6 y multiplicador x4. El contraataque hace 21,6 · 5 · 4 y la
+     * Con 8 cargas: daño 21,6 y multiplicador x3,5. El contraataque hace 21,6 · 5 · 3,5 y la
      * explosión, 21,6 · 2. El segundo enemigo está a 2 del primero, y el tercero, a 6.
      */
     private static IEnumerator TestCaelaCounter()
@@ -137,7 +137,7 @@ public static partial class CombatDebug
 
         List<float> explosion = weaponHits.FindAll(hit => hit.target == targets[1]).ConvertAll(hit => hit.damage);
         bool reached = weaponHits.Exists(hit => hit.target == targets[2]);
-        string error = CheckHits("quien la golpea", targets[0], 432f);
+        string error = CheckHits("quien la golpea", targets[0], 378f);
 
         if (spent != 0 || !Same(held, 21.6f) || !Same(focus, 100f) || !blocking)
             error = $"al activarla quedan {spent} cargas, daño {held:F1} y {focus:F0} de focus. Deberían ser 0, 21,6 y 100, y bloquear ataques";
@@ -152,7 +152,7 @@ public static partial class CombatDebug
         else if (!safe || !vulnerable)
             error ??= !safe ? "otro golpe la daña justo después de contraatacar" : "sigue sin recibir daño 0,5 s después";
 
-        Report(CaseCaelaCounter, error, "devuelve 432, explota por 43,2, recupera 4 cargas y no deja marca");
+        Report(CaseCaelaCounter, error, "devuelve 378, explota por 43,2, recupera 4 cargas y no deja marca");
     }
 
     private static IEnumerator TestCaelaMiss()
@@ -177,8 +177,8 @@ public static partial class CombatDebug
             error = $"con 6 cargas deja {focus:F0} de focus y deberían quedar 100";
         else if (charges != 2 || !Same(player.currentFocus, 200f))
             error = $"sin golpes recupera {charges} cargas y queda {player.currentFocus:F0} de focus. Deberían ser 2 y 200";
-        else if (!Same(player.caCDmg.Current, 14.4f) || !Same(player.parryMultiplier.Current, 3.25f))
-            error = $"acaba con {player.caCDmg.Current:F1} de daño y x{player.parryMultiplier.Current:F2}, y deberían ser 14,4 y x3,25";
+        else if (!Same(player.caCDmg.Current, 14.4f) || !Same(player.parryMultiplier.Current, 2.75f))
+            error = $"acaba con {player.caCDmg.Current:F1} de daño y x{player.parryMultiplier.Current:F2}, y deberían ser 14,4 y x2,75";
         else if (player.GetComponent<PlayerHealth>().IsParrying)
             error = "sigue en Represalia pasado 1 s";
 

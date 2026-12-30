@@ -125,6 +125,10 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
         baseColor = sr.color;
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerCollider = player.GetComponent<Collider2D>();
+        DangerInfo.Quicken(ref attackInterval);
+        DangerInfo.Quicken(ref minRest);
+        DangerInfo.Quicken(ref maxRest);
+        DangerInfo.Quicken(ref pauseAfterAttack);
         wait = attackInterval;
     }
 
@@ -201,6 +205,9 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     {
         attacks.Add(new Attack { name = attackName, canUse = canUse, run = run });
     }
+
+    // Lo que corre un jefe al embestir no sale de moveSpeed: cada uno se lo aplica al suyo en Awake
+    protected static float GetDashSpeed(float speed) => speed * (1f + DangerInfo.Current.speed);
 
     /*
      * Uno al azar entre los que se pueden usar. Solo repite el anterior si no hay otro. El

@@ -212,7 +212,7 @@ MonoBehaviour:
   level: 1
   baseHealth: 10
   baseDamage: 3
-  baseStability: 20
+  baseStability: 10
   moveSpeed: 6
   focusOnKill: 0
   xpBase: 18

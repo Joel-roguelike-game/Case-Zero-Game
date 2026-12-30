@@ -56,7 +56,7 @@ public class SOPlayerClass : ScriptableObject
     public float focusGain = 1f;
 
     [Header("Modificadores Base")]
-    public float parryMultiplier = 3f;
+    public float parryMultiplier = 2f;
     public float stabilityMultiplier = 1.5f;
     public float dodgeSpeed = 1f;
     public float staminaRegen = 0f;

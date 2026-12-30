@@ -136,14 +136,16 @@ public static class PlayerAttack
 
         foreach (EnemyCombat enemy in new List<EnemyCombat>(EnemyCombat.Alive))
         {
-            if (enemy == ignored || enemy.IsAsleep)
-                continue;
-
-            Bounds body = enemy.GetComponent<Collider2D>().bounds;
-            Vector2 nearest = body.ClosestPoint(new Vector3(center.x, center.y, body.center.z));
-
-            if (Vector2.Distance(center, nearest) <= radius)
+            if (enemy != ignored && !enemy.IsAsleep && IsInRadius(enemy, center, radius))
                 HitDirect(owner, enemy, damage);
         }
+    }
+
+    // Hasta su borde: basta con que entre una parte del enemigo
+    public static bool IsInRadius(EnemyCombat enemy, Vector2 center, float radius)
+    {
+        Bounds body = enemy.GetComponent<Collider2D>().bounds;
+        Vector2 nearest = body.ClosestPoint(new Vector3(center.x, center.y, body.center.z));
+        return Vector2.Distance(center, nearest) <= radius;
     }
 }

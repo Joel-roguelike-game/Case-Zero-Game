@@ -10,7 +10,7 @@ using UnityEngine;
  * - Los críticos dan acumulaciones de deducción, una por segundo como mucho. Cada una da
  *   velocidad. Tras un rato sin ganar ninguna, se pierden de una en una.
  * - Con todas, la barra se pone roja y ya no se pierden. Tras un momento, el siguiente disparo es
- *   el definitivo: hace mucho más daño y, si es crítico, daña también al resto de la sala.
+ *   el definitivo: hace mucho más daño y, si es crítico, daña también a los que estén cerca.
  * - Cuando la barra llena se gasta, o se vacía sin gastarse, no se puede llenar durante un
  *   tiempo. Perder las cargas poco a poco no tiene espera.
  *
@@ -48,15 +48,17 @@ public class LeveePassive : SOClassPassive
     [Tooltip("Sobre el daño normal de ese disparo.")]
     public float finisherPercent = 250f;
     [Tooltip("Parte de ese daño que reciben los demás si es crítico.")]
-    public float roomDamagePart = 0.25f;
+    public float sharedDamagePart = 0.25f;
+    [Tooltip("A qué distancia del golpeado llega, hasta el borde del otro enemigo.")]
+    public float sharedRange = 4f;
 
     [Header("Pistas clave, en orden")]
     [Tooltip("1: parte de la munición máxima que da lanzar el disparo definitivo.")]
     public float finisherAmmoPart = 0.05f;
     [Tooltip("2: sustituye a finisherPercent.")]
     public float upgradedFinisherPercent = 350f;
-    [Tooltip("3: sustituye a roomDamagePart.")]
-    public float upgradedRoomPart = 0.4f;
+    [Tooltip("3: sustituye a sharedDamagePart.")]
+    public float upgradedSharedPart = 0.4f;
 
     private class State
     {
@@ -80,14 +82,14 @@ public class LeveePassive : SOClassPassive
 
     public override string GetDetails(SOPlayerClass c)
     {
-        return Texts.Get("LeveePassive.details", critChanceBonus, critDamageBonus, critPerExtraSpeed, stackInterval, speedPerStack * 100f, lossDelay, lossInterval, maxStacks, finisherDelay, finisherPercent, roomDamagePart * 100f, fullDuration, emptyWait);
+        return Texts.Get("LeveePassive.details", critChanceBonus, critDamageBonus, critPerExtraSpeed, stackInterval, speedPerStack * 100f, lossDelay, lossInterval, maxStacks, finisherDelay, finisherPercent, sharedDamagePart * 100f, fullDuration, emptyWait, sharedRange);
     }
 
     public override string[] GetUpgrades() => new[]
     {
         Texts.Get("LeveePassive.upgrade1", finisherAmmoPart * 100f),
         Texts.Get("LeveePassive.upgrade2", upgradedFinisherPercent, finisherPercent),
-        Texts.Get("LeveePassive.upgrade3", upgradedRoomPart * 100f, roomDamagePart * 100f),
+        Texts.Get("LeveePassive.upgrade3", upgradedSharedPart * 100f, sharedDamagePart * 100f),
         Texts.Get("LeveePassive.upgrade4")
     };
 
@@ -257,7 +259,7 @@ public class LeveePassive : SOClassPassive
     private void Finish(PlayerStats stats, State state, Shot shot, EnemyCombat enemy, float critChance)
     {
         float percent = stats.PassiveUpgrades >= 2 ? upgradedFinisherPercent : finisherPercent;
-        float roomPart = stats.PassiveUpgrades >= 3 ? upgradedRoomPart : roomDamagePart;
+        float sharedPart = stats.PassiveUpgrades >= 3 ? upgradedSharedPart : sharedDamagePart;
         bool alwaysCrit = stats.PassiveUpgrades >= 4;
 
         // OnHit guarda el golpe ya resuelto: hace falta saber si es crítico y cuánto ha hecho
@@ -272,7 +274,7 @@ public class LeveePassive : SOClassPassive
 
         // Copia: los que mueren salen de Alive. A los dormidos no les llega. isFinal: ese daño ya llevaba los aumentos
         foreach (EnemyCombat other in new List<EnemyCombat>(EnemyCombat.Alive))
-            if (other != enemy && !other.IsAsleep)
-                PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * roomPart, true);
+            if (other != enemy && !other.IsAsleep && PlayerAttack.IsInRadius(other, enemy.transform.position, sharedRange))
+                PlayerAttack.HitDirect(stats, other, state.finisherHit.damage * sharedPart, true);
     }
 }

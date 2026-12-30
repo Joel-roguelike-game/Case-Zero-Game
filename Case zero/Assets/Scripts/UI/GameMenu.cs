@@ -20,6 +20,7 @@ using static UIBuilder;
  *   su ficha, donde se juega con él, se vuelve atrás o se pasa al siguiente.
  * - Confirmación antes de cerrar el juego.
  * - Elección de la primera facción, en la puerta del lobby, y de seguir o cambiar tras cada jefe.
+ * - Elección del Peligro, en el tablón de la sala inicial.
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
  * - Cómo jugar.
@@ -37,7 +38,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect, FactionChange, QuitConfirm }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect, FactionChange, QuitConfirm, DangerSelect }
 
     public static GameMenu Instance { get; private set; }
 
@@ -104,6 +105,11 @@ public class GameMenu : MonoBehaviour
     private RectTransform changeScreen;
     private RectTransform quitScreen;
     private FactionChangeScreen factionChange;
+    private RectTransform dangerScreen;
+    private DangerScreen dangers;
+
+    // En el orden de Classes
+    private List<Image> classMedals;
     private TextMeshProUGUI obsessionInfo;
     private PauseItems pauseItems;
     private TextMeshProUGUI runInfo;
@@ -148,6 +154,9 @@ public class GameMenu : MonoBehaviour
 
     // Qué hacer con la facción elegida
     private Action<Faction?> factionChosen;
+
+    // Qué hacer con el Peligro elegido
+    private Action<int> dangerChosen;
 
     // Qué hacer tras decidir si se sigue contra la misma
     private Action<bool> factionDecided;
@@ -214,6 +223,7 @@ public class GameMenu : MonoBehaviour
             case MenuScreen.Shop:
             case MenuScreen.Smith:
             case MenuScreen.FactionSelect:
+            case MenuScreen.DangerSelect:
             case MenuScreen.FactionChange:
                 Resume();
                 break;
@@ -313,7 +323,7 @@ public class GameMenu : MonoBehaviour
     private void ViewClass(SOPlayerClass playerClass)
     {
         viewedClass = playerClass;
-        classDetails.Open(playerClass, Medals.GetTest(Classes.IndexOf(playerClass)));
+        classDetails.Open(playerClass, Medals.Get(playerClass));
         Show(MenuScreen.ClassDetails);
     }
 
@@ -372,6 +382,21 @@ public class GameMenu : MonoBehaviour
     {
         Resume();
         factionChosen(choice);
+    }
+
+    // La abre el tablón. Cerrarla sin elegir deja el Peligro como estaba
+    public void OpenDanger(PlayerStats player, Action<int> onChosen)
+    {
+        dangerChosen = onChosen;
+        StopGame();
+        dangers.Open(player.pClass, RunManager.Instance.Danger);
+        Show(MenuScreen.DangerSelect);
+    }
+
+    private void ChooseDanger(int danger)
+    {
+        Resume();
+        dangerChosen(danger);
     }
 
     /*
@@ -674,6 +699,7 @@ public class GameMenu : MonoBehaviour
         factionScreen.gameObject.SetActive(screen == MenuScreen.FactionSelect);
         changeScreen.gameObject.SetActive(screen == MenuScreen.FactionChange);
         quitScreen.gameObject.SetActive(screen == MenuScreen.QuitConfirm);
+        dangerScreen.gameObject.SetActive(screen == MenuScreen.DangerSelect);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -698,6 +724,10 @@ public class GameMenu : MonoBehaviour
         else if (screen == MenuScreen.ClassSelect)
         {
             ClassWasChosen = false;
+
+            for (int i = 0; i < classMedals.Count; i++)
+                Medals.Show(classMedals[i], Medals.Get(Classes[i]));
+
             SelectFirstButton(classScreen);
         }
         else if (screen == MenuScreen.ClassDetails)
@@ -708,6 +738,8 @@ public class GameMenu : MonoBehaviour
             SelectFirstButton(quitScreen);
         else if (screen == MenuScreen.FactionSelect)
             SelectFirstButton(factionScreen);
+        else if (screen == MenuScreen.DangerSelect)
+            SelectFirstButton(dangerScreen);
         // Sin ninguna marcada: parecería ya elegida, y esta decisión no se deshace
         else if (screen == MenuScreen.FactionChange)
         {
@@ -923,6 +955,9 @@ public class GameMenu : MonoBehaviour
 
         changeScreen = CreateScreen("FactionChange", Texts.Get("obsessionChoice.title"), Texts.Get("obsessionChoice.subtitle"));
         factionChange = FactionChangeScreen.Create(changeScreen, buttonColor, DecideFaction, Resume);
+
+        dangerScreen = CreateScreen("DangerSelect", Texts.Get("danger.screen"), Texts.Get("danger.subtitle"));
+        dangers = DangerScreen.Create(dangerScreen, buttonColor, ChooseDanger, Resume);
     }
 
     private void BuildSettingsScreen()
@@ -983,7 +1018,7 @@ public class GameMenu : MonoBehaviour
         Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
         Classes.Sort((a, b) => a.menuOrder != b.menuOrder ? a.menuOrder.CompareTo(b.menuOrder) : string.CompareOrdinal(a.name, b.name));
 
-        ClassSelectScreen.Build(classScreen, Classes, buttonColor, ViewClass, CloseClassScreen,
+        classMedals = ClassSelectScreen.Build(classScreen, Classes, buttonColor, ViewClass, CloseClassScreen,
             () => ShowFrom(MenuScreen.ClassSelect, MenuScreen.SaveSelect), () => ShowFrom(MenuScreen.ClassSelect, MenuScreen.QuitConfirm));
     }
 

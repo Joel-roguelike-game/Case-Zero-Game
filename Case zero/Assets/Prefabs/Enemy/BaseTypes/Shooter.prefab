@@ -212,7 +212,7 @@ MonoBehaviour:
   level: 1
   baseHealth: 35
   baseDamage: 11.25
-  baseStability: 40
+  baseStability: 20
   moveSpeed: 6
   focusOnKill: 0
   xpBase: 11
@@ -257,7 +257,7 @@ MonoBehaviour:
   windupTime: 0.6
   windupSpeed: 0.25
   recoveryTime: 0.5
-  missRestTime: 0
+  missRestTime: {x: 0, y: 0}
   damageMultiplier: 0.5
   attackAngle: 90
   hitboxColor: {r: 1, g: 0.15, b: 0.1, a: 1}
