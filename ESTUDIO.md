@@ -2133,3 +2133,71 @@ entre 5 y 8   -> embestir
 **Dos scripts que mandan en un enemigo.** En el Shooter, uno dispara y otro golpea, y podrían hacerlo a la vez. `IsBlocked` es el semáforo: quien apunta o huye lo pone en rojo, y el golpe espera.
 
 **Para practicar.** En el prefab del Bruiser sube `missRestTime` a 2 y juega la pelea de prueba. Después pon 0. ¿Con cuál apetece más acercarse?
+
+## 120. Una run más corta sin romper la progresión
+
+**Dónde:** `RunManager` (`FloorSizes`, `FloorCases`), `SOProgression` y los assets `Room_Basic`, `Room_SurvivalPlus` y `Progression`.
+
+**Cambiar las salas es una línea.** `FloorSizes` pasa de `{ 7, 7, 8, 8, 9, 9, 9, 11 }` a `{ 5, 5, 5, 5, 6, 6, 6, 6 }`. El piso, el jefe, los descansos y la dificultad se calculan a partir de esa lista, así que se mueven solos. Es lo que se gana al guardar un dato una sola vez.
+
+**Lo difícil es lo que dependía de cuántas salas había.** Con menos salas hay menos enemigos, y con menos enemigos, menos experiencia y oro. Pero los enemigos siguen acabando en el nivel 17. Sin tocar nada, llegarías al jefe final muy por debajo.
+
+| Qué | Antes | Ahora | Por qué |
+|---|---|---|---|
+| Salas normales | 51 | 27 | Lo que se recorta de verdad |
+| Experiencia por enemigo | 100 % | 160 % | Para acabar cada piso con un nivel parecido |
+| Oro por enemigo | 85 % | 160 % | Hay los mismos 8 descansos en los que gastarlo |
+| Maletines al azar | unos 16 | unos 8 | En proporción a las salas normales |
+
+**¿Por qué 160 % y no 190 %?** Hay casi la mitad de salas normales, y parecería que hay que doblar. Pero los 4 jefes y las 4 supervivencias mejoradas no se quitan, y dan mucho. Para saberlo hice un programa pequeño que suma, sala a sala, la experiencia media de las dos versiones, y probé números hasta que las curvas casi coincidían. **Regla útil:** cuando cambies algo grande, compara la curva entera, y no solo el final.
+
+**Lo que no hizo falta programar.** Las 4 oleadas son una forma más en `Room_Basic`, con pesos 3, 4, 5 y 6. El tope de 60 s es borrar la opción de 90 en `Room_SurvivalPlus`. Los datos estaban en assets, y el código ya sabía leerlos.
+
+## 121. Atacar te frena
+
+**Dónde:** `WeaponHandler.MoveMultiplier` y `PlayerMovement.WalkSpeed`.
+
+**La idea.** Cada golpe o disparo apunta una hora: `slowUntil = Time.time + 0.5f`. Mientras no llega, andas al 80 %. Otro ataque la vuelve a apuntar, y por eso con un arma rápida la lentitud es continua. No hace falta corrutina ni contador.
+
+**La decisión importante.** Ya existía una forma de frenar al jugador: `stats.moveSpeed.SetPercent(...)`. La usan el parry y las pociones. Aquí no se usa, porque esa estadística la miran otros:
+- El dash: esquivar justo después de pegar llegaría menos lejos.
+- La pasiva de Levee: perdería probabilidad de crítico al atacar.
+- El panel de estadísticas: el número estaría bailando todo el rato.
+
+Por eso se multiplica al final, solo al andar:
+
+```
+WalkSpeed = moveSpeed.Current * MoveMultiplier
+```
+
+**Regla útil:** antes de cambiar un valor compartido, busca quién más lo lee.
+
+**Para practicar.** Sube `attackSlowTime` a 2 en el `WeaponHandler` del jugador y prueba una escopeta. ¿Se siente como un arma pesada o como un castigo?
+
+## 122. Combates más cortos y una sala encogida
+
+**Dónde:** los prefabs de `Enemy/BaseTypes`, `RunManager`, `Progression` y los `Layout_Crime`.
+
+**Piensa en golpes, no en vida.** "80 de vida" no dice nada por sí solo. La Espada de Levee hace 12,5 a nivel 1, así que un Bruiser aguantaba 7 golpes. Con 40, aguanta 4. **Regla útil:** decide primero cuántos golpes quieres y calcula la vida al revés: `vida = golpes x daño`. Con 35 y 40 no cae en la misma cantidad: 35 / 12,5 son 2,8, o sea 3 golpes, y 40 / 12,5 son 3,2, que ya son 4.
+
+**Por qué solo se toca el nivel 1.** La vida de los demás niveles es la base por un multiplicador. Al bajar la base a la mitad, baja a la mitad en todos los pisos.
+
+**Un cambio tira de otros.** Los números del apartado 120 cambian otra vez:
+
+| Qué | 44 salas | 55 salas |
+|---|---|---|
+| Salas normales | 27 | 38 |
+| Experiencia y oro por enemigo | 160 % | 120 % |
+| Focus por sala | 175 | 120 |
+| Maletines al azar | 8 | 12 |
+
+Es la misma cuenta: más salas, y cada una da menos.
+
+**Encoger una sala no es multiplicarlo todo por 0,7.** Los enemigos no encogen. Un Abomination mide 2,5, y un paso de 3,5 se quedaría en 2,4: no cabría. Por eso:
+1. Las posiciones se multiplican por 0,7, pero el grosor de los muros no cambia.
+2. Los pasos que quedaban por debajo de 3 se ensanchan a mano.
+3. El muro de arriba a la derecha de la segunda se aparta un poco, porque una puerta habría salido detrás.
+
+**Comprobar que se llega a todo.** Se rellena la sala como si fuera agua: se empieza en la entrada y se marca cada casilla libre que toca a otra marcada. Si al final queda alguna libre sin marcar, hay un rincón aislado. Se llama *flood fill*, y es el mismo truco del cubo de pintura.
+
+**Para practicar.** Calcula cuánta vida necesitaría un Trapper para caer en 3 golpes de Espada, y cuántos disparos de Pistola (8,8 de daño) serían.

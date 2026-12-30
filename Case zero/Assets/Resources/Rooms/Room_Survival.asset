@@ -31,9 +31,5 @@ MonoBehaviour:
   options:
   - duration: 30
     interval: 8
-  - duration: 45
-    interval: 8
-  - duration: 60
-    interval: 10
   enemyCount: {x: 12, y: 20}
   upgraded: {fileID: 11400000, guid: a29e4345dd06472f47863b7d43a57aa6, type: 2}

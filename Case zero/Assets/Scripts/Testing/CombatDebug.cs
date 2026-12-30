@@ -396,7 +396,7 @@ public static partial class CombatDebug
 
     private const string CaseWavesDone = "combate: completar las oleadas";
 
-    private const string CaseSurvivalEnd = "supervivencia: al acabar mueren todos";
+    private const string CaseSurvivalEnd = "supervivencia de 30 s: al acabar mueren todos";
 
     private const string CaseNoReward = "morir por tiempo no da nada";
     private const string CaseLevee = "Levee marca al enemigo del cursor";
@@ -414,8 +414,8 @@ public static partial class CombatDebug
     private const string CaseRunSaved = "guardar la run al terminarla";
     private const string CaseBlockMelee = "romper una caja de un golpe";
 
-    private const string CaseFloors = "salas de los 8 pisos";
-    private const string CaseSurvivalPlus = "supervivencia mejorada";
+    private const string CaseFloors = "8 pisos de 6 a 8 salas";
+    private const string CaseSurvivalPlus = "supervivencia mejorada de 45 s";
     private const string CaseBossDoor = "puerta al jefe en el piso 2";
     private const string CaseRunComplete = "terminar la run tras el último jefe";
     private const string CaseNextRoom = "pasar a la sala elegida";
@@ -495,11 +495,11 @@ public static partial class CombatDebug
     private static int roomsCounted;
     private static bool doorsFailed;
 
-    // Número en la run de la última sala de cada piso: 7, 7, 8, 8, 9, 9, 9 y 11 salas
-    private static readonly int[] floorEnds = { 7, 14, 22, 30, 39, 48, 57, 68 };
+    // Número en la run de la última sala de cada piso: 6, 6, 7, 7, 7, 7, 7 y 8 salas
+    private static readonly int[] floorEnds = { 6, 12, 19, 26, 33, 40, 47, 55 };
 
     // Salas de descanso: la primera de cada piso desde el 2, y la anterior al último jefe
-    private static readonly int[] restRooms = { 8, 15, 23, 31, 40, 49, 58, 67 };
+    private static readonly int[] restRooms = { 7, 13, 20, 27, 34, 41, 48, 54 };
     private static float timeCounted;
     private static SORoom chosenRoom;
     private static int roomLeft;
@@ -770,8 +770,8 @@ public static partial class CombatDebug
         int min = combat.HasExtraCase ? 22 : 12;
         int max = combat.HasExtraCase ? 30 : 15;
 
-        if (total is < 2 or > 3 || (combat.HasExtraCase && total != 3))
-            Fail($"La sala tiene {total} oleadas y deberían ser 2 o 3, y 3 con maletín");
+        if (combat.HasExtraCase ? total is not (3 or 4) : total is not (2 or 3))
+            Fail($"La sala tiene {total} oleadas y deberían ser 2 o 3, y 3 o 4 con maletín");
         else if (wavesSize < min || wavesSize > max)
             Fail($"La sala tiene {wavesSize} enemigos y deberían ser de {min} a {max}");
         else if (lastWave != total || EnemyCombat.Alive.Count > 0)
@@ -808,7 +808,7 @@ public static partial class CombatDebug
         RoomCombat combat = RunManager.Instance.Combat;
         bool isUpgraded = combat.HasExtraCase || combat.room.placement == RoomPlacement.EndOfOddFloor;
 
-        if (isUpgraded ? duration is not (45f or 60f or 90f) : duration is not (30f or 45f or 60f))
+        if (duration != (isUpgraded ? 45f : 30f))
             Fail($"Supervivencia: dura {duration:F0} s");
         else if (Mathf.Abs(elapsed - duration) > 0.4f)
             Fail($"Supervivencia: termina a los {elapsed:F1} s y son {duration:F0}");

@@ -86,7 +86,8 @@ public class TutorialScreen : MonoBehaviour
     }
 
     private static string GetCombat() => Texts.Get("tutorial.combat.text",
-        Key(GameControl.Ranged), Key(GameControl.Melee), Player.stabilityMultiplier.Current, Key(GameControl.Stats));
+        Key(GameControl.Ranged), Key(GameControl.Melee), Player.stabilityMultiplier.Current, Key(GameControl.Stats),
+        Player.GetComponent<WeaponHandler>().attackMoveSlow * 100f);
 
     private static string GetDefense()
     {

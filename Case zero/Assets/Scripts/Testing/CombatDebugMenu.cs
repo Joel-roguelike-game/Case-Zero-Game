@@ -284,7 +284,7 @@ public static partial class CombatDebug
     private static List<MenuTest> CreateRoomTests() => new()
     {
         new MenuTest { name = CaseFloors, prepare = PrepareFloors,
-            help = "Automática (2 s): recorre las 68 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, 1, y 2 desde el 4." },
+            help = "Automática (2 s): recorre las 55 salas y mira qué puertas salen en cada una. La escena del crimen, una vez por piso desde el 2; la supervivencia, una vez en cada uno." },
         new MenuTest { name = CaseBossDoor, prepare = () => PrepareDoorsAt(floorEnds[1] - 1),
             help = "Hay una sola puerta, al jefe. Acércate y pulsa Espacio." },
         new MenuTest { name = CaseSurvivalPlus, prepare = PrepareSurvivalPlus,
@@ -517,12 +517,12 @@ public static partial class CombatDebug
         for (int floor = 1; floor <= crimes.Length; floor++)
             if (crimes[floor - 1] != (floor == 1 ? 0 : 1))
                 error ??= $"en el piso {floor} se ofrecen {crimes[floor - 1]} escenas del crimen";
-            else if (survivals[floor - 1] != (floor < 4 ? 1 : 2))
+            else if (survivals[floor - 1] != 1)
                 error ??= $"en el piso {floor} se ofrecen {survivals[floor - 1]} supervivencias";
 
         SetRoomNumber(1);
         CompleteRoom();
-        Report(CaseFloors, error, "68 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
+        Report(CaseFloors, error, "55 salas, con supervivencia mejorada en los pisos impares y jefe en los pares");
     }
 
     private static void PrepareEnemy(string enemyName)

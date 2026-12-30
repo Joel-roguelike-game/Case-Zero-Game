@@ -71,7 +71,9 @@ public static partial class CombatDebug
         GameObject squishy = SpawnAt("Squishy", -5f, 0f);
         yield return WaitUntil(() => IsDashing(squishy), 3f);
         float distance = GetPlayerDistance(squishy);
-        string error = distance is < 4.8f or > 6f ? $"embiste desde {distance:F1} y debería ser desde 5" : null;
+
+        // Cuando se ve la embestida ya ha dado algún paso, de 0,36 cada uno
+        string error = distance is < 4.3f or > 6f ? $"embiste desde {distance:F1} y debería ser desde 5" : null;
 
         // Se aparta al empezar: falla
         Vector3 from = squishy.transform.position;

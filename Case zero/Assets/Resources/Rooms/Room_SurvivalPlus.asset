@@ -32,11 +32,7 @@ MonoBehaviour:
   options:
   - duration: 45
     interval: 8
-  - duration: 60
-    interval: 8
-  - duration: 90
-    interval: 10
   enemyCount: {x: 22, y: 30}
   alwaysHasCase: 1
-  focusRange: {x: 225, y: 275}
+  focusRange: {x: 150, y: 190}
   caseGold: {x: 30, y: 100}

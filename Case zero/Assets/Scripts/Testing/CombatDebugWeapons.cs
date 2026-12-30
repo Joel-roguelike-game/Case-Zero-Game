@@ -17,6 +17,7 @@ public static partial class CombatDebug
 {
     private const string CaseShapes = "forma, alcance y daño de las 5 armas melee";
     private const string CaseStamina = "energía de cada arma: 15 / cadencia";
+    private const string CaseAttackSlow = "atacar frena al andar un 20 %";
     private const string CaseKatana = "Katana: dash que daña y no recibe daño";
     private const string CaseClaymore = "Claymore: estocada cargada al máximo";
     private const string CaseClaymoreCancel = "Claymore: esquiva y parry cancelan";
@@ -35,6 +36,8 @@ public static partial class CombatDebug
     {
         new MenuTest { name = CaseShapes, prepare = () => PrepareWeapon("Class_Levee", null, TestShapes),
             help = "Automática: un golpe con cada arma. Mira la forma: conos y estocadas." },
+        new MenuTest { name = CaseAttackSlow, prepare = () => PrepareWeapon("Class_Levee", null, TestAttackSlow),
+            help = "Automática (3 s): al golpear y al disparar andas un 20 % más lento durante 0,5 s. El dash no cambia." },
         new MenuTest { name = CaseStamina, prepare = () => PrepareWeapon("Class_Levee", null, TestStamina),
             help = "Automática (12 s): un golpe con cada arma melee y mira cuánta energía gasta." },
         new MenuTest { name = CaseKatana, prepare = () => PrepareWeapon("Class_Blade", "Katana", TestKatana),
@@ -354,6 +357,44 @@ public static partial class CombatDebug
             error = $"la Claymore ataca con 29,9 de energía: {attacksWithout}; con 30: {attacksWith}. Debería ser False y True";
 
         Report(CaseStamina, error, "las 10 gastan lo suyo, y sin energía no se ataca");
+    }
+
+    /*
+     * Mira la velocidad al andar sin moverse: es la que usa PlayerMovement. La estadística, que
+     * también usa el dash, no cambia.
+     */
+    private static IEnumerator TestAttackSlow()
+    {
+        PlayerMovement movement = player.GetComponent<PlayerMovement>();
+        yield return new WaitForSeconds(1f);
+        float speed = player.moveSpeed.Current;
+        string error = !Same(movement.WalkSpeed, speed) ? "va lento sin haber atacado" : null;
+
+        foreach (bool melee in new[] { true, false })
+        {
+            string attack = melee ? "golpear" : "disparar";
+            player.currentAmmo = player.weaponRanged.maxAmmo;
+
+            if (!(melee ? MeleeWithFullStamina(Vector2.right) : Handler.TryShoot(Vector2.right)))
+                error ??= $"no puede {attack}";
+
+            if (!Same(movement.WalkSpeed, speed * 0.8f))
+                error ??= $"al {attack} anda a {movement.WalkSpeed:F2} y debería ser a {speed * 0.8f:F2}";
+            else if (!Same(player.moveSpeed.Current, speed))
+                error ??= $"{attack} cambia la estadística, y con ella el dash";
+
+            yield return new WaitForSeconds(0.4f);
+
+            if (!Same(movement.WalkSpeed, speed * 0.8f))
+                error ??= $"tras {attack}, la lentitud dura menos de 0,5 s";
+
+            yield return new WaitForSeconds(0.6f);
+
+            if (!Same(movement.WalkSpeed, speed))
+                error ??= $"tras {attack}, la lentitud no se quita";
+        }
+
+        Report(CaseAttackSlow, error, $"de {speed:F1} a {speed * 0.8f:F1} durante 0,5 s, y el dash igual");
     }
 
     // Devuelve false mientras el arma no puede atacar todavía

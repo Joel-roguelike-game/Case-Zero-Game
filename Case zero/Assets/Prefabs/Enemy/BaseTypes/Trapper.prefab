@@ -209,7 +209,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyStats
   level: 1
-  baseHealth: 100
+  baseHealth: 50
   baseDamage: 9
   baseStability: 60
   moveSpeed: 5

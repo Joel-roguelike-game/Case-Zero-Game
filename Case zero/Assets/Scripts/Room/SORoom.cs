@@ -44,9 +44,9 @@ public abstract class SORoom : ScriptableObject
 
     [Header("Focus")]
     [Tooltip("El que dan entre todos los enemigos de la sala, como mínimo (X) y como máximo (Y). Los jefes no lo usan.")]
-    public Vector2Int focusRange = new Vector2Int(150, 200);
+    public Vector2Int focusRange = new Vector2Int(100, 140);
     [Tooltip("El mismo, si le ha tocado un maletín.")]
-    public Vector2Int caseFocusRange = new Vector2Int(225, 275);
+    public Vector2Int caseFocusRange = new Vector2Int(150, 190);
 
     [Header("Bloques con munición")]
     [Tooltip("Si puede tener bloques. Cuántos salen lo sortea RoomCombat.")]

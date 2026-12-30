@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
  * - Input
  * - Cadencia real
  * - Spawneo de ataques
+ * - Lentitud al atacar
  * - Precisión: se pierde al disparar seguido y se recupera al parar
  * - Pasivas de las evoluciones: las crea y las destruye al cambiar de arma
  *
@@ -28,6 +29,12 @@ public class WeaponHandler : MonoBehaviour
 
     // Margen tras la cadencia del arma antes de empezar a recuperar precisión
     private const float SpreadRecoveryDelay = 0.15f;
+
+    [Tooltip("Parte de la velocidad al andar que quita atacar, cuerpo a cuerpo o a distancia.")]
+    [Range(0f, 1f)] public float attackMoveSlow = 0.2f;
+    [Tooltip("Segundos que dura desde cada ataque. Otro ataque los renueva.")]
+    public float attackSlowTime = 0.5f;
+    private float slowUntil;
 
     // 0 = precisión máxima, 1 = apertura máxima
     private float accuracyLoss;
@@ -78,6 +85,12 @@ public class WeaponHandler : MonoBehaviour
         (rangedPassive == null || !rangedPassive.BlocksAttacks);
 
     public bool BlocksStaminaRegen => meleePassive != null && meleePassive.BlocksStaminaRegen;
+
+    /*
+     * Por cuánto se multiplica la velocidad al andar. No es un modificador de moveSpeed: el dash,
+     * el panel de estadísticas y las pasivas que miran esa estadística no deben notarlo.
+     */
+    public float MoveMultiplier => Time.time < slowUntil ? 1f - attackMoveSlow : 1f;
 
     // =========================
     // PASIVAS DE LAS EVOLUCIONES
@@ -202,6 +215,7 @@ public class WeaponHandler : MonoBehaviour
      */
     public MeleeSlash Strike(Vector2 direction, MeleeHit hit)
     {
+        slowUntil = Time.time + attackSlowTime;
         AttackContext ctx = new AttackContext(direction, AttackType.Melee, stats, AttackSource.Player);
         CombatEvents.OnPlayerAttack?.Invoke(stats, ctx);
 
@@ -229,6 +243,7 @@ public class WeaponHandler : MonoBehaviour
             return false;
 
         isAttacking = true;
+        slowUntil = Time.time + attackSlowTime;
         Shoot(baseDir);
 
         // Después de disparar: el disparo puede subir la cadencia del Fusil automático

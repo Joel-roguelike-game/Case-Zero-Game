@@ -236,7 +236,7 @@ Los ataques se leen de forma continua para permitir mantener pulsado el botón.
 Utiliza Rigidbody2D.
 
 Responsabilidades:
-- Movimiento mediante MoveInput.
+- Movimiento mediante MoveInput, a WalkSpeed: moveSpeed por WeaponHandler.MoveMultiplier.
 - Restricción a los límites de la sala.
 - Dash.
 - Parry.
@@ -335,6 +335,8 @@ Responsabilidades:
 - Lanzar OnPlayerAttack en melee (en ranged lo lanza Projectile).
 
 TryMelee() y TryShoot() comprueban cadencia, stamina o munición y atacan; devuelven false si no pueden. Strike() da un golpe sin comprobar nada: lo usan las pasivas.
+
+Cada golpe o disparo frena al andar: MoveMultiplier vale 1 - attackMoveSlow (0,2) durante attackSlowTime (0,5 s). No es un modificador de moveSpeed, para que no lo noten el dash, el panel de estadísticas ni las pasivas que la miran.
 
 Cada ataque melee consume 15 / weaponMelee.attackSpeed de stamina (GetMeleeStaminaCost), al empezar. La munición inicial viene de SOPlayerClass.actualAmmo. SOWeapon.maxAmmo es el máximo al recogerla.
 
@@ -542,7 +544,7 @@ Contiene:
 - moveSpeed
 - focusOnKill: solo los jefes. Los demás, EnemyCombat.FocusReward
 - roomCost: por cuántos enemigos cuenta en una sala
-- xpBase y xpPerLevel (XpReward es la suma según su nivel; si no es un jefe, por SOProgression.normalEnemyXp, 1). RollGold() hace lo mismo con el oro y normalEnemyGold, 0,85
+- xpBase y xpPerLevel (XpReward es la suma según su nivel; si no es un jefe, por SOProgression.normalEnemyXp, 1,2). RollGold() hace lo mismo con el oro y normalEnemyGold, 1,2
 - spawnsHidden: RoomCombat.FindPosition() le busca un sitio que no vea la cámara. Solo el Necromancer
 - currentHealth
 - currentStability
@@ -858,7 +860,7 @@ RunManager lleva del lobby a la run y de sala en sala, dentro de la misma escena
 - Al usar una puerta: bloquea los controles, quita restos (cadáveres, proyectiles, charcos, bloques, munición y objetos), funde a negro, coloca al jugador en la entrada inferior y arranca la sala elegida. El jugador conserva vida, focus, munición, nivel y clase.
 - Maletines: PlaceCases() sortea, al llegar a un piso, en qué salas normales están (FloorCases). TakeCase() decide al entrar si esa sala lo tiene. Con uno sin abrir (HasClosedCase), EnterDoor() no deja pasar.
 - Escena del crimen: PlaceCases() elige también la sala del piso en la que se ofrece (crimeNumber), desde crimeSceneFirstFloor. Es una de las puertas, como el despacho.
-- Supervivencia: PlaceSurvivals() elige en qué salas del piso se ofrece (survivalsPerFloor, o lateSurvivalsPerFloor desde survivalLateFloor).
+- Supervivencia: PlaceSurvivals() elige en qué salas del piso se ofrece (survivalsPerFloor).
 - Las puertas se reparten en los 39,2 centrales, y FindDoorSide() las aparta de los muros y de otras puertas.
 - Despacho: si la siguiente sala tiene maletín, con officeChance (35 %) una de las puertas lleva a officeRoom. Si el jugador elige otra, el maletín pasa a otra sala del piso (AddCaseAfter).
 - GetEnemyLevel(esJefe): nivel de los enemigos de la sala actual, según el piso y la sala dentro de él.

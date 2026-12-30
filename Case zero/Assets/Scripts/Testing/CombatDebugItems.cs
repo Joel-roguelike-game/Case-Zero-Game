@@ -23,7 +23,7 @@ public static partial class CombatDebug
     private const string CaseItemSurvival = "objetos de vida, parry y focus";
     private const string CaseItemKills = "objetos que se activan al matar";
     private const string CaseItemBoss = "El abismo contra un jefe";
-    private const string CaseCasePlaces = "maletines de cada piso";
+    private const string CaseCasePlaces = "maletines de cada piso, con 6 a 8 salas";
     private const string CaseOpenCase = "abrir un maletín";
     private const string CaseItemHover = "ver los datos de un objeto";
     private const string CaseItemReplace = "cambiar un objeto con los huecos llenos";
@@ -33,8 +33,8 @@ public static partial class CombatDebug
     private const string CaseSurvivalCase = "supervivencia mejorada con maletín";
 
     // Mínimo y máximo de maletines de cada piso, sin contar los fijos
-    private static readonly int[] minCases = { 0, 0, 1, 1, 1, 1, 2, 2 };
-    private static readonly int[] maxCases = { 1, 2, 2, 3, 3, 4, 4, 4 };
+    private static readonly int[] minCases = { 1, 0, 1, 1, 1, 1, 1, 1 };
+    private static readonly int[] maxCases = { 1, 2, 2, 2, 2, 3, 3, 3 };
 
     // Cuántos ha puesto RunManager cada vez, por piso
     private static readonly Dictionary<int, List<int>> placedCases = new();
@@ -73,9 +73,9 @@ public static partial class CombatDebug
         new MenuTest { name = CaseOffice, prepare = PrepareOffice,
             help = "Un despacho: sin enemigos, de 3 a 6 cajas, un maletín y las puertas abiertas." },
         new MenuTest { name = CaseFiveWaves, prepare = () => PrepareCaseRoom("Room_Basic"),
-            help = "Supera 3 oleadas, con más enemigos. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
+            help = "Supera 3 o 4 oleadas, con más enemigos. El texto no dice cuántas hay, y al final sale un maletín. F1 permite quitar enemigos." },
         new MenuTest { name = CaseSurvivalCase, prepare = () => PrepareCaseRoom("Room_Survival"),
-            help = "Aguanta 45, 60 o 90 s. Se llama Supervivencia, sin más, y al final sale un maletín." }
+            help = "Aguanta 45 s. Se llama Supervivencia, sin más, y al final sale un maletín." }
     };
 
     // =========================

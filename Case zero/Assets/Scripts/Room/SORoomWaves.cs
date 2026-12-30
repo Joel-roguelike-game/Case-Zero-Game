@@ -10,7 +10,7 @@ using Random = UnityEngine.Random;
  *
  * Sala de combate: 2 o 3 oleadas grandes. Cada una empieza al eliminar la anterior. Al entrar se
  * sortea cuántos enemigos hay en total y la forma de la sala (Shape), que dice en cuántas oleadas
- * salen y cómo de grande es cada una. Si le ha tocado un maletín hay más enemigos, siempre en 3.
+ * salen y cómo de grande es cada una. Si le ha tocado un maletín hay más enemigos, en 3 o 4.
  */
 [CreateAssetMenu(fileName = "RoomWaves", menuName = "Rooms/Combat")]
 public class SORoomWaves : SORoom

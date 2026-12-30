@@ -65,6 +65,9 @@ public class PlayerMovement : MonoBehaviour
 
     public bool isParrying;
 
+    // Lo que anda ahora mismo: atacar lo frena, y al dash no
+    public float WalkSpeed => stats.moveSpeed.Current * weaponHandler.MoveMultiplier;
+
     /*
      * Obtiene todas las referencias necesarias.
      */
@@ -116,7 +119,7 @@ public class PlayerMovement : MonoBehaviour
      */
     private void MovePlayer()
     {
-        rb.linearVelocity = input.MoveInput * stats.moveSpeed.Current;
+        rb.linearVelocity = input.MoveInput * WalkSpeed;
     }
 
     /*

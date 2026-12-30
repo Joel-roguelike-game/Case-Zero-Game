@@ -12,120 +12,120 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 749825e898d15cacfde9f8fbfe3e4758, type: 3}
   m_Name: Layout_Crime2
   m_EditorClassIdentifier: Assembly-CSharp::SORoomLayout
-  size: {x: 80, y: 60}
+  size: {x: 56, y: 42}
   obstacles:
   - serializedVersion: 2
-    x: -36.45
-    y: 21.75
-    width: 5.7
+    x: -24.75
+    y: 15.15
+    width: 3.3
     height: 0.5
   - serializedVersion: 2
-    x: -31.25
-    y: 21.75
+    x: -21.95
+    y: 15.15
     width: 0.5
-    height: 4.8
+    height: 2.55
   - serializedVersion: 2
-    x: -16.25
-    y: 15.75
+    x: -11.45
+    y: 10.95
     width: 0.5
-    height: 14.5
+    height: 10.3
   - serializedVersion: 2
-    x: -40.25
-    y: 15.55
-    width: 19
+    x: -28.25
+    y: 10.81
+    width: 13.45
     height: 0.5
   - serializedVersion: 2
-    x: -40.25
-    y: 10.75
-    width: 18.7
+    x: -28.25
+    y: 7.05
+    width: 13.3
     height: 0.5
   - serializedVersion: 2
-    x: -22.05
-    y: -3.15
+    x: -15.35
+    y: -2.28
     width: 0.5
-    height: 14.4
+    height: 9.83
   - serializedVersion: 2
-    x: -34.55
-    y: -3.15
-    width: 13
+    x: -24.26
+    y: -2.28
+    width: 9.25
     height: 0.5
   - serializedVersion: 2
-    x: -34.55
-    y: -8.35
-    width: 18.8
+    x: -24.26
+    y: -5.92
+    width: 13.31
     height: 0.5
   - serializedVersion: 2
-    x: -16.25
-    y: -30.25
-    width: 0.5
-    height: 22.4
-  - serializedVersion: 2
-    x: 11.55
-    y: 16.05
-    width: 0.5
-    height: 14.2
-  - serializedVersion: 2
-    x: 11.55
-    y: 16.05
-    width: 23.2
-    height: 0.5
-  - serializedVersion: 2
-    x: 16.75
-    y: 8.95
-    width: 17.9
-    height: 0.5
-  - serializedVersion: 2
-    x: 16.75
-    y: -8.05
-    width: 0.5
-    height: 17.5
-  - serializedVersion: 2
-    x: 16.75
-    y: -8.05
-    width: 23.5
-    height: 0.5
-  - serializedVersion: 2
-    x: 10.95
-    y: -30.25
-    width: 0.5
-    height: 23
-  - serializedVersion: 2
-    x: 31.75
+    x: -11.45
     y: -21.25
-    width: 4.7
+    width: 0.5
+    height: 15.83
+  - serializedVersion: 2
+    x: 11.15
+    y: 11.16
+    width: 0.5
+    height: 10.09
+  - serializedVersion: 2
+    x: 11.15
+    y: 11.16
+    width: 13.31
     height: 0.5
   - serializedVersion: 2
-    x: 31.75
-    y: -26.55
+    x: 11.65
+    y: 6.19
+    width: 12.68
+    height: 0.5
+  - serializedVersion: 2
+    x: 11.65
+    y: -5.71
     width: 0.5
-    height: 5.8
+    height: 12.4
+  - serializedVersion: 2
+    x: 11.65
+    y: -5.71
+    width: 16.6
+    height: 0.5
+  - serializedVersion: 2
+    x: 7.59
+    y: -21.25
+    width: 0.5
+    height: 16.25
+  - serializedVersion: 2
+    x: 21.95
+    y: -15.05
+    width: 2.8
+    height: 0.5
+  - serializedVersion: 2
+    x: 21.95
+    y: -17.7
+    width: 0.5
+    height: 3.15
   boxes:
-  - {x: -34.5, y: 25.3}
-  - {x: -24.2, y: -0.5}
-  - {x: -37, y: -27}
-  - {x: 0, y: 3}
-  - {x: 14.5, y: 27}
-  - {x: 19.4, y: 6.8}
-  - {x: 34.6, y: -24}
+  - {x: -24.15, y: 17.71}
+  - {x: -16.94, y: -0.35}
+  - {x: -25.9, y: -18.9}
+  - {x: 0, y: 2.1}
+  - {x: 13.6, y: 18.7}
+  - {x: 13.58, y: 4.76}
+  - {x: 24.22, y: -16.8}
   zones:
-  - center: {x: -25, y: 23}
-    extents: {x: 3.5, y: 4.5}
+  - center: {x: -17.5, y: 16.1}
+    extents: {x: 2.45, y: 3.15}
     enemies: 3
-  - center: {x: -30.5, y: 4.5}
-    extents: {x: 5, y: 3.5}
+  - center: {x: -21.35, y: 3.15}
+    extents: {x: 3.5, y: 2.45}
     enemies: 3
-  - center: {x: -27.5, y: -20}
-    extents: {x: 7, y: 6}
+  - center: {x: -19.25, y: -14}
+    extents: {x: 4.9, y: 4.2}
     enemies: 4
-  - center: {x: 0, y: 3}
-    extents: {x: 5, y: 5}
+  - center: {x: 0, y: 2.1}
+    extents: {x: 3.5, y: 3.5}
     enemies: 6
-  - center: {x: 23, y: 23}
-    extents: {x: 6, y: 4}
+  - center: {x: 17.6, y: 16.1}
+    extents: {x: 4.2, y: 2.8}
     enemies: 3
-  - center: {x: 27, y: 0}
-    extents: {x: 6, y: 5}
+  - center: {x: 18.9, y: 0}
+    extents: {x: 4.2, y: 3.5}
     enemies: 3
-  - center: {x: 22, y: -19}
-    extents: {x: 6, y: 6}
+  - center: {x: 15.4, y: -13.3}
+    extents: {x: 4.2, y: 4.2}
     enemies: 3

@@ -51,13 +51,13 @@ public class RunManager : MonoBehaviour
     private static readonly Vector2 DoorClear = new Vector2(4f, 3f);
 
     // Salas de cada piso. La primera del piso 1 es la inicial
-    private static readonly int[] FloorSizes = { 7, 7, 8, 8, 9, 9, 9, 11 };
+    private static readonly int[] FloorSizes = { 6, 6, 7, 7, 7, 7, 7, 8 };
 
     // Mínimo (X) y máximo (Y) de maletines de cada piso. Aparte van los fijos: descanso, jefe y
     // supervivencia mejorada del final
     private static readonly Vector2Int[] FloorCases =
     {
-        new(0, 1), new(0, 2), new(1, 2), new(1, 3), new(1, 3), new(1, 4), new(2, 4), new(2, 4)
+        new(1, 1), new(0, 2), new(1, 2), new(1, 2), new(1, 2), new(1, 3), new(1, 3), new(1, 3)
     };
 
     // Parte del conocimiento que da de más la opción "Aleatoria" al terminar la run
@@ -75,9 +75,6 @@ public class RunManager : MonoBehaviour
 
     [Tooltip("Veces que se ofrece una supervivencia en cada piso, como mucho.")]
     public int survivalsPerFloor = 1;
-    [Tooltip("Las mismas, desde survivalLateFloor.")]
-    public int lateSurvivalsPerFloor = 2;
-    public int survivalLateFloor = 4;
 
     [Tooltip("Desde que se completa la sala hasta que salen las pistas.")]
     public float clueDelay = 0.8f;
@@ -362,7 +359,7 @@ public class RunManager : MonoBehaviour
 
     /*
      * Piso de una sala, a partir de su número en la run. Le va quitando las salas de cada
-     * piso hasta que cabe en uno: la 10 es la 3 del piso 2, porque el primero tiene 7.
+     * piso hasta que cabe en uno: la 9 es la 3 del piso 2, porque el primero tiene 6.
      */
     private static int GetFloor(int roomNumber, out int roomInFloor)
     {
@@ -411,7 +408,7 @@ public class RunManager : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // Para las pruebas: llegar al último piso jugando llevaría 68 salas. Con keyClue a false,
+    // Para las pruebas: llegar al último piso jugando llevaría 55 salas. Con keyClue a false,
     // completar esa sala abre las puertas sin pasar por la pista clave
     public void SetRoomNumber(int roomNumber, bool keyClue = true)
     {
@@ -452,20 +449,19 @@ public class RunManager : MonoBehaviour
         if (floor >= crimeSceneFirstFloor && crimeRoom != null && free.Count > 0)
             crimeNumber = free[Random.Range(0, free.Count)];
 
-        PlaceSurvivals(floor);
+        PlaceSurvivals();
 
         CombatDebug.CasesPlaced(floor, caseRooms);
     }
 
     // En salas normales distintas. En la de la escena del crimen no: ya tiene una puerta más
-    private void PlaceSurvivals(int floor)
+    private void PlaceSurvivals()
     {
         survivalRooms.Clear();
         List<int> free = GetNormalRooms();
         free.Remove(crimeNumber);
-        int count = floor >= survivalLateFloor ? lateSurvivalsPerFloor : survivalsPerFloor;
 
-        for (int i = 0; i < count && free.Count > 0; i++)
+        for (int i = 0; i < survivalsPerFloor && free.Count > 0; i++)
         {
             int index = Random.Range(0, free.Count);
             survivalRooms.Add(free[index]);

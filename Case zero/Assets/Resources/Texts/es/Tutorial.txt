@@ -23,12 +23,13 @@ tutorial.controls.text =
 
 # ---------- Combate ----------
 tutorial.combat = Combate
-# {0} tecla de disparar, {1} de golpear, {2} multiplicador, {3} tecla de las estadísticas
+# {0} tecla de disparar, {1} de golpear, {2} multiplicador, {3} tecla de las estadísticas, {4} lentitud
 tutorial.combat.text =
 | <t>Ataques</t>
 | - {0}: ataque *a distancia*. Gasta *munición*. Disparar seguido reduce la precisión, que se recupera al parar.
 | - {1}: ataque *cuerpo a cuerpo*. Gasta *energía* y golpea a todos los enemigos de la zona.
 | - Los dos se dirigen hacia el ratón y se repiten si mantienes el botón pulsado.
+| - Mientras atacas te mueves un {4} % más lento.
 | - La *energía* se recupera sola mientras no atacas, esquivas ni bloqueas.
 |
 | <t>Estabilidad</t>

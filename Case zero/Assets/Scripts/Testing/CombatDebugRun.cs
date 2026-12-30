@@ -17,7 +17,7 @@ public static partial class CombatDebug
     private const string CaseSmith = "evolucionar un arma en el herrero";
     private const string CaseSeparation = "enemigos que se evitan sin bloquearse";
     private const string CaseFlash = "destello antes de embestir y disparar";
-    private const string CaseFocusShare = "focus repartido por sala";
+    private const string CaseFocusShare = "focus repartido por sala: 120 y 170";
     private const string CaseSummonsDie = "los invocados mueren con su Necromancer";
     private const string CasePuddlesDie = "los charcos desaparecen con su Trapper";
     private const string CaseSurvivalSkip = "supervivencia: sin enemigos se adelanta";
@@ -38,7 +38,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseFlash, prepare = PrepareFlash,
             help = "Automática (8 s): no te muevas. Un Squishy, una Abomination y un Shooter avisan con la estrella amarilla." },
         new MenuTest { name = CaseFocusShare, prepare = PrepareFocusShare,
-            help = "Automática (1 s): el mismo golpe con 1 y 12 enemigos, y salas enteras: las de 12 y 15 unidades dan de 150 a 200, y las de 25 y 30, con maletín, de 225 a 275." },
+            help = "Automática (1 s): el mismo golpe con 1 y 12 enemigos, y salas enteras: las de 12 y 15 unidades dan de 100 a 140, y las de 25 y 30, con maletín, de 150 a 190." },
         new MenuTest { name = CaseSummonsDie, prepare = () => PrepareOwnerDeath(TestSummonsDie),
             help = "Automática (2 s): un Necromancer invoca y muere aturdido. Mueren sus 2 Bruisers, y otro que no es suyo sigue vivo." },
         new MenuTest { name = CasePuddlesDie, prepare = () => PrepareOwnerDeath(TestPuddlesDie),
@@ -114,15 +114,15 @@ public static partial class CombatDebug
         // Sala de descanso de la run, su piso, nivel, evoluciones hechas y si debe estar
         (int room, int floor, int level, int evolved, bool expected)[] visits =
         {
-            (8, 2, 15, 0, false),
-            (15, 3, 9, 0, false),
-            (15, 3, 10, 0, true),
-            (15, 3, 10, 1, false),
-            (31, 5, 25, 0, true),
-            (31, 5, 25, 1, false),
-            (40, 6, 19, 1, false),
-            (40, 6, 20, 1, true),
-            (67, 8, 30, 2, false)
+            (restRooms[0], 2, 15, 0, false),
+            (restRooms[1], 3, 9, 0, false),
+            (restRooms[1], 3, 10, 0, true),
+            (restRooms[1], 3, 10, 1, false),
+            (restRooms[3], 5, 25, 0, true),
+            (restRooms[3], 5, 25, 1, false),
+            (restRooms[4], 6, 19, 1, false),
+            (restRooms[4], 6, 20, 1, true),
+            (restRooms[7], 8, 30, 2, false)
         };
         string error = CheckEvolutionTexts();
 
@@ -191,7 +191,7 @@ public static partial class CombatDebug
     private static void PrepareSmith()
     {
         PrepareRoom();
-        SetRoomNumber(40);
+        SetRoomNumber(restRooms[4]);
         player.level = 20;
         StartRoom("Room_Rest");
     }
@@ -403,11 +403,11 @@ public static partial class CombatDebug
             bool hasCase = units > 15;
             RunManager.Instance.Combat.HasExtraCase = hasCase;
             float total = KillRoomForFocus(units) / gain;
-            float min = hasCase ? 225f : 150f;
+            float min = hasCase ? 150f : 100f;
             totals.Add($"{total:F0}");
 
-            if (total < min - 0.1f || total > min + 50.1f)
-                error ??= $"una sala de {units} unidades da {total:F1}, y debería dar de {min:F0} a {min + 50f:F0}";
+            if (total < min - 0.1f || total > min + 40.1f)
+                error ??= $"una sala de {units} unidades da {total:F1}, y debería dar de {min:F0} a {min + 40f:F0}";
         }
 
         RunManager.Instance.Combat.HasExtraCase = false;
@@ -474,7 +474,7 @@ public static partial class CombatDebug
         float wait = Time.time - killedAt;
         string error = null;
 
-        // Los grupos llegan cada 8 o 10 s, y el primero tarda 1,3 en aparecer
+        // Los grupos llegan cada 8 s, y el primero tarda 1,3 en aparecer
         if (before != 1 || survivalGroups != 2 || wait > 0.3f)
             error = $"había {before} grupos y ahora hay {survivalGroups}, {wait:F1} s después de matar al último";
         else if (survivalSkipped < 6f || survivalSkipped > 9f)

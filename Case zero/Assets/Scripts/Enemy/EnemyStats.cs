@@ -55,7 +55,7 @@ public class EnemyStats : MonoBehaviour
     [Header("Stability State")]
     public bool stabilityBroken;
 
-    // Los jefes dan todo lo suyo. Los demás, una parte: hay muchos más
+    // Los jefes dan lo suyo. Lo de los demás se ajusta en SOProgression al número de salas de la run
     private bool IsBoss => GetComponent<Boss>() != null;
 
     public float XpReward => (xpBase + (xpPerLevel * level)) * (IsBoss ? 1f : SOProgression.Current.normalEnemyXp);

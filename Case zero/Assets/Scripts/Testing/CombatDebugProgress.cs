@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 public static partial class CombatDebug
 {
     private const string CaseLevels = "subir de nivel";
-    private const string CaseEnemyLevels = "nivel de los enemigos por piso";
+    private const string CaseEnemyLevels = "nivel y vida de los enemigos por piso";
     private const string CaseEnemyXp = "experiencia de cada enemigo";
     private const string CaseClueChances = "rarezas y valores de las pistas";
     private const string CaseClueEffects = "efecto de cada pista";
@@ -126,7 +126,7 @@ public static partial class CombatDebug
     {
         // Al acabar cada piso
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
-        float[] bruiserHealth = { 151f, 286f, 445f, 660f, 930f, 1246f, 1584f, 1908f };
+        float[] bruiserHealth = { 75.6f, 143f, 222.6f, 329.9f, 465.1f, 623.1f, 792.1f, 954.1f };
         Dictionary<int, float> bossHealth = new() { [7] = 5006f, [11] = 10464f, [15] = 17821f, [19] = 24459f };
 
         PrepareRoom();
@@ -188,7 +188,8 @@ public static partial class CombatDebug
 
     private static IEnumerator TestEnemyXp()
     {
-        // A nivel 5
+        // A nivel 5, antes de multiplicar por lo que sube con pocas salas
+        const float multiplier = 1.2f;
         Dictionary<string, float> expected = new()
         {
             ["Squishy"] = 27f, ["Bruiser"] = 36f, ["Shooter"] = 36f, ["Trapper"] = 54f, ["Necromancer"] = 68f, ["Abomination"] = 115f, ["Kamikaze"] = 68f,
@@ -200,8 +201,8 @@ public static partial class CombatDebug
         {
             float gained = KillForXp(enemyName, true);
 
-            if (!Same(gained, expected[enemyName]))
-                error ??= $"{enemyName} da {gained:F1} y debería dar {expected[enemyName]:F1}";
+            if (!Same(gained, expected[enemyName] * multiplier))
+                error ??= $"{enemyName} da {gained:F1} y debería dar {expected[enemyName] * multiplier:F1}";
 
             yield return new WaitForSeconds(0.5f);
         }

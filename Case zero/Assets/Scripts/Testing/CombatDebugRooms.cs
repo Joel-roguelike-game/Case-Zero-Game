@@ -13,13 +13,13 @@ using UnityEngine;
  */
 public static partial class CombatDebug
 {
-    private const string CaseRoomShapes = "Salas: formas y sitios libres";
-    private const string CaseGroups = "Salas: grupos y cantidades";
+    private const string CaseRoomShapes = "Salas: formas, sitios libres y escena al 70 %";
+    private const string CaseGroups = "Salas: grupos, oleadas y cantidades";
     private const string CaseCaseFirst = "Salas: el maletín antes que las puertas";
-    private const string CaseCrimeSleep = "Escena del crimen: dormidos y despertar";
+    private const string CaseCrimeSleep = "Escena del crimen al 70 %: dormidos y despertar";
     private const string CaseCrimeDark = "Escena del crimen: oscuridad";
     private const string CaseSleepShared = "Escena del crimen: el daño repartido no despierta";
-    private const string CaseCrime = "Escena del crimen ";
+    private const string CaseCrime = "Escena del crimen al 70 %, forma ";
     private const string CaseShapeFight = "Combate en la sala ";
 
     // Con => y no con =: el menú las usa al crearse, y las variables estáticas de este archivo podrían
@@ -39,7 +39,7 @@ public static partial class CombatDebug
             new MenuTest { name = CaseRoomShapes, prepare = () => PrepareShapeTest(TestRoomShapes),
                 help = "Automática (10 s): en las 10 formas se llega a todas las cajas, nada sale encima de un muro, y en las grandes el Necromancer sale fuera de la cámara." },
             new MenuTest { name = CaseGroups, prepare = () => PrepareShapeTest(TestGroups),
-                help = "Automática: reparte enemigos en 2 o 3 oleadas y sortea 24000 grupos. Uno de cada 4 lleva Abomination, Necromancer o Kamikaze." },
+                help = "Automática: reparte enemigos en 2 o 3 oleadas, 3 o 4 con maletín, y sortea 24000 grupos. Uno de cada 4 lleva Abomination, Necromancer o Kamikaze." },
             new MenuTest { name = CaseCaseFirst, prepare = () => PrepareShapeTest(TestCaseFirst),
                 help = "Automática (3 s): con el maletín cerrado la puerta no deja pasar. Al abrirlo, sí." },
             new MenuTest { name = CaseCrimeDark, prepare = () => PrepareShapeTest(TestCrimeDark),
@@ -165,7 +165,7 @@ public static partial class CombatDebug
         yield return null;
 
         // Con las puertas del piso 2, que son las de una sala normal
-        SetRoomNumber(10, false);
+        SetRoomNumber(7, false);
 
         foreach (string shape in normalShapes.Concat(largeShapes).Concat(crimeShapes))
         {
@@ -246,8 +246,8 @@ public static partial class CombatDebug
     {
         SORoomWaves room = Resources.Load<SORoomWaves>("Rooms/Room_Basic");
 
-        if (room.shapes.Count != 3 || room.upgradedShapes.Count != 2)
-            return $"hay {room.shapes.Count} y {room.upgradedShapes.Count} formas de repartir, y deberían ser 3 y 2";
+        if (room.shapes.Count != 3 || room.upgradedShapes.Count != 3)
+            return $"hay {room.shapes.Count} y {room.upgradedShapes.Count} formas de repartir, y deberían ser 3 y 3";
 
         foreach (bool hasCase in new[] { false, true })
         {
@@ -258,7 +258,7 @@ public static partial class CombatDebug
                 {
                     List<int> sizes = SORoomWaves.Split(total, shape.weights);
 
-                    if (sizes.Sum() != total || sizes.Count is < 2 or > 3 || sizes.Min() < 3 || sizes.Max() > (hasCase ? 13 : 10))
+                    if (sizes.Sum() != total || (hasCase ? sizes.Count is not (3 or 4) : sizes.Count is not (2 or 3)) || sizes.Min() < 3 || sizes.Max() > (hasCase ? 13 : 10))
                         return $"{shape.name}: {total} queda en {string.Join(", ", sizes)}";
                 }
         }
@@ -462,13 +462,13 @@ public static partial class CombatDebug
                 enemy.gameObject.SetActive(false);
 
         // Al otro lado del muro, a menos de 9. Después, a la vista
-        MovePlayer(-4.5f, 3f);
+        MovePlayer(-3f, 2f);
         yield return new WaitForSeconds(0.3f);
 
         if (EnemyCombat.AwakeCount > 0)
             error ??= "despiertan a través de un muro";
 
-        MovePlayer(-19f, 3f);
+        MovePlayer(-13.3f, 2f);
         yield return new WaitForSeconds(0.3f);
 
         if (CountAwake(2) != crimeGroups[2].Count)

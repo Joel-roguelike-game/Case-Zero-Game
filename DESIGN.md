@@ -48,6 +48,8 @@ Son las teclas de fábrica. El jugador puede cambiarlas todas menos Escape en Co
 
 En el código, la energía se llama `stamina`.
 
+**Atacar frena (Joel, 30-12-2026; pendiente de probar).** Al golpear o disparar se anda un 20 % más lento. Reglas de Claude, por confirmar: dura 0,5 s desde cada ataque, así que con las armas lentas no es continuo; no afecta al dash; mientras se carga la Claymore solo cuenta su 40 %.
+
 ### Daño
 
 - El crítico se aplica al daño base del ataque.
@@ -107,7 +109,7 @@ En el código, la energía se llama `stamina`.
 - Cada clase tiene un focus máximo.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
   - Costes, máximos y ganancias se multiplicaron por 5 el 25-12-2026 (Joel), para que se noten los porcentajes bajos de ganancia de focus.
-  - **Cada sala da de 150 a 200, al azar, entre todos sus enemigos** (Joel, 28-12-2026; antes, cada tipo daba lo suyo). Se reparte según sus unidades: uno de 2 da el doble. Cada enemigo da la mitad al herirlo, por cuartos de vida, y la otra mitad al matarlo. Las salas con maletín, la supervivencia mejorada y la escena del crimen dan unos 250, de 225 a 275 (Joel, 29-12-2026; el margen es de Claude). La ganancia de focus del jugador multiplica lo que recibe, también de los jefes.
+  - **Cada sala da de 100 a 140, al azar, entre todos sus enemigos** (30-12-2026, al haber más salas y más cortas; antes, de 150 a 200). Se reparte según sus unidades: uno de 2 da el doble. Cada enemigo da la mitad al herirlo, por cuartos de vida, y la otra mitad al matarlo. Las salas con maletín, la supervivencia mejorada y la escena del crimen dan unos 170, de 150 a 190 (30-12-2026; antes, unos 250). La ganancia de focus del jugador multiplica lo que recibe, también de los jefes.
   - Solo cuentan los que mata el jugador: ni los que quedan al acabar una supervivencia ni un Kamikaze que explota.
   - En los jefes, cada 1 % de vida quitado da de 2 a 8, al azar, y matarlo, 75. Son unos 575 por jefe. Joel pidió bajarlo un poco el 26-12-2026 (antes, de 2 a 10 y 100: unos 700); los números son de Claude.
   - Ya no se reduce por los enemigos vivos (Joel, 28-12-2026). Tampoco con los jefes: dan algo más que antes si tienen esbirros vivos.
@@ -361,7 +363,7 @@ Pasar del nivel 1 al 2 cuesta 200. Cada nivel siguiente cuesta lo del anterior +
 |---|---|---|---|---|---|---|---|---|---|
 | Cuesta | 200 | 254 | 320 | 488 | 1118 | 2048 | 3278 | 4808 | 6248 |
 
-Lo que da cada enemigo, siendo n su nivel. Los que no son jefes dan toda la experiencia de esta tabla y el 85 % de su oro (29-12-2026, al acortar las runs; antes, el 70 y el 60 %). Los invocados y los que mueren al acabarse el tiempo no dan nada.
+Lo que da cada enemigo, siendo n su nivel. Los que no son jefes dan el 120 % de la experiencia de esta tabla y el 120 % de su oro (30-12-2026, con 55 salas; con 68, el 100 y el 85 %). Los invocados y los que mueren al acabarse el tiempo no dan nada.
 
 | Squishy | Bruiser | Shooter | Trapper | Necromancer | Abomination | Jefe |
 |---|---|---|---|---|---|---|
@@ -571,9 +573,9 @@ Un maletín abierto da oro y deja un objeto.
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| En salas normales | 0-1 | 0-2 | 1-2 | 1-3 | 1-3 | 1-4 | 2-4 | 2-4 |
+| En salas normales | 1 | 0-2 | 1-2 | 1-2 | 1-2 | 1-3 | 1-3 | 1-3 |
 
-Bajan en proporción a las salas, un 30 % (Claude, 29-12-2026, por confirmar).
+Son unos 12 por run. El piso 1 tiene siempre uno, para que el primer objeto llegue pronto (30-12-2026).
 
 Una sala normal con maletín cambia, sin avisar al jugador:
 - **Combate y supervivencia:** de 22 a 30 enemigos, en una sala de 40 x 40 (sección 6). La supervivencia, además, dura lo de la mejorada.
@@ -592,7 +594,7 @@ Reglas de Claude, por confirmar:
 - El 30 % de los combates y supervivencias sin maletín también usan una sala de 40 x 40: ver una grande no asegura nada. Ver una pequeña sí dice que no hay.
 - Si delante de las puertas hay un muro, el maletín sale en el sitio libre más cercano.
 
-**Problema general, sin decidir.** Salen unos 32 maletines por run, sin contar las escenas del crimen (16 al azar, 8 de descanso, 4 de jefe y 4 de supervivencia mejorada) para 6 huecos. Se llenarían en el piso 2, y casi todo lo que venga después sobrará. Propuesta de Claude: poder desmontar un objeto por oro, según su rareza, desde el suelo o desde un hueco.
+**Problema general, sin decidir.** Salen unos 28 maletines por run, sin contar las escenas del crimen (12 al azar, 8 de descanso, 4 de jefe y 4 de supervivencia mejorada) para 6 huecos. Se llenarían en el piso 2, y casi todo lo que venga después sobrará. Propuesta de Claude: poder desmontar un objeto por oro, según su rareza, desde el suelo o desde un hueco.
 
 Reducción de consumo: coste final = coste base / (1 + reducción). Un 100 % deja el coste a la mitad.
 
@@ -619,7 +621,7 @@ El oro sale de las cajas y de algunos enemigos, que sueltan una cantidad variabl
 | Caja con munición | 30 % | 1,25-5 % del máximo del arma |
 | Caja con oro | 30 % | 12-30 (Joel, 28-12-2026; antes, 20-50) |
 | Caja con las dos cosas | 15 % | Las dos anteriores |
-| Enemigo al morir | 30 %, igual en todos los tipos | 4-13 (el 85 % de 5-15) |
+| Enemigo al morir | 30 %, igual en todos los tipos | 6-18 (el 120 % de 5-15) |
 | Maletín (Joel, 25-12-2026) | Siempre | 30-100. El del jefe, 100-300 |
 | Enemigo al morir, munición (Joel, 25-12-2026) | 10 % | 1,25-5 % del máximo del arma, como las cajas |
 
@@ -732,7 +734,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Salas | 7 | 7 | 8 | 8 | 9 | 9 | 9 | 11 |
+| Salas | 6 | 6 | 7 | 7 | 7 | 7 | 7 | 8 |
 | Última | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe | Supervivencia mejorada | Jefe |
 
 - Reglas de Claude, por confirmar: la sala inicial cuenta como la primera del piso 1; la supervivencia normal sigue saliendo al azar en cualquier piso; tras el último jefe aparece una puerta que termina la run. Mientras no haya más jefes, todos son Nhoi.
@@ -741,18 +743,16 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 - **Inicial:** vacía. Es la primera de la run.
 - **Descanso:** sin enemigos. Tiene un vendedor, un doctor y un maletín (sección 5). Cuando se puede evolucionar un arma, también un herrero (sección 4). Joel pensará qué más. Es la primera sala de todos los pisos menos el 1, y también la penúltima del 8, justo antes del jefe (Joel, 29-12-2026; antes, a mitad de cada piso). Lleva a ella una sola puerta.
 - Una marca en el suelo avisa 1,3 s antes de que aparezca cada enemigo.
-- **Combate:** 2 o 3 oleadas grandes, y siempre 3 con maletín (Joel, 28-12-2026; antes, de 5 a 7), con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
+- **Combate:** 2 o 3 oleadas grandes, y 3 o 4 con maletín (Joel, 30-12-2026; antes, siempre 3), con 12 a 15 enemigos en total, o 22 a 30 si tiene maletín (Joel, 28-12-2026). Hay que eliminarlas todas.
 - **Despacho:** sin enemigos, con cajas y un maletín (sección 5, Maletines).
-- **Supervivencia:** hay que aguantar 30, 45 o 60 s, al azar. Llegan pocos enemigos cada vez, pero sin parar, cada 8 o 10 s. La de 30 s es la más difícil. De 12 a 20 enemigos en total (Joel, 28-12-2026), repartidos entre los grupos que caben en ese tiempo. Al matar al último enemigo, el contador salta hasta el siguiente grupo, que llega ya; si no quedan grupos, la sala termina (Joel, 26-12-2026). Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
+- **Supervivencia:** hay que aguantar 30 s (Joel, 30-12-2026; antes, 30, 45 o 60, al azar). Llegan pocos enemigos cada vez, pero sin parar, cada 8 s. De 12 a 20 enemigos en total (Joel, 28-12-2026), repartidos entre los grupos que caben en ese tiempo. Al matar al último enemigo, el contador salta hasta el siguiente grupo, que llega ya; si no quedan grupos, la sala termina (Joel, 26-12-2026). Al acabar el tiempo mueren todos de golpe, sin dar nada al jugador. Valores propuestos por Claude:
 
 | Duración | Un grupo cada | Grupos | Enemigos por grupo |
 |---|---|---|---|
 | 30 s | 8 s | 4 | 3-5 |
-| 45 s | 8 s | 6 | 2-4 |
-| 60 s | 10 s | 6 | 2-4 |
 
-- **Supervivencia mejorada:** la misma sala con 22 a 30 enemigos. Tiempos propuestos por Claude: 45 s o 60 s con un grupo cada 8 s, o 90 s con uno cada 10 s. Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
-- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia, despacho y escena del crimen. Tras una supervivencia no sale otra (Claude, por confirmar): queda combate y, a veces, despacho o escena del crimen. Una supervivencia al azar se ofrece como mucho 1 vez por piso, y 2 desde el piso 4 (Claude, 29-12-2026, en proporción a las salas; antes, 2 y 3). En las demás salas suele quedar una sola puerta, a combate.
+- **Supervivencia mejorada:** la misma sala con 22 a 30 enemigos. Dura 45 s, con un grupo cada 8 s: 6 grupos de 3 a 5 (Joel, 30-12-2026; antes, 45, 60 o 90 s). Sale al final de los pisos impares y, sin avisar, en las supervivencias con maletín.
+- Al limpiar una sala aparecen de 1 a 3 puertas en la pared superior, cada una a un tipo de sala distinto (Joel, 26-12-2026). El jugador elige por cuál seguir. Hoy los tipos al azar son combate, supervivencia, despacho y escena del crimen. Tras una supervivencia no sale otra (Claude, por confirmar): queda combate y, a veces, despacho o escena del crimen. Una supervivencia al azar se ofrece como mucho 1 vez por piso (Claude, 30-12-2026, en proporción a las salas; antes, 2 desde el piso 4). En las demás salas suele quedar una sola puerta, a combate.
 - El oro, la munición y los objetos nunca caen fuera de la sala ni pegados a la pared.
 - **Bloques destruibles:** en algunas salas aparecen cajas que se rompen con un disparo o un golpe melee. Contienen munición, oro, las dos cosas o nada (sección 5), que se recogen al tocarlas. Cantidad por sala (Joel, 24-12-2026): ninguna, 30 %; 1 o 2, 35 %; 3, 20 %; 4 o 5, 10 %; 6, 5 %. En las salas con sitios marcados (las estrellas de los dibujos de Joel) solo salen en ellos, unas veces en unos y otras en otros. En las demás, en sitios al azar, a 1 unidad o más, entre bordes, de otra caja o de cualquier cosa que haya en el suelo (Joel, 27-12-2026). Reglas de Claude, aprobadas: a 3 de las paredes, con el sitio del maletín libre, y si no hay hueco esa caja no sale.
 - Puede haber modificaciones (penalizadores) temporales por sala o piso.
@@ -760,9 +760,13 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 **Runs más cortas (Joel, 29-12-2026; hecho).** A Joel le parecen muy largas (29-12-2026). En su run, la sala 41 de 87 llega a los 38:49: 57 s por sala, unos 80 minutos la run entera. Ahora son 59 salas, con un solo descanso por piso, y unos 55 minutos según el cálculo de Claude. Los 8 pisos y los 4 jefes se quedan. Los enemigos dan más experiencia y oro para llegar con un nivel parecido (sección 5).
 
-**Objetivo de duración: una media hora (Joel, 29-12-2026; sin hacer).** Un tester dice que la run es muy larga. Se mantienen los 8 pisos. Con el cálculo de Claude, hoy dura algo más de una hora: al ritmo medido de 57 s por sala, en media hora caben unas 32, 4 por piso, frente a las 68 de ahora. También se puede llegar con salas más cortas. Quitar salas obliga a rehacer niveles, oro, maletines y evoluciones. Por decidir.
+**Objetivo de duración: una media hora (Joel, 29-12-2026).** Un tester dice que la run es muy larga. Se mantienen los 8 pisos.
 
-**Los descansos no cuentan como salas de juego (Joel, 29-12-2026; hecho).** Suma una sala a los 7 primeros pisos y dos al último: son 68. De ellas, 59 tienen enemigos o son despachos; antes, 50. Según el cálculo de Claude, la run dura unos 9 minutos más y se acaba un nivel por encima de la tabla de la sección 5. Con estos sitios, la primera evolución suele llegar en el descanso del piso 4, y la segunda, en el del 7.
+**8 pisos de 6 a 8 salas, más cortas (Joel, 30-12-2026; hecho, pendiente de probar).** Son 55 salas, contando los descansos y la inicial; antes, 68. A cambio, los enemigos normales tienen la mitad de vida: deben durar lo que los de The Binding of Isaac. El mismo día se probó con 44 salas y la vida de antes, y a Joel le parecieron pocas oportunidades de maletín. Claude calcula unos 35 minutos, a falta de medir una run entera. Los enemigos dan más experiencia y oro que con 68 salas para acabar cada piso con un nivel parecido, y las evoluciones siguen llegando en los descansos de los pisos 4 y 7 (cálculo de Claude).
+
+**Ideas de Joel, sin hacer (30-12-2026):** más enemigos por sala, cuando se haya medido cómo queda esto; y más formas de sala, pensadas para combates cortos. Claude propone 5 o 6, de unas 28 x 16.
+
+**Los descansos no cuentan como salas de juego (Joel, 29-12-2026; sustituido por lo anterior).** Suma una sala a los 7 primeros pisos y dos al último: son 68. De ellas, 59 tienen enemigos o son despachos; antes, 50. Según el cálculo de Claude, la run dura unos 9 minutos más y se acaba un nivel por encima de la tabla de la sección 5. Con estos sitios, la primera evolución suele llegar en el descanso del piso 4, y la segunda, en el del 7.
 
 ### Formas de las salas y grupos de enemigos (Joel, 28-12-2026)
 
@@ -770,7 +774,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 |---|---|---|
 | Combate y supervivencia | 5: la común, vacía, y 4 con muros | 39,2 x 21,2 |
 | Las mismas con maletín, y la supervivencia mejorada | 3 | 40 x 40 |
-| Escena del crimen | 2 | 80 x 60 |
+| Escena del crimen | 2 | 56 x 42 (Joel, 30-12-2026: el 70 % de antes; los pasos estrechos se quedan en 3 o más) |
 | Despacho y los 3 primeros jefes | La común, con sus 6 sitios de cajas | 39,2 x 21,2 |
 
 Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a 3 o 4 para que quepan todos los enemigos. El bloque central de la tercera sala de 40 x 40 es macizo.
@@ -787,7 +791,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 **Ideas de Joel. Hechas las oleadas y el focus; el resto, sin hacer.** Los números y matices marcados como de Claude están por aprobar.
 
 **Oleadas.** Cada enemigo vale unas unidades y cada sala tiene una capacidad máxima. La reparte en oleadas, o la saca entera, con loadouts al azar, como "3 Squishies, 2 Shooters y 2 Bruisers".
-- **Hecho, pendiente de probar.** Como mucho 3 oleadas y nunca una sola, para que no salgan todos a la vez (Joel, 28-12-2026). Las unidades por sala no cambian. Al entrar se sortea la forma; los números son de Claude:
+- **Hecho, pendiente de probar.** Como mucho 3 oleadas, o 4 con maletín (Joel, 30-12-2026), y nunca una sola, para que no salgan todos a la vez (Joel, 28-12-2026). Las unidades por sala no cambian. Al entrar se sortea la forma; los números son de Claude:
 
 | Sala | Forma | Unidades por oleada |
 |---|---|---|
@@ -796,6 +800,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 | Normal | Sorpresa | 4 y 8, hasta 5 y 10 |
 | Con maletín, de 22 a 30 | De menos a más | 6, 7 y 9, hasta 8, 10 y 12 |
 | Con maletín | Sorpresa en medio | 5, 10 y 7, hasta 7, 13 y 10 |
+| Con maletín | De menos a más, en 4 | 4, 5, 6 y 7, hasta 5, 7, 8 y 10 |
 
 - Las oleadas de más de 6 unidades juntan varias combinaciones, partidas al azar en trozos de 3 a 6.
 
@@ -804,7 +809,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 | | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|---|
 | Coste | 300 | 650 | 150 | 200 | 250 |
-| Salas para una activa, con 175 | 1,7 | 3,7 | 0,9 | 1,1 | 1,4 |
+| Salas para una activa, con 120 | 2,5 | 5,4 | 1,3 | 1,7 | 2,1 |
 
 Los costes no cambian (Joel, 28-12-2026): es normal que Xeno tarde mucho, porque su kit le da mucha supervivencia. Joel lo probará.
 
@@ -834,7 +839,7 @@ Los costes no cambian (Joel, 28-12-2026): es normal que Xeno tarde mucho, porque
 El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a nivel 1, 893 a nivel 5 y 5963 a nivel 17.
 
 **Reglas de Claude, por confirmar:**
-- Vida 60, firmeza 40 y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
+- Vida 35 (antes, 60), firmeza 40 y la experiencia del Necromancer. Velocidad: 6 al andar, 2 al huir y 14 al correr.
 - Tocarlo no daña: solo hace daño al explotar. Si no, rozarlo quitaría 30.
 - Aturdido en rojo no corre ni explota, y después sigue. Si lo mata el final de una supervivencia, no explota.
 - La explosión alcanza a los enemigos dormidos, y los despierta.
@@ -847,7 +852,7 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 - **Estocada:** carga un destello y se lanza muy rápido hacia el jugador, hasta quedar 2 unidades detrás de él si hay sitio. Después se recoloca a 5 o menos.
 - **Disparo:** si el jugador se aleja mucho, 3 proyectiles en arco.
 
-**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 90, daño 10, firmeza 50 y velocidad 7. Destello de 0,6 s, con la dirección fija en los últimos 0,15 s. Estocada a 35 de velocidad, desde 10 o menos. 1,5 s de pausa al recolocarse, que es cuando se le castiga. A más de 12, los 3 proyectiles abiertos 40 grados, cada 3 s. No cargan más de 2 a la vez. Da la experiencia de un Bruiser.
+**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 50 (30-12-2026; antes, 90), daño 10, firmeza 50 y velocidad 7. Destello de 0,6 s, con la dirección fija en los últimos 0,15 s. Estocada a 35 de velocidad, desde 10 o menos. 1,5 s de pausa al recolocarse, que es cuando se le castiga. A más de 12, los 3 proyectiles abiertos 40 grados, cada 3 s. No cargan más de 2 a la vez. Da la experiencia de un Bruiser.
 
 ### Fallen Divinity (Joel, 29-12-2026)
 
@@ -855,7 +860,7 @@ El daño a los enemigos sube con la curva de vida, no con la de daño: 250 a niv
 - **Cuchillas:** 5 oleadas seguidas de unas 8 cuchillas a su alrededor. Van muy despacio durante 0,5 s y después a 30 de velocidad. 3 o 4 van más o menos hacia el jugador, sin que sea descarado, y las demás, en direcciones al azar.
 - **Cuerpo a cuerpo:** si el jugador se acerca demasiado.
 
-**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 60, daño 9 y firmeza 40. Se queda entre 7 y 9 del jugador. Quieta mientras invoca, una oleada cada 0,6 s, y después 3 s de descanso. Las dirigidas, dentro de un abanico de 50 grados. Cada oleada cuenta como un solo ataque, y romperle la firmeza corta las que falten. Golpe cercano a 2,5 o menos, con 0,5 s de aviso. Una por oleada de la sala como mucho. Experiencia: 30 + 12n.
+**Valores de Claude, aprobados por Joel el 29-12-2026:** vida 40 (30-12-2026; antes, 60), daño 9 y firmeza 40. Se queda entre 7 y 9 del jugador. Quieta mientras invoca, una oleada cada 0,6 s, y después 3 s de descanso. Las dirigidas, dentro de un abanico de 50 grados. Cada oleada cuenta como un solo ataque, y romperle la firmeza corta las que falten. Golpe cercano a 2,5 o menos, con 0,5 s de aviso. Una por oleada de la sala como mucho. Experiencia: 30 + 12n.
 
 ### Fallen Guardian (Joel, 28-12-2026)
 
@@ -933,14 +938,16 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 - **Daño:** 12 % de la base por nivel (Joel, 26-12-2026; ese día probó el 7 % y se quedaba corto).
 - **Firmeza:** 3 % de la base por nivel.
 
+**Vida a la mitad (Joel, 30-12-2026; pendiente de probar).** Bajan todos menos Abomination, Guardian, Necromancer y los jefes. A nivel 1 caen con 2 a 4 golpes de Espada (Levee); antes, con 3 a 8. Los números son de Claude. También bajan los esbirros de los jefes, que son los mismos enemigos.
+
 | Vida a nivel | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 |---|---|---|---|---|---|---|---|---|---|
 | Respecto al 1 | x1 | x1,89 | x3,57 | x5,56 | x8,25 | x11,63 | x15,58 | x19,80 | x23,85 |
-| Squishy | 30 | 57 | 107 | 167 | 247 | 349 | 467 | 594 | 715 |
+| Squishy | 20 | 38 | 71 | 111 | 165 | 233 | 312 | 396 | 477 |
 | Necromancer | 20 | 38 | 71 | 111 | 165 | 233 | 312 | 396 | 477 |
-| Shooter | 70 | 132 | 250 | 389 | 577 | 814 | 1090 | 1386 | 1669 |
-| Bruiser | 80 | 151 | 286 | 445 | 660 | 930 | 1246 | 1584 | 1908 |
-| Trapper | 100 | 189 | 357 | 556 | 825 | 1163 | 1558 | 1980 | 2385 |
+| Shooter | 35 | 66 | 125 | 195 | 289 | 407 | 545 | 693 | 835 |
+| Bruiser | 40 | 76 | 143 | 223 | 330 | 465 | 623 | 792 | 954 |
+| Trapper | 50 | 95 | 179 | 278 | 412 | 582 | 779 | 990 | 1193 |
 | Abomination | 200 | 378 | 715 | 1113 | 1649 | 2325 | 3115 | 3960 | 4770 |
 
 El Kamikaze, que es posterior, tiene su propio apartado.
@@ -1010,7 +1017,7 @@ En las demás facciones, la II también será un estado propio de cada una al re
 
 **Facción simulada (Joel, 29-12-2026):** mientras no haya otra, tras cada jefe se puede elegir "Cambiar de facción", que hace de otra con los mismos enemigos (hecho). Quita la Obsesión, y el siguiente jefe vuelve a ser Nhoi.
 
-Con la tabla de nivel esperado (sección 5) y las 68 salas, seguir siempre lleva al nivel 30, el máximo, al acabar la run, y cambiar siempre, al 25 (cálculo de Claude). La sección 5 dice que llegar al 30 debe ser excepcional: por decidir si es el premio de la Obsesión III o hay que ajustarlo.
+Con la tabla de nivel esperado (sección 5) y las 68 salas de entonces, seguir siempre lleva al nivel 30, el máximo, al acabar la run, y cambiar siempre, al 25 (cálculo de Claude). La sección 5 dice que llegar al 30 debe ser excepcional: por decidir si es el premio de la Obsesión III o hay que ajustarlo.
 
 ### Ángel Caído: Nhoi (Joel, 25-12-2026)
 
