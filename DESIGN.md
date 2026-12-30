@@ -71,7 +71,7 @@ En el código, la energía se llama `stamina`.
 - Al golpear se muestra brevemente la hitbox, tanto la del jugador como la de los enemigos.
 - Los enemigos cuerpo a cuerpo sin embestida, al acercarse lo suficiente, se ralentizan bastante y canalizan un golpe de unos 0,6 s que cubre un ángulo de 90 grados y sigue al jugador. Solo se evita alejándose, con dash o con parry. Los que embisten, como Squishy, siguen igual.
 - El aviso del golpe es un destello amarillo en forma de estrella sobre el enemigo, de 0,3 s.
-- El mismo destello avisa de las embestidas y los disparos (Joel, 26-12-2026): Squishy, 0,3 s antes; Abomination, 0,5 s; Shooter, 0,4 s, en los que no se mueve. La duración es de Claude. Los disparos no son menos frecuentes por ello.
+- El mismo destello avisa de las embestidas y los disparos (Joel, 26-12-2026): Squishy, 0,5 s antes (30-12-2026; antes, 0,3); Abomination, 0,5 s; Shooter, 0,4 s, en los que no se mueve. La duración es de Claude. Los disparos no son menos frecuentes por ello.
 - Los enemigos pueden atravesarse, pero lo evitan en lo posible: ninguno cierra el paso a otro (Joel, 27-12-2026; antes, no podían pisarse). Cede el más lejano al jugador, que se aparta hacia un lado, a la mitad de su velocidad. No se apartan los jefes, los aturdidos ni los que embisten (Claude, por confirmar).
 - Se quedan a una distancia desde la que el golpe llega al jugador y sobresale un poco por detrás. No se meten dentro de él.
 - El daño por contacto se mantiene.
@@ -109,7 +109,7 @@ En el código, la energía se llama `stamina`.
 - Cada clase tiene un focus máximo.
 - El focus se recupera combatiendo (decisión de Joel del 23-12-2026, de momento):
   - Costes, máximos y ganancias se multiplicaron por 5 el 25-12-2026 (Joel), para que se noten los porcentajes bajos de ganancia de focus.
-  - **Cada sala da de 100 a 140, al azar, entre todos sus enemigos** (30-12-2026, al haber más salas y más cortas; antes, de 150 a 200). Se reparte según sus unidades: uno de 2 da el doble. Cada enemigo da la mitad al herirlo, por cuartos de vida, y la otra mitad al matarlo. Las salas con maletín, la supervivencia mejorada y la escena del crimen dan unos 170, de 150 a 190 (30-12-2026; antes, unos 250). La ganancia de focus del jugador multiplica lo que recibe, también de los jefes.
+  - **Cada sala da de 100 a 150, al azar, entre todos sus enemigos** (Joel, 30-12-2026, al haber más salas y más cortas; antes, de 150 a 200). Se reparte según sus unidades: uno de 2 da el doble. Cada enemigo da la mitad al herirlo, por cuartos de vida, y la otra mitad al matarlo. Las salas con maletín, la supervivencia mejorada y la escena del crimen dan unos 170, de 150 a 190 (30-12-2026; antes, unos 250). La ganancia de focus del jugador multiplica lo que recibe, también de los jefes.
   - Solo cuentan los que mata el jugador: ni los que quedan al acabar una supervivencia ni un Kamikaze que explota.
   - En los jefes, cada 1 % de vida quitado da de 2 a 8, al azar, y matarlo, 75. Son unos 575 por jefe. Joel pidió bajarlo un poco el 26-12-2026 (antes, de 2 a 10 y 100: unos 700); los números son de Claude.
   - Ya no se reduce por los enemigos vivos (Joel, 28-12-2026). Tampoco con los jefes: dan algo más que antes si tienen esbirros vivos.
@@ -126,7 +126,7 @@ Las cifras corresponden a las versiones "rework", que son las vigentes.
 | Clase | Vida | Energía | Daño melee / dist. | Velocidad | Munición | Focus (coste / máx.) | Armas |
 |---|---|---|---|---|---|---|---|
 | Levee | 100 | 50 | 10 / 12 | 10 | 100 | 300 / 450 | Espada, pistola |
-| Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 650 / 650 | Maza, escopeta |
+| Xeno | 120 | 50 | 10 / 10 | 8 | 30 | 500 / 600 | Maza, escopeta |
 | Blade | 80 | 75 | 13 / 11 | 12 | 250 | 150 / 200 | Daga, subfusil |
 | Caela | 70 | 60 | 12 / 12 | 10 | 40 | 200 / 300 | Lanza, ballesta |
 | Zhex | 80 | 40 | 8 / 10 | 10 | 50 | 250 / 400 | Hoz, rifle |
@@ -149,7 +149,7 @@ Crítico base: 10 % de probabilidad y 150 % de daño. Levee suma 10 % y 50 % con
 - Pasiva, El Inmortal: gana como coraza un 50 % del daño recibido, hasta un 75 % de la vida máxima. Suma un 7,5 % de la coraza a los dos daños. No se pierde con el tiempo: dura hasta usar la activa.
 - Activa, Implacable: gasta toda la coraza y cura 20 más un 30 % de ella (Joel, 27-12-2026; antes, 50 %). Mientras dura, los golpes no dan coraza, tiene el doble de alcance cuerpo a cuerpo y hace un 30 % más de daño cuerpo a cuerpo y un 40 % más a distancia. A los 5 s empieza a perder un 4 % de la vida máxima por segundo, y un 30 % de lo que pierde se convierte en coraza (Joel, 27-12-2026; antes, 50 %). Termina al quedar con un 25 %, o al pulsar otra vez, sin gastar focus. Solo se puede terminar a mano pasados 5 s, y los 20 s de cooldown empiezan al terminar.
 - Reglas de Claude, por confirmar: la coraza no reduce el daño, solo lo que Joel describe; el alcance y el daño extra siguen mientras pierde vida; esa pérdida da coraza, pero no cuenta como golpe para los objetos.
-- El 26-12-2026 Joel le bajó antes la vida de 150 a 120: era con diferencia la clase más fácil. El 27-12-2026 le subió además el coste de la activa de 500 a 650 y el focus máximo de 600 a 650, para hacer sitio a las pistas clave.
+- El 26-12-2026 Joel le bajó antes la vida de 150 a 120: era con diferencia la clase más fácil. El 27-12-2026 le subió además el coste de la activa de 500 a 650 y el focus máximo de 600 a 650, para hacer sitio a las pistas clave. El 30-12-2026 los devuelve a 500 y 600, porque cada sala da menos focus. Por eso su tercera pista de la activa baja a 400 (Claude, por confirmar): si no, no haría nada.
 
 **Barra de la pasiva** (Joel, 26-12-2026). Sobre los huecos de objetos, con su nombre y sus cargas:
 
@@ -208,7 +208,7 @@ Cómo se consiguen está en la sección 5, Pistas. En cada habilidad van en orde
 | Levee | Pasiva | Lanzar el disparo deductor da un 5 % de la munición máxima | Disparo deductor al 350 % | La sala recibe un 40 % | Siempre crítico, y toda la probabilidad de crítico se suma al daño crítico, solo en ese disparo |
 | Levee | Activa | Los demás reciben un 15 % | Marca hasta a 2 | Los marcados reciben un 65 % más | Marca hasta a 3 |
 | Xeno | Pasiva | Al usar la activa conserva un 25 % de la coraza | Un 75 % del daño recibido es coraza | Coraza máxima, el 100 % de la vida máxima | Un 10 % de la coraza a los dos daños |
-| Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 500 | Un 50 % de lo que pierde es coraza |
+| Xeno | Activa | Pierde un 2,5 % de vida por segundo | Cooldown de 15 s, y daño +50 % y +60 % | Cuesta 400 | Un 50 % de lo que pierde es coraza |
 | Blade | Pasiva | El eco y su espera, 4 s | El eco hace un 35 % más | 1 unidad más de alcance del eco y un 42,5 % más de cadencia | Matar con el eco da un 5 % de la munición y un 20 % de la energía máximas |
 | Blade | Activa | Deja otro eco donde estaba, con el tiempo que le quedaba al anterior | Romper la estabilidad de alguien con la explosión da 40 de focus, una vez por uso | Velocidad durante 2 s y explosión de 225 % más 225 % | Focus máximo, 300 |
 | Caela | Pasiva | Las cargas empiezan a perderse a los 12 s | Con todas las cargas, +1,5 de multiplicador y un 100 % de daño | Tras un parry con éxito, 0,5 s de espera | Un mismo parry da hasta 2 cargas |
@@ -665,7 +665,8 @@ Idea de Joel del 23-12-2026. Hechos los 3 archivos, con el tiempo de juego y el 
 Decidido por Joel el 23-12-2026:
 - Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
 - Tiene una sola puerta, "Comenzar run". Al usarla se elige la primera facción (sección 6) y se pasa a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
-- Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa, armas y estadísticas base, y se confirma o se vuelve atrás. Una casilla cambia entre la versión completa, con todos los números, y una resumida (Joel, 25-12-2026).
+- Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa, armas y estadísticas base, y se juega con él o se cancela. Un botón cambia entre la versión extendida, con todos los números, y una resumida (Joel, 25-12-2026).
+- **Ficha nueva (prototipo de Joel, 30-12-2026; pendiente de probar).** Nombre y descripción arriba. A la izquierda, un recuadro para la pasiva y otro para la activa, con 4 cuadros cada uno. A la derecha, las marcas y las estadísticas base. Abajo, Cancelar, la versión y Jugar. Se pasa de un personaje a otro con las flechas de los lados, las del teclado, o A y D. Claude ha entendido que los 4 cuadros son las 4 pistas clave: al poner el ratón encima se lee lo que hace cada una.
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
@@ -702,6 +703,8 @@ Reglas:
 - Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.
 - Para jugar en una dificultad hacen falta las dos cosas: que ese personaje tenga la medalla de la anterior y un número de medallas de esa anterior entre todos los personajes.
 - Las medallas van en el archivo de guardado, y se ven en la selección de personaje, como las marcas de The Binding of Isaac (Joel, 28-12-2026).
+- La ficha enseña las marcas del personaje: una por completar una run y una por matar al último jefe de cada facción, del color de la dificultad (Joel, 30-12-2026). Claude ha entendido 6 huecos, cada uno con la medalla más alta conseguida.
+- **Ya se ve el dibujo, sin sistema detrás:** cada personaje lleva una medalla de prueba de un color distinto, en su tarjeta y en su ficha. El boceto es de Joel.
 - No piden Obsesión: solo cuenta la dificultad elegida en el lobby (Joel, 28-12-2026).
 
 | Dificultad | Medalla que da | Medalla que necesita el personaje | Medallas de ese tipo en total |
@@ -808,14 +811,14 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 | | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|---|
-| Coste | 300 | 650 | 150 | 200 | 250 |
-| Salas para una activa, con 120 | 2,5 | 5,4 | 1,3 | 1,7 | 2,1 |
+| Coste | 300 | 500 | 150 | 200 | 250 |
+| Salas para una activa, con 125 | 2,4 | 4 | 1,2 | 1,6 | 2 |
 
-Los costes no cambian (Joel, 28-12-2026): es normal que Xeno tarde mucho, porque su kit le da mucha supervivencia. Joel lo probará.
+Es normal que Xeno tarde más, porque su kit le da mucha supervivencia (Joel, 28-12-2026). El 30-12-2026 Joel baja su coste de 650 a 500.
 
-**Movimiento. Hecho lo de Squishy, Shooter y Bruiser.** Antes, casi todos caminaban en línea recta hacia el jugador. Valores de Claude: el Squishy se acerca hasta 8 y, si acierta, se aleja sin descansar; el Shooter se aleja 1 s después del golpe; el Bruiser se queda quieto 1 s.
-- **Squishy:** a menos de 5 del jugador se aleja, y embiste desde 5 o más. Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 10 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala.
-- **Shooter:** de cerca intenta un golpe cuerpo a cuerpo, con la mitad de daño. Matiz de Claude: después del golpe se aleja.
+**Movimiento. Hecho lo de Squishy, Shooter y Bruiser.** Antes, casi todos caminaban en línea recta hacia el jugador. Valores de Claude: el Squishy se acerca hasta 11; el Shooter se aleja 1 s después del golpe; el Bruiser se queda quieto 1 s.
+- **Squishy:** a menos de 7 del jugador se aleja, y embiste desde 7 o más (Joel pidió más lejos el 30-12-2026; antes, 5). Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 13 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala. Joel pidió además "que se detenga". Claude lo ha entendido así, por confirmar: se para 0,5 s antes de lanzarse, y otros 0,5 s si acierta, antes de alejarse.
+- **Shooter:** de cerca intenta un golpe cuerpo a cuerpo, con la mitad de daño. Matiz de Claude: después del golpe se aleja. Dispara desde 10, y su bala va a 22 (Joel pidió más lejos y casi el doble de rápido el 30-12-2026; antes, 8 y 12).
 - **Bruiser:** si falla un golpe, se queda quieto 1 o 2 s. Claude propone 1.
 - Propuesta de Claude para los que persiguen, sin hacer: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
 

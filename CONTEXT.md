@@ -107,7 +107,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Paso entre salas eligiendo entre 1 y 3 puertas de la pared superior, de tipos distintos. A la última sala del piso y a las de descanso lleva una sola.
 - Menús que tapan el juego, todos con el mismo aspecto. El nuevo, pendiente de probar.
 - Interacción con Espacio para puertas, vendedor, doctor, herrero y cambio de personaje.
-- Focus al herir y matar enemigos, salvo a los invocados. Cada sala reparte de 100 a 140 entre los suyos. Los jefes dan más.
+- Focus al herir y matar enemigos, salvo a los invocados. Cada sala reparte de 100 a 150 entre los suyos. Los jefes dan más.
 - Los enemigos se apartan entre sí para no solaparse, y un destello amarillo avisa de sus golpes, embestidas y disparos.
 - Munición que sueltan a veces los enemigos.
 - Bloques destruibles que a veces aparecen junto a las paredes de las salas y pueden soltar munición, oro, las dos cosas o nada.
@@ -135,7 +135,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Objetivo actual de cada sala.
 - Salas con su propio tamaño y muros que los enemigos rodean y el jugador no puede romper. De momento, solo la de Phel.
 - Muerte del jugador y vuelta al lobby.
-- Menú principal, elección de personaje con ficha completa o resumida de cada uno, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
+- Menú principal, elección de personaje con ficha extendida o resumida de cada uno, marcas de prueba, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Todos los textos en archivos por idioma, con selector de español e inglés en la configuración. El inglés está sin escribir: sale en español.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.

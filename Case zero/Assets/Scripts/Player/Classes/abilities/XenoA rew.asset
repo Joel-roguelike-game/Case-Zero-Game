@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18a660ee984d95e499756a1db1297f51, type: 3}
   m_Name: XenoA rew
   m_EditorClassIdentifier: Assembly-CSharp::XenoActive
-  focusCost: 650
+  focusCost: 500
   cooldown: 20
   heal: 20
   healPerArmor: 0.3
@@ -23,3 +23,4 @@ MonoBehaviour:
   drainPerSecond: 0.04
   armorPerDrain: 0.3
   minHealth: 0.25
+  upgradedCost: 400

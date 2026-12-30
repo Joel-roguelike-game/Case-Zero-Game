@@ -17,7 +17,7 @@ public static partial class CombatDebug
     private const string CaseSmith = "evolucionar un arma en el herrero";
     private const string CaseSeparation = "enemigos que se evitan sin bloquearse";
     private const string CaseFlash = "destello antes de embestir y disparar";
-    private const string CaseFocusShare = "focus repartido por sala: 120 y 170";
+    private const string CaseFocusShare = "focus repartido por sala: 100 a 150";
     private const string CaseSummonsDie = "los invocados mueren con su Necromancer";
     private const string CasePuddlesDie = "los charcos desaparecen con su Trapper";
     private const string CaseSurvivalSkip = "supervivencia: sin enemigos se adelanta";
@@ -38,7 +38,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseFlash, prepare = PrepareFlash,
             help = "Automática (8 s): no te muevas. Un Squishy, una Abomination y un Shooter avisan con la estrella amarilla." },
         new MenuTest { name = CaseFocusShare, prepare = PrepareFocusShare,
-            help = "Automática (1 s): el mismo golpe con 1 y 12 enemigos, y salas enteras: las de 12 y 15 unidades dan de 100 a 140, y las de 25 y 30, con maletín, de 150 a 190." },
+            help = "Automática (1 s): el mismo golpe con 1 y 12 enemigos, y salas enteras: las de 12 y 15 unidades dan de 100 a 150, y las de 25 y 30, con maletín, de 150 a 190." },
         new MenuTest { name = CaseSummonsDie, prepare = () => PrepareOwnerDeath(TestSummonsDie),
             help = "Automática (2 s): un Necromancer invoca y muere aturdido. Mueren sus 2 Bruisers, y otro que no es suyo sigue vivo." },
         new MenuTest { name = CasePuddlesDie, prepare = () => PrepareOwnerDeath(TestPuddlesDie),
@@ -291,7 +291,7 @@ public static partial class CombatDebug
             Rigidbody2D body = enemy.GetComponent<Rigidbody2D>();
             float warned = 0f;
             yield return WatchFlash(enemy, () => body.linearVelocity.sqrMagnitude > 1f, time => warned = time);
-            error ??= CheckFlash(enemyName, warned, enemyName == "Squishy" ? 0.3f : 0.5f);
+            error ??= CheckFlash(enemyName, warned, 0.5f);
             RemoveEnemies();
             yield return null;
         }
@@ -312,7 +312,7 @@ public static partial class CombatDebug
 
         RemoveEnemies();
         RefillPlayer();
-        Report(CaseFlash, error, $"0,3 s, 0,5 s y 0,4 s de aviso. El Shooter sigue disparando cada {cadence:F1} s");
+        Report(CaseFlash, error, $"0,5 s, 0,5 s y 0,4 s de aviso. El Shooter sigue disparando cada {cadence:F1} s");
     }
 
     // Espera al ataque y dice cuánto antes empezó el último destello. -1 si no hubo ataque
@@ -404,10 +404,11 @@ public static partial class CombatDebug
             RunManager.Instance.Combat.HasExtraCase = hasCase;
             float total = KillRoomForFocus(units) / gain;
             float min = hasCase ? 150f : 100f;
+            float max = hasCase ? 190f : 150f;
             totals.Add($"{total:F0}");
 
-            if (total < min - 0.1f || total > min + 40.1f)
-                error ??= $"una sala de {units} unidades da {total:F1}, y debería dar de {min:F0} a {min + 40f:F0}";
+            if (total < min - 0.1f || total > max + 0.1f)
+                error ??= $"una sala de {units} unidades da {total:F1}, y debería dar de {min:F0} a {max:F0}";
         }
 
         RunManager.Instance.Combat.HasExtraCase = false;

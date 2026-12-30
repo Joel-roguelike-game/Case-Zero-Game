@@ -21,7 +21,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseMovementFight, prepare = PrepareMovementFight,
             help = "3 Squishies, 2 Shooters y 2 Bruisers. Fíjate en si sigue siendo pegar y echarse atrás. Acaba al morir todos." },
         new MenuTest { name = CaseSquishyDistance, prepare = () => PrepareWeapon("Class_Levee", null, TestSquishyDistance),
-            help = "Automática (8 s): de cerca se aleja antes de embestir. Si falla recorre 10 y descansa 2 s. Si acierta, se aleja." },
+            help = "Automática (10 s): de cerca se aleja antes de embestir. Si falla recorre 13 y descansa 2 s. Si acierta, se para 0,5 s y se aleja." },
         new MenuTest { name = CaseSquishyCorner, prepare = () => PrepareWeapon("Class_Levee", null, TestSquishyCorner),
             help = "Automática (2 s): en una esquina no puede alejarse, y embiste sin esperar." },
         new MenuTest { name = CaseShooterMelee, prepare = () => PrepareWeapon("Class_Levee", null, TestShooterMelee),
@@ -73,7 +73,7 @@ public static partial class CombatDebug
         float distance = GetPlayerDistance(squishy);
 
         // Cuando se ve la embestida ya ha dado algún paso, de 0,36 cada uno
-        string error = distance is < 4.3f or > 6f ? $"embiste desde {distance:F1} y debería ser desde 5" : null;
+        string error = distance is < 6.3f or > 8f ? $"embiste desde {distance:F1} y debería ser desde 7" : null;
 
         // Se aparta al empezar: falla
         Vector3 from = squishy.transform.position;
@@ -85,8 +85,8 @@ public static partial class CombatDebug
 
         if (LostHealth > 0f)
             error ??= "te da aunque te hayas apartado";
-        else if (travelled is < 9f or > 11f)
-            error ??= $"recorre {travelled:F1} y deberían ser 10";
+        else if (travelled is < 12f or > 14f)
+            error ??= $"recorre {travelled:F1} y deberían ser 13";
         else if (Mathf.Abs(rest - 2f) > 0.15f)
             error ??= $"descansa {rest:F2} s y deberían ser 2";
 
@@ -94,14 +94,19 @@ public static partial class CombatDebug
         RemoveEnemies();
         MovePlayer(0f, 0f);
         yield return null;
-        squishy = SpawnAt("Squishy", 6f, 0f);
+        squishy = SpawnAt("Squishy", 8f, 0f);
         yield return WaitUntil(() => LostHealth > 0f, 3f);
+        yield return null;
         float hitDistance = GetPlayerDistance(squishy);
+        float hitRest = 0f;
+        yield return WatchStill(squishy, 3f, time => hitRest = time);
         yield return new WaitForSeconds(0.8f);
         float fled = GetPlayerDistance(squishy) - hitDistance;
 
         if (!Same(LostHealth, 7.5f))
             error ??= $"te quita {LostHealth:F1} y deberían ser 7,5";
+        else if (Mathf.Abs(hitRest - 0.5f) > 0.15f)
+            error ??= $"después de acertar se para {hitRest:F2} s y deberían ser 0,5";
         else if (fled < 2.5f)
             error ??= $"después de acertar solo se aleja {fled:F1}";
 
@@ -119,8 +124,8 @@ public static partial class CombatDebug
         yield return WaitUntil(() => IsDashing(squishy) || LostHealth > 0f, 3f);
         float waited = Time.time - start;
 
-        // Solo los 0,3 s del aviso
-        string error = waited > 0.6f ? $"tarda {waited:F2} s en embestir y deberían ser 0,3" : null;
+        // Solo los 0,5 s del aviso
+        string error = waited > 0.8f ? $"tarda {waited:F2} s en embestir y deberían ser 0,5" : null;
         yield return WaitUntil(() => LostHealth > 0f, 1f);
 
         if (LostHealth <= 0f)

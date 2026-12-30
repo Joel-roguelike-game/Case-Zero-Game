@@ -40,7 +40,7 @@ public static partial class CombatDebug
         new MenuTest { name = CaseKeyXenoPassive, prepare = () => PrepareWeapon("Class_Xeno", null, TestKeyXenoPassive),
             help = "Automática (3 s): la barra llega a 120, y al usar la activa se queda en 30." },
         new MenuTest { name = CaseKeyXenoActive, prepare = () => PrepareWeapon("Class_Xeno", null, TestKeyXenoActive),
-            help = "Automática (8 s): cuesta 500, pega más y pierde vida más despacio." },
+            help = "Automática (8 s): cuesta 400, pega más y pierde vida más despacio." },
         new MenuTest { name = CaseKeyBladePassive, prepare = () => PrepareWeapon("Class_Blade", null, TestKeyBladePassive),
             help = "Automática (5 s): el eco llega más lejos, mata a un enemigo y desaparece a los 4 s." },
         new MenuTest { name = CaseKeyBladeActive, prepare = () => PrepareWeapon("Class_Blade", null, TestKeyBladeActive),
@@ -334,8 +334,8 @@ public static partial class CombatDebug
 
         if (!Same(melee, 15f) || !Same(ranged, 16f))
             error = $"hace {melee:F1} y {ranged:F1} de daño, y deberían ser 15 y 16";
-        else if (!Same(focus, 150f))
-            error = $"quedan {focus:F0} de focus y deberían ser 150";
+        else if (!Same(focus, 200f))
+            error = $"quedan {focus:F0} de focus y deberían ser 200";
         else if (Mathf.Abs(lost - 6.6f) > 0.6f)
             error = $"en 2,2 s pierde {lost:F1} de vida y deberían ser unos 6,6";
         else if (!Same(armor, lost * 0.5f))
@@ -343,7 +343,7 @@ public static partial class CombatDebug
         else if (cooldown is <= 14f or > 15f)
             error = $"el cooldown es de {cooldown:F1} s y debería ser de 15";
 
-        Report(CaseKeyXenoActive, error, "500 de focus, un 50 y un 60 % más de daño, un 2,5 % por segundo, la mitad a coraza y 15 s");
+        Report(CaseKeyXenoActive, error, "400 de focus, un 50 y un 60 % más de daño, un 2,5 % por segundo, la mitad a coraza y 15 s");
     }
 
     // =========================

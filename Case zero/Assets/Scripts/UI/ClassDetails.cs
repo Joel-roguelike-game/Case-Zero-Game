@@ -1,53 +1,108 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using static UIBuilder;
 
 /*
  * ClassDetails
  *
- * Ficha de un personaje antes de confirmarlo. GameMenu la abre y la cierra. Una casilla
- * elige entre dos versiones, y se recuerda (GameSettings):
- * - Completa: todas las estadísticas, las dos armas y los números de cada habilidad, que
+ * Ficha de un personaje antes de jugar con él, según el boceto de Joel. GameMenu la abre y la
+ * cierra. A la izquierda, la pasiva y la activa, cada una con sus 4 pistas clave. A la derecha,
+ * las marcas y las estadísticas. Las flechas de los lados, las del teclado y A y D pasan al
+ * personaje anterior o al siguiente.
+ * Un botón elige entre dos versiones, y se recuerda (GameSettings):
+ * - Extendida: todas las estadísticas, las dos armas y los números de cada habilidad, que
  *   escriben GetDetails de la pasiva y de la activa.
  * - Resumida: lo principal y una descripción corta.
  */
 public class ClassDetails : MonoBehaviour
 {
     private const string TitleColor = "#FFD27F";
-    private const string ActiveColor = "#9FD3FF";
+    private static readonly Color PassiveColor = new Color32(255, 210, 127, 255);
+    private static readonly Color ActiveColor = new Color32(159, 211, 255, 255);
+    private static readonly Color SlotColor = new Color(0.05f, 0.05f, 0.07f);
     private static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
+    private static readonly Vector2 TopLeft = new Vector2(0f, 1f);
 
-    private static readonly Rect ShortStatsArea = new Rect(-550f, -20f, 500f, 650f);
-    private static readonly Rect ShortTextArea = new Rect(335f, -20f, 930f, 650f);
-    private static readonly Rect StatsArea = new Rect(-615f, -20f, 370f, 650f);
-    private static readonly Rect WeaponsArea = new Rect(-215f, -20f, 370f, 650f);
-    private static readonly Rect TextArea = new Rect(410f, -20f, 780f, 650f);
+    // Medidas de los recuadros desde el centro. Más estrecho que los demás menús: las flechas
+    // van a los lados, y en 4:3 solo se ven unos 830
+    private const float HalfWidth = 750f;
+    private const float Bottom = -362f;
+    private const float Gap = 14f;
+    private const float LeftWidth = 802f;
+    private const float RightWidth = (HalfWidth * 2f) - LeftWidth - Gap;
+    private const float AbilityHeight = (MenuLayout.Top - Bottom - Gap) / 2f;
+    private const float MarksHeight = 162f;
+    private const float StatsHeight = MenuLayout.Top - Bottom - Gap - MarksHeight;
+    private const float Padding = 18f;
+
+    private const float ArrowX = 790f;
+    private const float ToggleWidth = 306f;
     private const float ShortFontSize = 30f;
-    private const float StatsFontSize = 23f;
+    private const float StatsFontSize = 20f;
+
+    // Las estadísticas ocupan el ancho entero en la versión resumida. En la otra, dejan sitio a
+    // las armas
+    private const float InnerWidth = RightWidth - (Padding * 2f);
+    private const float StatsWidth = 336f;
+    private const float WeaponsWidth = InnerWidth - StatsWidth - 20f;
 
     private TextMeshProUGUI title;
+    private TextMeshProUGUI description;
+    private AbilityBox passiveBox;
+    private AbilityBox activeBox;
+    private MarkSlot[] marks;
     private TextMeshProUGUI statNames;
     private TextMeshProUGUI statValues;
     private TextMeshProUGUI weaponNames;
     private TextMeshProUGUI weaponValues;
-    private TextMeshProUGUI abilities;
-    private GameObject checkMark;
+    private TextMeshProUGUI toggleText;
+    private UnityAction<int> onStep;
     private SOPlayerClass shown;
 
-    // screen ya tiene el fondo y el título
-    public static ClassDetails Create(RectTransform screen, Color buttonColor, UnityAction onConfirm, UnityAction onBack)
+    // screen ya tiene el fondo y el título. onStep recibe -1 para el anterior y 1 para el siguiente
+    public static ClassDetails Create(RectTransform screen, Color buttonColor, UnityAction onPlay, UnityAction onCancel, UnityAction<int> onStep)
     {
         ClassDetails details = screen.gameObject.AddComponent<ClassDetails>();
-        details.Build(screen, buttonColor, onConfirm, onBack);
+        details.onStep = onStep;
+        details.Build(screen, buttonColor, onPlay, onCancel);
         return details;
     }
 
-    public void Open(SOPlayerClass c)
+    public void Open(SOPlayerClass c, Medal medal)
     {
         shown = c;
         title.text = c.DisplayName;
+        description.text = c.Description;
+
+        // Por ahora solo la del descenso completo. Las de las facciones se ven vacías
+        for (int i = 0; i < marks.Length; i++)
+            marks[i].Show(i == 0 ? medal : null);
+
         Refresh();
+    }
+
+    // Solo corre con la pantalla abierta
+    private void Update()
+    {
+        Keyboard keyboard = Keyboard.current;
+
+        if (keyboard != null)
+        {
+            if (keyboard.leftArrowKey.wasPressedThisFrame || keyboard.aKey.wasPressedThisFrame)
+                onStep(-1);
+            else if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.dKey.wasPressedThisFrame)
+                onStep(1);
+        }
+
+        if (Mouse.current == null)
+            return;
+
+        Vector2 mouse = Mouse.current.position.ReadValue();
+        passiveBox.PointAt(mouse);
+        activeBox.PointAt(mouse);
     }
 
     private void ToggleSummary()
@@ -58,45 +113,46 @@ public class ClassDetails : MonoBehaviour
 
     private void Refresh()
     {
+        SOPlayerClass c = shown;
         bool summary = GameSettings.ClassSummary;
-        checkMark.SetActive(summary);
+
+        // Dice a cuál se cambia al pulsarlo
+        toggleText.text = Texts.Get(summary ? "sheet.toFull" : "sheet.toShort");
+        passiveBox.Show(Texts.Get("sheet.passive", c.passive.DisplayName), "",
+            summary ? c.passive.Description : c.passive.GetDetails(c), c.passive.GetUpgrades());
+        activeBox.Show(Texts.Get("sheet.active", c.active.DisplayName), Texts.Get("sheet.activeCost", c.active.focusCost, c.active.cooldown),
+            summary ? c.active.Description : c.active.GetDetails(c), c.active.GetUpgrades());
+
         weaponNames.gameObject.SetActive(!summary);
         weaponValues.gameObject.SetActive(!summary);
-
-        SetArea(statNames, summary ? ShortStatsArea : StatsArea, summary ? ShortFontSize : StatsFontSize);
-        SetArea(statValues, summary ? ShortStatsArea : StatsArea, summary ? ShortFontSize : StatsFontSize);
-        SetArea(abilities, summary ? ShortTextArea : TextArea, abilities.fontSize);
-        abilities.text = GetAbilities(shown, summary);
+        SetStatsSize(statNames, summary);
+        SetStatsSize(statValues, summary);
 
         if (summary)
         {
-            ShowSummaryStats(shown);
+            ShowSummaryStats(c);
             return;
         }
 
-        ShowStats(shown);
-        ShowWeapons(shown);
+        ShowStats(c);
+        ShowWeapons(c);
     }
 
-    // =========================
-    // TEXTOS
-    // =========================
-
-    private static string GetAbilities(SOPlayerClass c, bool summary)
+    private static void SetStatsSize(TextMeshProUGUI text, bool summary)
     {
-        string passive = summary ? c.passive.Description : c.passive.GetDetails(c);
-        string active = summary ? c.active.Description : c.active.GetDetails(c);
-
-        return $"{c.Description}\n\n" +
-               $"<size=125%><color={TitleColor}>{Texts.Get("sheet.passive", c.passive.DisplayName)}</color></size>\n{passive}\n\n" +
-               $"<size=125%><color={ActiveColor}>{Texts.Get("sheet.active", c.active.DisplayName)}</color></size>\n" +
-               $"<color={ActiveColor}>{Texts.Get("sheet.activeCost", c.active.focusCost, c.active.cooldown)}</color>\n{active}";
+        text.fontSize = summary ? ShortFontSize : StatsFontSize;
+        text.rectTransform.sizeDelta = new Vector2(summary ? InnerWidth : StatsWidth, StatsHeight - (Padding * 2f));
     }
+
+    // =========================
+    // ESTADÍSTICAS
+    // =========================
 
     // Dos textos con las mismas líneas: nombres a la izquierda y valores a la derecha
     private void ShowSummaryStats(SOPlayerClass c)
     {
         Clear(statNames, statValues);
+        AddHeader(statNames, statValues, Texts.Get("sheet.levelOne"));
         AddStat(Texts.Get("sheet.meleeWeapon"), c.weaponMelee.DisplayName);
         AddStat(Texts.Get("sheet.rangedWeapon"), c.weaponRanged.DisplayName);
         AddStat("", "");
@@ -198,63 +254,238 @@ public class ClassDetails : MonoBehaviour
     // CONSTRUCCIÓN
     // =========================
 
-    private void Build(RectTransform screen, Color buttonColor, UnityAction onConfirm, UnityAction onBack)
+    private void Build(RectTransform screen, Color buttonColor, UnityAction onPlay, UnityAction onCancel)
     {
         title = screen.Find("Title").GetComponent<TextMeshProUGUI>();
 
-        // Refresh coloca las estadísticas y las habilidades según la versión
-        statNames = AddArea(screen, "StatNames", TextAlignmentOptions.TopLeft);
-        statValues = AddArea(screen, "StatValues", TextAlignmentOptions.TopRight);
-        weaponNames = AddArea(screen, "WeaponNames", TextAlignmentOptions.TopLeft);
-        weaponValues = AddArea(screen, "WeaponValues", TextAlignmentOptions.TopRight);
-        SetArea(weaponNames, WeaponsArea, StatsFontSize);
-        SetArea(weaponValues, WeaponsArea, StatsFontSize);
+        // Algunas descripciones ocupan varias líneas
+        description = screen.Find("Subtitle").GetComponent<TextMeshProUGUI>();
+        const float width = 900f;
+        description.rectTransform.sizeDelta = new Vector2(width, 90f);
+        description.rectTransform.anchoredPosition = new Vector2(MenuLayout.HalfWidth - (width / 2f), description.rectTransform.anchoredPosition.y);
+        SetAutoSize(description, 16f, 27f);
 
-        // Si una descripción es larga, la letra encoge hasta que cabe
-        abilities = AddArea(screen, "Abilities", TextAlignmentOptions.TopLeft);
-        abilities.enableAutoSizing = true;
-        abilities.fontSizeMin = 16f;
-        abilities.fontSizeMax = 28f;
-
-        // Confirmar, el primero: es el que queda seleccionado para el teclado
-        MenuLayout.AddBottomButton(screen, "Confirm", Texts.Get("sheet.confirm"), true, buttonColor, onConfirm);
-        MenuLayout.AddBottomButton(screen, "Back", Texts.Get("menu.back"), false, buttonColor, onBack);
-        CreateCheckbox(screen, buttonColor);
+        const float rightX = -HalfWidth + LeftWidth + Gap;
+        passiveBox = new AbilityBox(AddBox(screen, "Passive", -HalfWidth, MenuLayout.Top, LeftWidth, AbilityHeight), PassiveColor);
+        activeBox = new AbilityBox(AddBox(screen, "Active", -HalfWidth, MenuLayout.Top - AbilityHeight - Gap, LeftWidth, AbilityHeight), ActiveColor);
+        BuildMarks(AddBox(screen, "Marks", rightX, MenuLayout.Top, RightWidth, MarksHeight));
+        BuildStats(AddBox(screen, "Stats", rightX, MenuLayout.Top - MarksHeight - Gap, RightWidth, StatsHeight));
+        BuildButtons(screen, buttonColor, onPlay, onCancel);
     }
 
-    // Un botón con un cuadro delante, que se rellena cuando está marcado
-    private void CreateCheckbox(RectTransform screen, Color buttonColor)
+    private void BuildMarks(RectTransform box)
     {
-        RectTransform rect = CreateRect("Summary", screen);
-        Place(rect, Center, new Vector2(0f, MenuLayout.BottomButtonY), new Vector2(360f, 52f));
-        AddButton(rect, Texts.Get("sheet.short"), 26f, buttonColor, ToggleSummary);
+        AddInside(box, "Header", Padding, 8f, InnerWidth, 34f, 24f, TextAlignmentOptions.Left).text = $"<color={TitleColor}>{Texts.Get("sheet.marks")}</color>";
 
-        // El texto, a la derecha del cuadro
-        ((RectTransform)rect.Find("Text")).offsetMin = new Vector2(50f, 0f);
+        // La del descenso completo y una por facción
+        marks = new MarkSlot[FactionInfo.Count + 1];
+        const float slotGap = 8f;
+        float width = (InnerWidth - (slotGap * (marks.Length - 1))) / marks.Length;
 
-        Vector2 middleLeft = new Vector2(0f, 0.5f);
-        RectTransform box = CreateRect("Box", rect);
-        Place(box, middleLeft, new Vector2(14f, 0f), new Vector2(30f, 30f));
-        AddImage(box, Color.white);
-
-        RectTransform inside = CreateRect("Inside", box);
-        Place(inside, Center, Vector2.zero, new Vector2(24f, 24f));
-        AddImage(inside, new Color(0.05f, 0.05f, 0.07f));
-
-        RectTransform mark = CreateRect("Mark", box);
-        Place(mark, Center, Vector2.zero, new Vector2(16f, 16f));
-        AddImage(mark, MenuLayout.AccentColor);
-        checkMark = mark.gameObject;
+        for (int i = 0; i < marks.Length; i++)
+        {
+            string label = i == 0 ? Texts.Get("sheet.runMark") : FactionInfo.GetName((Faction)(i - 1));
+            marks[i] = new MarkSlot(box, Padding + ((width + slotGap) * i), 46f, new Vector2(width, 72f), label);
+        }
     }
 
-    private static TextMeshProUGUI AddArea(RectTransform screen, string areaName, TextAlignmentOptions alignment)
+    private void BuildStats(RectTransform box)
     {
-        return AddText(CreateRect(areaName, screen), StatsFontSize, alignment);
+        const float height = StatsHeight - (Padding * 2f);
+        const float weaponsX = Padding + InnerWidth - WeaponsWidth;
+        statNames = AddInside(box, "StatNames", Padding, Padding, StatsWidth, height, StatsFontSize, TextAlignmentOptions.TopLeft);
+        statValues = AddInside(box, "StatValues", Padding, Padding, StatsWidth, height, StatsFontSize, TextAlignmentOptions.TopRight);
+        weaponNames = AddInside(box, "WeaponNames", weaponsX, Padding, WeaponsWidth, height, StatsFontSize, TextAlignmentOptions.TopLeft);
+        weaponValues = AddInside(box, "WeaponValues", weaponsX, Padding, WeaponsWidth, height, StatsFontSize, TextAlignmentOptions.TopRight);
+
+        // Nombres y valores son textos distintos: si uno saltara de línea, dejarían de coincidir
+        foreach (TextMeshProUGUI text in new[] { statNames, statValues, weaponNames, weaponValues })
+            text.textWrappingMode = TextWrappingModes.NoWrap;
     }
 
-    private static void SetArea(TextMeshProUGUI text, Rect area, float fontSize)
+    /*
+     * Las teclas izquierda y derecha cambian de personaje: por eso el teclado va de un botón a
+     * otro con arriba y abajo, y las flechas de los lados quedan fuera de ese recorrido.
+     */
+    private void BuildButtons(RectTransform screen, Color buttonColor, UnityAction onPlay, UnityAction onCancel)
     {
-        Place(text.rectTransform, Center, area.position, area.size);
-        text.fontSize = fontSize;
+        const float sideWidth = HalfWidth - (ToggleWidth / 2f) - Gap;
+        const float sideX = HalfWidth - (sideWidth / 2f);
+
+        // Jugar, el primero: es el que queda seleccionado para el teclado
+        Button play = AddBottomButton("Play", Texts.Get("sheet.play"), sideX, sideWidth, onPlay);
+        Button toggle = AddBottomButton("Summary", "", 0f, ToggleWidth, ToggleSummary);
+        Button cancel = AddBottomButton("Cancel", Texts.Get("sheet.cancel"), -sideX, sideWidth, onCancel);
+        toggleText = toggle.GetComponentInChildren<TextMeshProUGUI>();
+        toggleText.fontSize = 26f;
+
+        SetNavigation(play, cancel, toggle);
+        SetNavigation(toggle, play, cancel);
+        SetNavigation(cancel, toggle, play);
+
+        AddArrow("Previous", -1);
+        AddArrow("Next", 1);
+
+        Button AddBottomButton(string buttonName, string text, float x, float width, UnityAction onClick)
+        {
+            Button button = MenuLayout.AddBottomButton(screen, buttonName, text, true, buttonColor, onClick);
+            Place((RectTransform)button.transform, Center, new Vector2(x, MenuLayout.BottomButtonY), new Vector2(width, MenuLayout.ButtonSize.y));
+            return button;
+        }
+
+        void AddArrow(string arrowName, int step)
+        {
+            RectTransform rect = CreateRect(arrowName, screen);
+            Place(rect, Center, new Vector2(ArrowX * step, (MenuLayout.Top + Bottom) / 2f), new Vector2(50f, 150f));
+            AddButton(rect, "", 20f, buttonColor, () => onStep(step)).navigation = new Navigation { mode = Navigation.Mode.None };
+
+            // El dibujo apunta hacia arriba
+            RectTransform arrow = CreateRect("Arrow", rect);
+            Place(arrow, Center, Vector2.zero, new Vector2(34f, 24f));
+            arrow.localRotation = Quaternion.Euler(0f, 0f, -90f * step);
+            AddImage(arrow, MenuLayout.AccentColor).sprite = GetArrowSprite();
+        }
+    }
+
+    private static void SetNavigation(Button button, Button up, Button down)
+    {
+        button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down };
+    }
+
+    // left y top son su esquina de arriba a la izquierda, desde el centro de la pantalla
+    private static RectTransform AddBox(RectTransform screen, string boxName, float left, float top, float width, float height)
+    {
+        RectTransform box = MenuLayout.AddPanel(screen, new Rect(left + (width / 2f), top - (height / 2f), width, height));
+        box.name = boxName;
+        return box;
+    }
+
+    // left y top, desde la esquina de arriba a la izquierda del recuadro
+    private static TextMeshProUGUI AddInside(RectTransform box, string textName, float left, float top, float width, float height, float fontSize, TextAlignmentOptions alignment)
+    {
+        RectTransform rect = CreateRect(textName, box);
+        Place(rect, TopLeft, new Vector2(left, -top), new Vector2(width, height));
+        return AddText(rect, fontSize, alignment);
+    }
+
+    // Si el texto es largo, la letra encoge hasta que cabe
+    private static void SetAutoSize(TextMeshProUGUI text, float min, float max)
+    {
+        text.enableAutoSizing = true;
+        text.fontSizeMin = min;
+        text.fontSizeMax = max;
+    }
+
+    /*
+     * Recuadro de una habilidad: nombre, línea, texto y sus 4 pistas clave abajo a la derecha.
+     * Con el ratón sobre una pista, el texto cambia por lo que hace.
+     */
+    private class AbilityBox
+    {
+        private const float Inner = LeftWidth - (Padding * 2f);
+        private const float SlotSize = 36f;
+        private const float SlotGap = 8f;
+        private const float TextTop = 58f;
+        private const float TextBottom = SlotSize + 20f;
+
+        private readonly TextMeshProUGUI header;
+        private readonly TextMeshProUGUI cost;
+        private readonly TextMeshProUGUI body;
+        private readonly RectTransform[] slots = new RectTransform[PlayerStats.KeyCluesPerAbility];
+        private readonly Image[] borders = new Image[PlayerStats.KeyCluesPerAbility];
+        private readonly Color color;
+        private string text;
+        private string[] upgrades;
+        private int pointed = -1;
+
+        public AbilityBox(RectTransform box, Color color)
+        {
+            this.color = color;
+            header = AddInside(box, "Header", Padding, 8f, Inner * 0.62f, 38f, 28f, TextAlignmentOptions.Left);
+            header.color = color;
+            FitInOneLine(header, 28f);
+            cost = AddInside(box, "Cost", Padding + (Inner * 0.64f), 8f, Inner * 0.36f, 38f, 21f, TextAlignmentOptions.Right);
+            cost.color = color;
+            FitInOneLine(cost, 21f);
+
+            RectTransform line = CreateRect("Line", box);
+            Place(line, TopLeft, new Vector2(Padding, -49f), new Vector2(Inner, 2f));
+            AddImage(line, MenuLayout.LineColor);
+
+            body = AddInside(box, "Body", Padding, TextTop, Inner, AbilityHeight - TextTop - TextBottom, 24f, TextAlignmentOptions.TopLeft);
+            SetAutoSize(body, 13f, 24f);
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                RectTransform slot = CreateRect("KeyClue" + (i + 1), box);
+                float x = -Padding - ((SlotSize + SlotGap) * (slots.Length - 1 - i));
+                Place(slot, new Vector2(1f, 0f), new Vector2(x, 12f), Vector2.one * SlotSize);
+                SetRounded(AddImage(slot, SlotColor));
+                borders[i] = AddBorder(slot);
+                slots[i] = slot;
+
+                RectTransform number = CreateRect("Number", slot);
+                Stretch(number);
+                AddText(number, 20f, TextAlignmentOptions.Center).text = (i + 1).ToString();
+            }
+        }
+
+        public void Show(string name, string costText, string bodyText, string[] upgradeTexts)
+        {
+            header.text = name;
+            cost.text = costText;
+            text = bodyText;
+            upgrades = upgradeTexts;
+            Refresh();
+        }
+
+        public void PointAt(Vector2 mouse)
+        {
+            int index = System.Array.FindIndex(slots, slot => RectTransformUtility.RectangleContainsScreenPoint(slot, mouse));
+
+            if (index == pointed)
+                return;
+
+            pointed = index;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            for (int i = 0; i < borders.Length; i++)
+                borders[i].color = i == pointed ? color : MenuLayout.LineColor;
+
+            body.text = pointed < 0 ? text
+                : $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Texts.Get("sheet.upgrade", pointed + 1)}</color>\n{upgrades[pointed]}";
+        }
+    }
+
+    // Hueco de una marca: la medalla con el borde de su color, o vacío, y debajo de qué es
+    private class MarkSlot
+    {
+        private readonly Image border;
+        private readonly Image icon;
+
+        public MarkSlot(RectTransform box, float left, float top, Vector2 size, string label)
+        {
+            RectTransform slot = CreateRect("Mark", box);
+            Place(slot, TopLeft, new Vector2(left, -top), size);
+            SetRounded(AddImage(slot, SlotColor));
+            border = AddBorder(slot);
+            icon = Medals.AddIcon(slot, Center, Vector2.zero, size - (Vector2.one * 14f));
+
+            TextMeshProUGUI text = AddInside(box, "MarkName", left, top + size.y + 4f, size.x, 26f, 15f, TextAlignmentOptions.Center);
+            FitInOneLine(text, 15f);
+            text.text = label;
+        }
+
+        public void Show(Medal? medal)
+        {
+            icon.enabled = medal != null;
+            border.color = medal != null ? Medals.GetColor(medal.Value) : MenuLayout.LineColor;
+
+            if (medal != null)
+                icon.sprite = Medals.GetSprite(medal.Value);
+        }
     }
 }

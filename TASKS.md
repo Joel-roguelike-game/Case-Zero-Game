@@ -19,7 +19,9 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 
 1. **Pendiente de probar, textos en archivos e idioma:** todos los textos están en `Case zero/Assets/Resources/Texts/es`. Prueba "textos e idioma" (grupo "Lobby, run y guardado"), y a mano: cambiar el idioma desde el menú y desde la pausa, con una run a medias. Joel cambió los básicos, y Claude ha reescrito personajes, armas, objetos y guía con palabras clave en dorado: falta su visto bueno y su repaso. "Aleatoria" da ahora un 25 % más de conocimiento, no de focus: prueba "Aleatoria: facción abierta y más conocimiento".
 2. **Pendiente de probar, retoques de la Obsesión:** los torrentes avisan 1 s, tienen 1,5 de radio y sale uno cada 2 s. Al decidir si seguir, ninguna tarjeta sale marcada. Repetir "Obsesión: torrente" y "Obsesión: cuándo caen torrentes".
-3. **Pendiente de probar, run más corta y combates más rápidos:** 55 salas en 8 pisos, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, focus y oro por sala ajustados, escena del crimen al 70 % y un 20 % más lento al atacar (este último, prueba en `BIEN`). Pruebas: "8 pisos de 6 a 8 salas", "supervivencia de 30 s: al acabar mueren todos", "supervivencia mejorada de 45 s", "maletines de cada piso, con 6 a 8 salas", "Salas: grupos, oleadas y cantidades", "Salas: formas, sitios libres y escena al 70 %", las 4 de "Escena del crimen", "nivel y vida de los enemigos por piso", "experiencia de cada enemigo", "focus repartido por sala: 120 y 170", "cuándo aparece el herrero" y las 4 automáticas de "Movimiento de enemigos". Y una run entera: cuánto dura, a qué nivel se acaba y cuántos objetos salen.
+3. **Pendiente de probar, ficha de personaje, medallas y ajustes (30-12-2026):** la ficha sigue el boceto de Joel, y cada personaje lleva una medalla de prueba. Shooter y Squishy atacan desde más lejos, el Squishy se detiene, la bala del Shooter va a 22, cada sala da de 100 a 150 de focus y Xeno pasa a 500 / 600. Pruebas: "ficha de los personajes", "focus repartido por sala: 100 a 150", "Squishy: guarda la distancia y descansa si falla", "Squishy: acorralado embiste", "Shooter: golpe de cerca y se aleja" y la del destello de los ataques. A mano, la ficha con flechas y con A y D.
+
+**Falta por probar de la run corta,** que a Joel le va bien de momento: 55 salas en 8 pisos, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s y escena del crimen al 70 %. Pruebas automáticas, casi todas en `BIEN`. Sin resultado: las de "Escena del crimen", "experiencia de cada enemigo" y "cuándo aparece el herrero". Y una run entera: cuánto dura, a qué nivel se acaba y cuántos objetos salen.
 
 ### Notas del tester y de Joel (29-12-2026)
 
@@ -28,6 +30,7 @@ Sin programar. Falta decidir cómo se resuelve cada una.
 - [ ] **La run es muy larga** (tester). Programado, pendiente de medir: 55 salas más cortas en lugar de 68, unos 35 minutos según el cálculo de Claude. Joel quiere que dure **una media hora**, no una hora, y **mantener los 8 pisos**, porque ya está montado así. Objetivo y cuentas en DESIGN.md, sección 6, "Runs más cortas".
 - [ ] **El combate cuerpo a cuerpo se repite** (tester): a veces todo es pegar y echarse para atrás. Joel cree que en principio lo arreglará la IA enemiga (punto 3 de "Siguiente"), pero no está seguro. Hecha, y además atacar frena un 20 %. Volver a preguntarlo cuando lo pruebe.
 - [ ] **El conocimiento necesita un uso** (Joel): probablemente el árbol de ventajas del lobby, y más cosas. Ahora se gana y no se puede gastar.
+- [ ] **`MAL` suelto en una pelea** (registro del 30-12-2026): "Shooter se acerca a 0,33 y debería parar a 0,60", una sola vez. Puede ser otro enemigo que lo empuja, y no un fallo suyo. Sin mirar.
 - [ ] **Más enemigos por sala** (Joel, 30-12-2026): quizá, después de medir la run nueva.
 - [ ] **Más formas de sala** (Joel, 30-12-2026): los combates son más cortos y las 5 normales se repetirán. Faltan los dibujos de Joel.
 
@@ -36,7 +39,7 @@ Sin programar. Falta decidir cómo se resuelve cada una.
 **Orden aprobado por Joel el 28-12-2026.** Detalle en DESIGN.md, sección 6, "Oleadas y enemigos menos repetitivos":
 1. **Portales del lobby y Obsesión.** Hecho.
 2. **Los 3 enemigos de los Ángeles Caídos.** Hechos.
-3. **Movimiento de Squishy, Shooter y Bruiser,** hecho; faltan sus pruebas automáticas. Falta algún enemigo base más, que diseña Joel.
+3. **Movimiento de Squishy, Shooter y Bruiser,** hecho. Falta algún enemigo base más, que diseña Joel.
 4. **Segunda facción con sus 4 jefes.**
 5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces.
 
@@ -44,7 +47,7 @@ Otras:
 - Vigilar cuánto dura el jefe del piso 8 con las pistas rebajadas. Si se hace largo, Claude propone bajarle la vida.
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
 
-- Ideas de Claude, sin hacer: ver las pistas clave conseguidas en la pausa, y las 8 mejoras en la ficha del personaje.
+- Ideas de Claude, sin hacer: ver las pistas clave conseguidas en la pausa.
 
 ## 4. Más adelante
 
@@ -118,10 +121,10 @@ Otras:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-30
-- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar.
-- **Probado:** Joel juega la pelea de prueba y la da por buena. "Atacar frena", en `BIEN`. Las 4 pruebas automáticas de movimiento, sin pasar, y una daba un `MAL` falso, corregido. Lo demás compila, sin probar.
-- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser", sin subir. Lo demás, sin commit.
-- **Siguiente paso:** probar la run corta y medir cuánto dura, antes de la segunda facción.
+- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba.
+- **Probado:** "todo parece que va bien de momento". Salas, supervivencias, maletines, vida, atacar frena y movimiento, en `BIEN`. El focus por sala, en `MAL`: arreglado, sin probar. La ficha, las medallas y los ajustes solo compilan.
+- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena", sin subir. Lo último, sin commit.
+- **Siguiente paso:** probar la ficha y los ajustes, y medir una run entera.
 
 ### 2026-12-29
 - **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Después, 68 salas con el descanso al principio, cambios del Guardian y la Obsesión entera. Después, todos los textos a archivos por idioma, con selector en la configuración. Textos de personajes, armas, objetos y guía reescritos, con palabras clave en dorado. También, build para testers, con los textos nuevos y el menú F1; la primera, sin ellos (`Case zero/Builds`), con un fallo corregido: el material de los dibujos no existía fuera del editor. Movimiento nuevo de Squishy, Shooter y Bruiser. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.

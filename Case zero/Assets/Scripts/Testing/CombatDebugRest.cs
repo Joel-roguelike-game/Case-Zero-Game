@@ -52,7 +52,7 @@ public static partial class CombatDebug
         help = "Automática (6 s): no esquives. Intenta dejar varios ecos seguidos." };
 
     private static MenuTest CreateClassInfoTest() => new MenuTest { name = CaseClassInfo, prepare = PrepareClassInfo,
-        help = "Automática: los 5 tienen descripción, pasiva y activa. Mira en el lobby que se lean bien las dos versiones de la ficha." };
+        help = "Automática: los 5 tienen todos los textos, 4 pistas por habilidad y medalla, y nada se sale de su recuadro en las dos versiones de la ficha." };
 
     // =========================
     // DOCTOR Y VENDEDOR
@@ -523,9 +523,47 @@ public static partial class CombatDebug
 
             if (System.Array.Exists(texts, string.IsNullOrWhiteSpace))
                 error ??= $"a {c.name} le falta algún texto";
+            else if (c.passive.GetUpgrades().Length != PlayerStats.KeyCluesPerAbility || c.active.GetUpgrades().Length != PlayerStats.KeyCluesPerAbility)
+                error ??= $"{c.name} no tiene 4 pistas en cada habilidad";
         }
 
-        Report(CaseClassInfo, error, $"{classes.Count} personajes con todos los textos");
+        foreach (Medal medal in System.Enum.GetValues(typeof(Medal)))
+            if (Medals.GetSprite(medal) == null)
+                error ??= $"falta el dibujo de la medalla {medal}";
+
+        error ??= FindDetailsOverflow();
+
+        Report(CaseClassInfo, error, $"{classes.Count} personajes con todos los textos, y todos caben");
+    }
+
+    // Escribe la ficha de cada personaje en las dos versiones y busca un texto que no quepa
+    private static string FindDetailsOverflow()
+    {
+        ClassDetails details = GameMenu.Instance.GetComponentInChildren<ClassDetails>(true);
+        details.gameObject.SetActive(true);
+        string error = null;
+
+        for (int version = 0; version < 2; version++)
+        {
+            // Dos veces: queda como estaba
+            GameSettings.ToggleClassSummary();
+
+            foreach (SOPlayerClass c in classes)
+            {
+                details.Open(c, Medal.Bronze);
+
+                foreach (TextMeshProUGUI text in details.GetComponentsInChildren<TextMeshProUGUI>())
+                {
+                    text.ForceMeshUpdate();
+
+                    if (text.isTextOverflowing)
+                        error ??= $"en la ficha de {c.name}, versión {(GameSettings.ClassSummary ? "resumida" : "extendida")}, no cabe {text.transform.parent.name}/{text.name}";
+                }
+            }
+        }
+
+        details.gameObject.SetActive(false);
+        return error;
     }
 }
 #endif

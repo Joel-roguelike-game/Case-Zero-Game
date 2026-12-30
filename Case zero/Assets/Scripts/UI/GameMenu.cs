@@ -17,7 +17,7 @@ using static UIBuilder;
  * - Menú principal: jugar, abrir la configuración o cerrar el juego.
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
- *   su ficha, donde se confirma o se vuelve atrás.
+ *   su ficha, donde se juega con él, se vuelve atrás o se pasa al siguiente.
  * - Elección de la primera facción, en la puerta del lobby, y de seguir o cambiar tras cada jefe.
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
@@ -290,8 +290,15 @@ public class GameMenu : MonoBehaviour
     private void ViewClass(SOPlayerClass playerClass)
     {
         viewedClass = playerClass;
-        classDetails.Open(playerClass);
+        classDetails.Open(playerClass, Medals.GetTest(Classes.IndexOf(playerClass)));
         Show(MenuScreen.ClassDetails);
+    }
+
+    // -1, el anterior; 1, el siguiente. Después del último vuelve al primero, y al revés
+    private void StepClass(int step)
+    {
+        int index = Classes.IndexOf(viewedClass) + step;
+        ViewClass(Classes[(index + Classes.Count) % Classes.Count]);
     }
 
     /*
@@ -844,8 +851,8 @@ public class GameMenu : MonoBehaviour
         clueScreen = CreateScreen("ClueSelect", Texts.Get("clues.title"), Texts.Get("clues.subtitle"));
         clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
 
-        detailsScreen = CreateScreen("ClassDetails", "", Texts.Get("sheet.subtitle"));
-        classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect));
+        detailsScreen = CreateScreen("ClassDetails", "", "");
+        classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect), StepClass);
 
         shopScreen = CreateScreen("Shop", Texts.Get("shop.title"), Texts.Get("shop.subtitle"));
         shop = ShopScreen.Create(shopScreen, buttonColor, Resume);
@@ -937,6 +944,7 @@ public class GameMenu : MonoBehaviour
             RectTransform card = CreateRect(playerClass.name, classScreen);
             Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), CardY), ClassCardSize);
             AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ViewClass(playerClass));
+            Medals.AddIcon(card, Vector2.one, new Vector2(-12f, -12f), new Vector2(60f, 44f)).sprite = Medals.GetSprite(Medals.GetTest(i));
         }
 
         CreateBottomButton(classScreen, "Back", Texts.Get("menu.back"), CloseClassScreen);

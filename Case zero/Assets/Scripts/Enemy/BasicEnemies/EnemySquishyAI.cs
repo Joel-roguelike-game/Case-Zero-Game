@@ -8,22 +8,26 @@ using System.Collections;
  * - Lejos, se acerca. Demasiado cerca, se aleja. En medio, embiste.
  * - Acorralado, o si lleva un rato alejándose, embiste también de cerca.
  * - La embestida termina al tocar al jugador, al chocar o al recorrer dashDistance.
- * - Si falla se queda quieto: es el momento de castigarlo. Si acierta, se aleja.
+ * - Si falla se queda quieto: es el momento de castigarlo. Si acierta, se detiene un instante
+ *   y se aleja.
  */
 public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 {
     [Tooltip("Más cerca que esto, se aleja antes de embestir.")]
-    public float minDashDistance = 5f;
+    public float minDashDistance = 7f;
     [Tooltip("Más lejos que esto, se acerca.")]
-    public float maxDashDistance = 8f;
+    public float maxDashDistance = 11f;
     [Tooltip("Lo que recorre la embestida como mucho.")]
-    public float dashDistance = 10f;
+    public float dashDistance = 13f;
     [Tooltip("Segundos alejándose, en total, tras los que embiste aunque siga cerca.")]
     public float maxFleeTime = 1f;
-    public float chargeTime = 0.3f;
+    [Tooltip("Segundos parado antes de lanzarse, con el destello.")]
+    public float chargeTime = 0.5f;
     public float dashSpeedMultiplier = 3f;
     [Tooltip("Segundos quieto después de fallar.")]
     public float missRestTime = 2f;
+    [Tooltip("Segundos quieto después de acertar.")]
+    public float hitRestTime = 0.5f;
 
     private Transform player;
     private EnemyStats stats;
@@ -185,15 +189,14 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 
     /*
      * Finaliza el dash. Embistió porque podía atacar: si ya no puede, es que ha hecho daño, con la
-     * embestida o por contacto. Si no, ha fallado y descansa.
+     * embestida o por contacto, y descansa menos.
      */
     private void EndDash()
     {
         isDashing = false;
         attacking = false;
 
-        if (source.CanAttack)
-            restUntil = Time.time + missRestTime;
+        restUntil = Time.time + (source.CanAttack ? missRestTime : hitRestTime);
 
         rb.linearVelocity = Vector2.zero;
     }

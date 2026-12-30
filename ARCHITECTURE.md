@@ -665,7 +665,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 - Se detiene a stopDistance, si ningún muro tapa la línea hasta el jugador.
 - Pegado al jugador no dispara: golpea EnemyMeleeAttack, y al acabar se aleja retreatTime (1 s) con RoomMap.Flee(). Acorralado, vuelve a atacar.
 - Dispara periódicamente. Empieza a apuntar warningTime (0,4 s) antes de que acabe el cooldown, con el destello y sin moverse.
-- Utiliza EnemyProjectile.
+- Utiliza EnemyProjectile, y le pone su propia velocidad (projectileSpeed). El prefab de la bala lo comparten el Gladiator y los árboles de Phel: cambiar su speed cambiaría también la del Gladiator.
 
 ### EnemyProjectile
 
@@ -676,10 +676,10 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemySquishyAI — Squishy
 
-- Se acerca si está a más de maxDashDistance (8) o si un muro cortaría la embestida (RoomMap.CanDash).
-- A menos de minDashDistance (5) se aleja con RoomMap.Flee(), que devuelve false si está acorralado. Entonces, o tras maxFleeTime (1 s en total) alejándose, embiste igual.
-- En medio, espera chargeTime con el destello y embiste. Termina al tocar al jugador, al chocar o al recorrer dashDistance (10).
-- Si falla, restUntil lo deja quieto missRestTime (2 s). Es una hora y no una corrutina, porque un parry las corta. Si acierta no descansa: se aleja durante la pausa que deja todo daño.
+- Se acerca si está a más de maxDashDistance (11) o si un muro cortaría la embestida (RoomMap.CanDash).
+- A menos de minDashDistance (7) se aleja con RoomMap.Flee(), que devuelve false si está acorralado. Entonces, o tras maxFleeTime (1 s en total) alejándose, embiste igual.
+- En medio, espera parado chargeTime (0,5 s) con el destello y embiste. Termina al tocar al jugador, al chocar o al recorrer dashDistance (13).
+- Si falla, restUntil lo deja quieto missRestTime (2 s). Es una hora y no una corrutina, porque un parry las corta. Si acierta, son hitRestTime (0,5 s), y se aleja durante el resto de la pausa que deja todo daño.
 
 ### EnemyTrapperAI — Trapper
 
@@ -936,7 +936,8 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith, KeyClue y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Completa, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La casilla se guarda en GameSettings.ClassSummary. Al confirmar, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Extendida, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La versión se guarda en GameSettings.ClassSummary. Las flechas y A y D llaman a StepClass(), que abre la ficha del siguiente. AbilityBox es el recuadro de una habilidad, con sus 4 pistas clave, y MarkSlot, el hueco de una marca. Al pulsar Jugar, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Medals tiene el color y el dibujo (Resources/Medals) de cada medalla. GetTest() es temporal: da una a cada personaje hasta que existan las dificultades y se guarden.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
 - OpenKeyClue() muestra KeyClue para una sola elección y después llama a la función que recibe. Escape tampoco la cierra.
@@ -1054,7 +1055,7 @@ Durante un parry exitoso:
 | Clase | Pasiva | Activa | Coste / focus máximo |
 |---|---|---|---|
 | Levee | Los críticos dan cargas de velocidad, y la velocidad, crítico. Con 6, el siguiente disparo lleva Shot.firstImpact, que sustituye a su primer impacto por el definitivo | Llena la barra (LeveePassive.Fill) y marca al enemigo más cercano al cursor, o a varios: recibe más daño y lo reparte escuchando OnDamageDealt. Si muere uno, LeveePassive.SkipWait | 300 / 450 |
-| Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, y una parte da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 650 / 650 |
+| Xeno | El daño recibido da coraza, y la coraza, daño | Gasta la coraza (XenoPassive.Consume), cura y mejora daño y alcance. Después quita vida, y una parte da coraza (XenoPassive.GainArmor), hasta un mínimo o hasta pulsarla otra vez. Tiene dos cooldowns: 5 s al empezar y 20 s al terminar | 500 / 600 |
 | Blade | El dash deja un eco (BladeEcho) que imita los ataques, uno cada echoCooldown (5 s) | Teletransporte al eco más próximo a caducar con 0,5 s de invulnerabilidad (StartSkillInvulnerability), explosión y velocidad | 150 / 200 |
 | Caela | Parry más barato. Cada parry con éxito da una carga de Ímpetu: daño y multiplicador de parry | Gasta las cargas (CaelaPassive.StartRetaliation, que conserva su efecto) y bloquea 1 s. Si la golpean, OnParrySuccess le dice quién, y contraataca y explota. Acaba con EndRetaliation, que devuelve cargas | 200 / 300 |
 | Zhex | Los disparos dejan herida (WoundDot). El melee la contagia o, con el Hambre llena, la devora. Al morir, pasa a otro | 0,75 s quieto y después una zona en el cursor (ZhexRitualZone) que hiere, ralentiza y da Hambre | 250 / 400 |

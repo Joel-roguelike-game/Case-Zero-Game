@@ -24,6 +24,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: faa4159570bb1b3443f08d8437deb69f, type: 2}
   - {fileID: 11400000, guid: dae7e798ec6bf57e7e91d74d867b6971, type: 2}
   largeChance: 0.3
+  focusRange: {x: 100, y: 150}
+  caseFocusRange: {x: 150, y: 190}
   startDelay: 1.5
   warningTime: 1.3
   minPlayerDistance: 7

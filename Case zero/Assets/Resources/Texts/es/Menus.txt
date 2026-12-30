@@ -44,9 +44,14 @@ classes.stats =
 | Focus: {5} / {6}
 
 # ---------- Ficha del personaje ----------
-sheet.subtitle = Expediente del personaje
-sheet.confirm = Confirmar
-sheet.short = Resumir
+sheet.play = Jugar
+sheet.cancel = Cancelar
+# El botón dice a qué versión se cambia
+sheet.toShort = Versión resumida
+sheet.toFull = Versión extendida
+sheet.upgrade = Pista clave {0}
+sheet.marks = Marcas
+sheet.runMark = Descenso
 # También salen en las pistas clave
 sheet.passive = Pasiva: {0}
 sheet.active = Activa: {0}

@@ -47,7 +47,7 @@ public class XenoActive : SOClassActive
     [Tooltip("2: sustituye a rangedDamageBonus.")]
     public float upgradedRangedBonus = 0.6f;
     [Tooltip("3: sustituye a focusCost.")]
-    public float upgradedCost = 500f;
+    public float upgradedCost = 400f;
     [Tooltip("4: sustituye a armorPerDrain.")]
     public float upgradedArmorPerDrain = 0.5f;
 

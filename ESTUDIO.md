@@ -2201,3 +2201,56 @@ Es la misma cuenta: más salas, y cada una da menos.
 **Comprobar que se llega a todo.** Se rellena la sala como si fuera agua: se empieza en la entrada y se marca cada casilla libre que toca a otra marcada. Si al final queda alguna libre sin marcar, hay un rincón aislado. Se llama *flood fill*, y es el mismo truco del cubo de pintura.
 
 **Para practicar.** Calcula cuánta vida necesitaría un Trapper para caer en 3 golpes de Espada, y cuántos disparos de Pistola (8,8 de daño) serían.
+
+## 123. El valor que no estaba escrito en ningún sitio
+
+**Dónde:** `SORoom.focusRange`, `Room_Basic.asset` y `Room_Survival.asset`.
+
+**El fallo.** Cambié el focus por sala en el código, de 150-200 a 100-140, y las salas seguían dando 175. La prueba lo cazó.
+
+**Por qué pasaba.** El valor que pones en un campo (`= new Vector2Int(100, 140)`) solo se usa cuando se crea el objeto. Un asset tiene su propia copia. Al añadir un campo nuevo, el `.asset` todavía no lo lleva escrito, y Unity lo rellena con el valor del código de ese momento. Lo más probable es que después conservara en memoria esa copia, aunque el código ya dijera otra cosa.
+
+**El arreglo.** Escribir el número en el `.asset`. Así solo hay un sitio que manda.
+
+**Regla útil:** si cambias un valor por defecto y el juego no se entera, mira el asset en el Inspector antes de buscar el fallo en la lógica.
+
+**Lo mismo, al revés.** La bala del Shooter ponía 8 en el código y 12 en su prefab: mandaba el 12. Además, ese prefab lo usa también el Gladiator. Por eso la velocidad nueva está en el Shooter, que se la da a cada bala al crearla:
+
+```
+ep.speed = projectileSpeed;
+```
+
+**Un ajuste que rompe otro.** Xeno tiene una pista clave que dice "la activa cuesta 500". Al bajar el coste normal a 500, esa pista no haría nada. Ahora baja a 400. Cuando cambies un número, busca quién se compara con él.
+
+## 124. La ficha de personaje: del boceto a la pantalla
+
+**Dónde:** `UI/ClassDetails.cs`, `UI/Medals.cs` y `GameMenu.StepClass`.
+
+**1. Medidas que salen unas de otras.** Solo hay unas pocas escritas a mano: el ancho total, el de la columna izquierda, el hueco entre recuadros y la altura de las marcas. El resto se calcula:
+
+```
+RightWidth  = ancho total - LeftWidth - Gap
+StatsHeight = alto total - Gap - MarksHeight
+```
+
+Si haces más altas las marcas, las estadísticas encogen solas y nada se pisa.
+
+**2. Una pieza, dos usos.** La pasiva y la activa son el mismo recuadro con otro color y otro texto. `AbilityBox` es una clase dentro de `ClassDetails`: sabe dibujarse y sabe qué pista señala el ratón. Se crea dos veces.
+
+**3. Dar la vuelta a la lista.** Del último personaje se pasa al primero, y al revés:
+
+```
+(index + Count) % Count
+```
+
+El `%` es el resto de dividir. Con 5 personajes, el 5 se convierte en 0. Se suma `Count` antes porque en C# `-1 % 5` da -1, y no 4.
+
+**4. Dos cosas que querían las mismas teclas.** Unity usa izquierda y derecha para saltar de un botón a otro. Aquí cambian de personaje. Por eso los botones tienen navegación `Explicit`: se dice a mano a cuál se va con arriba y con abajo, y los lados se dejan vacíos.
+
+**5. Quién hace qué.** La ficha no sabe qué personajes hay. Solo avisa: "uno a la derecha" (`onStep(1)`). Quien tiene la lista es `GameMenu`, y él abre el siguiente.
+
+**6. Las medallas.** Son tu dibujo, recortado y con el fondo transparente. Para quitar el blanco no vale borrar todo lo blanco: desaparecería también el destello. Se usa otra vez el cubo de pintura del apartado 122: se empieza en una esquina y se borra solo el blanco conectado con ella. El destello está rodeado de color, así que no se toca.
+
+**Para cambiar un dibujo:** sustituye la imagen de `Resources/Medals` por otra con el mismo nombre. No hay que tocar código.
+
+**Para practicar.** Cambia `MarksHeight` a 220 y mira qué se mueve. ¿Qué pasa con la letra de las estadísticas en la versión extendida, que no encoge sola?

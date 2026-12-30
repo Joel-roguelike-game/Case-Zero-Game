@@ -11,8 +11,10 @@ using UnityEngine;
  */
 public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
 {
-    public float stopDistance = 5f;
-    public float shootCooldown = 1f;
+    public float stopDistance = 10f;
+    public float shootCooldown = 3f;
+    [Tooltip("La de sus balas. Sustituye a la del prefab del proyectil, que también usan otros.")]
+    public float projectileSpeed = 22f;
     [Tooltip("Segundos que dura el destello que avisa de cada disparo.")]
     public float warningTime = 0.4f;
     public GameObject projectilePrefab;
@@ -124,6 +126,7 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
         );
 
         EnemyProjectile ep = proj.GetComponent<EnemyProjectile>();
+        ep.speed = projectileSpeed;
         ep.Init(dir, stats.baseDamage, source);
 
         nextShootTime = Time.time + shootCooldown;
