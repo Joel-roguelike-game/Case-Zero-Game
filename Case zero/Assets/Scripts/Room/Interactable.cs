@@ -83,6 +83,7 @@ public abstract class Interactable : MonoBehaviour
 
         // TextMeshPro cambia el Transform por un RectTransform: la posición, después
         label = labelObject.AddComponent<TextMeshPro>();
+        PixelFont.Apply(label);
         label.rectTransform.sizeDelta = new Vector2(10f, 2f);
         label.rectTransform.localPosition = Vector3.down * ((size.y / 2f) + 1.2f);
         label.alignment = TextAlignmentOptions.Top;

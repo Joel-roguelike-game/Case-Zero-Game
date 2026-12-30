@@ -32,16 +32,20 @@ saves.empty = Vacío
 saves.damaged = Dañado
 
 # ---------- Elegir personaje ----------
-classes.title = Personaje
+classes.title = Personajes
 classes.subtitle = Selecciona un personaje. Dentro de cada uno podrás ver sus características.
-# {0} es el arma cuerpo a cuerpo y {1}, la de distancia
-classes.weapons = {0} y {1}
-classes.stats =
-| Vida: {0}
-| Stamina: {1}
-| Velocidad: {2}
-| Munición: {3} / {4}
-| Focus: {5} / {6}
+classes.research = Investigación: {0}/{1}
+classes.unknown = Desconocido
+classes.changeSave = Cambiar archivo de guardado
+classes.quit = Salir del juego
+
+# ---------- Confirmar la salida ----------
+quit.title = Salir del juego
+quit.text = ¿Seguro que quieres salir?
+quit.confirm = Salir
+
+# ---------- Teclas dibujadas en los botones ----------
+key.escape = ESC
 
 # ---------- Ficha del personaje ----------
 sheet.play = Jugar
@@ -51,7 +55,9 @@ sheet.toShort = Versión resumida
 sheet.toFull = Versión extendida
 sheet.upgrade = Pista clave {0}
 sheet.marks = Marcas
-sheet.runMark = Descenso
+# Al poner el ratón sobre una marca. {0} es la facción
+sheet.runMark = Otorgada por completar un descenso
+sheet.factionMark = Otorgada por el último jefe de {0}
 # También salen en las pistas clave
 sheet.passive = Pasiva: {0}
 sheet.active = Activa: {0}

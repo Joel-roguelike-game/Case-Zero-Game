@@ -11,6 +11,14 @@ public class SOPlayerClass : ScriptableObject
     public string DisplayName => Texts.Get(TextKey + ".name");
     public string Description => Texts.Get(TextKey + ".description");
 
+    // Cómo se juega, en dos palabras
+    public string Style => Texts.Get(TextKey + ".style");
+
+    [Tooltip("Puesto en la elección de personaje, empezando por 0.")]
+    public int menuOrder = 99;
+    [Tooltip("Foto de la elección de personaje. Vacía, sale su inicial.")]
+    public Sprite portrait;
+
     [Header("Stats Base")]
     public SOWeapon weaponMelee;
     public SOWeapon weaponRanged;

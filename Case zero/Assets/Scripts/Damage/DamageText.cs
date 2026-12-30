@@ -23,6 +23,7 @@ public class DamageText : MonoBehaviour
             return;
         }
 
+        PixelFont.ApplyDamage(text);
         accumulatedDamage = damage;
         lifetime = config.lifeTime;
         timer = 0f;

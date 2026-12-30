@@ -135,7 +135,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Objetivo actual de cada sala.
 - Salas con su propio tamaño y muros que los enemigos rodean y el jugador no puede romper. De momento, solo la de Phel.
 - Muerte del jugador y vuelta al lobby.
-- Menú principal, elección de personaje con ficha extendida o resumida de cada uno, marcas de prueba, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
+- Menú principal, elección de personaje con 12 huecos (5 ocupados), ficha extendida o resumida de cada uno, marcas de prueba, tutorial, configuración básica, teclas reasignables, pausa y pantalla de muerte.
 - Todos los textos en archivos por idioma, con selector de español e inglés en la configuración. El inglés está sin escribir: sale en español.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.

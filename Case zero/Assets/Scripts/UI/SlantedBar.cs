@@ -4,8 +4,8 @@ using UnityEngine.UI;
 /*
  * SlantedBar
  *
- * Barra de interfaz con los lados inclinados o en punta. Unity solo trae rectángulos: esta
- * dibuja sus propios triángulos.
+ * Barra de interfaz con los lados inclinados o en punta, en escalera como el resto de la
+ * interfaz. Unity solo trae un rectángulo por imagen: esta dibuja uno por fila de píxeles.
  *
  * offsets dice cuánto se desplaza la barra hacia la derecha a cada altura, de abajo arriba
  * y con separaciones iguales:
@@ -61,78 +61,62 @@ public class SlantedBar : MaskableGraphic
             DrawFill(mesh);
     }
 
-    // Una fila de dos vértices por altura, unida a la anterior con dos triángulos
+    // Un rectángulo por fila de píxeles
     private void DrawFill(VertexHelper mesh)
     {
-        for (int i = 0; i < offsets.Length; i++)
-        {
-            Vector2 left = GetLeft(i);
-            mesh.AddVert(left, color, Vector4.zero);
-            mesh.AddVert(left + (Vector2.right * (Length * ratio)), color, Vector4.zero);
-
-            if (i > 0)
-                AddQuad(mesh, (i - 1) * 2, ((i - 1) * 2) + 1, (i * 2) + 1, i * 2);
-        }
+        for (int row = 0; row < Rows; row++)
+            AddBlock(mesh, row, GetLeft(row), GetLeft(row) + (Length * ratio));
     }
 
     /*
-     * Recorre el contorno en el sentido del reloj. Cada esquina tiene un vértice en su
-     * sitio y otro hacia fuera.
+     * El reborde sale un píxel por fuera. En cada fila va desde el borde de la barra hasta donde
+     * llegue la fila vecina que más sobresale: así no quedan huecos en los escalones. Encima y
+     * debajo, una fila entera.
      */
     private void DrawBorder(VertexHelper mesh)
     {
-        int count = offsets.Length * 2;
+        int last = Rows - 1;
 
-        for (int i = 0; i < count; i++)
+        for (int row = 0; row <= last; row++)
         {
-            Vector2 corner = GetCorner(i);
-            mesh.AddVert(corner, color, Vector4.zero);
-            mesh.AddVert(corner + GetOutward(i, count), color, Vector4.zero);
-
-            int next = (i + 1) % count;
-            AddQuad(mesh, i * 2, (i * 2) + 1, (next * 2) + 1, next * 2);
+            float left = GetLeft(row);
+            float below = GetLeft(Mathf.Max(row - 1, 0));
+            float above = GetLeft(Mathf.Min(row + 1, last));
+            AddBlock(mesh, row, Mathf.Min(left - border, below, above), left);
+            AddBlock(mesh, row, left + Length, Mathf.Max(left + border, below, above) + Length);
         }
+
+        AddBlock(mesh, -1, GetLeft(0), GetLeft(0) + Length);
+        AddBlock(mesh, Rows, GetLeft(last), GetLeft(last) + Length);
     }
+
+    private int Rows => Mathf.Max(1, Mathf.RoundToInt(rectTransform.rect.height / UIBuilder.PixelSize));
 
     /*
-     * Hacia dónde sale el reborde en una esquina: entre las perpendiculares de sus dos
-     * lados. En las puntas sale más, para que el grosor se vea igual en los lados.
+     * Borde izquierdo de una fila, contando desde abajo. Busca su sitio entre dos alturas de
+     * offsets y lo redondea a píxeles enteros: de ahí salen los escalones.
      */
-    private Vector2 GetOutward(int index, int count)
+    private float GetLeft(int row)
     {
-        Vector2 corner = GetCorner(index);
-        Vector2 before = Outside(corner - GetCorner((index + count - 1) % count));
-        Vector2 after = Outside(GetCorner((index + 1) % count) - corner);
-        return (before + after) * (border / (1f + Vector2.Dot(before, after)));
-    }
-
-    // Perpendicular a un lado, hacia fuera
-    private static Vector2 Outside(Vector2 side)
-    {
-        return new Vector2(-side.y, side.x).normalized;
-    }
-
-    // Primero el lado izquierdo, subiendo, y después el derecho, bajando
-    private Vector2 GetCorner(int index)
-    {
-        if (index < offsets.Length)
-            return GetLeft(index);
-
-        return GetLeft((offsets.Length * 2) - 1 - index) + (Vector2.right * Length);
-    }
-
-    private Vector2 GetLeft(int row)
-    {
-        Rect rect = rectTransform.rect;
-        float height = (float)row / (offsets.Length - 1);
-        return new Vector2(rect.xMin + offsets[row], Mathf.Lerp(rect.yMin, rect.yMax, height));
+        float place = (row + 0.5f) / Rows * (offsets.Length - 1);
+        int index = Mathf.Min((int)place, offsets.Length - 2);
+        float offset = Mathf.Lerp(offsets[index], offsets[index + 1], place - index);
+        return rectTransform.rect.xMin + (Mathf.Round(offset / UIBuilder.PixelSize) * UIBuilder.PixelSize);
     }
 
     private float Length => rectTransform.rect.width - Mathf.Max(offsets);
 
-    private static void AddQuad(VertexHelper mesh, int a, int b, int c, int d)
+    private void AddBlock(VertexHelper mesh, int row, float left, float right)
     {
-        mesh.AddTriangle(a, b, c);
-        mesh.AddTriangle(a, c, d);
+        Rect rect = rectTransform.rect;
+        float height = rect.height / Rows;
+        float bottom = rect.yMin + (height * row);
+        int first = mesh.currentVertCount;
+        mesh.AddVert(new Vector3(left, bottom), color, Vector4.zero);
+        mesh.AddVert(new Vector3(left, bottom + height), color, Vector4.zero);
+        mesh.AddVert(new Vector3(right, bottom + height), color, Vector4.zero);
+        mesh.AddVert(new Vector3(right, bottom), color, Vector4.zero);
+        mesh.AddTriangle(first, first + 1, first + 2);
+        mesh.AddTriangle(first, first + 2, first + 3);
     }
 }

@@ -48,7 +48,7 @@ Son las teclas de fábrica. El jugador puede cambiarlas todas menos Escape en Co
 
 En el código, la energía se llama `stamina`.
 
-**Atacar frena (Joel, 30-12-2026; pendiente de probar).** Al golpear o disparar se anda un 20 % más lento. Reglas de Claude, por confirmar: dura 0,5 s desde cada ataque, así que con las armas lentas no es continuo; no afecta al dash; mientras se carga la Claymore solo cuenta su 40 %.
+**Atacar frena (Joel, 30-12-2026).** Al golpear o disparar se anda un 20 % más lento. Reglas de Claude, por confirmar: dura 0,5 s desde cada ataque, así que con las armas lentas no es continuo; no afecta al dash; mientras se carga la Claymore solo cuenta su 40 %.
 
 ### Daño
 
@@ -644,6 +644,8 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 
 ### Aspecto de los menús (Joel, 28-12-2026)
 
+**Aspecto de píxeles (Joel, 30-12-2026; hecho).** En todos los menús, el HUD, los carteles y los números de daño. Joel pide una letra pixelada pero clara, como los números de daño de Silver Wolf nivel 999 en Honkai: Star Rail. Claude no ha podido ver esa referencia. Ha elegido Jersey, que es libre: la 15 para los textos y la 10, más gruesa, para el daño. Los bordes van en escalera, los botones tienen canto y el fondo lleva puntos.
+
 Vale para todas las pantallas que no son de la partida en marcha:
 - Tapan el juego por completo.
 - Título arriba a la izquierda, una frase que las explica a la derecha y una línea debajo.
@@ -666,7 +668,10 @@ Decidido por Joel el 23-12-2026:
 - Es la sala previa a la run. Se llega a ella tras elegir personaje, al jugar y al terminar una run.
 - Tiene una sola puerta, "Comenzar run". Al usarla se elige la primera facción (sección 6) y se pasa a la sala inicial. En ella empieza la partida: desaparece el conocimiento y aparece el oro.
 - Allí se puede cambiar de personaje. Al pulsar uno se abre su ficha, con descripción, pasiva, activa, armas y estadísticas base, y se juega con él o se cancela. Un botón cambia entre la versión extendida, con todos los números, y una resumida (Joel, 25-12-2026).
-- **Ficha nueva (prototipo de Joel, 30-12-2026; pendiente de probar).** Nombre y descripción arriba. A la izquierda, un recuadro para la pasiva y otro para la activa, con 4 cuadros cada uno. A la derecha, las marcas y las estadísticas base. Abajo, Cancelar, la versión y Jugar. Se pasa de un personaje a otro con las flechas de los lados, las del teclado, o A y D. Claude ha entendido que los 4 cuadros son las 4 pistas clave: al poner el ratón encima se lee lo que hace cada una.
+- **Ficha nueva (prototipo de Joel, 30-12-2026).** Nombre y descripción arriba. A la izquierda, un recuadro para la pasiva y otro para la activa, con 4 cuadros cada uno. A la derecha, las marcas y las estadísticas base. Abajo, Cancelar, la versión y Jugar. Se pasa de un personaje a otro con las flechas de los lados, las del teclado, o A y D. Claude ha entendido que los 4 cuadros son las 4 pistas clave: al poner el ratón encima se lee lo que hace cada una. Van en números romanos. Las marcas no llevan nombre: al señalarlas, un cartel pequeño dice "Otorgada por..." (Joel, 30-12-2026). Los botones enseñan su tecla: A, D, ESC e Intro.
+- **Elección de personaje (boceto de Joel, 30-12-2026; hecha).** 12 huecos, en 3 filas de 4. Orden: Levee, Xeno, Blade, Caela y Zhex. Cada tarjeta lleva nombre, investigación, medalla, foto y cómo se juega en pocas palabras (textos de Joel). Mientras no haya foto sale la inicial. Los huecos sin personaje dicen "Desconocido". Abajo: Volver, Cambiar archivo de guardado y Salir del juego, que pide confirmación.
+- **Personajes bloqueados (Joel, 30-12-2026; sin hacer).** La tarjeta dice "Bloqueado" en rojo y muestra sus 3 misiones, cada una con su barra y su cuenta. Al pasar el ratón se ve la tarjeta normal, con el fondo rojo. Su ficha también se puede abrir.
+- **Investigación (Joel, 30-12-2026; sin hacer ni pensar todavía).** Es el nivel del personaje en el árbol del lobby, de 0 a 40, y se sube con conocimiento. La tarjeta ya enseña "0/40", sin nada detrás.
 - Más adelante tendrá un árbol de ventajas permanentes, el sistema de desafíos y otras cosas. Casi todo lo del lobby es progreso que va en el archivo de guardado.
 
 ### Desafíos
@@ -684,6 +689,11 @@ Idea de Joel del 23-12-2026. No está implementada. Los desafíos desbloquean pe
 
 Ejemplo de un objeto: uno exclusivo de Levee, por derrotar a Phel.
 
+Ejemplos del boceto del 30-12-2026, para un personaje bloqueado:
+1. Derrotar a Phel usando a Levee o Xeno en Peligro III o superior.
+2. Hacer 10 millones de daño en total, con cualquier personaje.
+3. Terminar un descenso llevando el objeto "Figurita de Phel". Ese objeto no existe todavía.
+
 El juego tendrá 12 personajes. Joel diseñará la misión de cada uno cuando estén las 5 facciones, salvo quizá las de los 5 actuales, que se pueden hacer antes.
 
 **Propuesta de Claude, sin aprobar.** Tres piezas:
@@ -698,6 +708,8 @@ Reglas:
 ### Dificultades y medallas (Joel, 27-12-2026)
 
 **Idea a futuro: no hacerla todavía.**
+
+- La dificultad se llama **Peligro** (Joel, 30-12-2026). La base es Peligro I, se sube en el lobby y es como se consiguen las medallas. **Por aclarar:** Joel escribió que llega "hasta 55". Claude cree que es una errata de 5, porque hay 5 medallas.
 
 - En el lobby se podrá subir la dificultad de los enemigos. En la más alta, el último jefe será de nivel 30. Por eso la curva de vida (sección 6) está pensada hasta ese nivel, aunque hoy solo se llega al 19.
 - Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.
@@ -765,7 +777,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 
 **Objetivo de duración: una media hora (Joel, 29-12-2026).** Un tester dice que la run es muy larga. Se mantienen los 8 pisos.
 
-**8 pisos de 6 a 8 salas, más cortas (Joel, 30-12-2026; hecho, pendiente de probar).** Son 55 salas, contando los descansos y la inicial; antes, 68. A cambio, los enemigos normales tienen la mitad de vida: deben durar lo que los de The Binding of Isaac. El mismo día se probó con 44 salas y la vida de antes, y a Joel le parecieron pocas oportunidades de maletín. Claude calcula unos 35 minutos, a falta de medir una run entera. Los enemigos dan más experiencia y oro que con 68 salas para acabar cada piso con un nivel parecido, y las evoluciones siguen llegando en los descansos de los pisos 4 y 7 (cálculo de Claude).
+**8 pisos de 6 a 8 salas, más cortas (Joel, 30-12-2026; hecho).** Son 55 salas, contando los descansos y la inicial; antes, 68. A cambio, los enemigos normales tienen la mitad de vida: deben durar lo que los de The Binding of Isaac. El mismo día se probó con 44 salas y la vida de antes, y a Joel le parecieron pocas oportunidades de maletín. Claude calcula unos 35 minutos, a falta de medir una run entera. Los enemigos dan más experiencia y oro que con 68 salas para acabar cada piso con un nivel parecido, y las evoluciones siguen llegando en los descansos de los pisos 4 y 7 (cálculo de Claude).
 
 **Ideas de Joel, sin hacer (30-12-2026):** más enemigos por sala, cuando se haya medido cómo queda esto; y más formas de sala, pensadas para combates cortos. Claude propone 5 o 6, de unas 28 x 16.
 
@@ -794,7 +806,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 **Ideas de Joel. Hechas las oleadas y el focus; el resto, sin hacer.** Los números y matices marcados como de Claude están por aprobar.
 
 **Oleadas.** Cada enemigo vale unas unidades y cada sala tiene una capacidad máxima. La reparte en oleadas, o la saca entera, con loadouts al azar, como "3 Squishies, 2 Shooters y 2 Bruisers".
-- **Hecho, pendiente de probar.** Como mucho 3 oleadas, o 4 con maletín (Joel, 30-12-2026), y nunca una sola, para que no salgan todos a la vez (Joel, 28-12-2026). Las unidades por sala no cambian. Al entrar se sortea la forma; los números son de Claude:
+- **Hecho.** Como mucho 3 oleadas, o 4 con maletín (Joel, 30-12-2026), y nunca una sola, para que no salgan todos a la vez (Joel, 28-12-2026). Las unidades por sala no cambian. Al entrar se sortea la forma; los números son de Claude:
 
 | Sala | Forma | Unidades por oleada |
 |---|---|---|
@@ -807,7 +819,7 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 - Las oleadas de más de 6 unidades juntan varias combinaciones, partidas al azar en trozos de 3 a 6.
 
-**Focus. Hecho, pendiente de probar.** Las reglas están en la sección 2, Habilidades. Antes, una sala normal daba unos 380. Un tipo nuevo de enemigo no obliga a ajustarlo.
+**Focus. Hecho.** Las reglas están en la sección 2, Habilidades. Antes, una sala normal daba unos 380. Un tipo nuevo de enemigo no obliga a ajustarlo.
 
 | | Levee | Xeno | Blade | Caela | Zhex |
 |---|---|---|---|---|---|
@@ -941,17 +953,17 @@ Ese es el nivel de la sala. Cada enemigo puede tener 1 más o 1 menos, al azar (
 - **Daño:** 12 % de la base por nivel (Joel, 26-12-2026; ese día probó el 7 % y se quedaba corto).
 - **Firmeza:** 3 % de la base por nivel.
 
-**Vida a la mitad (Joel, 30-12-2026; pendiente de probar).** Bajan todos menos Abomination, Guardian, Necromancer y los jefes. A nivel 1 caen con 2 a 4 golpes de Espada (Levee); antes, con 3 a 8. Los números son de Claude. También bajan los esbirros de los jefes, que son los mismos enemigos.
+**Vida a la mitad (Joel, 30-12-2026).** Bajan todos menos los jefes. Primero se quedaron fuera Abomination, Guardian y Necromancer; el mismo día Joel pide también la mitad para los tanques y los Necromancers, que deben ser más frágiles: Abomination, de 200 a 100; Guardian, de 300 a 150; Necromancer, de 20 a 10. A nivel 1 caen con 2 a 4 golpes de Espada (Levee); antes, con 3 a 8. Los números son de Claude. También bajan los esbirros de los jefes, que son los mismos enemigos.
 
 | Vida a nivel | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 |
 |---|---|---|---|---|---|---|---|---|---|
 | Respecto al 1 | x1 | x1,89 | x3,57 | x5,56 | x8,25 | x11,63 | x15,58 | x19,80 | x23,85 |
 | Squishy | 20 | 38 | 71 | 111 | 165 | 233 | 312 | 396 | 477 |
-| Necromancer | 20 | 38 | 71 | 111 | 165 | 233 | 312 | 396 | 477 |
+| Necromancer | 10 | 19 | 36 | 56 | 82 | 116 | 156 | 198 | 239 |
 | Shooter | 35 | 66 | 125 | 195 | 289 | 407 | 545 | 693 | 835 |
 | Bruiser | 40 | 76 | 143 | 223 | 330 | 465 | 623 | 792 | 954 |
 | Trapper | 50 | 95 | 179 | 278 | 412 | 582 | 779 | 990 | 1193 |
-| Abomination | 200 | 378 | 715 | 1113 | 1649 | 2325 | 3115 | 3960 | 4770 |
+| Abomination | 100 | 189 | 357 | 556 | 825 | 1163 | 1558 | 1980 | 2385 |
 
 El Kamikaze, que es posterior, tiene su propio apartado.
 

@@ -47,6 +47,10 @@ public static class MenuLayout
         Stretch(screen);
         AddImage(screen, background).raycastTarget = true;
 
+        RectTransform pattern = CreateRect("Pattern", screen);
+        Stretch(pattern);
+        SetPattern(AddImage(pattern, new Color(1f, 1f, 1f, 0.05f)));
+
         RectTransform frame = CreateRect("Frame", screen);
         Stretch(frame);
         frame.offsetMin = Vector2.one * FrameGap;
@@ -59,12 +63,11 @@ public static class MenuLayout
         titleText.text = title;
 
         TextMeshProUGUI subtitleText = AddHeaderText(screen, "Subtitle", HalfWidth - 600f, 600f, 27f, TextAlignmentOptions.Right);
-        subtitleText.fontStyle = FontStyles.Italic;
         subtitleText.color = SubtitleColor;
         subtitleText.text = subtitle;
 
-        AddLine(screen, "Line", HalfWidth * 2f, 2f, LineColor);
-        AddLine(screen, "Accent", AccentWidth, 5f, AccentColor);
+        AddLine(screen, "Line", HalfWidth * 2f, PixelSize, LineColor);
+        AddLine(screen, "Accent", AccentWidth, PixelSize * 2f, AccentColor);
         return screen;
     }
 

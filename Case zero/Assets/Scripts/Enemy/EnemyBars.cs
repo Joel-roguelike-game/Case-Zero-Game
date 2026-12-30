@@ -202,6 +202,7 @@ public class EnemyBars : MonoBehaviour
         obj.transform.SetParent(transform, false);
 
         TextMeshPro text = obj.AddComponent<TextMeshPro>();
+        PixelFont.Apply(text);
         text.rectTransform.sizeDelta = new Vector2(levelSize, levelSize);
         text.fontSize = levelFontSize;
         text.alignment = TextAlignmentOptions.Center;

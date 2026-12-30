@@ -2254,3 +2254,50 @@ El `%` es el resto de dividir. Con 5 personajes, el 5 se convierte en 0. Se suma
 **Para cambiar un dibujo:** sustituye la imagen de `Resources/Medals` por otra con el mismo nombre. No hay que tocar código.
 
 **Para practicar.** Cambia `MarksHeight` a 220 y mira qué se mueve. ¿Qué pasa con la letra de las estadísticas en la versión extendida, que no encoge sola?
+
+## 125. Cambiar el aspecto de todo el juego en un solo sitio
+
+**Dónde:** `UIBuilder`, `PixelFont` y `SlantedBar`.
+
+**Por qué ha sido posible.** Ninguna pantalla dibuja sus bordes ni elige su letra: todas piden "un botón" o "un texto" a `UIBuilder`. Al cambiar esas piezas, han cambiado los menús, la tienda y el HUD sin abrir sus archivos. **Regla útil:** si algo se repite en muchas pantallas, que lo haga una sola función. No es para escribir menos, es para poder cambiar de idea.
+
+**1. Píxeles grandes de verdad.** El borde de un botón es un dibujo de 10 x 10. Hay dos ajustes que lo hacen parecer pixel art:
+- `FilterMode.Point`: al ampliar, Unity no mezcla colores vecinos.
+- `PixelSize = 3`: cada píxel del dibujo ocupa 3 unidades. Si cada pieza usara un tamaño distinto, el conjunto se vería mal.
+
+**2. Esquinas en escalera.** Antes se medía la distancia al centro de un círculo. Ahora se cuentan píxeles hasta los dos bordes más cercanos:
+
+```
+if (dx + dy < CornerCut) → transparente
+```
+
+En la esquina, `dx` y `dy` son 0. Solo se borran los píxeles donde la suma es pequeña, y eso forma los escalones.
+
+**3. Girar rompe el efecto.** El rombo del nivel era un cuadrado girado 45 grados, con el borde liso. Ahora es un dibujo de rombo sin girar. La cursiva tenía el mismo problema, y la he quitado.
+
+**4. Una letra que mide lo mismo.** Jersey se ve más pequeña que la letra de antes a igual tamaño. En lugar de cambiar decenas de tamaños, se amplía la propia letra (`face.scale = 1.25`). Así los números de cada pantalla siguen valiendo.
+
+**5. Los textos del mundo son otra cosa.** Los números de daño, el nivel de los enemigos y los carteles de las puertas no pasan por `UIBuilder`. A esos hay que llamarles `PixelFont.Apply` a mano. Si algún día ves un texto con la letra vieja, será eso.
+
+**Para practicar.** Pon `PixelSize` a 4 y mira un menú. Después cambia `CornerCut` a 3 (y `CornerPixels` a 5). ¿Cuál te gusta más?
+
+## 126. Doce huecos y cinco personajes
+
+**Dónde:** `ClassSelectScreen` y `GameMenu.ShowFrom`.
+
+**La cuadrícula.** Un solo número, `i`, da la columna y la fila:
+
+```
+columna = i % 4      (el resto)
+fila    = i / 4      (división sin decimales)
+```
+
+El hueco 6 cae en la columna 2 de la fila 1. Los que pasan de la lista de personajes se dibujan como desconocidos. Al añadir un personaje a `Resources/Classes` ocupa el siguiente hueco solo.
+
+**Volver a donde estabas.** Los archivos de guardado se abren ahora desde dos sitios. Si "Volver" llevara siempre al menú, te sacaría de la elección de personaje. `ShowFrom(desde, pantalla)` apunta de dónde vienes, y "Volver" usa esa nota.
+
+**El botón peligroso, el segundo.** En "¿Seguro que quieres salir?" queda seleccionado Cancelar. Quien pulse Intro sin leer no cierra el juego. **Regla útil:** en una confirmación, lo fácil debe ser lo que no hace daño.
+
+**El cartel de las marcas.** Se crea el último, porque en la interfaz de Unity lo último se dibuja encima. Su ancho sale de preguntarle al texto cuánto ocupa (`GetPreferredValues`).
+
+**Para practicar.** Dibuja una foto para Levee, ponla en `Sprites` y arrástrala al campo `Portrait` de `Class_Levee`.

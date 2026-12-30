@@ -13,6 +13,7 @@
 
 # ==================== Blade ====================
 class.Blade.name = Blade
+class.Blade.style = Clon y movilidad
 class.Blade.description = Huía de los hermanos detectives cuando cayó a Ephidra por accidente. Xeno y Levee cayeron también, y no consiguió despistarlos. Ha llegado a un acuerdo con ellos para salir de aquí.
 
 # ---------- Blade, pasiva ----------
@@ -45,7 +46,8 @@ BladeActive.upgrade4 = Tu *focus* máximo pasa a ser {0}, suficiente para {1:0} 
 
 # ==================== Caela ====================
 class.Caela.name = Caela
-class.Caela.description = Te especializas en el *bloqueo*: cada ataque que detienes aumenta tu daño.
+class.Caela.style = Bloqueo explosivo
+class.Caela.description = Antigua discípula de los Corruptos de Ephidra, fue traicionada por los mismos a los que veneraba. Vagaba perdida por las ruinas hasta que Levee la salvó y se unió a ellos.
 
 # ---------- Caela, pasiva ----------
 CaelaPassive.name = Espíritu luchador
@@ -78,7 +80,8 @@ CaelaActive.upgrade4 = El *contraataque* hace un {0} % de la suma de tus dos da�
 
 # ==================== Levee ====================
 class.Levee.name = Levee
-class.Levee.description = Te especializas en los *golpes críticos* y en eliminar un solo objetivo.
+class.Levee.style = Crítico explosivo
+class.Levee.description = Detective maestro, muy analítico y profesional en su trabajo. Acabó en las ruinas de Ephidra por accidente mientras perseguía a un criminal junto a su hermano.
 
 # ---------- Levee, pasiva ----------
 LeveePassive.name = Deductor
@@ -112,7 +115,8 @@ LeveeActive.upgrade4 = *Marcas* hasta a {0} enemigos a la vez.
 
 # ==================== Xeno ====================
 class.Xeno.name = Xeno
-class.Xeno.description = Te especializas en resistir: conviertes el daño que recibes en *coraza*, que aumenta tu daño.
+class.Xeno.style = Vida en daño
+class.Xeno.description = Detective y hermano menor de Levee. Perseguían juntos a un criminal y acabó entrando en Ephidra por accidente. Es decidido, sincero y de una valentía impresionante.
 
 # ---------- Xeno, pasiva ----------
 XenoPassive.name = El Inmortal
@@ -143,7 +147,8 @@ XenoActive.upgrade4 = Un {0} % de la vida que pierdes se convierte en *coraza*, 
 
 # ==================== Zhex ====================
 class.Zhex.name = Zhex
-class.Zhex.description = Te especializas en el *daño con el tiempo*: hieres a distancia, contagias las heridas cuerpo a cuerpo y las consumes para curarte.
+class.Zhex.style = Contagio de DoT
+class.Zhex.description = Es el quinto de los dioses caídos de Ephidra, marginado por los propios ángeles y tratado como inferior. En su sed de venganza, se unió a Levee y su grupo.
 
 # ---------- Zhex, pasiva ----------
 ZhexPassive.name = El quinto devorador

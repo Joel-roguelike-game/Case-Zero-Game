@@ -10,7 +10,7 @@ using static UIBuilder;
  *
  * Ficha de un personaje antes de jugar con él, según el boceto de Joel. GameMenu la abre y la
  * cierra. A la izquierda, la pasiva y la activa, cada una con sus 4 pistas clave. A la derecha,
- * las marcas y las estadísticas. Las flechas de los lados, las del teclado y A y D pasan al
+ * las marcas, que dicen al señalarlas de qué son, y las estadísticas. Las flechas de los lados, las del teclado y A y D pasan al
  * personaje anterior o al siguiente.
  * Un botón elige entre dos versiones, y se recuerda (GameSettings):
  * - Extendida: todas las estadísticas, las dos armas y los números de cada habilidad, que
@@ -34,7 +34,7 @@ public class ClassDetails : MonoBehaviour
     private const float LeftWidth = 802f;
     private const float RightWidth = (HalfWidth * 2f) - LeftWidth - Gap;
     private const float AbilityHeight = (MenuLayout.Top - Bottom - Gap) / 2f;
-    private const float MarksHeight = 162f;
+    private const float MarksHeight = 142f;
     private const float StatsHeight = MenuLayout.Top - Bottom - Gap - MarksHeight;
     private const float Padding = 18f;
 
@@ -54,11 +54,13 @@ public class ClassDetails : MonoBehaviour
     private AbilityBox passiveBox;
     private AbilityBox activeBox;
     private MarkSlot[] marks;
+    private Tooltip tooltip;
     private TextMeshProUGUI statNames;
     private TextMeshProUGUI statValues;
     private TextMeshProUGUI weaponNames;
     private TextMeshProUGUI weaponValues;
     private TextMeshProUGUI toggleText;
+    private Button play;
     private UnityAction<int> onStep;
     private SOPlayerClass shown;
 
@@ -103,12 +105,17 @@ public class ClassDetails : MonoBehaviour
         Vector2 mouse = Mouse.current.position.ReadValue();
         passiveBox.PointAt(mouse);
         activeBox.PointAt(mouse);
+
+        MarkSlot pointed = System.Array.Find(marks, mark => mark.Contains(mouse));
+        tooltip.Show(pointed?.Rect, pointed?.Source);
     }
 
+    // Vuelve a dejar Jugar seleccionado: Intro siempre hace lo que dice su dibujo
     private void ToggleSummary()
     {
         GameSettings.ToggleClassSummary();
         Refresh();
+        play.Select();
     }
 
     private void Refresh()
@@ -271,6 +278,9 @@ public class ClassDetails : MonoBehaviour
         BuildMarks(AddBox(screen, "Marks", rightX, MenuLayout.Top, RightWidth, MarksHeight));
         BuildStats(AddBox(screen, "Stats", rightX, MenuLayout.Top - MarksHeight - Gap, RightWidth, StatsHeight));
         BuildButtons(screen, buttonColor, onPlay, onCancel);
+
+        // El último: se dibuja encima de todo
+        tooltip = new Tooltip(screen);
     }
 
     private void BuildMarks(RectTransform box)
@@ -284,8 +294,8 @@ public class ClassDetails : MonoBehaviour
 
         for (int i = 0; i < marks.Length; i++)
         {
-            string label = i == 0 ? Texts.Get("sheet.runMark") : FactionInfo.GetName((Faction)(i - 1));
-            marks[i] = new MarkSlot(box, Padding + ((width + slotGap) * i), 46f, new Vector2(width, 72f), label);
+            string source = i == 0 ? Texts.Get("sheet.runMark") : Texts.Get("sheet.factionMark", FactionInfo.GetName((Faction)(i - 1)));
+            marks[i] = new MarkSlot(box, Padding + ((width + slotGap) * i), 46f, new Vector2(width, 80f), source);
         }
     }
 
@@ -313,18 +323,22 @@ public class ClassDetails : MonoBehaviour
         const float sideX = HalfWidth - (sideWidth / 2f);
 
         // Jugar, el primero: es el que queda seleccionado para el teclado
-        Button play = AddBottomButton("Play", Texts.Get("sheet.play"), sideX, sideWidth, onPlay);
+        play = AddBottomButton("Play", Texts.Get("sheet.play"), sideX, sideWidth, onPlay);
         Button toggle = AddBottomButton("Summary", "", 0f, ToggleWidth, ToggleSummary);
         Button cancel = AddBottomButton("Cancel", Texts.Get("sheet.cancel"), -sideX, sideWidth, onCancel);
         toggleText = toggle.GetComponentInChildren<TextMeshProUGUI>();
         toggleText.fontSize = 26f;
 
+        Vector2 middleRight = new Vector2(1f, 0.5f);
+        AddKey(play.transform, middleRight, new Vector2(-16f, 0f), "");
+        AddKey(cancel.transform, middleRight, new Vector2(-16f, 0f), Texts.Get("key.escape"));
+
         SetNavigation(play, cancel, toggle);
         SetNavigation(toggle, play, cancel);
         SetNavigation(cancel, toggle, play);
 
-        AddArrow("Previous", -1);
-        AddArrow("Next", 1);
+        AddArrow("Previous", "A", -1);
+        AddArrow("Next", "D", 1);
 
         Button AddBottomButton(string buttonName, string text, float x, float width, UnityAction onClick)
         {
@@ -333,7 +347,7 @@ public class ClassDetails : MonoBehaviour
             return button;
         }
 
-        void AddArrow(string arrowName, int step)
+        void AddArrow(string arrowName, string key, int step)
         {
             RectTransform rect = CreateRect(arrowName, screen);
             Place(rect, Center, new Vector2(ArrowX * step, (MenuLayout.Top + Bottom) / 2f), new Vector2(50f, 150f));
@@ -341,9 +355,10 @@ public class ClassDetails : MonoBehaviour
 
             // El dibujo apunta hacia arriba
             RectTransform arrow = CreateRect("Arrow", rect);
-            Place(arrow, Center, Vector2.zero, new Vector2(34f, 24f));
+            Place(arrow, Center, new Vector2(0f, 24f), new Vector2(24f, 24f));
             arrow.localRotation = Quaternion.Euler(0f, 0f, -90f * step);
             AddImage(arrow, MenuLayout.AccentColor).sprite = GetArrowSprite();
+            AddKey(rect, Center, new Vector2(0f, -36f), key);
         }
     }
 
@@ -426,7 +441,7 @@ public class ClassDetails : MonoBehaviour
 
                 RectTransform number = CreateRect("Number", slot);
                 Stretch(number);
-                AddText(number, 20f, TextAlignmentOptions.Center).text = (i + 1).ToString();
+                AddText(number, 20f, TextAlignmentOptions.Center).text = GetRoman(i + 1);
             }
         }
 
@@ -456,28 +471,36 @@ public class ClassDetails : MonoBehaviour
                 borders[i].color = i == pointed ? color : MenuLayout.LineColor;
 
             body.text = pointed < 0 ? text
-                : $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Texts.Get("sheet.upgrade", pointed + 1)}</color>\n{upgrades[pointed]}";
+                : $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>{Texts.Get("sheet.upgrade", GetRoman(pointed + 1))}</color>\n{upgrades[pointed]}";
         }
     }
 
-    // Hueco de una marca: la medalla con el borde de su color, o vacío, y debajo de qué es
+    // Del 1 al 4
+    private static string GetRoman(int number) => number == 4 ? "IV" : ObsessionInfo.GetRoman(number);
+
+    // Hueco de una marca: la medalla con el borde de su color, o vacío. Source dice quién la da
     private class MarkSlot
     {
         private readonly Image border;
         private readonly Image icon;
 
-        public MarkSlot(RectTransform box, float left, float top, Vector2 size, string label)
+        public RectTransform Rect { get; }
+        public string Source { get; }
+
+        public MarkSlot(RectTransform box, float left, float top, Vector2 size, string source)
         {
+            Source = source;
             RectTransform slot = CreateRect("Mark", box);
+            Rect = slot;
             Place(slot, TopLeft, new Vector2(left, -top), size);
             SetRounded(AddImage(slot, SlotColor));
             border = AddBorder(slot);
-            icon = Medals.AddIcon(slot, Center, Vector2.zero, size - (Vector2.one * 14f));
 
-            TextMeshProUGUI text = AddInside(box, "MarkName", left, top + size.y + 4f, size.x, 26f, 15f, TextAlignmentOptions.Center);
-            FitInOneLine(text, 15f);
-            text.text = label;
+            // Su tamaño exacto: 30 x 22 píxeles
+            icon = Medals.AddIcon(slot, Center, Vector2.zero, new Vector2(30f, 22f) * PixelSize);
         }
+
+        public bool Contains(Vector2 mouse) => RectTransformUtility.RectangleContainsScreenPoint(Rect, mouse);
 
         public void Show(Medal? medal)
         {
@@ -486,6 +509,48 @@ public class ClassDetails : MonoBehaviour
 
             if (medal != null)
                 icon.sprite = Medals.GetSprite(medal.Value);
+        }
+    }
+
+    // Cartel pequeño debajo de lo que señala el ratón, tan ancho como su texto
+    private class Tooltip
+    {
+        private const float Height = 42f;
+        private const float Margin = 16f;
+
+        private readonly RectTransform screen;
+        private readonly RectTransform rect;
+        private readonly TextMeshProUGUI label;
+
+        public Tooltip(RectTransform screen)
+        {
+            this.screen = screen;
+            rect = CreateRect("Tooltip", screen);
+            SetRounded(AddImage(rect, SlotColor));
+            AddBorder(rect).color = MenuLayout.AccentColor;
+
+            RectTransform text = CreateRect("Text", rect);
+            Stretch(text);
+            label = AddText(text, 21f, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            rect.gameObject.SetActive(false);
+        }
+
+        // Con target a null se esconde
+        public void Show(RectTransform target, string text)
+        {
+            rect.gameObject.SetActive(target != null);
+
+            if (target == null)
+                return;
+
+            label.text = text;
+            float width = label.GetPreferredValues(text).x + (Margin * 2f);
+            Vector2 below = screen.InverseTransformPoint(target.TransformPoint(new Vector3(target.rect.center.x, target.rect.yMin)));
+
+            // Sin salirse por la derecha
+            float x = Mathf.Min(below.x, HalfWidth - (width / 2f));
+            Place(rect, Center, new Vector2(x, below.y - (Height / 2f) - 6f), new Vector2(width, Height));
         }
     }
 }

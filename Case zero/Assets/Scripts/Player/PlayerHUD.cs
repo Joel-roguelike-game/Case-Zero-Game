@@ -517,11 +517,11 @@ public class PlayerHUD : MonoBehaviour
 
     /*
      * Dibuja un círculo blanco. Con innerRadius mayor que 0 queda hueco, como un anillo.
-     * Cada píxel es visible según su distancia al centro, con el borde suavizado.
+     * Cada píxel es visible o no según su distancia al centro: son pocos, y se ven.
      */
     private static Sprite CreateRoundSprite(float innerRadius)
     {
-        const int size = 256;
+        const int size = 40;
         float radius = size / 2f;
         Color32[] pixels = new Color32[size * size];
 
@@ -530,17 +530,18 @@ public class PlayerHUD : MonoBehaviour
             for (int x = 0; x < size; x++)
             {
                 float distance = new Vector2(x + 0.5f - radius, y + 0.5f - radius).magnitude;
-                float alpha = Mathf.Clamp01(radius - distance);
+                bool visible = distance <= radius;
 
                 if (innerRadius > 0f)
-                    alpha *= Mathf.Clamp01(distance - (innerRadius * radius));
+                    visible &= distance >= innerRadius * radius;
 
-                pixels[(y * size) + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                pixels[(y * size) + x] = new Color32(255, 255, 255, (byte)(visible ? 255 : 0));
             }
         }
 
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
+        texture.filterMode = FilterMode.Point;
         texture.SetPixels32(pixels);
         texture.Apply();
 

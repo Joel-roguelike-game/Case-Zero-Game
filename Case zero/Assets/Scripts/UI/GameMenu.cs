@@ -18,6 +18,7 @@ using static UIBuilder;
  * - Elección del archivo de guardado, la primera vez o al querer cambiarlo.
  * - Elección de personaje, antes de entrar en el lobby y dentro de él. Al pulsar uno se ve
  *   su ficha, donde se juega con él, se vuelve atrás o se pasa al siguiente.
+ * - Confirmación antes de cerrar el juego.
  * - Elección de la primera facción, en la puerta del lobby, y de seguir o cambiar tras cada jefe.
  * - Tienda del vendedor y evoluciones del herrero.
  * - Configuración, y desde ella los controles.
@@ -36,7 +37,7 @@ using static UIBuilder;
  */
 public class GameMenu : MonoBehaviour
 {
-    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect, FactionChange }
+    public enum MenuScreen { None, Main, SaveSelect, ClassSelect, Settings, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, Controls, Tutorial, ItemReplace, Smith, KeyClue, FactionSelect, FactionChange, QuitConfirm }
 
     public static GameMenu Instance { get; private set; }
 
@@ -65,9 +66,6 @@ public class GameMenu : MonoBehaviour
     private static readonly Vector2 SaveCardSize = new Vector2(520f, 320f);
     private const float SaveCardSpacing = 540f;
 
-    // Caben 5 personajes, también en ventanas de 4:3
-    private static readonly Vector2 ClassCardSize = new Vector2(308f, 460f);
-    private const float ClassCardSpacing = 322f;
     private const float CardY = 60f;
 
     // Carpeta dentro de Resources
@@ -100,6 +98,7 @@ public class GameMenu : MonoBehaviour
     private KeyClueScreen keyClues;
     private RectTransform factionScreen;
     private RectTransform changeScreen;
+    private RectTransform quitScreen;
     private FactionChangeScreen factionChange;
     private TextMeshProUGUI obsessionInfo;
     private PauseItems pauseItems;
@@ -131,6 +130,9 @@ public class GameMenu : MonoBehaviour
 
     // Menú principal o pausa: a cuál vuelven la configuración y el tutorial
     private MenuScreen homeScreen = MenuScreen.Main;
+
+    // Menú principal o elección de personaje: a cuál vuelven los archivos y la confirmación de salir
+    private MenuScreen returnScreen = MenuScreen.Main;
 
     // El de la ficha abierta, sin confirmar
     private SOPlayerClass viewedClass;
@@ -225,7 +227,8 @@ public class GameMenu : MonoBehaviour
                 break;
 
             case MenuScreen.SaveSelect:
-                Show(MenuScreen.Main);
+            case MenuScreen.QuitConfirm:
+                Show(returnScreen);
                 break;
 
             case MenuScreen.Settings:
@@ -260,12 +263,28 @@ public class GameMenu : MonoBehaviour
     private void Play()
     {
         changingClass = false;
-        Show(SaveSystem.HasSlot ? MenuScreen.ClassSelect : MenuScreen.SaveSelect);
+
+        if (SaveSystem.HasSlot)
+            Show(MenuScreen.ClassSelect);
+        else
+            ShowFrom(MenuScreen.Main, MenuScreen.SaveSelect);
+    }
+
+    private void ShowFrom(MenuScreen from, MenuScreen screen)
+    {
+        returnScreen = from;
+        Show(screen);
     }
 
     private void ChooseSave(int slot)
     {
-        if (SaveSystem.Select(slot))
+        if (!SaveSystem.Select(slot))
+            return;
+
+        // Si se cambia desde la elección de personaje, vuelve a ella. Abierta desde el lobby, lo recuerda
+        if (returnScreen == MenuScreen.ClassSelect)
+            Show(MenuScreen.ClassSelect);
+        else
             Play();
     }
 
@@ -650,6 +669,7 @@ public class GameMenu : MonoBehaviour
         keyClueScreen.gameObject.SetActive(screen == MenuScreen.KeyClue);
         factionScreen.gameObject.SetActive(screen == MenuScreen.FactionSelect);
         changeScreen.gameObject.SetActive(screen == MenuScreen.FactionChange);
+        quitScreen.gameObject.SetActive(screen == MenuScreen.QuitConfirm);
 
         if (screen is MenuScreen.Main or MenuScreen.Pause)
             homeScreen = screen;
@@ -680,6 +700,8 @@ public class GameMenu : MonoBehaviour
             SelectFirstButton(detailsScreen);
         else if (screen == MenuScreen.Shop)
             SelectFirstButton(shopScreen);
+        else if (screen == MenuScreen.QuitConfirm)
+            SelectFirstButton(quitScreen);
         else if (screen == MenuScreen.FactionSelect)
             SelectFirstButton(factionScreen);
         // Sin ninguna marcada: parecería ya elegida, y esta decisión no se deshace
@@ -815,15 +837,24 @@ public class GameMenu : MonoBehaviour
     {
         mainScreen = CreateScreen("Main", Texts.Get("main.title"), Texts.Get("main.subtitle"));
         CreateButton(mainScreen, "Start", Texts.Get("main.play"), 0, Play);
-        CreateButton(mainScreen, "Saves", Texts.Get("main.saves"), 1, () => Show(MenuScreen.SaveSelect));
+        CreateButton(mainScreen, "Saves", Texts.Get("main.saves"), 1, () => ShowFrom(MenuScreen.Main, MenuScreen.SaveSelect));
         CreateButton(mainScreen, "Tutorial", Texts.Get("menu.tutorial"), 2, () => Show(MenuScreen.Tutorial));
         CreateButton(mainScreen, "Settings", Texts.Get("menu.settings"), 3, () => Show(MenuScreen.Settings));
-        CreateBottomButton(mainScreen, "Quit", Texts.Get("main.quit"), QuitGame);
+        CreateBottomButton(mainScreen, "Quit", Texts.Get("main.quit"), () => ShowFrom(MenuScreen.Main, MenuScreen.QuitConfirm));
         saveInfo = CreateSideText(mainScreen, 38f);
 
         BuildSaveScreen();
         BuildClassScreen();
         BuildSettingsScreen();
+
+        // Cancelar, el primero: pulsar Intro sin querer no cierra el juego
+        quitScreen = CreateScreen("QuitConfirm", Texts.Get("quit.title"), "");
+        Button cancel = CreateBottomButton(quitScreen, "Cancel", Texts.Get("sheet.cancel"), () => Show(returnScreen));
+        AddKey(cancel.transform, new Vector2(1f, 0.5f), new Vector2(-16f, 0f), Texts.Get("key.escape"));
+        MenuLayout.AddBottomButton(quitScreen, "Quit", Texts.Get("quit.confirm"), true, buttonColor, QuitGame);
+        RectTransform question = CreateRect("Question", quitScreen);
+        Place(question, Center, Vector2.zero, new Vector2(1400f, 120f));
+        AddText(question, 52f, TextAlignmentOptions.Center).text = Texts.Get("quit.text");
 
         pauseScreen = CreateScreen("Pause", Texts.Get("pause.title"), Texts.Get("pause.subtitle"));
         CreateButton(pauseScreen, "Resume", Texts.Get("pause.resume"), 0, Resume);
@@ -922,40 +953,21 @@ public class GameMenu : MonoBehaviour
             saveButtons[i] = AddButton(card, "", 30f, buttonColor, () => ChooseSave(slot));
         }
 
-        CreateBottomButton(saveScreen, "Back", Texts.Get("menu.back"), () => Show(MenuScreen.Main));
+        CreateBottomButton(saveScreen, "Back", Texts.Get("menu.back"), () => Show(returnScreen));
     }
 
     /*
-     * Una tarjeta por cada clase de Resources/Classes. Para añadir un personaje basta
-     * con dejar su asset en esa carpeta.
+     * Las clases de Resources/Classes. Para añadir un personaje basta con dejar su asset en esa
+     * carpeta: ocupa el primer hueco desconocido. El orden lo da menuOrder.
      */
     private void BuildClassScreen()
     {
         classScreen = CreateScreen("ClassSelect", Texts.Get("classes.title"), Texts.Get("classes.subtitle"));
         Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
-        Classes.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+        Classes.Sort((a, b) => a.menuOrder != b.menuOrder ? a.menuOrder.CompareTo(b.menuOrder) : string.CompareOrdinal(a.name, b.name));
 
-        // Centradas, haya las que haya
-        float firstX = -ClassCardSpacing * (Classes.Count - 1) / 2f;
-
-        for (int i = 0; i < Classes.Count; i++)
-        {
-            SOPlayerClass playerClass = Classes[i];
-            RectTransform card = CreateRect(playerClass.name, classScreen);
-            Place(card, Center, new Vector2(firstX + (ClassCardSpacing * i), CardY), ClassCardSize);
-            AddButton(card, GetClassText(playerClass), 27f, buttonColor, () => ViewClass(playerClass));
-            Medals.AddIcon(card, Vector2.one, new Vector2(-12f, -12f), new Vector2(60f, 44f)).sprite = Medals.GetSprite(Medals.GetTest(i));
-        }
-
-        CreateBottomButton(classScreen, "Back", Texts.Get("menu.back"), CloseClassScreen);
-    }
-
-    // Los datos salen del asset: si cambian, la tarjeta también
-    private static string GetClassText(SOPlayerClass c)
-    {
-        return $"<size=48>{c.DisplayName}</size>\n\n" +
-               $"{Texts.Get("classes.weapons", c.weaponMelee.DisplayName, c.weaponRanged.DisplayName.ToLower())}\n\n" +
-               Texts.Get("classes.stats", c.maxHP, c.maxStamina, c.moveSpeed, c.actualAmmo, c.weaponRanged.maxAmmo, c.active.focusCost, c.maxFocus);
+        ClassSelectScreen.Build(classScreen, Classes, buttonColor, ViewClass, CloseClassScreen,
+            () => ShowFrom(MenuScreen.ClassSelect, MenuScreen.SaveSelect), () => ShowFrom(MenuScreen.ClassSelect, MenuScreen.QuitConfirm));
     }
 
     private RectTransform CreateScreen(string screenName, string title, string subtitle)

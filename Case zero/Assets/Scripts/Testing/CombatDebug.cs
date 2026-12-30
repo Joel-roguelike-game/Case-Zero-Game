@@ -1356,8 +1356,13 @@ public static partial class CombatDebug
                 if (changed && screen == GameMenu.MenuScreen.Settings)
                     settingsBefore = GetSettings();
 
-                // Volver de una ficha no cambia desde dónde se abrió la elección
-                if (changed && previous != GameMenu.MenuScreen.ClassDetails)
+                // Ir y volver de la ficha, de los archivos o de la confirmación de salir no cambia
+                // desde dónde se abrió la elección
+                bool sameVisit = screen == GameMenu.MenuScreen.ClassSelect
+                    ? previous is GameMenu.MenuScreen.ClassDetails or GameMenu.MenuScreen.SaveSelect or GameMenu.MenuScreen.QuitConfirm
+                    : screen == GameMenu.MenuScreen.SaveSelect && previous == GameMenu.MenuScreen.ClassSelect;
+
+                if (changed && !sameVisit)
                     screenBeforeMain = previous;
 
                 if (Time.timeScale != 0f)
@@ -1399,6 +1404,7 @@ public static partial class CombatDebug
             case GameMenu.MenuScreen.Tutorial:
             case GameMenu.MenuScreen.ItemReplace:
             case GameMenu.MenuScreen.Smith:
+            case GameMenu.MenuScreen.QuitConfirm:
                 if (Time.timeScale != 0f)
                     error = "el juego no está en pausa";
                 else if (IsInputActive())

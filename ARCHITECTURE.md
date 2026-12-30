@@ -923,7 +923,7 @@ Barra del jefe, arriba a la izquierda. La crea Boss en Start y se destruye con �
 
 ### SlantedBar
 
-Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y dibuja sus triángulos en OnPopulateMesh. offsets da la forma, y con border dibuja solo el reborde. Exige CanvasRenderer: sin él, Unity no la dibuja y no avisa. Se crea con UIBuilder.AddSlanted(), o con CreateSlantedBar(), que añade el fondo y el reborde.
+Barra de interfaz con lados inclinados o en punta. Hereda de MaskableGraphic y dibuja un rectángulo por fila de píxeles en OnPopulateMesh. offsets da la forma, redondeada a UIBuilder.PixelSize: de ahí salen los escalones, y con border dibuja solo el reborde. Exige CanvasRenderer: sin él, Unity no la dibuja y no avisa. Se crea con UIBuilder.AddSlanted(), o con CreateSlantedBar(), que añade el fondo y el reborde.
 
 ### StatsPanel
 
@@ -936,7 +936,7 @@ PlayerStats.focusGain multiplica todo el focus que se consigue (GainFocus). Vale
 Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Controls, Tutorial, Pause, Death, RunEnd, ClueSelect, ClassDetails, Shop, ItemReplace, Smith, KeyClue y None durante la partida.
 - Se crea solo al abrir el juego, si la escena tiene jugador, y se conserva con DontDestroyOnLoad. No hay escena de menú: se muestra sobre Game con Time.timeScale a 0 y los controles bloqueados.
 - SaveSelect muestra los 3 archivos de guardado. "Jugar" pasa por ella solo si no hay ninguno en uso; "Archivos de guardado" la abre para cambiarlo.
-- Después, "Jugar" abre ClassSelect: una tarjeta por cada clase de Resources/Classes, con los datos de su asset. Pulsar una abre ClassDetails, la ficha. Extendida, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La versión se guarda en GameSettings.ClassSummary. Las flechas y A y D llaman a StepClass(), que abre la ficha del siguiente. AbilityBox es el recuadro de una habilidad, con sus 4 pistas clave, y MarkSlot, el hueco de una marca. Al pulsar Jugar, ChooseClass() llama a LoadClass() y se entra en el lobby.
+- Después, "Jugar" abre ClassSelect: 12 huecos que monta ClassSelectScreen, los primeros con las clases de Resources/Classes y el resto como desconocidos. La foto es SOPlayerClass.portrait. Pulsar una abre ClassDetails, la ficha. Extendida, usa GetDetails() de la pasiva y de la activa, que escriben sus textos a partir de sus campos; resumida, su Description, escrita a mano. La versión se guarda en GameSettings.ClassSummary. Las flechas y A y D llaman a StepClass(), que abre la ficha del siguiente. AbilityBox es el recuadro de una habilidad, con sus 4 pistas clave, y MarkSlot, el hueco de una marca. Al pulsar Jugar, ChooseClass() llama a LoadClass() y se entra en el lobby.
 - Medals tiene el color y el dibujo (Resources/Medals) de cada medalla. GetTest() es temporal: da una a cada personaje hasta que existan las dificultades y se guarden.
 - OpenClassChange() abre esa misma pantalla desde el lobby. Cerrarla sin elegir vuelve a él, y ClassWasChosen queda a false.
 - OpenClues() pausa el juego y muestra ClueSelect hasta gastar PendingClues; al terminar llama a la función que recibe. Escape no la cierra.
@@ -946,6 +946,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - **MenuLayout** da a todas el fondo opaco, el marco, el título, la descripción y la línea (CreateScreen), y coloca los botones de la columna izquierda, los de abajo y el panel de datos. El contenido va de -HalfWidth a HalfWidth y de Top hacia abajo. Una pantalla nueva debe usarlo en lugar de colocar su propio título.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
+- SaveSelect y QuitConfirm se abren desde Main y desde ClassSelect. returnScreen guarda a cuál vuelven, y se cambia con ShowFrom().
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections y sus textos en Tutorial.txt.
 - ChangeLanguage() cambia de idioma, destruye todas las pantallas y las construye otra vez: sus textos fijos se escriben en Build(). Lo que el menú recuerda está en sus campos y no se pierde.
 - ControlsScreen cambia las teclas con ControlBindings. Mientras espera una (IsListening), GameMenu no hace caso a Escape.
@@ -955,7 +956,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - Death y RunEnd son la misma pantalla con otro título: estadísticas de RunManager.GetStatistics(), volver al lobby y volver al menú. RunEnd sale al terminar la run desde la pausa.
 - La pantalla de muerte aparece en deathFadeTime y después pausa el juego.
 
-GameSettings guarda en PlayerPrefs pantalla completa, VSync, límite de FPS e idioma. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD. Todos los botones de AddButton() llevan las esquinas redondas y un hijo "Border". AddRow(), AddRowText() y AddRowIcon() hacen filas de textos e iconos que Unity coloca solas.
+GameSettings guarda en PlayerPrefs pantalla completa, VSync, límite de FPS e idioma. UIBuilder contiene las piezas para crear interfaz por código que comparten GameMenu y PlayerHUD. El aspecto de píxeles sale de UIBuilder: sus dibujos son de pocos píxeles, sin suavizar, y cada uno mide PixelSize (3). Todos los botones de AddButton() llevan las esquinas en escalera, un canto oscuro abajo y un hijo "Border". AddKey() dibuja una tecla. PixelFont pone la letra a cualquier texto: AddText() ya la llama, y un TextMeshPro creado a mano tiene que llamarla. AddRow(), AddRowText() y AddRowIcon() hacen filas de textos e iconos que Unity coloca solas.
 
 ### Texts
 

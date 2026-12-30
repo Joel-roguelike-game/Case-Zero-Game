@@ -51,6 +51,7 @@ public abstract class Pickup : MonoBehaviour
 
         // TextMeshPro cambia el Transform por un RectTransform: la posición, después
         TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
+        PixelFont.Apply(label);
         label.rectTransform.localPosition = Vector3.down * 0.9f;
         label.rectTransform.sizeDelta = new Vector2(4f, 1f);
         label.alignment = TextAlignmentOptions.Center;
