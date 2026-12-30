@@ -946,6 +946,7 @@ Pantallas del juego (MenuScreen): Main, SaveSelect, ClassSelect, Settings, Contr
 - "Volver al lobby" y "Menú principal" recargan la escena. screenAfterLoad guarda la pantalla que abre después OnSceneLoaded: la elección de personaje o el menú.
 - **MenuLayout** da a todas el fondo opaco, el marco, el título, la descripción y la línea (CreateScreen), y coloca los botones de la columna izquierda, los de abajo y el panel de datos. El contenido va de -HalfWidth a HalfWidth y de Top hacia abajo. Una pantalla nueva debe usarlo en lugar de colocar su propio título.
 - Settings y Tutorial se abren desde Main y desde Pause. homeScreen guarda a cuál vuelven.
+- MenuLayout.AddBackground() pone una imagen de Resources detrás de una pantalla. La usan Main, ClassSelect, ClassDetails y Settings, con Backgrounds/ResearchDesk (640 x 360: cada píxel mide 3, como en el resto de la interfaz).
 - SaveSelect y QuitConfirm se abren desde Main y desde ClassSelect. returnScreen guarda a cuál vuelven, y se cambia con ShowFrom().
 - TutorialScreen escribe sus textos al abrirlos, con las teclas actuales y valores leídos del jugador y de SOProgression. Un apartado nuevo es una línea en sections y sus textos en Tutorial.txt.
 - ChangeLanguage() cambia de idioma, destruye todas las pantallas y las construye otra vez: sus textos fijos se escriben en Build(). Lo que el menú recuerda está en sus campos y no se pierde.

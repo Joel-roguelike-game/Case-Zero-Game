@@ -2301,3 +2301,15 @@ El hueco 6 cae en la columna 2 de la fila 1. Los que pasan de la lista de person
 **El cartel de las marcas.** Se crea el último, porque en la interfaz de Unity lo último se dibuja encima. Su ancho sale de preguntarle al texto cuánto ocupa (`GetPreferredValues`).
 
 **Para practicar.** Dibuja una foto para Levee, ponla en `Sprites` y arrástrala al campo `Portrait` de `Class_Levee`.
+
+## 127. Un fondo de píxeles para el menú
+
+**Dónde:** `MenuLayout.AddBackground` y `Resources/Backgrounds/ResearchDesk.png`.
+
+**Por qué mide 640 x 360.** La interfaz se diseña a 1920 x 1080 y cada píxel de sus dibujos mide 3. 1920 / 3 = 640, y 1080 / 3 = 360. Así los píxeles del fondo miden lo mismo que los de los botones. **Si dibujas el definitivo, hazlo a ese tamaño.**
+
+**Cuando la ventana no es 16:9.** Hay tres opciones: estirar, dejar bandas o recortar. `AspectRatioFitter` en modo `EnvelopeParent` recorta: agranda la imagen hasta cubrirlo todo y lo que sobra queda fuera. Por eso lo importante debe ir en el centro.
+
+**La luz con trama.** El oscurecimiento de los bordes solo tiene 6 niveles. Entre uno y otro los píxeles se mezclan siguiendo un patrón fijo de 4 x 4, que se llama *dithering*. Es el truco clásico para hacer degradados con pocos colores.
+
+**Para cambiarlo:** sustituye la imagen por otra con el mismo nombre. No hay que tocar código.

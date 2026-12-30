@@ -68,6 +68,10 @@ public class GameMenu : MonoBehaviour
 
     private const float CardY = 60f;
 
+    // PROVISIONAL: arte generado con IA, hasta tener el definitivo
+    private const string DeskBackground = "Backgrounds/ResearchDesk";
+    private const float DimLight = 0.5f;
+
     // Carpeta dentro de Resources
     private const string ClassFolder = "Classes";
 
@@ -677,8 +681,8 @@ public class GameMenu : MonoBehaviour
         if (screen == MenuScreen.Main)
         {
             saveInfo.text = SaveSystem.HasSlot
-                ? $"{Highlight(Texts.Get("saves.slot", SaveSystem.CurrentSlot))}\n{GetSaveText(SaveSystem.Current, "\n")}"
-                : $"{Highlight(Texts.Get("main.noSave"))}\n{Texts.Get("main.noSaveText")}";
+                ? $"{Highlight(Texts.Get("saves.slot", SaveSystem.CurrentSlot))}     {GetSaveText(SaveSystem.Current, "     ")}"
+                : $"{Highlight(Texts.Get("main.noSave"))}     {Texts.Get("main.noSaveText")}";
             SelectFirstButton(mainScreen);
         }
         else if (screen == MenuScreen.SaveSelect)
@@ -841,7 +845,17 @@ public class GameMenu : MonoBehaviour
         CreateButton(mainScreen, "Tutorial", Texts.Get("menu.tutorial"), 2, () => Show(MenuScreen.Tutorial));
         CreateButton(mainScreen, "Settings", Texts.Get("menu.settings"), 3, () => Show(MenuScreen.Settings));
         CreateBottomButton(mainScreen, "Quit", Texts.Get("main.quit"), () => ShowFrom(MenuScreen.Main, MenuScreen.QuitConfirm));
-        saveInfo = CreateSideText(mainScreen, 38f);
+        MenuLayout.AddBackground(mainScreen, DeskBackground);
+
+        // Una franja junto a Salir, y no el panel de los demás menús: taparía la mesa
+        const float infoWidth = 1060f;
+        RectTransform info = MenuLayout.AddPanel(mainScreen, new Rect(MenuLayout.HalfWidth - (infoWidth / 2f), MenuLayout.BottomButtonY, infoWidth, MenuLayout.ButtonSize.y));
+        RectTransform infoText = CreateRect("SaveInfo", info);
+        Stretch(infoText);
+        infoText.offsetMin = new Vector2(24f, 0f);
+        infoText.offsetMax = new Vector2(-24f, 0f);
+        saveInfo = AddText(infoText, 30f, TextAlignmentOptions.Center);
+        FitInOneLine(saveInfo, 30f);
 
         BuildSaveScreen();
         BuildClassScreen();
@@ -883,6 +897,7 @@ public class GameMenu : MonoBehaviour
         clueCards = ClueScreen.Create(clueScreen, buttonColor, ChooseClue, RerollClues);
 
         detailsScreen = CreateScreen("ClassDetails", "", "");
+        MenuLayout.AddBackground(detailsScreen, DeskBackground, DimLight);
         classDetails = ClassDetails.Create(detailsScreen, buttonColor, () => ChooseClass(viewedClass), () => Show(MenuScreen.ClassSelect), StepClass);
 
         shopScreen = CreateScreen("Shop", Texts.Get("shop.title"), Texts.Get("shop.subtitle"));
@@ -913,6 +928,7 @@ public class GameMenu : MonoBehaviour
     private void BuildSettingsScreen()
     {
         settingsScreen = CreateScreen("SettingsScreen", Texts.Get("menu.settings"), Texts.Get("settings.subtitle"));
+        MenuLayout.AddBackground(settingsScreen, DeskBackground, DimLight);
         fullscreenButton = CreateButton(settingsScreen, "Fullscreen", "", 0, () =>
         {
             GameSettings.ToggleFullscreen();
@@ -963,6 +979,7 @@ public class GameMenu : MonoBehaviour
     private void BuildClassScreen()
     {
         classScreen = CreateScreen("ClassSelect", Texts.Get("classes.title"), Texts.Get("classes.subtitle"));
+        MenuLayout.AddBackground(classScreen, DeskBackground, DimLight);
         Classes = new List<SOPlayerClass>(Resources.LoadAll<SOPlayerClass>(ClassFolder));
         Classes.Sort((a, b) => a.menuOrder != b.menuOrder ? a.menuOrder.CompareTo(b.menuOrder) : string.CompareOrdinal(a.name, b.name));
 

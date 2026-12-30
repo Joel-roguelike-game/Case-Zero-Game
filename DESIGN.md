@@ -646,6 +646,8 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 
 **Aspecto de píxeles (Joel, 30-12-2026; hecho).** En todos los menús, el HUD, los carteles y los números de daño. Joel pide una letra pixelada pero clara, como los números de daño de Silver Wolf nivel 999 en Honkai: Star Rail. Claude no ha podido ver esa referencia. Ha elegido Jersey, que es libre: la 15 para los textos y la 10, más gruesa, para el daño. Los bordes van en escalera, los botones tienen canto y el fondo lleva puntos.
 
+**Fondo de los menús (Joel, 30-12-2026).** Una mesa de investigación en píxeles, con una lupa sobre una huella. Sale en el menú principal y, más oscura, en la elección de personaje, su ficha y la configuración. **Es arte provisional generado con IA (Claude):** solo sirve para ver cómo quedaría, y se sustituirá por el definitivo.
+
 Vale para todas las pantallas que no son de la partida en marcha:
 - Tapan el juego por completo.
 - Título arriba a la izquierda, una frase que las explica a la derecha y una línea debajo.
@@ -709,7 +711,7 @@ Reglas:
 
 **Idea a futuro: no hacerla todavía.**
 
-- La dificultad se llama **Peligro** (Joel, 30-12-2026). La base es Peligro I, se sube en el lobby y es como se consiguen las medallas. **Por aclarar:** Joel escribió que llega "hasta 55". Claude cree que es una errata de 5, porque hay 5 medallas.
+- La dificultad se llama **Peligro** (Joel, 30-12-2026). La base es Peligro I, se sube en el lobby y es como se consiguen las medallas. Llega hasta Peligro V, uno por medalla (Joel, 30-12-2026).
 
 - En el lobby se podrá subir la dificultad de los enemigos. En la más alta, el último jefe será de nivel 30. Por eso la curva de vida (sección 6) está pensada hasta ese nivel, aunque hoy solo se llega al 19.
 - Completar una run da al personaje la medalla de esa dificultad: bronce, plata, oro, diamante o rubí.

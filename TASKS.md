@@ -20,7 +20,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 Joel da por buenas todas las pruebas anteriores el 30-12-2026. El balance a fondo, cuando el juego esté más completo.
 
 1. **Medir una run entera:** cuánto dura, a qué nivel se acaba y cuántos objetos salen.
-2. **Fondo del menú principal,** provisional.
+2. **Pendiente de probar, fondo de los menús:** mesa de investigación, arte provisional generado con IA. Sale en el menú principal, los personajes, la ficha y la configuración. Los datos del archivo pasan a una franja abajo.
 
 ### Notas del tester y de Joel (29-12-2026)
 
@@ -43,7 +43,7 @@ Sin programar. Falta decidir cómo se resuelve cada una.
 5. **Dificultades y medallas.** Al final, para no ajustarlas dos veces. La dificultad se llama Peligro.
 
 **Del boceto de personajes de Joel (30-12-2026).** Detalle en DESIGN.md, sección 5, "Lobby" y "Desafíos":
-- [ ] **Peligro:** aclarar hasta cuánto llega (Joel escribió 55; hay 5 medallas), subirlo en el lobby y dar medallas de verdad. Las de ahora son de prueba (`Medals.GetTest`).
+- [ ] **Peligro:** de I a V, subirlo en el lobby y dar medallas de verdad. Las de ahora son de prueba (`Medals.GetTest`).
 - [ ] **Investigación,** de 0 a 40: el nivel del árbol del lobby, que se sube con conocimiento. Sin pensar.
 - [ ] **Personajes bloqueados:** "Bloqueado" en rojo, 3 misiones con barra, tarjeta con fondo rojo al señalarla y ficha que se puede abrir.
 - [ ] **Cuentas para las misiones,** en el archivo de guardado: daño total, jefes derrotados por personaje y Peligro, y descensos terminados con un objeto.
@@ -131,7 +131,7 @@ La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensa
 ### 2026-12-30
 - **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba. Al final: interfaz de píxeles, elección de personaje nueva y tanques y Necromancer con la mitad de vida.
 - **Probado:** Joel lo da todo por bueno, también la ficha y los ajustes. Lo del final, visto y aprobado por Joel; el orden de los personajes solo compila.
-- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje", sin subir.
+- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje" y "feature: fondo provisional de los menús (arte generado con IA)", sin subir.
 - **Siguiente paso:** medir una run entera.
 
 ### 2026-12-29

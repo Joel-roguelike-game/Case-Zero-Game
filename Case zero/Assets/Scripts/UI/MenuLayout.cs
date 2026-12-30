@@ -71,6 +71,27 @@ public static class MenuLayout
         return screen;
     }
 
+    /*
+     * Imagen que llena la pantalla, detrás de todo. En una ventana con otra forma se recorta en
+     * lugar de estirarse. path es su sitio dentro de Resources, y light, de 0 a 1, cuánto se ve:
+     * con mucho texto encima conviene menos.
+     */
+    public static void AddBackground(RectTransform screen, string path, float light = 1f)
+    {
+        Sprite sprite = Resources.Load<Sprite>(path);
+
+        if (sprite == null)
+            return;
+
+        RectTransform rect = CreateRect("Background", screen);
+        rect.SetAsFirstSibling();
+        AddImage(rect, new Color(light, light, light)).sprite = sprite;
+
+        AspectRatioFitter fitter = rect.gameObject.AddComponent<AspectRatioFitter>();
+        fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
+        fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+    }
+
     // Recuadro para textos. Se crea antes que ellos, para que quede detrás
     public static RectTransform AddPanel(RectTransform screen, Rect area)
     {
