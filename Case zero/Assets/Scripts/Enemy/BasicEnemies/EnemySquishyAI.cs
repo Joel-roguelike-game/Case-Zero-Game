@@ -29,6 +29,11 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
     [Tooltip("Segundos quieto después de acertar.")]
     public float hitRestTime = 0.5f;
 
+    // Lo que está haciendo, para dibujarlo
+    public bool IsCharging => attacking && !isDashing;
+    public bool IsDashing => isDashing;
+    public bool IsDown => hasMissed && Time.time < restUntil;
+
     private Transform player;
     private EnemyStats stats;
     private EnemyCombat source;
@@ -47,6 +52,7 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
 
     // Una hora y no una corrutina: si un parry lo aturde, el descanso sigue contando
     private float restUntil;
+    private bool hasMissed;
 
     /*
      * Inicializa referencias.
@@ -196,7 +202,8 @@ public class EnemySquishyAI : MonoBehaviour, IEnemyBehaviour
         isDashing = false;
         attacking = false;
 
-        restUntil = Time.time + (source.CanAttack ? missRestTime : hitRestTime);
+        hasMissed = source.CanAttack;
+        restUntil = Time.time + (hasMissed ? missRestTime : hitRestTime);
 
         rb.linearVelocity = Vector2.zero;
     }

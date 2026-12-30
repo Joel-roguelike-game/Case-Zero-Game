@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1939532101871065082}
   - component: {fileID: 5613048326820931977}
   - component: {fileID: 6120475938271640513}
+  - component: {fileID: 4815162342108151623}
   m_Layer: 0
   m_Name: Necromancer
   m_TagString: Enemy
@@ -87,7 +88,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 80
   m_Sprite: {fileID: 7482667652216324306, guid: 48e93eef0688c4a259cb0eddcd8661f7, type: 3}
-  m_Color: {r: 0, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -260,3 +261,16 @@ MonoBehaviour:
   starTime: 0.3
   starSize: 1.6
   strikeFlashTime: 0.1
+--- !u!114 &4815162342108151623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 239948183363708797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5f3c70c5b3c48bd81861a9b2c49bc59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NecromancerAnimator
+  characterArt: {fileID: 11400000, guid: 60b18d5e80954c05b70471c712814f3e, type: 2}

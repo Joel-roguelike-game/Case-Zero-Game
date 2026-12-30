@@ -207,6 +207,8 @@ public class PhelAI : Boss
             yield return null;
         }
 
+        Step = AttackStep.Channel;
+
         for (float elapsed = 0f; elapsed < judgmentTime; elapsed += Time.deltaTime)
         {
             AttackVisuals.SetAlpha(judgmentArea, 0.8f + (0.1f * Mathf.Sin(elapsed * 30f)));
@@ -243,6 +245,7 @@ public class PhelAI : Boss
             float aim = GetAngle(DirectionToPlayer);
             int count = Random.Range(rootCount.x, rootCount.y + 1);
             flash.Play(rootInterval * 2f);
+            MarkStrike();
 
             for (int i = 0; i < count; i++)
             {
@@ -284,6 +287,7 @@ public class PhelAI : Boss
         flash.Play(antlerCharge);
         ThrowAntlers(DirectionToPlayer, antlerCharge);
         yield return new WaitForSeconds(antlerCharge);
+        MarkStrike();
     }
 
     private void ThrowAntlers(Vector2 direction, float charge)
@@ -326,6 +330,7 @@ public class PhelAI : Boss
             yield return null;
         }
 
+        MarkStrike();
         trees.Clear();
 
         foreach (Vector2 position in positions)
@@ -373,6 +378,7 @@ public class PhelAI : Boss
         Vector2 start = transform.position;
         Vector2 direction = target == start ? DirectionToPlayer : (target - start).normalized;
         bool struck = false;
+        Step = AttackStep.Dash;
 
         while ((Vector2)transform.position != target)
         {
@@ -416,6 +422,7 @@ public class PhelAI : Boss
         if (arc == null)
             arc = CreateMark(AttackVisuals.CreateSector(transform, arcAngle), markColor);
 
+        Step = AttackStep.Channel;
         flash.Play(arcWarning);
 
         for (float elapsed = 0f; elapsed < arcWarning; elapsed += Time.deltaTime)
@@ -425,6 +432,7 @@ public class PhelAI : Boss
         }
 
         ShowArc(direction, 0.85f);
+        MarkStrike();
 
         if (IsPlayerInArc(direction))
             StrikePlayer(Stats.baseDamage);
@@ -472,6 +480,7 @@ public class PhelAI : Boss
     {
         Vector2 center = RunManager.Instance.Combat.area.bounds.center;
         combat.dealsContactDamage = false;
+        Step = AttackStep.Dash;
 
         while (Vector2.Distance(transform.position, center) > 0.01f)
         {
@@ -481,6 +490,7 @@ public class PhelAI : Boss
 
         // Desde aquí, tocarlo vuelve a hacer daño: no se puede esperar dentro de él
         combat.dealsContactDamage = true;
+        Step = AttackStep.Windup;
         float charge = waveCharge / Haste;
         flash.Play(charge);
         yield return new WaitForSeconds(charge);
@@ -491,10 +501,13 @@ public class PhelAI : Boss
         for (int i = 0; i < count; i++)
         {
             waves.Launch(BodySize / 2f);
+            MarkStrike();
 
             if (i == count - 1)
                 break;
 
+            // Vuelve a levantar el brazo para la siguiente
+            Step = AttackStep.Windup;
             Vector2 gap = i % 2 == 0 ? waveShortGap : waveLongGap;
             yield return new WaitForSeconds(Random.Range(gap.x, gap.y));
         }

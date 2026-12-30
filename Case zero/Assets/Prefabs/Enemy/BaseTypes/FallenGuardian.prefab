@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 1490879713574738174}
   - component: {fileID: 1364530234997285572}
   - component: {fileID: 8625488456098373805}
+  - component: {fileID: 4815162342108151623}
   m_Layer: 0
   m_Name: FallenGuardian
   m_TagString: Enemy
@@ -86,7 +87,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 80
   m_Sprite: {fileID: 7482667652216324306, guid: 48e93eef0688c4a259cb0eddcd8661f7, type: 3}
-  m_Color: {r: 0.35, g: 0.45, b: 0.7, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -231,3 +232,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bdc506f6ed284263b5c030a1aeae2260, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyGuardianAI
+--- !u!114 &4815162342108151623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2633973366028521012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a39835b70034a0f88540799ed1bd4f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GuardianAnimator
+  characterArt: {fileID: 11400000, guid: f71bd0017d464015bede21f92d6f2ec1, type: 2}

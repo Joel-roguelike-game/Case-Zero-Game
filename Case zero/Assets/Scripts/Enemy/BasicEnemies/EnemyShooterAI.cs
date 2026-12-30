@@ -21,6 +21,11 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     [Tooltip("Segundos que se aleja después de un golpe cuerpo a cuerpo.")]
     public float retreatTime = 1f;
 
+    public bool IsAiming => aiming;
+
+    // Al soltar cada disparo
+    public event System.Action Shot;
+
     private Transform player;
     private EnemyStats stats;
     private float nextShootTime;
@@ -116,7 +121,6 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     // Instancia un proyectil y le asigna dirección y daño
     private void Shoot()
     {
-
         Vector2 dir = (player.position - transform.position).normalized;
 
         GameObject proj = Instantiate(
@@ -128,6 +132,8 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
         EnemyProjectile ep = proj.GetComponent<EnemyProjectile>();
         ep.speed = projectileSpeed;
         ep.Init(dir, stats.baseDamage, source);
+        ep.UseLightArrow();
+        Shot?.Invoke();
 
         nextShootTime = Time.time + shootCooldown;
     }

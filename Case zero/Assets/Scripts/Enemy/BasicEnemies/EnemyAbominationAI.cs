@@ -16,6 +16,17 @@ using Random = UnityEngine.Random;
 public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 {
 
+    public enum Move { None, Charge, Dash, Area }
+
+    // Lo que está haciendo, para dibujarlo. Con None anda o espera
+    public Move Current { get; private set; }
+
+    // Al terminar la carga del ataque en área
+    public event Action Slammed;
+
+    // El círculo que avisa, por debajo de los enemigos (80)
+    private const int IndicatorOrder = 79;
+
     public float engageDistance = 6f;
     public float chargeTime = 0.5f;
     public float dashMultiplier = 2.5f;
@@ -150,6 +161,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
      */
     private IEnumerator DashAttack()
     {
+        Current = Move.Charge;
         float flashTime = Mathf.Min(DashFlashTime, chargeTime);
         yield return new WaitForSeconds(chargeTime - flashTime);
         flash.Play(flashTime);
@@ -158,6 +170,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         dashDirection = (player.position - transform.position).normalized;
         nextAttackTime = Time.time + attackCooldown;
         isDashing = true;
+        Current = Move.Dash;
     }
 
     /*
@@ -170,6 +183,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     private IEnumerator AoeAttack()
     {
         float t = 0f;
+        Current = Move.Area;
 
         aoeIndicator = Instantiate(
             aoeIndicatorPrefab,
@@ -193,7 +207,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 
             aoeIndicator.transform.localScale = Vector3.one * scaleFactor;
 
-            aoeSR.sortingOrder = GetComponent<SpriteRenderer>().sortingOrder - 1;
+            aoeSR.sortingOrder = IndicatorOrder;
         }
 
         // Fase de carga del ataque con parpadeo visual
@@ -220,6 +234,8 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
         sr.color = baseColor;
         nextAttackTime = Time.time + attackCooldown;
         Destroy(aoeIndicator);
+        Current = Move.None;
+        Slammed?.Invoke();
 
         // Aplicar daño a todos los jugadores dentro del radio
         Collider2D[] hits = Physics2D.OverlapCircleAll(
@@ -255,6 +271,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
 
         isDashing = false;
         attacking = false;
+        Current = Move.None;
         sr.color = baseColor;
         flash.Stop();
     }
@@ -287,6 +304,7 @@ public class EnemyAbominationAI : MonoBehaviour, IEnemyBehaviour
     private void EndDash()
     {
         isDashing = false;
+        Current = Move.None;
         rb.linearVelocity = Vector2.zero;
     }
 }

@@ -185,6 +185,7 @@ public class WhusAI : Boss
         }
 
         yield return new WaitForSeconds(bladeCharge / Haste);
+        MarkStrike();
 
         // Un parry pudo romperlas todas antes de lanzarlas
         if (volley != null)
@@ -264,6 +265,7 @@ public class WhusAI : Boss
         }
 
         zone.color = fireColor;
+        MarkStrike();
         ShowZone(burstRadius, 0.8f);
         Strike(Physics2D.OverlapCircleAll(transform.position, burstRadius), Stats.baseDamage);
         BossFireRing.Create(combat, transform.position, burstRadius, fireWidth, Stats.baseDamage * fireDamageRatio, fireTime, fireColor);
@@ -303,6 +305,7 @@ public class WhusAI : Boss
         }
 
         combat.dealsContactDamage = true;
+        Step = AttackStep.Channel;
 
         for (float elapsed = 0f; elapsed < beamTime; elapsed += Time.deltaTime)
         {
@@ -333,6 +336,7 @@ public class WhusAI : Boss
         for (int i = 0; i < hunts; i++)
         {
             float startedAt = Time.time;
+            Step = AttackStep.Windup;
             yield return Teleport(() => FindPoint(direction => huntDistance));
 
             float warning = huntWarning / Haste;
@@ -346,7 +350,9 @@ public class WhusAI : Boss
             }
 
             Hide(line);
+            Step = AttackStep.Dash;
             yield return HuntDash();
+            Step = AttackStep.None;
 
             float interval = huntParried ? huntParriedInterval : huntInterval / Haste;
 

@@ -41,6 +41,12 @@ public class EnemyDivinityAI : FallenAI
     public float strikeWarning = 0.5f;
     public float strikeCooldown = 2f;
 
+    public bool IsCasting { get; private set; }
+    public bool IsStriking { get; private set; }
+
+    // Al terminar el aviso del golpe en círculo
+    public event System.Action Struck;
+
     private bool busy;
     private float nextCast;
     private float nextStrike;
@@ -78,6 +84,7 @@ public class EnemyDivinityAI : FallenAI
     private IEnumerator CastRoutine()
     {
         busy = true;
+        IsCasting = true;
         flash.Play(castWarning);
         yield return new WaitForSeconds(castWarning);
 
@@ -88,6 +95,7 @@ public class EnemyDivinityAI : FallenAI
         }
 
         nextCast = Time.time + castCooldown;
+        IsCasting = false;
         busy = false;
     }
 
@@ -129,6 +137,7 @@ public class EnemyDivinityAI : FallenAI
     private IEnumerator StrikeRoutine()
     {
         busy = true;
+        IsStriking = true;
         flash.Play(strikeWarning);
 
         if (circle == null)
@@ -143,6 +152,8 @@ public class EnemyDivinityAI : FallenAI
         }
 
         ShowCircle(0.75f);
+        IsStriking = false;
+        Struck?.Invoke();
 
         if (IsPlayerWithin(strikeRadius) && SeesPlayer)
             HitPlayer();
@@ -172,6 +183,8 @@ public class EnemyDivinityAI : FallenAI
             nextCast = Time.time + castCooldown;
 
         busy = false;
+        IsCasting = false;
+        IsStriking = false;
         flash.Stop();
 
         if (circle != null)

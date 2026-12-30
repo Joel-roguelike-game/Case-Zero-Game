@@ -58,7 +58,7 @@ public static partial class CombatDebug
     private const float ButtonHeight = 31f;
 
     // Los apartados son muchos: más juntos, para que quepan con los dos botones de debajo
-    private const float GroupRowHeight = 38f;
+    private const float GroupRowHeight = 32f;
     private const float FirstRow = 310f;
     private const float ColumnWidth = 445f;
     private const float ColumnSpacing = 460f;
@@ -72,6 +72,8 @@ public static partial class CombatDebug
     // Cada apartado del menú. F2 sigue este mismo orden
     private static readonly List<TestGroup> testGroups = new()
     {
+        new TestGroup("Arte: jefes y enemigos", CreateArtEnemyTests()),
+        new TestGroup("Arte: Levee y salas", CreateArtPlayerTests()),
         new TestGroup("Pociones y descanso", CreatePotionTests().Append(CreateDoctorTest()).Concat(CreateShopTests()).Append(CreateLowHealthTest())),
         new TestGroup("Habilidades", CreateSkillTests().Append(CreateCooldownTest()).Append(CreateEchoTest()).Append(CreateEchoAttackTest())),
         new TestGroup("Caela y Zhex", CreateCaelaTests().Concat(CreateZhexTests())),
@@ -701,7 +703,7 @@ public static partial class CombatDebug
 
     /*
      * Enemigo que recibe golpes pero no se mueve ni ataca: solo conserva sus
-     * estadísticas, su vida y su combate.
+     * estadísticas, su vida y su combate. También su dibujo: sin él sería un cuadrado blanco.
      */
     private static GameObject SpawnStillEnemy(string enemyName)
     {
@@ -716,7 +718,7 @@ public static partial class CombatDebug
     private static void StopActing(GameObject enemy)
     {
         foreach (MonoBehaviour script in enemy.GetComponents<MonoBehaviour>())
-            if (script is not (EnemyStats or EnemyHealth or EnemyCombat))
+            if (script is not (EnemyStats or EnemyHealth or EnemyCombat or EnemyAnimator))
             {
                 script.StopAllCoroutines();
                 script.enabled = false;

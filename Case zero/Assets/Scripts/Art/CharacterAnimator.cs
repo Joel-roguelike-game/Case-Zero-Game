@@ -40,6 +40,7 @@ public abstract class CharacterAnimator : MonoBehaviour
     // Lo que dura la de una sola vez. 0 si se está repitiendo una
     private float duration;
 
+    protected bool IsShowing(int askedRow) => row == askedRow;
     protected bool IsPlayingOnce => duration > 0f && elapsed < duration;
 
     protected virtual void Awake()

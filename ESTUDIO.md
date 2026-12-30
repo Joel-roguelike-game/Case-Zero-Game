@@ -2371,3 +2371,85 @@ El `%` es el resto de la división: con 4 dibujos, la cuenta va 0, 1, 2, 3, 0, 1
 **La sala de las dos L.** No ha hecho falta código: los muros son datos (`Layout_Normal5`). Cada uno es un rectángulo con su esquina de abajo a la izquierda y su tamaño. Para abrir el hueco, los dos muros verticales empiezan 6 más arriba y miden 6 menos. Si solo cambiaras el inicio, se saldrían por arriba.
 
 **Para practicar.** Pon una segunda pareja de antorchas en la entrada, a 9 del centro. ¿Cuántas líneas has cambiado? Después piensa por qué las de los lados están en una lista distinta de las de arriba.
+
+## 130. Diez enemigos con un solo sistema de animación
+
+**Dónde:** `EnemyAnimator` y la carpeta `Scripts/Art/Enemies`. Empieza por `SquishyAnimator`, que es el más corto.
+
+**El problema.** `EnemyAnimator` solo sabía animar al Bruiser. Los demás embisten, invocan, protegen o explotan. Meterlo todo ahí habría sido una clase enorme llena de `if`. Copiarla diez veces, peor: andar, recibir daño y morir son iguales para todos.
+
+**1. Lo común arriba, lo distinto abajo.** `EnemyAnimator` hace lo que comparten todos y en medio llama a `ChooseAction`, que es `virtual`. Cada hija la sobrescribe con lo suyo. Es la misma idea que `Choose` en el apartado 128, un piso más abajo. Bruiser y Trapper no necesitan hija.
+
+**2. Tres formas de actuar.** Todo lo que hacen los diez cabe en tres métodos:
+- `Prepare`: un aviso con una duración, como cargar. Se pide en **cada frame** mientras siga.
+- `Repeat`: un estado que dura lo que dure, como una embestida.
+- `Strike`: algo que pasa en un instante, como soltar una flecha. Se pide **una vez**.
+
+**3. Por qué el aviso se pide en cada frame.** Imagina que aturdes al Gladiator mientras carga. Si el aviso fuera algo que se lanza y se olvida, seguiría cargando en el dibujo. Como hay que pedirlo sin parar, basta con que deje de cargar. `isPreparing` se apaga al empezar cada frame, y solo `Prepare` lo vuelve a encender.
+
+**4. Propiedad o evento.** Los animadores se enteran de las cosas de dos maneras:
+- Si algo **dura**, miran una propiedad: `IsCharging`, `IsDashing`.
+- Si pasa en un **instante**, escuchan un evento: `Shot`, `Slammed`. Una propiedad que durase un frame podría perderse.
+
+La IA enseña lo que hace, pero no sabe que hay dibujos. Si quitas el animador, el enemigo pelea igual.
+
+**5. Por qué el Kamikaze rojo es otro dibujo.** Antes la IA ponía `sr.color = Color.red`. Ese color multiplica, y su cuerpo es negro: seguiría negro. Ahora hay dibujos rojos. En la fila de huir se alternan con los negros, y así el parpadeo es solo una animación. La IA ha perdido código.
+
+**6. El dibujo no miente.** En los prototipos, Divinity tenía cuchillas dibujadas, y el Guardian, su barrera. En el juego se las he quitado: ya las crea el combate, donde hacen daño de verdad. Dos barreras, una de ellas falsa, confundirían.
+
+**7. La flecha de luz.** El proyectil está estirado (6 x 1,5) para que su collider sea alargado. Un dibujo puesto ahí saldría deformado. `SetArt` lo pone en un hijo con la escala contraria (1/6 y 1/1,5): se anulan. El collider no cambia.
+
+**Ejercicio (30 a 60 minutos).** Sin pedir la solución:
+1. El Necromancer solo levanta el báculo el último segundo y medio. Haz que sean 3 segundos. ¿Cuántos números has cambiado? ¿Por qué no hizo falta tocar `EnemyNecromancerAI`?
+2. En `SquishyAnimator`, pon el `if` de `IsCharging` antes del de `IsDashing`. ¿Cambia algo? Mira cómo está escrita `IsCharging` y explica por qué.
+3. Haz que el Squishy gire la cabeza hacia ti mientras está en el suelo. Pista: `Face` y `PlayerSide`.
+
+## 131. Un jefe que cuenta por qué parte va
+
+**Dónde:** `Boss` (`Step`, `MarkStrike`), `BossAnimator` y sus 4 hijas. Empieza por `WhusAnimator`, que es la más corta.
+
+**El problema.** Los enemigos normales enseñan lo que hacen con propiedades sueltas: `IsCharging`, `IsAiming`... Los 4 jefes suman 21 ataques. Con una propiedad por ataque y por momento habría más de 40, y casi todas repetidas.
+
+**1. Lo que tienen en común.** Un ataque siempre está en uno de estos pasos: carga (`Windup`), embiste (`Dash`) o dura (`Channel`, como el Rayo). Eso es un `enum`: una variable que solo puede valer una de una lista de opciones. Con el nombre del ataque y el paso ya se sabe qué dibujar.
+
+**2. El golpe es un evento.** Dura un instante, así que no es un paso. `MarkStrike` avisa con `Struck`. Muchas veces el ataque termina en ese mismo frame, y `CurrentAttack` ya vale `null`. Por eso el golpe usa `LastAttack`, que no se borra.
+
+**3. Quién escribe cada cosa.** `Boss` pone `Windup` al empezar y `None` al acabar, también si lo aturden a medias. Cada corrutina solo escribe lo que cambia entre medias. La Llamada de Whus no ha necesitado ni una línea.
+
+**4. La hija solo traduce.** `BossAnimator` decide **cuándo** cambiar de dibujo, y la hija, **cuál**. Recibe ataque y paso, y devuelve un número de fila. No tiene estado propio, así que no puede quedarse atascada.
+
+**5. Varios golpes seguidos.** Nhoi lanza 3 arcos sin descanso, y Phel, hasta 12 ondas. Tras cada una vuelve a `Windup` en el mismo frame, y el golpe no llegaría a verse. `BossAnimator` mira `IsPlayingOnce`: si el golpe aún se está dibujando, espera.
+
+**6. Sin animación de daño.** `ShowsHurt` es `virtual`: vale `true`, y los jefes responden `false`. Disparándoles con el fusil, se pasarían la pelea encogidos. Esa fila la usan aturdidos, y `EnemyCombat.IsParalyzed` ya decía cuándo: en los umbrales, al romper su estabilidad y tras la Caída de Nhoi.
+
+**7. `switch` que devuelve un valor.** En `PhelAnimator`, `attack switch { ... }` es una tabla: a la izquierda el caso, a la derecha lo que devuelve. `_` es "cualquier otro".
+
+**Ejercicio (30 a 60 minutos).** Sin pedir la solución:
+1. Haz que Phel use la fila de levantar el brazo mientras avisa del Juicio, y la del Juicio solo cuando ya hace daño. Pista: `step`. Solo se toca un archivo.
+2. Borra `Step = AttackStep.Dash` de la Caída de Nhoi. Antes de probarlo, escribe qué crees que se verá. Después, déjalo como estaba.
+3. Explica por qué `CurrentAttack` no sirve en `OnBossStruck`.
+
+## 132. Pruebas que decide una persona
+
+**Dónde:** `CombatDebugArt.cs`. Empieza por `CreateArtEnemyTests`, y sigue por `ShowBoss` y `UpdateArtTest`.
+
+**El problema.** Las demás pruebas miran un número y dicen `BIEN` o `MAL`. Ningún código sabe si un dibujo queda bien. La prueba puede ahorrarte el trabajo de llegar hasta él, y la respuesta la das tú con una tecla.
+
+**1. Métodos que fabrican pruebas.** Las 10 de enemigos hacen lo mismo y solo cambian el nombre y qué mirar. `CreateArtEnemy(nombre, detalles)` devuelve un `MenuTest` ya montado, y así cada enemigo ocupa una línea. Es lo que se llama una fábrica.
+
+**2. Pasar un método como dato.** `CreateArtBoss` recibe un `Action`: un método guardado en una variable. Dentro crea otro que primero ejecuta el recibido y después añade lo común, que es rellenar tu vida. Por eso Phel puede preparar su sala con muros y los demás la suya.
+
+**3. Una corrutina que espera a otra cosa.** `ShowBoss` lanza un ataque y espera con `WaitUntil` a que el jefe esté libre: ni atacando, ni aturdido, ni invulnerable. No cuenta segundos, porque cada ataque dura distinto. El límite de 25 s evita que se quede parada para siempre si algo falla.
+
+**4. El jefe puede desaparecer a medias.** Tú puedes matarlo mientras se enseña. Usar un objeto destruido da error, así que `IsBossAlive` lo comprueba antes de cada paso. `IsBossReady` responde que sí si ha muerto: si no, se esperarían los 25 s.
+
+**5. La respuesta no está en la corrutina.** Volver al lobby o empezar tras morir recarga la escena, y eso corta todas las corrutinas. `UpdateArtTest` se llama en cada frame desde `Runner`, que sobrevive a la recarga con `DontDestroyOnLoad`.
+
+**6. Algo que pasa una sola vez.** `ResetBossFights` se ejecuta al darle a Play, pero solo debe borrar la primera vez. Guarda una marca en `EditorPrefs`, las preferencias del editor, y si ya está no hace nada. Sin ella, tus peleas superadas se borrarían en cada partida.
+
+**7. El Phel nuevo no ha tocado código.** Se cambia la imagen, y en `Art_Phel` el tamaño del cuadro (de 216 x 150 a 248 x 196). El orden de las filas es el mismo. La hoja mide 2548 de alto y Unity la habría encogido a 2048, así que su tamaño máximo sube a 4096.
+
+**Ejercicio (30 a 60 minutos).** Sin pedir la solución:
+1. Añade una prueba de arte para ver a Caela en la sala común. Pista: `CreateArtRoom` y `UseClass`.
+2. Haz que las pruebas de enemigos saquen dos a la vez, uno a cada lado. Pista: `SpawnAt`.
+3. Explica qué pasaría si `IsBossReady` devolviera `false` con el jefe muerto.

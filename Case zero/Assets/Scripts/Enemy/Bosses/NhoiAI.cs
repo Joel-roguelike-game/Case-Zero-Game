@@ -122,6 +122,7 @@ public class NhoiAI : Boss
         }
 
         ShowPullMark(direction, 0.9f);
+        MarkStrike();
         StrikePull(direction);
         yield return new WaitForSeconds(0.15f);
     }
@@ -182,6 +183,7 @@ public class NhoiAI : Boss
 
         yield return new WaitForSeconds(cageCharge / Haste);
         LaunchVolley();
+        MarkStrike();
     }
 
     // =========================
@@ -216,6 +218,7 @@ public class NhoiAI : Boss
 
         LaunchVolley();
         mark.enabled = false;
+        Step = AttackStep.Dash;
         yield return DashTo(target, crossSpeed);
     }
 
@@ -245,6 +248,7 @@ public class NhoiAI : Boss
         }
 
         mark.enabled = false;
+        Step = AttackStep.Dash;
         yield return DashTo(target, fallSpeed);
 
         // Detiene también esta corrutina: tiene que ser lo último
@@ -261,6 +265,8 @@ public class NhoiAI : Boss
 
         for (int arc = 0; arc < arcs; arc++)
         {
+            Step = AttackStep.Windup;
+
             // La primera cuchilla de cada arco apunta al jugador
             float firstAngle = GetAngle(DirectionToPlayer);
             volley = BossVolley.Create(combat, BladeDamage, bladeSize, arcSpeed * Haste);
@@ -273,6 +279,7 @@ public class NhoiAI : Boss
 
             yield return new WaitForSeconds(arcCharge / Haste);
             LaunchVolley();
+            MarkStrike();
         }
     }
 

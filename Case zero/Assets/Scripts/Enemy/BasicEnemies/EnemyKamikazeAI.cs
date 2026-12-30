@@ -9,15 +9,13 @@ using UnityEngine;
  * Solo hace daño al explotar: tocarlo no daña. Si muere antes de ponerse rojo no pasa nada, y si
  * muere rojo explota donde esté.
  *
+ * El color lo pone KamikazeAnimator, según la fase.
+ *
  * Mide el tiempo sumando los frames, sin corrutinas: aturdido no corre, y después sigue donde estaba.
  */
 public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
 {
     public enum Phase { Walk, Wait, Flee, Run, Lit }
-
-    // Lo que dura cada color del parpadeo
-    private const float BlinkTime = 0.15f;
-    private static readonly Color HotColor = Color.red;
 
     [Header("Preparación")]
     [Tooltip("Distancia a la que deja de acercarse.")]
@@ -43,8 +41,6 @@ public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
 
     private EnemyStats stats;
     private EnemyCombat combat;
-    private SpriteRenderer sr;
-    private Color baseColor;
     private Transform player;
     private Vector2 playerSize;
 
@@ -55,8 +51,6 @@ public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
     {
         stats = GetComponent<EnemyStats>();
         combat = GetComponent<EnemyCombat>();
-        sr = GetComponent<SpriteRenderer>();
-        baseColor = sr.color;
         player = GameObject.FindGameObjectWithTag("Player").transform;
         playerSize = player.GetComponent<Collider2D>().bounds.size;
         combat.dealsContactDamage = false;
@@ -107,14 +101,8 @@ public class EnemyKamikazeAI : MonoBehaviour, IEnemyBehaviour
         Vector2 away = ((Vector2)(transform.position - player.position)).normalized;
         RoomMap.Current.Slide(transform, away * (fleeSpeed * stats.SpeedMultiplier * Time.deltaTime));
 
-        bool isHot = Mathf.FloorToInt(elapsed / BlinkTime) % 2 == 0;
-        sr.color = isHot ? HotColor : baseColor;
-
-        if (elapsed < fleeTime)
-            return;
-
-        sr.color = HotColor;
-        Enter(Phase.Run);
+        if (elapsed >= fleeTime)
+            Enter(Phase.Run);
     }
 
     private void Run()

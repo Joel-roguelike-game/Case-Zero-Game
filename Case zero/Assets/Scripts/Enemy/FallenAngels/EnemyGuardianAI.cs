@@ -52,6 +52,14 @@ public class EnemyGuardianAI : FallenAI
 
     public bool IsProtecting { get; private set; }
 
+    // Avisa de una estocada, y al terminar golpea
+    public bool IsThrusting { get; private set; }
+    public float ThrustSide { get; private set; }
+    public event System.Action Struck;
+
+    // Hacia dónde mira la barrera
+    public float ShieldSide => facing.x;
+
     // A quién cubre o va a cubrir
     public EnemyCombat Ally { get; private set; }
 
@@ -295,6 +303,8 @@ public class EnemyGuardianAI : FallenAI
         Vector2 size = new Vector2(reach, width);
         float angle = GetAngle(direction);
         float start = Time.time;
+        ThrustSide = direction.x;
+        IsThrusting = true;
 
         while (Time.time - start < warning)
         {
@@ -303,6 +313,8 @@ public class EnemyGuardianAI : FallenAI
         }
 
         strip = Show(strip, center, size, angle, ThrustColor, 0.75f);
+        IsThrusting = false;
+        Struck?.Invoke();
 
         foreach (Collider2D hit in Physics2D.OverlapBoxAll(center, size, angle))
             if (hit == playerCollider && SeesPlayer)
@@ -336,6 +348,7 @@ public class EnemyGuardianAI : FallenAI
         busy = false;
         attacked = false;
         IsProtecting = false;
+        IsThrusting = false;
         Ally = null;
         Shields.Remove(this);
         nextProtect = Time.time + protectCooldown;

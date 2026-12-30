@@ -1014,7 +1014,10 @@ Durante un parry exitoso:
 - **SOCharacterArt** (Resources/Art): la imagen de un personaje, el tamaño de sus cuadros, cuántos hay por fila y dónde está su centro. GetFrame() los recorta en Play. Las filas están en DESIGN.md, sección 5, "Arte del juego".
 - **CharacterAnimator:** base. Loop() repite una fila y PlayOnce() la reproduce una vez en una duración exacta. Solo cambia el sprite y flipX: el color sigue siendo de PlayerHealth, EnemyHealth y EnemySleep.
 - **PlayerAnimator:** lo añade PlayerStats y usa SOPlayerClass.art. Sin arte, deja el cuadrado. Escucha OnPlayerAttack y OnPlayerDamaged, y mira el resto en cada frame. Con una evolución usa la imagen de SOPlayerClass.weaponArts; si la clase no tiene esa arma, las filas comunes. WeaponPassive.IsPreparing (cargar, recargar) e IsSpecialAttack (estocada, embestida) le dicen qué hace el arma.
-- **EnemyAnimator:** va en el prefab de un enemigo con EnemyMeleeAttack (hoy, solo el Bruiser). Pone su color en blanco y su orden en 89, por encima de los muros. EnemyMeleeAttack.Struck le avisa del golpe. Al morir se vuelve a activar para la caída.
+- **EnemyAnimator:** va en el prefab de cada enemigo y es la base de sus animadores. Pone su orden en 89, por encima de los muros. El color del prefab tiene que ser blanco: otro teñiría el dibujo. EnemyMeleeAttack.Struck le avisa del golpe. Al morir se vuelve a activar para la caída.
+- **Scripts/Art/Enemies:** un animador por cada enemigo con acciones propias. Bruiser y Trapper usan EnemyAnimator tal cual. Cada uno sobrescribe ChooseAction() y mira las propiedades y eventos de su IA (IsCharging, IsDashing, Shot, Slammed, Struck...). Usa Prepare() para un aviso, que se corta si el enemigo lo pierde; Repeat() para un estado que dura, y Strike() para un golpe. Una IA nueva solo tiene que enseñar lo que hace.
+- **BossAnimator:** base de los animadores de los 4 jefes. Boss enseña CurrentAttack, Step (None, Windup, Dash o Channel) y el evento Struck. Cada hija traduce ataque y paso a una fila. **Un ataque nuevo empieza en Windup:** su corrutina cambia Step y llama a MarkStrike() al golpear, o el jefe se quedará cargando en el dibujo. ShowsHurt quita la animación de daño; la fila de daño es la de aturdido.
+- **SpriteBurst:** tira de dibujos que se ve una vez, como la explosión del Kamikaze. EnemyProjectile.UseLightArrow() cambia el rectángulo de una bala por un dibujo sin tocar su collider.
 - **RoomArt:** clase normal que crea RoomMap. Oculta el dibujo de la escena y repite las piezas de Resources/Art/Room. Un muro solo enseña su cara donde no tiene otro pegado debajo. Coloca las antorchas (Torch) en las cuatro paredes: arriba, entre las puertas; a los lados, repartidas, y abajo, solo junto a la entrada.
 - **SpriteStrip:** recorta una imagen de una sola fila. Lo usa RoomDoor para la puerta y el portal. RunManager.UsesPortal decide cuál toca, e Interactable.SetArt() cambia el rectángulo provisional por dibujos.
 - El collider, la escala y las medidas del combate no dependen del dibujo.
@@ -1093,7 +1096,7 @@ Durante un parry exitoso:
 | OnRoomStarted | RoomCombat.StartRoom | PlayerItems |
 | OnPlayerDeath | PlayerHealth | GameMenu |
 
-CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs, agrupado por apartados: testGroups. Una prueba nueva se añade a la lista de su apartado.
+CombatEvents es estático y sobrevive a la recarga de escena: quien se suscribe debe desuscribirse. CombatDebug (temporal, solo en el editor) también puede escuchar estos eventos. Su menú de pruebas (F1) está en CombatDebugMenu.cs, agrupado por apartados: testGroups. Una prueba nueva se añade a la lista de su apartado. Las que solo puede juzgar una persona, como las del arte (CombatDebugArt.cs), preparan la escena y esperan una tecla.
 
 ### DoT
 

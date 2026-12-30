@@ -17,6 +17,10 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
     private EnemyStats stats;
     private EnemyHealth health;
     private bool summoning;
+    private float summonsAt;
+
+    // Lo que falta para que aparezcan. Infinito si no está invocando
+    public float SummonLeft => summoning ? summonsAt - Time.time : float.PositiveInfinity;
 
     /*
      * Inicializa referencias básicas:
@@ -64,6 +68,7 @@ public class EnemyNecromancerAI : MonoBehaviour, IEnemyBehaviour
     private IEnumerator SummonRoutine()
     {
         summoning = true;
+        summonsAt = Time.time + summonTime;
         yield return new WaitForSeconds(summonTime);
 
         for (int i = 0; i < 2; i++)

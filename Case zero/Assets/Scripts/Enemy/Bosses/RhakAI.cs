@@ -200,6 +200,7 @@ public class RhakAI : Boss
         Vector2 target = RunManager.Instance.Combat.ClampInside(player.position, BodySize / 2f);
         float angle = GetAngle(target - (Vector2)transform.position);
         bool struck = false;
+        Step = AttackStep.Dash;
 
         while ((Vector2)transform.position != target)
         {
@@ -226,6 +227,7 @@ public class RhakAI : Boss
     private IEnumerator LasersRoutine()
     {
         yield return Charge();
+        Step = AttackStep.Channel;
 
         while (lasers.Count < laserCount)
             lasers.Add(CreateMark(AttackVisuals.CreateBox(transform), markColor));
@@ -279,6 +281,7 @@ public class RhakAI : Boss
     private IEnumerator BurstRoutine()
     {
         yield return Charge();
+        Step = AttackStep.Channel;
 
         if (zone == null)
             zone = CreateMark(AttackVisuals.CreateSector(transform, 360f), markColor);
@@ -292,6 +295,7 @@ public class RhakAI : Boss
         }
 
         Show(zone, transform.position, Vector2.one * (burstRadius * 2f), 0f, 0.85f);
+        MarkStrike();
         Strike(Physics2D.OverlapCircleAll(transform.position, burstRadius), Stats.baseDamage);
         yield return new WaitForSeconds(0.15f);
     }
@@ -314,6 +318,7 @@ public class RhakAI : Boss
         }
 
         yield return new WaitForSeconds(needleCharge);
+        MarkStrike();
     }
 
     // =========================
@@ -328,7 +333,9 @@ public class RhakAI : Boss
     {
         nextSpiral = Time.time + spiralCooldown;
         combat.dealsContactDamage = false;
+        Step = AttackStep.Dash;
         yield return DashTo(RunManager.Instance.Combat.area.bounds.center, chargeSpeed);
+        Step = AttackStep.Channel;
 
         while (emitters.Count < spiralArms)
             emitters.Add(CreateMark(AttackVisuals.CreateSector(transform, 360f), markColor));

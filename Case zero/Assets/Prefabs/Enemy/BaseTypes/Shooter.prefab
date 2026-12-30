@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 6669702495061320710}
   - component: {fileID: 138996134346344337}
   - component: {fileID: 5120448731960277413}
+  - component: {fileID: 4815162342108151623}
   m_Layer: 0
   m_Name: Shooter
   m_TagString: Enemy
@@ -87,7 +88,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 80
   m_Sprite: {fileID: 7482667652216324306, guid: 48e93eef0688c4a259cb0eddcd8661f7, type: 3}
-  m_Color: {r: 0, g: 0.99030876, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -263,3 +264,16 @@ MonoBehaviour:
   starTime: 0.3
   starSize: 1.6
   strikeFlashTime: 0.1
+--- !u!114 &4815162342108151623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2367118718980643613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cad01d535d244eb88251dd09042ba33a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShooterAnimator
+  characterArt: {fileID: 11400000, guid: 3c7435816c7e48c6ab0ea2a9a237e9ed, type: 2}

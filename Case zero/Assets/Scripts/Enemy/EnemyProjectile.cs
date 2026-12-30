@@ -39,6 +39,26 @@ public class EnemyProjectile : MonoBehaviour
         transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
     }
 
+    // Los disparos de los Ángeles Caídos
+    public void UseLightArrow()
+    {
+        SetArt(SpriteStrip.Load("Art/LightArrow", 20)[0]);
+    }
+
+    /*
+     * Cambia el rectángulo por un dibujo que mira a la derecha. Va en un hijo que deshace la escala
+     * del proyectil, para no deformarlo. Lo que choca sigue siendo lo mismo.
+     */
+    private void SetArt(Sprite sprite)
+    {
+        SpriteRenderer box = GetComponent<SpriteRenderer>();
+        box.enabled = false;
+
+        SpriteRenderer visual = AttackVisuals.Create("Art", transform, sprite, box.sortingOrder);
+        Vector3 scale = transform.localScale;
+        visual.transform.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f);
+    }
+
     /*
      * Movimiento constante del proyectil y control de vida útil.
      */

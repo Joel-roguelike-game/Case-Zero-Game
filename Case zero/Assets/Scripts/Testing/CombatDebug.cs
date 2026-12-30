@@ -583,6 +583,8 @@ public static partial class CombatDebug
                 if (!health.IsDead)
                     Info("El jugador era invulnerable en ese momento: pulsa F11 otra vez");
             }
+            else
+                UpdateArtTest();
         }
 
         private void LateUpdate()
@@ -623,6 +625,7 @@ public static partial class CombatDebug
 
         MarkAllTested();
         MarkPlayedTests();
+        ResetBossFights();
 
         foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:SOPlayerClass"))
         {
@@ -1976,6 +1979,21 @@ public static partial class CombatDebug
                 tested.Add(test.name);
 
         UnityEditor.EditorPrefs.SetBool(markedKey, true);
+        SaveTested();
+    }
+
+    /*
+     * También una sola vez: con el arte nuevo de los jefes, Joel quiere repetir sus peleas (30-12-2026).
+     */
+    private static void ResetBossFights()
+    {
+        const string resetKey = SaveKey + ".ResetFights20261230";
+
+        if (UnityEditor.EditorPrefs.GetBool(resetKey))
+            return;
+
+        tested.ExceptWith(new[] { CaseBossFight, CaseWhusFight, CaseRhakFight, CasePhelFight });
+        UnityEditor.EditorPrefs.SetBool(resetKey, true);
         SaveTested();
     }
 

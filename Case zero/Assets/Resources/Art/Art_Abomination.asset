@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a365794ea51f4ac19350604aa8ac9ae6, type: 3}
+  m_Name: Art_Abomination
+  m_EditorClassIdentifier: Assembly-CSharp::SOCharacterArt
+  sheet: {fileID: 2800000, guid: 8639ecb000b74f1ea5fdf4e9910f9791, type: 3}
+  frameSize: {x: 112, y: 70}
+  centerHeight: 28.5
+  frameCounts: 0200000004000000020000000200000004000000010000000200000002000000

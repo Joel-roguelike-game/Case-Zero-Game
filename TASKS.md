@@ -20,7 +20,7 @@ Qué hay que hacer y qué se ha hecho. Una tarea solo pasa a hecha cuando Joel c
 Joel da por buenas todas las pruebas anteriores el 30-12-2026. El balance a fondo, cuando el juego esté más completo.
 
 1. **Medir una run entera:** cuánto dura, a qué nivel se acaba y cuántos objetos salen.
-2. **Pendiente de probar, arte y animaciones provisionales (IA):** Levee con sus 4 evoluciones, el Bruiser, salas oscuras con antorchas, puertas y portales. Joel aprobó los dibujos fuera del juego. Añadido después: antorchas a los lados y en la entrada, y un hueco al principio de la sala de las dos L. **Joel tiene que aprobar o corregir** los prototipos de los otros 9 enemigos, que no están en el juego.
+2. **Pendiente de probar, arte y animaciones provisionales (IA):** Levee con sus 4 evoluciones, los 10 enemigos con sus ataques, los 4 jefes con los suyos, salas oscuras con antorchas, puertas y portales. Joel aprobó los dibujos fuera del juego. Añadido después: antorchas a los lados y en la entrada, y un hueco al principio de la sala de las dos L. Los 4 jefes se han rediseñado como pidió Joel y están en el juego, también el último Phel, aprobado por Joel. Se prueba con los dos primeros apartados del menú F1, "Arte": 26 pruebas que decide Joel a ojo. Las 4 peleas completas de los jefes vuelven a estar pendientes.
 3. **Pendiente de probar, fondo de los menús:** mesa de investigación, arte provisional generado con IA. Sale en el menú principal, los personajes, la ficha y la configuración. Los datos del archivo pasan a una franja abajo.
 
 ### Notas del tester y de Joel (29-12-2026)
@@ -56,7 +56,7 @@ Otras:
 - Vigilar cuánto dura el jefe del piso 8 con las pistas rebajadas. Si se hace largo, Claude propone bajarle la vida.
 - Hoja de oro y Expediente Cero: sin programar hasta que Joel elija su ajuste.
 
-- **Arte provisional del resto** (si a Joel le gusta la prueba): 4 personajes, 8 enemigos, 4 jefes, objetos y efectos.
+- **Arte provisional del resto** (si a Joel le gusta la prueba): 4 personajes, árboles de Phel, objetos y efectos.
 - **Idea de Joel (30-12-2026):** publicarlo gratis, avisando de que el arte está hecho con IA. Claude propone una primera versión con una sola facción.
 
 - Ideas de Claude, sin hacer: ver las pistas clave conseguidas en la pausa.
@@ -133,10 +133,10 @@ Otras:
 La más reciente arriba. Lo anterior al 22-12-2026 está en `git log`: sus mensajes no permiten saber con seguridad qué se probó ni qué quedaba pendiente.
 
 ### 2026-12-30
-- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba. Al final: interfaz de píxeles, elección de personaje nueva y tanques y Necromancer con la mitad de vida. Prueba de arte y animaciones provisionales (IA): Levee y sus evoluciones, Bruiser, salas, puertas y portales. Los dibujos, aprobados por Joel. Más antorchas, un hueco en la sala de las dos L y prototipos de 9 enemigos fuera del juego.
+- **Hecho:** commit del movimiento de Squishy, Shooter y Bruiser. Run de 55 salas, enemigos normales con la mitad de vida, supervivencias de 30 y 45 s, experiencia, oro, focus y maletines ajustados, escena del crimen al 70 % y un 20 % más lento al atacar. Después: Shooter, Squishy, focus y Xeno ajustados, ficha de personaje nueva y medallas de prueba. Al final: interfaz de píxeles, elección de personaje nueva y tanques y Necromancer con la mitad de vida. Prueba de arte y animaciones provisionales (IA): Levee y sus evoluciones, Bruiser, salas, puertas y portales. Los dibujos, aprobados por Joel. Más antorchas, un hueco en la sala de las dos L y los otros 9 enemigos animados, aprobados por Joel. Los 4 jefes rediseñados y animados en el juego, con el Phel final. 26 pruebas de arte y las 4 peleas de jefe reiniciadas.
 - **Probado:** Joel lo da todo por bueno, también la ficha y los ajustes. Lo del final, visto y aprobado por Joel; el orden de los personajes y el arte provisional solo compilan.
-- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje" y "feature: fondo provisional de los menús (arte generado con IA)", sin subir.
-- **Siguiente paso:** Joel aprueba o corrige los 9 prototipos y prueba en Unity las antorchas y la sala de las dos L.
+- **Commits:** "feature: movimiento de Squishy, Shooter y Bruiser" y "feature: runs de 55 salas, enemigos con la mitad de vida y atacar frena" y "feature: ficha de personaje nueva, medallas de prueba y ajustes de enemigos" y "feature: interfaz de píxeles y elección de personaje", "feature: fondo provisional de los menús (arte generado con IA)", subidos, y "Arte genérido provisional para testear animaciones", de Joel y sin subir. Los 9 enemigos, los 4 jefes y las pruebas de arte, sin commit.
+- **Siguiente paso:** Joel pasa las pruebas de "Arte" y las 4 peleas completas.
 
 ### 2026-12-29
 - **Hecho:** oscuridad y Necromancer despierto en la escena del crimen, 250 de focus en las salas mejoradas, Levee a 12 y Munición plateada con espera. Después, runs de 59 salas, objetos rebajados y sin daño base, y dormidos que despiertan a 9. Elección de facción en el lobby y los 3 enemigos de los Ángeles Caídos. Después, 68 salas con el descanso al principio, cambios del Guardian y la Obsesión entera. Después, todos los textos a archivos por idioma, con selector en la configuración. Textos de personajes, armas, objetos y guía reescritos, con palabras clave en dorado. También, build para testers, con los textos nuevos y el menú F1; la primera, sin ellos (`Case zero/Builds`), con un fallo corregido: el material de los dibujos no existía fuera del editor. Movimiento nuevo de Squishy, Shooter y Bruiser. No habrá más balance en un rato (Joel). Corregido un `MAL` falso: un Necromancer que invoca y muere hacía fallar la prueba de los demás muertos.

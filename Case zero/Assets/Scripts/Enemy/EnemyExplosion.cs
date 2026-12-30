@@ -14,6 +14,10 @@ public class EnemyExplosion : MonoBehaviour
 {
     private static readonly Color ExplosionColor = new Color(1f, 0.35f, 0.1f);
 
+    // El dibujo llena su ancho: así mide lo mismo que la zona que daña
+    private const int BurstWidth = 148;
+    private const float BurstTime = 0.3f;
+
     private EnemyCombat source;
     private PlayerHealth player;
     private Collider2D playerBody;
@@ -59,7 +63,7 @@ public class EnemyExplosion : MonoBehaviour
      */
     private void Explode()
     {
-        FadingVisual.CreateCircle(transform.position, radius, ExplosionColor);
+        SpriteBurst.Create(transform.position, "Art/Explosion", BurstWidth, radius * 2f, BurstTime);
 
         if (playerBody.enabled && Reaches(playerBody.bounds))
             player.TakeDamage(playerDamage, source, this);

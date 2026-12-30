@@ -39,7 +39,12 @@ public class EnemyGladiatorAI : FallenAI
     [Tooltip("Grados entre la primera bala y la última.")]
     public float shootAngle = 40f;
 
+    public bool IsCharging { get; private set; }
     public bool IsLunging { get; private set; }
+    public bool IsAiming { get; private set; }
+
+    // Al soltar las tres balas
+    public event System.Action Shot;
 
     private Rigidbody2D rb;
     private bool busy;
@@ -89,6 +94,7 @@ public class EnemyGladiatorAI : FallenAI
     {
         busy = true;
         Attacking.Add(this);
+        IsCharging = true;
         flash.Play(chargeTime);
         yield return new WaitForSeconds(chargeTime - lockTime);
 
@@ -105,6 +111,7 @@ public class EnemyGladiatorAI : FallenAI
         }
 
         hasHit = false;
+        IsCharging = false;
         IsLunging = true;
 
         // Golpea una vez al pasar, y no otra por contacto
@@ -180,9 +187,12 @@ public class EnemyGladiatorAI : FallenAI
     private IEnumerator ShootRoutine()
     {
         busy = true;
+        IsAiming = true;
         flash.Play(shootWarning);
         yield return new WaitForSeconds(shootWarning);
         busy = false;
+        IsAiming = false;
+        Shot?.Invoke();
         nextShot = Time.time + shootCooldown;
 
         for (int i = 0; i < bullets; i++)
@@ -190,13 +200,16 @@ public class EnemyGladiatorAI : FallenAI
             float angle = Mathf.Lerp(-shootAngle / 2f, shootAngle / 2f, bullets > 1 ? i / (bullets - 1f) : 0.5f);
             EnemyProjectile bullet = Instantiate(projectilePrefab, transform.position, Quaternion.identity).GetComponent<EnemyProjectile>();
             bullet.Init(Rotate(DirectionToPlayer, angle), stats.baseDamage, combat);
+            bullet.UseLightArrow();
         }
     }
 
     private void StopAttack()
     {
         busy = false;
+        IsCharging = false;
         IsLunging = false;
+        IsAiming = false;
         Attacking.Remove(this);
         combat.dealsContactDamage = true;
         rb.linearVelocity = Vector2.zero;

@@ -78,7 +78,17 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     public bool IsAttacking => attacking;
 
     // null si no está atacando
-    protected string CurrentAttack => attacking ? lastAttack : null;
+    public string CurrentAttack => attacking ? lastAttack : null;
+
+    /*
+     * En qué parte de su ataque está, para dibujarlo. Lo cambia cada ataque: empieza cargando, y
+     * Channel es lo que dura después de cargar, como un rayo.
+     */
+    public enum AttackStep { None, Windup, Dash, Channel }
+    public AttackStep Step { get; protected set; }
+
+    // Cada golpe o lanzamiento. LastAttack dice de qué ataque es
+    public event Action Struck;
 
     // Por debajo de los enemigos (80)
     protected const int MarkOrder = 79;
@@ -230,6 +240,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     {
         attacking = true;
         lastAttack = attack.name;
+        Step = AttackStep.Windup;
         attacksDone++;
         wait = attackInterval;
         CombatDebug.BossAttacked(this);
@@ -241,6 +252,7 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
     private void FinishAttack()
     {
         attacking = false;
+        Step = AttackStep.None;
         ClearAttack();
         wait = Mathf.Max(wait, RollPause());
 
@@ -249,6 +261,13 @@ public abstract class Boss : MonoBehaviour, IEnemyBehaviour
 
         attacksDone = 0;
         wait = Random.Range(minRest, maxRest);
+    }
+
+    // El instante en que un ataque golpea o lanza algo
+    protected void MarkStrike()
+    {
+        Step = AttackStep.None;
+        Struck?.Invoke();
     }
 
     // Lo que espera después de un ataque, si no le toca descansar

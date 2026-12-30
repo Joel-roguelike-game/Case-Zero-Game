@@ -650,7 +650,7 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 
 ### Arte del juego (prueba del 30-12-2026)
 
-**Es arte provisional generado con IA (Claude),** para ver cómo quedaría. De momento, solo Levee con sus 4 evoluciones, el Bruiser, las salas, las puertas y los portales. Los demás personajes y enemigos siguen siendo cuadrados. Joel ha aprobado los dibujos en una página de muestra; en el juego, sin probar.
+**Es arte provisional generado con IA (Claude),** para ver cómo quedaría. Hechos Levee con sus 4 evoluciones, los 10 enemigos, los 4 jefes, las salas, las puertas y los portales. Los demás personajes y los árboles de Phel siguen siendo cuadrados. Joel ha aprobado los dibujos en una página de muestra; en el juego, sin probar.
 
 **Estilo (Joel, 30-12-2026):** muy poco detalle. Colores planos, sin texturas ni sombras, y figuras que se reconozcan por la silueta. Las dos primeras versiones tenían demasiado.
 
@@ -660,7 +660,12 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 - **Enemigos:** cada facción tiene su estética. Los Ángeles Caídos llevan toques negros, blancos y dorados. El Bruiser, fino y con las alas negras.
 - **Puertas** simples, y **portales** para entrar en la run y bajar de piso: un borde dorado con el centro vacío, como los de Deadlock. Lo que gira apenas se ve.
 - **Salas** oscuras, con antorchas en la pared: arriba, a los lados y junto a la entrada.
-- **Los otros 9 enemigos, sin jefes:** hay prototipos de Claude fuera del juego. No se meten hasta que Joel los apruebe.
+- **Los otros 9 enemigos, sin jefes:** diseños de Claude, aprobados por Joel y ya en el juego. Joel pidió el Squishy sin boca y los puños del Abomination sin dedos. Las balas del Shooter y del Gladiator son flechas de luz.
+- **Jefes,** con la estética de Azazel, de The Binding of Isaac, y **más negro que blanco** (Joel, 30-12-2026). Sin animación de recibir daño: solo la de aturdido, en los umbrales y al romperse su estabilidad. Ya están en el juego, sin probar. Las referencias son inspiración, no copia:
+  - **Nhoi:** un guerrero viejo y enorme, de pie y encapuchado, con barba, guja, cuernos dorados y alas granates. Inspirado en Zaahen, de League of Legends.
+  - **Whus:** un fantasma con forma de cubo y tentáculos, inspirado en el ghast de Minecraft. Anda con los ojos cerrados y llorando. Los abre, rojos, al cargar.
+  - **Rhak:** una gárgola de seis alas, con dos cabezas de bestia y las costillas al aire. El pecho le brilla al atacar. Idea de Claude, porque la primera parecía inofensiva.
+  - **Phel** (aprobado por Joel): una mole pesada, encorvada y peluda, de medio lado, inspirada en los wendigos. De ciervo solo tiene la cabeza, hundida entre los hombros, y unas astas grandes. Le arden los ojos y las grietas del cuerpo, y lleva ramas en la espalda. Con el brazo negro, que acaba en zarpa, invoca las Ondas.
 
 **Matices de Claude, por confirmar:** Levee y el Bruiser llevan un contorno gris para que no se pierdan en el suelo oscuro. Terminar la run también es un portal. El color de cada tipo de sala ya no se ve en su puerta: queda su texto.
 
@@ -694,7 +699,32 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 | 5 | Preparar andando | 4 | - | 4 | - |
 | 6 | Apuntar andando | - | - | 4 | 4 |
 
-El tamaño del cuadro y el número de dibujos se pueden cambiar. La puerta es un dibujo de 32 x 40; el portal, 8 de 36 x 48; la antorcha, 4 de 12 x 24, y su luz, uno de 160 x 160. **Las salas** son 3 piezas: suelo de 128 x 128, parte de arriba del muro de 32 x 32 y cara del muro de 64 x 36. Se repiten sin que se note la unión a los lados; el suelo y la parte de arriba, también en vertical.
+**Los otros 9 enemigos** repiten las 6 filas del Bruiser: quieto, andar, golpe o embestida, recibir daño, morir y aviso. El Kamikaze usa la sexta para huir parpadeando. Algunos añaden otras:
+
+| Enemigo | Cuadro | Fila 7 | Fila 8 |
+|---|---|---|---|
+| Squishy | 48 x 37 | Caído tras fallar | - |
+| Shooter | 72 x 52 | Apuntar | Disparar |
+| Trapper | 80 x 48 | - | - |
+| Abomination | 112 x 70 | Levantar los puños | Golpe en área |
+| Kamikaze | 88 x 62 | Hincharse | - |
+| Necromancer | 80 x 62 | Invocar | - |
+| Fallen Gladiator | 96 x 48 | Apuntar | Tres balas |
+| Fallen Divinity | 80 x 62 | Oleada de cuchillas | - |
+| Fallen Guardian | 144 x 78 | Proteger | - |
+
+**Los jefes** usan las filas 1 a 5 para quieto, andar, golpe, aturdido y morir. Las demás son suyas:
+
+| Jefe | Cuadro | Desde la fila 6 |
+|---|---|---|
+| Nhoi | 216 x 120 | Echar la guja atrás, embestir, clavar la guja, soltar las cuchillas |
+| Whus | 184 x 124 | Cargar, Llamada, Rayo, Acecho |
+| Rhak | 208 x 144 | Cargar, embestir, Cadenas, Láseres y Espiral, encogerse (Explosión), apuntar Agujas, lanzarlas |
+| Phel | 248 x 196 | Echar el brazo atrás, bajar la cabeza, embestir, levantar el brazo, clavarlo en el suelo, Juicio, preparar Astas, lanzarlas |
+
+Los dibujos no llevan lo que ya dibuja el combate, como barreras, cuchillas o círculos.
+
+El tamaño del cuadro y el número de dibujos se pueden cambiar. La explosión son 3 dibujos de 148 x 148, y la flecha de luz, uno de 20 x 7. La puerta es un dibujo de 32 x 40; el portal, 8 de 36 x 48; la antorcha, 4 de 12 x 24, y su luz, uno de 160 x 160. **Las salas** son 3 piezas: suelo de 128 x 128, parte de arriba del muro de 32 x 32 y cara del muro de 64 x 36. Se repiten sin que se note la unión a los lados; el suelo y la parte de arriba, también en vertical.
 
 ### Reglas de los menús
 

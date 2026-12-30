@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a365794ea51f4ac19350604aa8ac9ae6, type: 3}
+  m_Name: Art_Necromancer
+  m_EditorClassIdentifier: Assembly-CSharp::SOCharacterArt
+  sheet: {fileID: 2800000, guid: 3ce06b00d61c42ce9e63d1991443964b, type: 3}
+  frameSize: {x: 80, y: 62}
+  centerHeight: 19.25
+  frameCounts: 02000000040000000200000002000000040000000100000003000000

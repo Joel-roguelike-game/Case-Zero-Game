@@ -89,10 +89,10 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Fallen Gladiator, Fallen Guardian y Fallen Divinity, de los Ángeles Caídos. Solo salen con Obsesión I, II y III.
 - Todos: daño por contacto y 1,5 s sin atacar tras hacer daño al jugador.
 - Abomination: embestida y ataque AOE.
-- Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia. Sin arte.
-- Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale en el piso 4. Sin arte.
-- Tercer jefe, Soberano: Rhak, con cinco ataques propios. Sale en el piso 6. Sin arte.
-- Cuarto jefe, Primordial Ascendido: Phel, con siete ataques propios y su sala. Sale en el piso 8. Sin arte.
+- Primer jefe, Ángel Caído: Nhoi, con cinco ataques, cuatro umbrales de vida y barra propia.
+- Segundo jefe, Ángel Fantasmal: Whus, con cinco ataques propios. Sale en el piso 4.
+- Tercer jefe, Soberano: Rhak, con cinco ataques propios. Sale en el piso 6.
+- Cuarto jefe, Primordial Ascendido: Phel, con siete ataques propios y su sala. Sale en el piso 8. El arte de los cuatro es provisional (IA).
 
 **Sistemas generales**
 - Salas de combate (2 o 3 oleadas grandes, 3 o 4 con maletín) y de supervivencia (contador), con aviso en el suelo antes de cada enemigo. Los enemigos salen en grupos pensados. 8 formas de sala, con muros y sitios fijos para las cajas.
@@ -139,7 +139,7 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Todos los textos en archivos por idioma, con selector de español e inglés en la configuración. El inglés está sin escribir: sale en español.
 - Cámara ortográfica con límites de sala y zoom adaptado a la ventana.
 - Cámara lenta durante parry exitoso.
-- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, la activa de Levee, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas de nivel y clave, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee, Xeno, Caela y Zhex, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
+- CombatDebug (temporal): comprueba en consola el menú, la elección de personaje, la pausa, la muerte del jugador, la precisión, los golpes enemigos, las armas melee base, las 10 evoluciones, el jefe Nhoi, los bloques con munición, el oro, el guardado, la activa de Levee, el focus, las salas, el lobby, las puertas, el vendedor, el HUD, los niveles, las pistas de nivel y clave, los objetos, los maletines, el herrero, los enemigos en grupo y sus avisos, las pociones, los cooldowns, el aturdimiento, las habilidades de Levee, Xeno, Caela y Zhex, la barra de la pasiva, el borde rojo y que los enemigos muertos no actúen. Las pruebas de arte las decide Joel a ojo: Enter si se ve bien, Retroceso para repetir. F1 abre un menú que prepara cada prueba, agrupadas por apartados, y F2 pasa a la siguiente. F3 y F4 cambian de arma. Solo funciona en el editor.
 
 ### Parcialmente implementado / preparado
 
