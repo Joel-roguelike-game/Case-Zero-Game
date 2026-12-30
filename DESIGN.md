@@ -648,6 +648,56 @@ Reglas de Claude para las pistas compradas, por confirmar: se elige entre 3 cart
 
 **Fondo de los menús (Joel, 30-12-2026).** Una mesa de investigación en píxeles, con una lupa sobre una huella. Sale en el menú principal y, más oscura, en la elección de personaje, su ficha y la configuración. **Es arte provisional generado con IA (Claude):** solo sirve para ver cómo quedaría, y se sustituirá por el definitivo.
 
+### Arte del juego (prueba del 30-12-2026)
+
+**Es arte provisional generado con IA (Claude),** para ver cómo quedaría. De momento, solo Levee con sus 4 evoluciones, el Bruiser, las salas, las puertas y los portales. Los demás personajes y enemigos siguen siendo cuadrados. Joel ha aprobado los dibujos en una página de muestra; en el juego, sin probar.
+
+**Estilo (Joel, 30-12-2026):** muy poco detalle. Colores planos, sin texturas ni sombras, y figuras que se reconozcan por la silueta. Las dos primeras versiones tenían demasiado.
+
+**Aspecto pedido por Joel (30-12-2026):**
+- **Levee:** siniestro. Ropa negra y blanca con tonos grises o marrones. No se le ve la cara: es negra y solo se distinguen sus ojos blancos. Quieto, se tapa media cara ajustándose el sombrero hacia delante. Corre inclinado y sujetándolo, salvo si ataca o dispara. Pistola y arma cuerpo a cuerpo sencillas.
+- **Evoluciones de Levee.** Claymore: un mandoble antiguo con toques negros. Katana: genérica. Magnum: un revólver elegante, disparado a la cintura como en el fanning y con una recarga sutil. Fusil automático: como una Thompson. **Cada personaje tendrá su propia estética para las evoluciones.**
+- **Enemigos:** cada facción tiene su estética. Los Ángeles Caídos llevan toques negros, blancos y dorados. El Bruiser, fino y con las alas negras.
+- **Puertas** simples, y **portales** para entrar en la run y bajar de piso: un borde dorado con el centro vacío, como los de Deadlock. Lo que gira apenas se ve.
+- **Salas** oscuras, con antorchas en la pared: arriba, a los lados y junto a la entrada.
+- **Los otros 9 enemigos, sin jefes:** hay prototipos de Claude fuera del juego. No se meten hasta que Joel los apruebe.
+
+**Matices de Claude, por confirmar:** Levee y el Bruiser llevan un contorno gris para que no se pierdan en el suelo oscuro. Terminar la run también es un portal. El color de cada tipo de sala ya no se ve en su puerta: queda su texto.
+
+**Por decidir:** el Bruiser, el Kamikaze y los demás enemigos generales salen en todas las facciones. Con la segunda harán falta sus dibujos para cada una.
+
+**Lo que necesita un personaje.** Vale para un artista, un pack o más arte provisional:
+- Una sola imagen con fondo transparente. Cada fila es una acción y cada columna, un dibujo, siempre mirando a la derecha.
+- 18 píxeles por unidad: el cuerpo del jugador mide 18 de ancho, y el de un Bruiser, 22 o 23. La cabeza y las armas pueden sobresalir.
+- Los pies, siempre a la misma altura de su cuadro.
+
+| Fila | Jugador (cuadro de 48 x 36) | Dibujos | Bruiser (cuadro de 56 x 40) | Dibujos |
+|---|---|---|---|---|
+| 1 | Quieto | 4 | Quieto | 2 |
+| 2 | Andar | 4 | Andar | 4 |
+| 3 | Golpe cuerpo a cuerpo | 3 | Golpe | 3 |
+| 4 | Recibir daño | 2 | Recibir daño | 2 |
+| 5 | Morir | 4 | Morir | 4 |
+| 6 | Dash | 2 | Avisar del golpe | 3 |
+| 7 | Parry | 2 | | |
+| 8 | Disparar | 2 | | |
+| 9 | Apuntar andando | 4 | | |
+
+**Cada evolución de un personaje** lleva otra imagen, con cuadros de 88 x 54. Lo que un arma no usa se deja vacío:
+
+| Fila | Acción | Claymore | Katana | Magnum | Fusil automático |
+|---|---|---|---|---|---|
+| 1 | Atacar | 3 | 3 | 4 | 2 |
+| 2 | Golpe especial: estocada cargada o embestida | 3 | 3 | - | - |
+| 3 | Preparar: cargar o recargar | 2 | - | 4 | - |
+| 4 | Parry | 2 | 2 | - | - |
+| 5 | Preparar andando | 4 | - | 4 | - |
+| 6 | Apuntar andando | - | - | 4 | 4 |
+
+El tamaño del cuadro y el número de dibujos se pueden cambiar. La puerta es un dibujo de 32 x 40; el portal, 8 de 36 x 48; la antorcha, 4 de 12 x 24, y su luz, uno de 160 x 160. **Las salas** son 3 piezas: suelo de 128 x 128, parte de arriba del muro de 32 x 32 y cara del muro de 64 x 36. Se repiten sin que se note la unión a los lados; el suelo y la parte de arriba, también en vertical.
+
+### Reglas de los menús
+
 Vale para todas las pantallas que no son de la partida en marcha:
 - Tapan el juego por completo.
 - Título arriba a la izquierda, una frase que las explica a la derecha y una línea debajo.
@@ -794,7 +844,7 @@ Idea para una fase muy avanzada, por decisión de Joel del 23-12-2026. No hacerl
 | Escena del crimen | 2 | 56 x 42 (Joel, 30-12-2026: el 70 % de antes; los pasos estrechos se quedan en 3 o más) |
 | Despacho y los 3 primeros jefes | La común, con sus 6 sitios de cajas | 39,2 x 21,2 |
 
-Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a 3 o 4 para que quepan todos los enemigos. El bloque central de la tercera sala de 40 x 40 es macizo.
+Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a 3 o 4 para que quepan todos los enemigos. El bloque central de la tercera sala de 40 x 40 es macizo. La sala normal de las dos L grandes tiene un hueco de casi 6 a cada lado de la entrada, porque encerraba mucho (Joel, 30-12-2026; la medida es de Claude).
 
 **Grupos.** Los enemigos no se mezclan al azar: cada oleada, cada grupo de supervivencia y cada zona de la escena del crimen es una combinación pensada. Abomination, Necromancer y Kamikaze cuentan como 2 enemigos y son más raros, pero no imposibles. Los que invoca el Necromancer no cuentan. El Necromancer aparece fuera de lo que ve la cámara si hay sitio, y si no, lo más lejos posible del jugador (Joel, 28-12-2026). Ejemplos de Joel: 2 Bruisers y 2 Shooters; una Abomination; un Trapper y 4 Bruisers; un Necromancer y 2 Shooters; 5 Bruisers; 3 Bruisers y 2 Squishies. Reglas de Claude, por confirmar:
 - 36 combinaciones, de tamaño 2 a 6, con 3 Squishies como mucho (Joel, 28-12-2026). Uno de cada 4 grupos lleva Abomination, Necromancer o Kamikaze (antes, uno de cada 6): así los dos primeros salen lo mismo que antes de añadir el Kamikaze.

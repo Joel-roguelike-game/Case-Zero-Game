@@ -47,6 +47,9 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
     public bool IsAttacking { get; private set; }
 
+    // Al terminar el aviso y golpear, acierte o no. No se lanza si pierde el golpe
+    public event System.Action Struck;
+
     // Descansa después de fallar: ni se mueve ni golpea
     public bool IsResting => Time.time < restUntil;
 
@@ -184,6 +187,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
     private void Strike()
     {
+        Struck?.Invoke();
         bool playerInside = playerCollider.enabled && IsPlayerInside();
 
         bool hurt = playerInside && player.GetComponent<PlayerHealth>().TakeDamage(stats.baseDamage * damageMultiplier, combat);

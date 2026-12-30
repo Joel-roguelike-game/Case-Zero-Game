@@ -38,6 +38,10 @@ public class ClaymorePassive : WeaponPassive
     // Si se recuperara al cargar, 3 s devolverían toda la stamina que cuesta el golpe
     public override bool BlocksStaminaRegen => charging;
 
+    public override bool IsPreparing => charging;
+    public override bool IsSpecialAttack => isThrust;
+    private bool isThrust;
+
     private float Charge => Mathf.Min(Time.time - chargeStart, maxCharge);
 
     // Los eventos solo se lanzan si la acción llega a hacerse
@@ -87,6 +91,7 @@ public class ClaymorePassive : WeaponPassive
     private void Release()
     {
         MeleeHit hit = CreateHit();
+        isThrust = hit.shape == MeleeShape.Thrust;
         StopCharging();
         handler.Strike(handler.AimDirection, hit);
         handler.StartMeleeCooldown();

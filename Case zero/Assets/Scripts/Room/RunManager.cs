@@ -670,8 +670,11 @@ public class RunManager : MonoBehaviour
         float width = Mathf.Min(DoorsWidth, bounds.size.x);
         float x = bounds.center.x + Mathf.Lerp(-width / 2f, width / 2f, side);
         Vector2 position = new Vector2(FindDoorSide(x), bounds.max.y + 0.9f);
-        doors.Add(RoomDoor.Create(next, getText, position, EnterDoor));
+        doors.Add(RoomDoor.Create(next, getText, position, UsesPortal, EnterDoor));
     }
+
+    // Lo que lleva a otro sitio es un portal: entrar en la run, bajar de piso y terminarla
+    private bool UsesPortal => !RunStarted || IsRunComplete || GetFloor(RoomNumber + 1, out _) != Floor;
 
     /*
      * El sitio más cercano a ese en la pared superior sin un muro delante ni otra puerta al lado.

@@ -158,13 +158,14 @@ public class ZhexPassive : SOClassPassive
         for (int i = 0; i < count; i++)
         {
             EnemyCombat nearest = EnemyCombat.FindNearest(enemy.transform.position, plagueRange, reached);
-
+            
             if (nearest == null)
                 break;
 
             reached.Add(nearest);
         }
-
+        
+        
         foreach (EnemyCombat target in reached)
         {
             // Con varios, sin este límite cada muerte duplicaría la herida total de un grupo

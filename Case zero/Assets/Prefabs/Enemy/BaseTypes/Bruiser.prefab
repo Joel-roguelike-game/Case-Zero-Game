@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 8379234685451276641}
   - component: {fileID: 2888702597263571748}
   - component: {fileID: 6120475938271640511}
+  - component: {fileID: 4815162342108151623}
   m_Layer: 0
   m_Name: Bruiser
   m_TagString: Enemy
@@ -259,3 +260,16 @@ MonoBehaviour:
   starTime: 0.3
   starSize: 1.6
   strikeFlashTime: 0.1
+--- !u!114 &4815162342108151623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7483944699652285861}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51b57d394bc14f28a075c26d84d0410e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimator
+  characterArt: {fileID: 11400000, guid: fe194db7bbc14554a29364a540a831aa, type: 2}

@@ -21,9 +21,9 @@ MonoBehaviour:
     height: 0.5
   - serializedVersion: 2
     x: -3.25
-    y: -10.85
+    y: -4.85
     width: 0.5
-    height: 17.3
+    height: 11.3
   - serializedVersion: 2
     x: 2.75
     y: 5.95
@@ -31,9 +31,9 @@ MonoBehaviour:
     height: 0.5
   - serializedVersion: 2
     x: 2.75
-    y: -10.85
+    y: -4.85
     width: 0.5
-    height: 17.3
+    height: 11.3
   boxes:
   - {x: -5.1, y: 4.1}
   - {x: -5.1, y: -7.6}

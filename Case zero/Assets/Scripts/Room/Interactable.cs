@@ -157,6 +157,14 @@ public abstract class Interactable : MonoBehaviour
         visual.color = color;
     }
 
+    // Cambia el rectángulo provisional por un dibujo de verdad. Lo que ocupa y su texto no cambian
+    protected void SetArt(SpriteRenderer art)
+    {
+        Destroy(visual.gameObject);
+        visual = art;
+        SetAlpha(0f);
+    }
+
     private void SetAlpha(float alpha)
     {
         AttackVisuals.SetAlpha(visual, alpha);

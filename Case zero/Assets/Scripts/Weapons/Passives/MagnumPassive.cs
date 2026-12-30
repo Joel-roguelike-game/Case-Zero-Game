@@ -25,6 +25,7 @@ public class MagnumPassive : WeaponPassive
         Texts.Get("weaponPassive.Magnum", cylinder, reloadTime, goldenDamagePercent, goldenCritDamage, critChanceDivider);
 
     public override bool CanShoot => Time.time >= readyAt;
+    public override bool IsPreparing => !CanShoot;
 
     public override void PrepareShot(Shot shot)
     {

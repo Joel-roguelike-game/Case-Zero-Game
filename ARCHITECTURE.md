@@ -812,7 +812,7 @@ Para añadir un tipo de sala basta con otra clase que herede de SORoom.
 SORoomLayout (carpeta Resources/Layouts) guarda el tamaño de una sala, sus muros, como rectángulos medidos desde el centro, los sitios de sus cajas (boxes) y, en las escenas del crimen, las zonas de enemigos (zones). SORoom.layouts y largeLayouts dicen cuáles puede usar; vacío, la común. Para una forma nueva basta con otro asset y añadirlo a esas listas. RoomMap.Layout es la actual.
 
 RoomMap aplica la forma y responde a todo lo que tiene que ver con los muros. Lo crea RunManager, y RoomMap.Current da el de la escena.
-- Apply(): escala el objeto Room, con su suelo, sus límites y su dibujo, y crea los muros. Quien use el tamaño de la sala debe leer los bounds en el momento, y no guardarlos.
+- Apply(): escala el objeto Room, con su suelo y sus límites, y crea los muros. El dibujo lo hace RoomArt. Quien use el tamaño de la sala debe leer los bounds en el momento, y no guardarlos.
 - El collider de cada muro solo para al jugador. Los enemigos son triggers y se mueven con transform, así que todo lo demás se calcula con los rectángulos.
 - half es la mitad del tamaño del cuerpo por el que se pregunta. GetHalf() da la de un enemigo.
 - **Ver y chocar:** Blocks() (línea entre dos puntos), CanReach() (si se ve alguna parte de un cuerpo), CanDash() (si un cuerpo llega en línea recta a otro) y GetFreeDistance() (cuánto se puede avanzar).
@@ -1008,6 +1008,16 @@ Durante un parry exitoso:
 - Restaura los valores de tiempo previos después de duration, o antes con Cancel().
 
 ---
+
+### Animaciones y dibujo de la sala (Scripts/Art)
+
+- **SOCharacterArt** (Resources/Art): la imagen de un personaje, el tamaño de sus cuadros, cuántos hay por fila y dónde está su centro. GetFrame() los recorta en Play. Las filas están en DESIGN.md, sección 5, "Arte del juego".
+- **CharacterAnimator:** base. Loop() repite una fila y PlayOnce() la reproduce una vez en una duración exacta. Solo cambia el sprite y flipX: el color sigue siendo de PlayerHealth, EnemyHealth y EnemySleep.
+- **PlayerAnimator:** lo añade PlayerStats y usa SOPlayerClass.art. Sin arte, deja el cuadrado. Escucha OnPlayerAttack y OnPlayerDamaged, y mira el resto en cada frame. Con una evolución usa la imagen de SOPlayerClass.weaponArts; si la clase no tiene esa arma, las filas comunes. WeaponPassive.IsPreparing (cargar, recargar) e IsSpecialAttack (estocada, embestida) le dicen qué hace el arma.
+- **EnemyAnimator:** va en el prefab de un enemigo con EnemyMeleeAttack (hoy, solo el Bruiser). Pone su color en blanco y su orden en 89, por encima de los muros. EnemyMeleeAttack.Struck le avisa del golpe. Al morir se vuelve a activar para la caída.
+- **RoomArt:** clase normal que crea RoomMap. Oculta el dibujo de la escena y repite las piezas de Resources/Art/Room. Un muro solo enseña su cara donde no tiene otro pegado debajo. Coloca las antorchas (Torch) en las cuatro paredes: arriba, entre las puertas; a los lados, repartidas, y abajo, solo junto a la entrada.
+- **SpriteStrip:** recorta una imagen de una sola fila. Lo usa RoomDoor para la puerta y el portal. RunManager.UsesPortal decide cuál toca, e Interactable.SetArt() cambia el rectángulo provisional por dibujos.
+- El collider, la escala y las medidas del combate no dependen del dibujo.
 
 ## 11. Flujo completo del combate
 

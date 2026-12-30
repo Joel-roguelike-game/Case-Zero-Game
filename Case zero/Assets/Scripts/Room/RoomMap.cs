@@ -27,9 +27,6 @@ public class RoomMap : MonoBehaviour
 {
     // Por encima de los avisos de los ataques (85) y por debajo de las barras (90)
     private const int WallOrder = 88;
-    private const float BorderWidth = 0.08f;
-    private static readonly Color WallColor = Color.black;
-    private static readonly Color BorderColor = new Color(0.35f, 0.33f, 0.32f);
 
     // Tocar un muro no es chocar con él
     private const float Skin = 0.02f;
@@ -73,6 +70,7 @@ public class RoomMap : MonoBehaviour
     private Vector3 commonScale;
     private Vector2 commonSize;
     private Transform walls;
+    private RoomArt art;
 
     // area es el suelo por el que se puede andar. Su padre lleva también el dibujo y los límites
     public void Init(BoxCollider2D area)
@@ -82,6 +80,7 @@ public class RoomMap : MonoBehaviour
         scenery = area.transform.parent;
         commonScale = scenery.localScale;
         commonSize = area.bounds.size;
+        art = new RoomArt(scenery);
     }
 
     // =========================
@@ -89,8 +88,8 @@ public class RoomMap : MonoBehaviour
     // =========================
 
     /*
-     * Cambia el tamaño escalando toda la escenografía: suelo, límites y dibujo van juntos. Con null
-     * vuelve a la común.
+     * Cambia el tamaño escalando toda la escenografía: el suelo que se pisa y los límites van
+     * juntos. El dibujo se hace de nuevo, para no estirarlo. Con null vuelve a la común.
      */
     public void Apply(SORoomLayout layout)
     {
@@ -112,6 +111,7 @@ public class RoomMap : MonoBehaviour
         graphs.Clear();
         walls = new GameObject("Walls").transform;
         walls.position = area.bounds.center;
+        art.DrawRoom(walls, area.bounds);
 
         if (layout == null)
             return;
@@ -120,8 +120,11 @@ public class RoomMap : MonoBehaviour
         {
             Rect rect = new Rect(wall.position + (Vector2)area.bounds.center, wall.size);
             obstacles.Add(rect);
-            CreateWall(rect);
         }
+
+        // Con todos ya en la lista: el dibujo de cada uno depende de los que toca
+        foreach (Rect rect in obstacles)
+            CreateWall(rect);
     }
 
     private void CreateWall(Rect rect)
@@ -131,9 +134,7 @@ public class RoomMap : MonoBehaviour
         wall.transform.position = rect.center;
         wall.AddComponent<BoxCollider2D>().size = rect.size;
 
-        // El borde, por debajo de todos los muros: así no se ve entre dos que se tocan
-        AddVisual(wall.transform, rect.center, rect.size + (Vector2.one * (BorderWidth * 2f)), BorderColor, WallOrder - 1);
-        AddVisual(wall.transform, rect.center, rect.size, WallColor, WallOrder);
+        art.DrawWall(wall.transform, rect, obstacles, WallOrder);
         wallObjects.Add(wall);
     }
 
@@ -187,14 +188,6 @@ public class RoomMap : MonoBehaviour
 
         if (wall != null)
             Destroy(wall);
-    }
-
-    private static void AddVisual(Transform parent, Vector2 center, Vector2 size, Color color, int order)
-    {
-        SpriteRenderer visual = AttackVisuals.CreateBox(parent);
-        AttackVisuals.Place(visual, center, size, 0f);
-        visual.color = color;
-        visual.sortingOrder = order;
     }
 
     // =========================

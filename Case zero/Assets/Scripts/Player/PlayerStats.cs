@@ -117,6 +117,7 @@ public class PlayerStats : MonoBehaviour
 
     private void Start()
     {
+        gameObject.AddComponent<PlayerAnimator>();
         PlayerHUD.Create(this);
         StatsPanel.Create(this);
         ItemsHUD.Create(this);

@@ -36,6 +36,14 @@ public abstract class WeaponPassive : MonoBehaviour
     // Mientras sea true, el jugador no recupera stamina
     public virtual bool BlocksStaminaRegen => false;
 
+    // --- Animaciones ---
+
+    // El jugador está ocupado con el arma sin atacar, como al cargarla o recargarla
+    public virtual bool IsPreparing => false;
+
+    // El último golpe ha sido el especial del arma. Debe estar puesto antes de dar el golpe
+    public virtual bool IsSpecialAttack => false;
+
     // --- Armas melee ---
 
     // Devuelve true si la pasiva hace el ataque a su manera, en vez del golpe normal

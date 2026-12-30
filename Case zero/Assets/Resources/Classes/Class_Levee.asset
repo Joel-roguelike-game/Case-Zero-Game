@@ -13,6 +13,16 @@ MonoBehaviour:
   m_Name: Class_Levee
   m_EditorClassIdentifier: Assembly-CSharp::SOPlayerClass
   menuOrder: 0
+  art: {fileID: 11400000, guid: fc300dc2288549039dd7ff9ea8a2caeb, type: 2}
+  weaponArts:
+  - weapon: {fileID: 11400000, guid: 4f15773fbdb1543f5ccd44d293f5e9e4, type: 2}
+    art: {fileID: 11400000, guid: af46b8a8c58f4ab18c5f65a61b89b40a, type: 2}
+  - weapon: {fileID: 11400000, guid: f3a896a0146bde7e74e459855e26a0b3, type: 2}
+    art: {fileID: 11400000, guid: 95f1b71f13454e8d8c23e95fef0f449d, type: 2}
+  - weapon: {fileID: 11400000, guid: 29eda03c30c27968fe23e2ebf1447395, type: 2}
+    art: {fileID: 11400000, guid: 2c6bb10563e9438aaaa9a982f445ac96, type: 2}
+  - weapon: {fileID: 11400000, guid: db9b2754d0652a5e447d30dc9b013056, type: 2}
+    art: {fileID: 11400000, guid: 694f43cdc1694cf2bf6bc90fecc434f7, type: 2}
   weaponMelee: {fileID: 11400000, guid: 03ff85db176b39743ab17a8dee2aee57, type: 2}
   weaponRanged: {fileID: 11400000, guid: b57ff3c52d5dcb947a171bc39392e2fd, type: 2}
   maxHP: 100

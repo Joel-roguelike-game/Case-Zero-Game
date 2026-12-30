@@ -1,4 +1,14 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+
+// Cómo se ve una clase con un arma
+[Serializable]
+public class WeaponArt
+{
+    public SOWeapon weapon;
+    public SOCharacterArt art;
+}
 
 [CreateAssetMenu(fileName = "SOPlayerClass", menuName = "Classes/Player Class")]
 /*Crea las estadisticas del jugador en un ScriptableObject*/
@@ -18,6 +28,10 @@ public class SOPlayerClass : ScriptableObject
     public int menuOrder = 99;
     [Tooltip("Foto de la elección de personaje. Vacía, sale su inicial.")]
     public Sprite portrait;
+    [Tooltip("Sus animaciones. Vacío, se ve como un cuadrado.")]
+    public SOCharacterArt art;
+    [Tooltip("Sus animaciones con cada evolución. Una que no esté usa las de las armas base.")]
+    public List<WeaponArt> weaponArts = new();
 
     [Header("Stats Base")]
     public SOWeapon weaponMelee;

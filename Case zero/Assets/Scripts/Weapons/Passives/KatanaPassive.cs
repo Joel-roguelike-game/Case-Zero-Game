@@ -26,6 +26,9 @@ public class KatanaPassive : WeaponPassive
 
     public override bool BlocksAttacks => movement.IsLunging;
 
+    public override bool IsSpecialAttack => isLunge;
+    private bool isLunge;
+
     protected override void OnEquip()
     {
         movement = owner.GetComponent<PlayerMovement>();
@@ -37,7 +40,9 @@ public class KatanaPassive : WeaponPassive
         lastAttackTime = Time.time;
 
         // En mitad de la esquiva no puede empezar otro dash: da un golpe normal
-        if (!rested || movement.isDashing)
+        isLunge = rested && !movement.isDashing;
+
+        if (!isLunge)
             return false;
 
         // El golpe cubre de una vez todo el recorrido, y el cuerpo del jugador al llegar

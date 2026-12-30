@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a365794ea51f4ac19350604aa8ac9ae6, type: 3}
+  m_Name: Art_LeveeAutoRifle
+  m_EditorClassIdentifier: Assembly-CSharp::SOCharacterArt
+  sheet: {fileID: 2800000, guid: 9aa54e7282a54f3096fb008f33fb2d57, type: 3}
+  frameSize: {x: 88, y: 54}
+  centerHeight: 12
+  frameCounts: 020000000000000000000000000000000000000004000000

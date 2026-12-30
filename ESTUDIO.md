@@ -2313,3 +2313,61 @@ El hueco 6 cae en la columna 2 de la fila 1. Los que pasan de la lista de person
 **La luz con trama.** El oscurecimiento de los bordes solo tiene 6 niveles. Entre uno y otro los píxeles se mezclan siguiendo un patrón fijo de 4 x 4, que se llama *dithering*. Es el truco clásico para hacer degradados con pocos colores.
 
 **Para cambiarlo:** sustituye la imagen por otra con el mismo nombre. No hay que tocar código.
+
+## 128. Animaciones sin tocar el combate
+
+**Dónde:** la carpeta `Scripts/Art`. Empieza por `CharacterAnimator`.
+
+**La idea.** El combate no sabe que hay animaciones. El animador mira desde fuera lo que hace el personaje y cambia el dibujo. Si borras `EnemyAnimator` del Bruiser, vuelve el cuadrado y pelea igual.
+
+**1. Una imagen con todo.** `Levee.png` es una tabla: cada fila es una acción y cada columna, un dibujo. `GetFrame` recorta uno. Las filas se cuentan desde arriba, pero Unity mide las texturas desde abajo, y por eso resta:
+
+```csharp
+sheet.height - ((row + 1) * frameSize.y)
+```
+
+**2. Dos formas de animar.** El tiempo acumulado (`elapsed`) dice qué dibujo toca:
+
+| Tipo | Ejemplo | Cuenta |
+|---|---|---|
+| Se repite | Andar, a 9 por segundo | `(int)(elapsed * speed) % count` |
+| Una vez | Avisar, 0,6 s justos | `(int)(elapsed / duration * count)` |
+
+El `%` es el resto de la división: con 4 dibujos, la cuenta va 0, 1, 2, 3, 0, 1... La segunda reparte los dibujos en la duración. Si cambias `windupTime` del Bruiser, su aviso se ajusta solo.
+
+**3. Una base y dos hijas.** `CharacterAnimator` sabe **reproducir**. `PlayerAnimator` y `EnemyAnimator` saben **elegir**, cada una en su `Choose`. Es un método `abstract`: la base lo llama sin saber qué hará, y obliga a las hijas a escribirlo.
+
+**4. ¿Está andando?** Los enemigos se mueven cambiando su posición, así que hay que compararla con la del frame anterior. Pero la física va a 50 pasos por segundo y la pantalla puede ir a 144: en muchos frames no se han movido. Sin `WalkMemory`, que lo recuerda 0,1 s, parpadearían entre andar y estar quietos.
+
+**5. Morir apaga los scripts.** `EnemyHealth` los desactiva todos, incluido el animador, y después lanza `Died`. El animador lo escucha y se vuelve a encender para la caída. Un evento llega aunque el script esté desactivado.
+
+**6. Muros que se tocan.** Un muro enseña su cara de ladrillo por abajo, salvo donde tiene otro pegado. `GetOpenBottom` empieza con el borde entero y cada vecino le quita su trozo.
+
+**7. Por qué Levee tiene un contorno gris.** El color de un `SpriteRenderer` multiplica el dibujo. Negro por amarillo sigue siendo negro: sin algo claro no se verían los avisos de color del dash y del parry.
+
+**8. Un arma, otra imagen.** `Class_Levee` tiene una lista de parejas: arma y arte (`weaponArts`). `GetWeaponArt` busca la del arma equipada. Está en la clase y no en el arma porque la Katana de Blade se verá distinta. Si no la encuentra devuelve `null`, y se usan las filas de siempre: así un arma sin dibujar no rompe nada.
+
+**9. Preguntar sin conocer.** El animador no sabe qué es una Claymore. Le pregunta a su pasiva `IsPreparing`: la Claymore responde "estoy cargando" y la Magnum, "estoy recargando". Las demás no escriben nada y vale la respuesta de la base, `false`. Un arma nueva que se prepare solo tendrá que escribir esa línea.
+
+**10. Prioridades.** `PlayerAnimator.Choose` va de lo más importante a lo menos: morir, defenderse, atacar, apuntar, preparar y andar. El orden decide: si andar fuera antes, nunca verías un golpe en movimiento.
+
+**Ejercicio (30 a 60 minutos).** Intenta hacerlo sin pedir la solución. Si te atascas, pide una pista.
+1. Todos los Bruisers que aparecen juntos respiran a la vez y parecen copias. Haz que cada uno empiece en un momento distinto. Pista: ¿qué variable dice por dónde va la animación, y dónde se pone a 0?
+2. Cuando el Bruiser falla un golpe, descansa 1 segundo. Haz que en ese rato respire más deprisa, como si estuviera cansado. Pista: `EnemyMeleeAttack` ya tiene una propiedad que dice si está descansando.
+3. Explica con tus palabras por qué `EnemyAnimator` se suscribe a `Died` en `Awake` y no en `OnEnable`.
+
+## 129. Cuatro paredes con un solo método
+
+**Dónde:** `DrawTorches`, en `RoomArt`.
+
+**La idea.** Antes solo había antorchas arriba. Lo fácil era copiar el bucle para cada pared y cambiar `x` por `y`. Pero entonces cualquier cambio habría que hacerlo cuatro veces. En su lugar, el método recibe **hacia dónde está la pared** como un vector: arriba es (0, 1) y la izquierda, (-1, 0).
+
+**1. Llegar a la pared.** `half` es media sala: medio ancho y medio alto. `Vector2.Scale` multiplica `x` con `x` e `y` con `y`. Con (0, 1) deja solo el alto, así que el punto sale en el centro de la pared de arriba. Con (-1, 0), en el de la izquierda. `depth` es lo que la antorcha entra en la pared.
+
+**2. Moverse a lo largo.** La pared de arriba se recorre en horizontal, y la de la izquierda, en vertical: siempre es el eje que `wall` no usa. Por eso `along` cambia `x` por `y`. El `Abs` quita el signo: el sentido da igual, porque se pone una antorcha a cada lado.
+
+**3. Cuánto mide esa pared.** `Vector2.Dot(along, half)` multiplica cada eje y suma. Como `along` tiene un 0 y un 1, se queda con la medida que toca, sin un `if`. Si una antorcha no cabe, el bucle termina: así la misma lista vale para una sala pequeña y una grande.
+
+**La sala de las dos L.** No ha hecho falta código: los muros son datos (`Layout_Normal5`). Cada uno es un rectángulo con su esquina de abajo a la izquierda y su tamaño. Para abrir el hueco, los dos muros verticales empiezan 6 más arriba y miden 6 menos. Si solo cambiaras el inicio, se saldrían por arriba.
+
+**Para practicar.** Pon una segunda pareja de antorchas en la entrada, a 9 del centro. ¿Cuántas líneas has cambiado? Después piensa por qué las de los lados están en una lista distinta de las de arriba.

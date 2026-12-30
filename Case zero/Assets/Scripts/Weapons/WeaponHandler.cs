@@ -45,6 +45,10 @@ public class WeaponHandler : MonoBehaviour
     private WeaponPassive meleePassive;
     private WeaponPassive rangedPassive;
 
+    // null si el arma no es una evolución
+    public WeaponPassive MeleePassive => meleePassive;
+    public WeaponPassive RangedPassive => rangedPassive;
+
     public bool MeleeHeld => inputController.inputActions.Gameplay.MeleeAttack.ReadValue<float>() > 0.1f;
     private bool RangedHeld => inputController.inputActions.Gameplay.RangedAttack.ReadValue<float>() > 0.1f;
     public bool AttackHeld => MeleeHeld || RangedHeld;
