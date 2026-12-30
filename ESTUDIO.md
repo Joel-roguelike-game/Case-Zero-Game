@@ -2103,3 +2103,33 @@ El conocimiento es el oro conseguido entre 100, y "Aleatoria" da un 25 % más. E
 Aquí coinciden, pero con 80 de oro la primera da 0 y la segunda, 1. **Regla útil:** redondea una sola vez y al final. Cada redondeo intermedio pierde algo.
 
 **Un solo sitio.** La pausa, la pantalla final y el guardado leen todos `Knowledge`. Por eso bastó con cambiar esa línea: si cada uno hiciera su cuenta, sería fácil olvidar una y que la pantalla prometiera algo distinto de lo que se guarda.
+
+## 119. Enemigos que guardan la distancia y se equivocan
+
+**Dónde:** `EnemySquishyAI`, `EnemyShooterAI`, `EnemyMeleeAttack`, `RoomMap.Flee`.
+
+**El problema.** Si todos vienen en línea recta y golpean igual, la mejor respuesta es siempre la misma: pegar y echarse atrás. Para romper eso, cada enemigo tiene que pedirte algo distinto.
+
+| Enemigo | Antes | Ahora | Qué te pide |
+|---|---|---|---|
+| Squishy | Venía y embestía | Se aleja, embiste desde 5 y descansa si falla | Esquivar y perseguirlo |
+| Shooter | Disparaba también pegado a ti | De cerca golpea flojo y se va | Aprovechar antes de que se aleje |
+| Bruiser | Fallaba y seguía | Falla y se queda 1 s quieto | Hacerle fallar y entrar |
+
+**Decidir por zonas.** El Squishy no tiene un plan: en cada frame mira a qué distancia estás.
+
+```
+más de 8      -> acercarse
+menos de 5    -> alejarse
+entre 5 y 8   -> embestir
+```
+
+**Las salidas de emergencia.** Un enemigo que solo huye es insoportable. Por eso deja de huir en dos casos: si lleva 1 s alejándose, o si está acorralado. **Regla útil:** cuando un enemigo evite al jugador, decide también cuándo deja de hacerlo.
+
+**Saber que estás acorralado.** `Flee` da el paso y después mide cuánto ha avanzado de verdad en la dirección de huida. Si es menos del 30 %, hay una pared. No pregunta por las paredes: mira el resultado. Así sirve igual para esquinas, muros y bordes. La medida se hace con `Vector2.Dot`, que dice qué parte de un movimiento va en una dirección.
+
+**¿Acertó o falló?** `TakeDamage` ya devolvía un `bool`: `true` solo si te ha quitado vida. El Bruiser lo aprovecha. Esquivarlo, alejarte o ser invulnerable cuentan todos como fallo, sin escribir un caso para cada uno.
+
+**Dos scripts que mandan en un enemigo.** En el Shooter, uno dispara y otro golpea, y podrían hacerlo a la vez. `IsBlocked` es el semáforo: quien apunta o huye lo pone en rojo, y el golpe espera.
+
+**Para practicar.** En el prefab del Bruiser sube `missRestTime` a 2 y juega la pelea de prueba. Después pon 0. ¿Con cuál apetece más acercarse?

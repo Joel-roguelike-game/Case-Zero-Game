@@ -232,7 +232,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30dcf598c3905ec4a95d3bba5598787e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySquishyAI
-  engageDistance: 4
+  minDashDistance: 5
+  maxDashDistance: 8
+  dashDistance: 10
+  maxFleeTime: 1
   chargeTime: 0.3
   dashSpeedMultiplier: 3
-  attackCooldown: 2
+  missRestTime: 2

@@ -808,11 +808,11 @@ Medidas de Claude a partir de los dibujos. Los pasos estrechos están abiertos a
 
 Los costes no cambian (Joel, 28-12-2026): es normal que Xeno tarde mucho, porque su kit le da mucha supervivencia. Joel lo probará.
 
-**Movimiento.** Hoy casi todos caminan en línea recta hacia el jugador.
+**Movimiento. Hecho lo de Squishy, Shooter y Bruiser.** Antes, casi todos caminaban en línea recta hacia el jugador. Valores de Claude: el Squishy se acerca hasta 8 y, si acierta, se aleja sin descansar; el Shooter se aleja 1 s después del golpe; el Bruiser se queda quieto 1 s.
 - **Squishy:** a menos de 5 del jugador se aleja, y embiste desde 5 o más. Si falla, se queda quieto 2 s en vez de seguir hasta la pared. Matices de Claude: la embestida recorre 10 como mucho, y si está acorralado o lleva 1 s alejándose, embiste igual. Si no, habría que perseguirlos por la sala.
 - **Shooter:** de cerca intenta un golpe cuerpo a cuerpo, con la mitad de daño. Matiz de Claude: después del golpe se aleja.
 - **Bruiser:** si falla un golpe, se queda quieto 1 o 2 s. Claude propone 1.
-- Propuesta de Claude para los que persiguen: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
+- Propuesta de Claude para los que persiguen, sin hacer: que cada uno vaya a un punto distinto alrededor del jugador, en lugar de todos al mismo.
 
 **Enemigos nuevos.** Joel está preparando los diseños. Primeras ideas, en el orden que propone Claude:
 1. **Kamikaze:** diseñado, más abajo.

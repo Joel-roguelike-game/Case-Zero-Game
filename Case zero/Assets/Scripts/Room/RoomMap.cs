@@ -38,6 +38,9 @@ public class RoomMap : MonoBehaviour
     private const float CornerGap = 0.05f;
     private const int FreePointAttempts = 40;
 
+    // Quien avanza menos de esta parte del paso al huir está acorralado
+    private const float MinFleePart = 0.3f;
+
     // Más rebotes en un solo frame no llegan a verse
     private const int MaxBounces = 4;
     private const float BreakTime = 0.6f;
@@ -532,6 +535,18 @@ public class RoomMap : MonoBehaviour
         float half = GetHalf(body);
         Vector2 target = PushOut(RunManager.Instance.Combat.ClampInside((Vector2)body.position + move, half), half);
         body.position = new Vector3(target.x, target.y, body.position.z);
+    }
+
+    /*
+     * Un paso para alejarse de un punto. Devuelve false si está acorralado: una pared o un muro le
+     * quitan casi todo el paso.
+     */
+    public bool Flee(Transform body, Vector2 threat, float step)
+    {
+        Vector2 before = body.position;
+        Vector2 away = before == threat ? Vector2.right : (before - threat).normalized;
+        Slide(body, away * step);
+        return Vector2.Dot((Vector2)body.position - before, away) >= step * MinFleePart;
     }
 
     /*

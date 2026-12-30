@@ -1276,8 +1276,9 @@ public static partial class CombatDebug
             MeleeWatch w = GetMeleeWatch(attack);
 
             // El Necromancer no se mueve. Un aturdido tampoco, pero hay que saber dónde está al
-            // despertar: el jugador puede haberse puesto a su lado
-            if (!attack.enabled || attack.GetComponent<EnemyNecromancerAI>() != null)
+            // despertar: el jugador puede haberse puesto a su lado. El Shooter bloquea su golpe
+            // mientras se aleja: entonces se mueve pegado al jugador, pero no se acerca
+            if (!attack.enabled || attack.IsBlocked || attack.GetComponent<EnemyNecromancerAI>() != null)
             {
                 w.lastPosition = attack.transform.position;
                 continue;

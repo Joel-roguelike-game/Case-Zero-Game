@@ -598,7 +598,7 @@ Pausa de ataque:
 
 ### EnemyMeleeAttack
 
-Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA solo llama a Chase() para moverse.
+Golpe canalizado de Bruiser, Trapper, Necromancer y Shooter. Ataca por su cuenta; la IA solo llama a Chase() para moverse.
 - GetGap() mide la separación entre los bordes del enemigo y del jugador, no entre centros.
 - Chase() acerca al enemigo hasta stopGap (0,6), rodeando los muros con RoomMap.
 - Con un muro en medio (RoomMap.CanReach) no empieza a golpear, y el golpe no cuenta los puntos del jugador que tape.
@@ -607,6 +607,9 @@ Golpe canalizado de Bruiser, Trapper y Necromancer. Ataca por su cuenta; la IA s
 - Al terminar, daña al jugador si alguna parte de él está dentro: se comprueban su centro, sus esquinas y su punto más cercano.
 - Si hace daño por contacto mientras canaliza, pierde el golpe.
 - Entre dos golpes espera al menos recoveryTime (0,5 s), aunque falle.
+- Si no hace daño, por distancia, dash o invulnerabilidad, IsResting vale true durante missRestTime y no se mueve ni golpea. 1 s en el Bruiser y 0 en los demás.
+- damageMultiplier es la parte del daño que hace: 0,5 en el Shooter y 1 en los demás.
+- IsBlocked lo pone la IA para que no empiece un golpe, como el Shooter mientras apunta o se aleja.
 
 ### AttackFlash y EnemySeparation
 
@@ -658,6 +661,7 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 - Se acerca al jugador, rodeando los muros.
 - Se detiene a stopDistance, si ningún muro tapa la línea hasta el jugador.
+- Pegado al jugador no dispara: golpea EnemyMeleeAttack, y al acabar se aleja retreatTime (1 s) con RoomMap.Flee(). Acorralado, vuelve a atacar.
 - Dispara periódicamente. Empieza a apuntar warningTime (0,4 s) antes de que acabe el cooldown, con el destello y sin moverse.
 - Utiliza EnemyProjectile.
 
@@ -670,12 +674,10 @@ Cada tipo de enemigo tiene su propio script de comportamiento.
 
 ### EnemySquishyAI — Squishy
 
-- Persigue al jugador.
-- Entra en rango de ataque, y su cuerpo llega al jugador sin chocar con un muro (RoomMap.CanDash).
-- Espera chargeTime, con el destello.
-- Ejecuta dash hacia el jugador.
-- Al impactar aplica daño.
-- Al terminar guarda en nextAttackTime cuándo puede volver a moverse y atacar. No es una corrutina, porque un parry las corta.
+- Se acerca si está a más de maxDashDistance (8) o si un muro cortaría la embestida (RoomMap.CanDash).
+- A menos de minDashDistance (5) se aleja con RoomMap.Flee(), que devuelve false si está acorralado. Entonces, o tras maxFleeTime (1 s en total) alejándose, embiste igual.
+- En medio, espera chargeTime con el destello y embiste. Termina al tocar al jugador, al chocar o al recorrer dashDistance (10).
+- Si falla, restUntil lo deja quieto missRestTime (2 s). Es una hora y no una corrutina, porque un parry las corta. Si acierta no descansa: se aleja durante la pausa que deja todo daño.
 
 ### EnemyTrapperAI — Trapper
 

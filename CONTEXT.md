@@ -80,9 +80,9 @@ NOTA: Se puede avanzar de sala en sala, recuperar focus y munición, subir de ni
 - Eventos de combate (CombatEvents) que conectan ataques, parry y dash con las habilidades.
 
 **Enemigos**
-- Bruiser: persecución y golpe canalizado.
-- Shooter: persecución y disparos.
-- Squishy: persecución y embestida.
+- Bruiser: persecución y golpe canalizado. Si falla, se queda quieto.
+- Shooter: persecución y disparos. De cerca golpea y se aleja.
+- Squishy: guarda la distancia y embiste. Si falla, se queda quieto.
 - Trapper: persecución, charcos tóxicos y golpe canalizado.
 - Necromancer: invocación de enemigos y golpe canalizado.
 - Kamikaze: huye, corre hacia el jugador y explota, y daña también a los enemigos.

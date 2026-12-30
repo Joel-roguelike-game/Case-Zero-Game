@@ -8,6 +8,7 @@ using UnityEngine;
  * - Persecución: se paran antes de meterse dentro del jugador (Chase).
  * - Aviso: destello de estrella, hitbox visible y enemigo ralentizado.
  * - Golpe: al terminar la canalización daña al jugador si sigue dentro del ángulo.
+ * - Fallo: si no hace daño se queda quieto missRestTime, en los enemigos que lo tengan.
  *
  * La hitbox sigue al jugador hasta el golpe: se evita alejándose, con dash o con parry.
  * No atraviesa los muros: solo empieza si alcanza a ver al jugador, y daña lo que no tapen.
@@ -31,6 +32,10 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     [Range(0f, 1f)] public float windupSpeed = 0.25f;
     [Tooltip("Espera mínima entre dos golpes, aunque falle.")]
     public float recoveryTime = 0.5f;
+    [Tooltip("Segundos quieto si el golpe no hace daño. 0 para que siga como si nada.")]
+    public float missRestTime = 0f;
+    [Tooltip("Parte del daño del enemigo que hace este golpe.")]
+    public float damageMultiplier = 1f;
     [Tooltip("Ángulo que cubre el golpe, en grados.")]
     [Range(10f, 180f)] public float attackAngle = 90f;
 
@@ -41,6 +46,13 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     public float strikeFlashTime = 0.1f;
 
     public bool IsAttacking { get; private set; }
+
+    // Descansa después de fallar: ni se mueve ni golpea
+    public bool IsResting => Time.time < restUntil;
+
+    // Lo usa la IA que hace más cosas, como disparar, para que no golpee a la vez
+    public bool IsBlocked { get; set; }
+
     public bool PlayerInRange => playerCollider.enabled && GetGap() <= startGap && CanReachPlayer;
     private bool CanReachPlayer => RoomMap.Current.CanReach(transform.position, playerCollider.bounds);
 
@@ -60,6 +72,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
     private Vector2 attackDirection;
     private float nextAttackTime;
+    private float restUntil = -1f;
 
     private SpriteRenderer hitbox;
     private AttackFlash flash;
@@ -82,7 +95,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
 
     private void Update()
     {
-        if (!IsAttacking && Time.time >= nextAttackTime && combat.CanAttack && PlayerInRange)
+        if (!IsAttacking && !IsBlocked && !IsResting && Time.time >= nextAttackTime && combat.CanAttack && PlayerInRange)
             StartCoroutine(AttackRoutine());
     }
 
@@ -93,7 +106,7 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     public void Chase(float deltaTime)
     {
         // El collider del jugador se desactiva al morir
-        if (!playerCollider.enabled)
+        if (!playerCollider.enabled || IsResting)
             return;
 
         float remaining = CanReachPlayer ? GetGap() - stopGap : float.PositiveInfinity;
@@ -173,8 +186,11 @@ public class EnemyMeleeAttack : MonoBehaviour, IEnemyBehaviour
     {
         bool playerInside = playerCollider.enabled && IsPlayerInside();
 
-        if (playerInside)
-            player.GetComponent<PlayerHealth>().TakeDamage(stats.baseDamage, combat);
+        bool hurt = playerInside && player.GetComponent<PlayerHealth>().TakeDamage(stats.baseDamage * damageMultiplier, combat);
+
+        // Atravesarlo con el dash también cuenta como fallo
+        if (!hurt)
+            restUntil = Time.time + missRestTime;
 
         CombatDebug.EnemyStrike(this, playerInside);
     }

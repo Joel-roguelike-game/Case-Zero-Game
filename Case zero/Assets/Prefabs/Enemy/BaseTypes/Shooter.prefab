@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 3002178039037264601}
   - component: {fileID: 6669702495061320710}
   - component: {fileID: 138996134346344337}
+  - component: {fileID: 5120448731960277413}
   m_Layer: 0
   m_Name: Shooter
   m_TagString: Enemy
@@ -234,3 +235,30 @@ MonoBehaviour:
   stopDistance: 8
   shootCooldown: 3
   projectilePrefab: {fileID: 1996405498597514002, guid: efa9c24c4996f084cab72f8b268d8c3b, type: 3}
+  retreatTime: 1
+--- !u!114 &5120448731960277413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2367118718980643613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1a5126c720559c674ee986c1dbd1eac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMeleeAttack
+  stopGap: 0.6
+  startGap: 2
+  behindMargin: 0.5
+  rangeMultiplier: 1.4
+  windupTime: 0.6
+  windupSpeed: 0.25
+  recoveryTime: 0.5
+  missRestTime: 0
+  damageMultiplier: 0.5
+  attackAngle: 90
+  hitboxColor: {r: 1, g: 0.15, b: 0.1, a: 1}
+  starTime: 0.3
+  starSize: 1.6
+  strikeFlashTime: 0.1

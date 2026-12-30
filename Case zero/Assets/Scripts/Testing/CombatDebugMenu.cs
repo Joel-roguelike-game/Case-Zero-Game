@@ -81,6 +81,7 @@ public static partial class CombatDebug
         new TestGroup("Objetos y maletines", CreateItemTests()),
         new TestGroup("Niveles y pistas", CreateProgressTests().Append(CreateLevelSpreadTest())),
         new TestGroup("Enemigos y jefe", CreateEnemyTests().Concat(CreateStunTests()).Append(CreateParryStabilityTest()).Append(CreateBossFocusTest()).Concat(CreateBossTests())),
+        new TestGroup("Movimiento de enemigos", CreateMovementTests()),
         new TestGroup("Enemigos nuevos", CreateKamikazeTests().Concat(CreateFallenTests())),
         new TestGroup("Whus", CreateWhusTests()),
         new TestGroup("Rhak", CreateRhakTests()),

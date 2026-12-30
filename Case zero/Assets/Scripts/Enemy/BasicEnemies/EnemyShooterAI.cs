@@ -7,6 +7,7 @@ using UnityEngine;
  * Enemigo a distancia básico.
  * Se acerca al jugador hasta una distancia mínima y sin muros en medio
  * y dispara proyectiles de forma periódica usando cooldown. Un destello avisa de cada disparo.
+ * Si el jugador se le echa encima, EnemyMeleeAttack da un golpe flojo y después se aleja.
  */
 public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
 {
@@ -15,6 +16,8 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     [Tooltip("Segundos que dura el destello que avisa de cada disparo.")]
     public float warningTime = 0.4f;
     public GameObject projectilePrefab;
+    [Tooltip("Segundos que se aleja después de un golpe cuerpo a cuerpo.")]
+    public float retreatTime = 1f;
 
     private Transform player;
     private EnemyStats stats;
@@ -22,6 +25,9 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     private EnemyCombat source;
     private AttackFlash flash;
     private bool aiming;
+    private EnemyMeleeAttack melee;
+    private bool wasStriking;
+    private float retreatUntil = -1f;
 
     /*
      * Inicializa referencias al jugador y a las estadísticas del enemigo.
@@ -32,22 +38,45 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
         stats = GetComponent<EnemyStats>();
         source = GetComponent<EnemyCombat>();
         flash = AttackFlash.Get(gameObject);
+        melee = GetComponent<EnemyMeleeAttack>();
     }
 
     /*
      * Decide el comportamiento según la distancia al jugador:
      * - Si está lejos o lo tapa un muro, se mueve hacia él.
      * - Si está a rango, intenta disparar. Mientras apunta no se mueve.
+     * - Si está pegado a él, golpea EnemyMeleeAttack. Mientras, ni se mueve ni dispara.
      */
     private void Update()
     {
         if (player == null || stats == null || aiming) return;
 
+        if (melee.IsAttacking)
+        {
+            wasStriking = true;
+            return;
+        }
+
+        if (wasStriking)
+        {
+            wasStriking = false;
+            retreatUntil = Time.time + retreatTime;
+        }
+
+        // Acorralado, deja de alejarse y vuelve a atacar
+        if (Time.time < retreatUntil && !RoomMap.Current.Flee(transform, player.position, stats.CurrentSpeed * Time.deltaTime))
+            retreatUntil = -1f;
+
+        melee.IsBlocked = Time.time < retreatUntil;
+
+        if (melee.IsBlocked)
+            return;
+
         float dist = Vector2.Distance(transform.position, player.position);
 
         if (dist > stopDistance || RoomMap.Current.Blocks(transform.position, player.position))
             MoveTowardsPlayer();
-        else
+        else if (!melee.PlayerInRange)
             TryShoot();
     }
 
@@ -71,9 +100,11 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     private IEnumerator AimAndShoot()
     {
         aiming = true;
+        melee.IsBlocked = true;
         flash.Play(warningTime);
         yield return new WaitForSeconds(warningTime);
         aiming = false;
+        melee.IsBlocked = false;
 
         // Puede haber hecho daño por contacto mientras apuntaba
         if (player != null && source.CanAttack)
@@ -102,6 +133,9 @@ public class EnemyShooterAI : MonoBehaviour, IEnemyBehaviour
     private void OnDisable()
     {
         aiming = false;
+        wasStriking = false;
+        retreatUntil = -1f;
+        melee.IsBlocked = false;
         flash.Stop();
     }
 }
