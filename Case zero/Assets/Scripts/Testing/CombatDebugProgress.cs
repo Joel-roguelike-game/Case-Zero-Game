@@ -126,8 +126,8 @@ public static partial class CombatDebug
     {
         // Al acabar cada piso, en Peligro I
         int[] levels = { 3, 5, 7, 9, 11, 13, 15, 17 };
-        float[] bruiserHealth = { 75.6f, 143f, 222.6f, 329.9f, 465.1f, 623.1f, 792.1f, 954.1f };
-        Dictionary<int, float> bossHealth = new() { [7] = 5006f, [11] = 10464f, [15] = 17821f, [19] = 24459f };
+        float[] bruiserHealth = { 62.5f, 97.7f, 152.6f, 238.4f, 372.5f, 582.1f, 740f, 891.2f };
+        Dictionary<int, float> bossHealth = new() { [6] = 2747f, [10] = 6706f, [14] = 14865f, [18] = 21556f };
 
         PrepareRoom();
         RunManager run = RunManager.Instance;

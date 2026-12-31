@@ -15,9 +15,9 @@ MonoBehaviour:
   scaleEnemies: 1
   normalEnemyXp: 1.2
   normalEnemyGold: 1.2
-  firstHealthStep: 1.375
-  firstHealthStepUntil: 5
-  secondHealthStep: 1.255
+  firstHealthStep: 1.25
+  firstHealthStepUntil: 13
+  secondHealthStep: 1.135
   healthStepDrop: 0.015
   minHealthStep: 1.05
   clues:

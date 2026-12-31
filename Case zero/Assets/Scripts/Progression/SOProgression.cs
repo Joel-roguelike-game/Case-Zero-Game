@@ -61,11 +61,11 @@ public class SOProgression : ScriptableObject
     [Min(0f)] public float normalEnemyGold = 1.2f;
 
     [Header("Vida enemiga: cada nivel multiplica la del anterior")]
-    public float firstHealthStep = 1.375f;
+    public float firstHealthStep = 1.25f;
     [Tooltip("Último nivel que usa el primer multiplicador.")]
-    public int firstHealthStepUntil = 5;
+    public int firstHealthStepUntil = 13;
     [Tooltip("Multiplicador del nivel siguiente. Desde ahí baja en cada nivel hasta el mínimo.")]
-    public float secondHealthStep = 1.255f;
+    public float secondHealthStep = 1.135f;
     public float healthStepDrop = 0.015f;
     public float minHealthStep = 1.05f;
 

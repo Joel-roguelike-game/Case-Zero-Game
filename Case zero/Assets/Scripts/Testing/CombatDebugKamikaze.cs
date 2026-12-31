@@ -120,8 +120,8 @@ public static partial class CombatDebug
         PlayerAttack.HitDirect(player, kamikaze.GetComponent<EnemyCombat>(), 99999f);
         yield return new WaitForSeconds(0.5f);
 
-        // Cuatro niveles a x1,375
-        float expected = 250f * Mathf.Pow(1.375f, 4f);
+        // Cuatro niveles a x1,25
+        float expected = 250f * Mathf.Pow(1.25f, 4f);
         float[] hits = GetHits(target);
 
         if (hits.Length != 1 || !Near(hits[0], expected))
